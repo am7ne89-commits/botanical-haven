@@ -1414,7 +1414,8 @@
 		"Dernier grand voyage vers les îles flottantes : Brise doit souffler fort !": "Last great voyage to the floating islands: Brise must blow strong!",
 		"Herboriste novice": "Novice Herbalist",
 		"Apothicaire de la ville": "Town Apothecary",
-		"Maître guérisseur de créatures": "Master Beast-Healer"
+		"Maître guérisseur de créatures": "Master Beast-Healer",
+		"Ça va être long…": "This is taking ages…"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2116,7 +2117,8 @@
 		"Dernier grand voyage vers les îles flottantes : Brise doit souffler fort !": "Último gran viaje a las islas flotantes: ¡Brisa debe soplar fuerte!",
 		"Herboriste novice": "Herbolaria novata",
 		"Apothicaire de la ville": "Boticario del pueblo",
-		"Maître guérisseur de créatures": "Maestro sanador de criaturas"
+		"Maître guérisseur de créatures": "Maestro sanador de criaturas",
+		"Ça va être long…": "Esto va para largo…"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3533,6 +3535,7 @@
 		"Dernier grand voyage vers les îles flottantes : Brise doit souffler fort !": "الرحلة الكبرى الأخيرة إلى الجزر العائمة: يجب أن تهب بريز بقوة!",
 		"Herboriste novice": "عشّاب مبتدئ",
 		"Apothicaire de la ville": "عطّار البلدة",
-		"Maître guérisseur de créatures": "معالج المخلوقات الخبير"
+		"Maître guérisseur de créatures": "معالج المخلوقات الخبير",
+		"Ça va être long…": "سيطول الانتظار…"
 	}
 }

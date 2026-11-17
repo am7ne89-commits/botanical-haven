@@ -31,6 +31,8 @@ var _timer := 0.0
 var _time := 0.0
 var _blink := 3.0
 var _seat: Node3D
+## Waiting gestures of a seated customer with a model (SitGestures).
+var _gestures: SitGestures
 ## Sits until told to leave (clients at the office desk).
 var _stay := false
 var _body: Node3D
@@ -205,6 +207,7 @@ func _process(delta: float) -> void:
 		tween.tween_interval(0.05)
 		for eye in _eyes:
 			tween.parallel().tween_property(eye, "scale:y", 1.0, 0.08)
+	_update_gestures()
 	match state:
 		State.ARRIVE, State.WALK, State.LEAVE:
 			_walk(delta)
@@ -221,6 +224,21 @@ func _process(delta: float) -> void:
 			if _timer <= 0.0 and not _stay:
 				_set_standing()
 				_next_destination()
+
+
+## Customers (not the staff) seated with a model read, sip tea, check the
+## time... and grow restless when the wait drags on.
+func _update_gestures() -> void:
+	var seated := state == State.SIT and _has_model and not info.has("role")
+	if seated:
+		if _gestures == null:
+			_gestures = SitGestures.attach(self)
+			if _gestures:
+				_gestures.restart()
+		elif not _gestures.active:
+			_gestures.restart()
+	elif _gestures and _gestures.active:
+		_gestures.stop()
 
 
 ## Switches the model's animation (only when it changes, never per frame).
