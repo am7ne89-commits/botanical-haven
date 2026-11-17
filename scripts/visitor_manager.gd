@@ -240,7 +240,7 @@ func _spawn() -> void:
 		route.append(door.inside)
 		spawn = door.outside
 		room_builder.open_door()
-	visitor.setup(person, spawn, route)
+	visitor.setup(_with_model(person), spawn, route)
 	visitor.clicked.connect(_on_visitor_clicked)
 	add_child(visitor)
 	var seat := _client_seat()
@@ -527,7 +527,7 @@ func client_inspection(contract: Dictionary) -> void:
 		spawn = room_builder.door.outside
 		room_builder.open_door()
 	route.append(center)
-	client.setup(contract.person, spawn, route)
+	client.setup(_with_model(contract.person), spawn, route)
 	add_child(client)
 	if arrive_sound:
 		_play(arrive_sound)
@@ -617,3 +617,12 @@ func _build_tracker() -> void:
 	_tracker_label.add_theme_color_override("font_color", Color(0.36, 0.25, 0.17))
 	_tracker.add_child(_tracker_label)
 	economy_ui.add_child(_tracker)
+
+
+## Visitors get one of the two modelled customers (tinted to their clothes).
+func _with_model(person: Dictionary) -> Dictionary:
+	if person.has("model") or person.has("creature"):
+		return person
+	var dressed := person.duplicate()
+	dressed["model"] = "customer_person" if randi() % 2 == 0 else "customer_person_b"
+	return dressed

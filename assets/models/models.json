@@ -730,5 +730,70 @@
 				0.0
 			]
 		}
+	},
+	"char_seller_nat": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_lift": 0.07,
+		"cozy": true
+	},
+	"char_seller_b": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_lift": 0.07,
+		"cozy": true
+	},
+	"char_director": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_lift": 0.07,
+		"cozy": true
+	},
+	"customer_person": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_lift": 0.07,
+		"cozy": true
+	},
+	"customer_person_b": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_lift": 0.07,
+		"cozy": true
 	}
 }

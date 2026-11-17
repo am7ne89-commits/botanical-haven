@@ -127,7 +127,32 @@ static func apply(node: Node3D, id: String, footprint := Vector2.ZERO) -> bool:
 
 ## Starts a looping animation on the model: the name set in "anims" for
 ## this id, else an exact match ("Idle"), else any name containing it.
-static func _play(model: Node, wanted: String) -> void:
+## Where one of the model's bones (the first of `names` it has) is, relative to `node` (pose applied now),
+## as if the model stood at its base position; null without such a bone.
+static func _bone_in_node(node: Node3D, model: Node3D, names: Array) -> Variant:
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return null
+	var skeleton: Skeleton3D = skeletons[0]
+	var bone := -1
+	for bone_name in names:
+		bone = skeleton.find_bone(bone_name)
+		if bone >= 0:
+			break
+	if bone < 0:
+		return null
+	for player in model.find_children("*", "AnimationPlayer", true, false):
+		player.seek(0.0, true)
+	var base: Vector3 = model.get_meta("base_position", model.position)
+	var saved := model.position
+	model.position = base
+	var world := skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+	var local := node.global_transform.affine_inverse() * world
+	model.position = saved
+	return local
+
+
+static func _play(model: Node, wanted: String, blend := 0.25) -> void:
 	var anims: Dictionary = settings(str(model.get_meta("model_id", ""))).get("anims", {})
 	var target := str(anims.get(wanted, wanted)).to_lower()
 	for player in model.find_children("*", "AnimationPlayer", true, false):
@@ -143,7 +168,7 @@ static func _play(model: Node, wanted: String) -> void:
 			var animation: Animation = player.get_animation(chosen)
 			animation.loop_mode = Animation.LOOP_LINEAR
 			if player.current_animation != chosen:
-				player.play(chosen, 0.25)
+				player.play(chosen, blend)
 			return
 
 
@@ -238,10 +263,33 @@ static func play_once(node: Node, animation: String, seconds: float) -> void:
 				_play(still, "idle"))
 
 
+const HIPS_BONES := ["Hips", "hips", "Hip", "Pelvis", "pelvis", "mixamorig:Hips"]
+
+
 static func play(node: Node, wanted: String) -> void:
 	var model := node.get_node_or_null("Model") as Node3D
 	if model == null:
 		return
+	# A sitter placed on a seat anchor (the seat's surface, see
+	# Visitor.place_on_seat): the model is moved so its pelvis bone, measured in its
+	# own sitting pose, rests exactly on the seat, whatever its size.
+	if wanted == "sit" and node.get_meta("seat_anchor", false):
+		_play(model, wanted, 0.0)
+		var hips = _bone_in_node(node as Node3D, model, HIPS_BONES)
+		if hips != null:
+			var config := settings(str(model.get_meta("model_id", "")))
+			var lift := float(config.get("sit_lift", 0.07))
+			var base: Vector3 = model.get_meta("base_position", model.position)
+			var shift := Vector3(-hips.x, lift - hips.y, -hips.z)
+			# The feet: flat on the floor. What is left (a seat higher or lower
+			# than the knees) is taken by the cushion, a few centimetres at most.
+			var foot = _bone_in_node(node as Node3D, model, ["Foot.L", "foot.l", "LeftFoot"])
+			if foot != null:
+				var floor_y: float = -(node as Node3D).global_position.y
+				var sole: float = foot.y + shift.y - float(config.get("sole", 0.07))
+				shift.y -= clampf(sole - floor_y, -0.03, 0.05)
+			model.position = base + shift
+			return
 	_play(model, wanted)
 	# A seated model is moved onto the seat: "sit_offset" is [x, y, z] for
 	# every seat, or one per kind of seat, the kind the sitter's code sets

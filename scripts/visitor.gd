@@ -320,6 +320,19 @@ func sit_at(seat: Node3D) -> void:
 		state = State.WALK
 
 
+## Sits on a seat. `anchor`: the seat's surface (centre of the cushion, at
+## its height), facing the way the sitter faces; models are set on it by
+## their measured pelvis (ModelLibrary). `legacy`: where the drawn body (no
+## model) stands to look seated.
+func place_on_seat(anchor: Transform3D, legacy: Transform3D) -> void:
+	if _has_model:
+		set_meta("seat_anchor", true)
+		global_transform = anchor
+		_anim = ""
+	else:
+		global_transform = legacy
+
+
 func is_seated() -> bool:
 	return state == State.SIT
 
@@ -329,8 +342,10 @@ func _sit_down() -> void:
 	set_meta("seat", "chair")
 	_timer = randf_range(14.0, 24.0)
 	_seat.set_meta("_occupied", true)
-	global_position = _seat.global_position + Vector3(0, 0.3, 0) + _seat.global_basis.z * 0.05
-	rotation.y = _seat.global_rotation.y
+	# The armchair's cushion: 0.48 m high, a little forward of its centre.
+	var basis := Basis(Vector3.UP, _seat.global_rotation.y)
+	place_on_seat(Transform3D(basis, _seat.global_position + Vector3(0, 0.48, 0) + _seat.global_basis.z * 0.06),
+		Transform3D(basis, _seat.global_position + Vector3(0, 0.3, 0) + _seat.global_basis.z * 0.05))
 	for leg in _legs:
 		leg.rotation.x = -1.4
 	for arm in _arms:

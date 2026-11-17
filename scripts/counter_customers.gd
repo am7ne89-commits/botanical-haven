@@ -549,7 +549,11 @@ func _sit_npc(npc: Node3D, seat: Transform3D) -> void:
 	npc.set("_timer", INF)
 	for leg in npc.get("_legs"):
 		leg.rotation.x = -1.45
-	npc.global_transform = Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0))
+	# The lounge's cushions are 0.46 m high (Lounge.SEAT_HEIGHT).
+	if npc.has_method("place_on_seat"):
+		npc.place_on_seat(Transform3D(seat.basis, seat.origin + Vector3(0, 0.46, 0)), Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0)))
+	else:
+		npc.global_transform = Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0))
 	npc.set_expression("smile")
 
 
@@ -644,7 +648,7 @@ func _spawn(at_counter: bool) -> void:
 
 func _create_npc(customer: Dictionary) -> Node3D:
 	var profile: Dictionary = CLASSIC_PEOPLE[int(customer.index)] if customer.kind == "classic" else _strange()[int(customer.index)]
-	var model := str(profile.get("model", "customer_person" if customer.kind == "classic" else "creature_%s" % profile.get("portrait", "person")))
+	var model := str(profile.get("model", ("customer_person" if randi() % 2 == 0 else "customer_person_b") if customer.kind == "classic" else "creature_%s" % profile.get("portrait", "person")))
 	# A patient's owner is a drawn person; the creature comes on the counter.
 	var patient := bool(profile.get("patient", false))
 	if patient:

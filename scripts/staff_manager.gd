@@ -13,9 +13,9 @@ extends Control
 
 const VISITOR_SCRIPT := preload("res://scripts/visitor.gd")
 const SELLER_WAGE := 40
-const SELLER := {"model": "char_seller_hero", "name": "Inès", "role": "Vendeuse", "shirt": Color(0.42, 0.62, 0.48), "hair": Color(0.2, 0.12, 0.08),
+const SELLER := {"model": "char_seller_nat", "name": "Inès", "role": "Vendeuse", "shirt": Color(0.42, 0.62, 0.48), "hair": Color(0.2, 0.12, 0.08),
 	"skin": Color(0.84, 0.66, 0.52), "trousers": Color(0.25, 0.24, 0.28), "eyes": Color(0.25, 0.18, 0.1), "hair_style": "bun", "static": true}
-const MANAGER := {"model": "char_manager_bernard", "name": "Bernard", "role": "Manager", "shirt": Color(0.3, 0.36, 0.5), "hair": Color(0.55, 0.52, 0.5),
+const MANAGER := {"model": "char_director", "name": "Bernard", "role": "Manager", "shirt": Color(0.3, 0.36, 0.5), "hair": Color(0.55, 0.52, 0.5),
 	"skin": Color(0.93, 0.8, 0.7), "trousers": Color(0.2, 0.2, 0.24), "eyes": Color(0.3, 0.35, 0.4), "hair_style": "short", "static": true}
 ## The apothecary herself (the player's witch), standing by the counter
 ## on its working side, next to Inès.
@@ -283,7 +283,9 @@ func _place_staff() -> void:
 	if desk and seller_on_duty:
 		_seller = _ensure(_seller, SELLER)
 		var marker := desk.get_node("InesSeatPos") as Node3D
-		_seller.global_transform = Transform3D(marker.global_basis, marker.global_position + Vector3(0, SEAT_DROP, 0))
+		# Her stool's cushion is 0.51 m high.
+		_seller.place_on_seat(Transform3D(marker.global_basis, marker.global_position + Vector3(0, 0.51, 0)),
+			Transform3D(marker.global_basis, marker.global_position + Vector3(0, SEAT_DROP, 0)))
 		_start_selling(_seller)
 	else:
 		_seller = _remove(_seller)
@@ -304,7 +306,8 @@ func _place_staff() -> void:
 			_manager = _remove(_manager)
 		_manager = _ensure(_manager, MANAGER)
 		var seat: Transform3D = manager_desk.seat_transform()
-		_manager.global_transform = Transform3D(seat.basis, seat.origin + Vector3(0, SEAT_DROP, 0))
+		# His armchair's seat is 0.5 m high.
+		_manager.place_on_seat(Transform3D(seat.basis, seat.origin + Vector3(0, 0.5, 0)), Transform3D(seat.basis, seat.origin + Vector3(0, SEAT_DROP, 0)))
 		_start_working(_manager)
 	# ...or by the shelves (or the back corner) without one.
 	elif office and room_builder:

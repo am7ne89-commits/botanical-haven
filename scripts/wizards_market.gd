@@ -544,7 +544,7 @@ func _build_booth() -> void:
 	var merchant := StaticBody3D.new()
 	merchant.set_script(preload("res://scripts/visitor.gd"))
 	merchant.setup({"name": "Contrebandier", "skin": Color(0.5, 0.7, 0.4), "shirt": Color(0.2, 0.2, 0.25), "static": true,
-		"model": "npc_seller", "model_tint": Color(0.5, 0.46, 0.55), "model_scale": 0.66}, Vector3.ZERO)
+		"model": "char_seller_b", "model_tint": Color(0.62, 0.58, 0.66)}, Vector3.ZERO)
 	root.add_child(merchant)
 	# On a step, so the hooded head shows behind the grate.
 	merchant.position = Vector3(0, 0.55, -0.3)
