@@ -1,0 +1,309 @@
+{
+	"order": [
+		"office",
+		"greenhouse",
+		"loft",
+		"living",
+		"rooftop",
+		"patio"
+	],
+	"zones": {
+		"office": {
+			"name": "Bureau d'accueil",
+			"price": 0,
+			"type": "loft",
+			"role": "office",
+			"description": "Ta réception : les clients s'assoient face à ton bureau pour discuter de leur projet.",
+			"start": {
+				"type": "loft",
+				"room": {
+					"width": 12,
+					"depth": 14,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 0,
+					"wallpaper": 1,
+					"wall_color": 1
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/desk.tscn",
+						"position": [
+							0.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							0.5,
+							0,
+							-0.5
+						],
+						"turns": 2
+					},
+					{
+						"scene": "res://scenes/decor/rug.tscn",
+						"position": [
+							0.5,
+							0,
+							-1.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/bedside_lamp.tscn",
+						"position": [
+							-1.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/monstera.tscn",
+						"position": [
+							2.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/pothos.tscn",
+						"position": [
+							-2.5,
+							0,
+							1.5
+						]
+					},
+					{
+						"scene": "res://scenes/furniture/shelf.tscn",
+						"position": [
+							-2.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/decor/job_board.tscn",
+						"position": [
+							2.0,
+							1.2,
+							-3.0
+						]
+					}
+				]
+			}
+		},
+		"loft": {
+			"name": "Loft client",
+			"price": 0,
+			"type": "loft",
+			"description": "Un grand loft lumineux, avec ses verrières, à décorer pour un client.",
+			"start": {
+				"type": "loft",
+				"objects": []
+			},
+			"role": "client"
+		},
+		"rooftop": {
+			"name": "Balcon client",
+			"price": 0,
+			"type": "rooftop",
+			"description": "Terrasse en plein air, pergola et vue sur la ville.",
+			"start": {
+				"type": "rooftop",
+				"room": {
+					"width": 9.0,
+					"depth": 7.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 1,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/rug.tscn",
+						"position": [
+							0.0,
+							0,
+							0.5
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							-1.5,
+							0,
+							0.0
+						],
+						"turns": 1
+					},
+					{
+						"scene": "res://scenes/plants/palm.tscn",
+						"position": [
+							-2.5,
+							0,
+							-2.5
+						]
+					}
+				]
+			},
+			"role": "client"
+		},
+		"greenhouse": {
+			"name": "Pépinière",
+			"price": 0,
+			"type": "greenhouse",
+			"description": "Ta serre de culture : fais pousser, soigne et prépare le stock avant les chantiers.",
+			"start": {
+				"type": "greenhouse",
+				"room": {
+					"width": 10.0,
+					"depth": 8.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 2,
+					"wallpaper": 0,
+					"wall_color": 2
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/plant_stand.tscn",
+						"position": [
+							1.0,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/decor/plant_ladder.tscn",
+						"position": [
+							4.0,
+							0,
+							1.0
+						]
+					},
+					{
+						"scene": "res://scenes/plants/fern.tscn",
+						"position": [
+							0.5,
+							0.3,
+							-2.5
+						]
+					}
+				]
+			},
+			"role": "nursery"
+		},
+		"patio": {
+			"name": "Patio client",
+			"price": 0,
+			"type": "patio",
+			"description": "Paravents shoji, gravier ratissé et bassin à koïs.",
+			"start": {
+				"type": "patio",
+				"room": {
+					"width": 9.0,
+					"depth": 8.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 7,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/koi_pond.tscn",
+						"position": [
+							1.0,
+							0,
+							1.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/stone_lantern.tscn",
+						"position": [
+							-2.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/bonsai.tscn",
+						"position": [
+							3.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/bamboo.tscn",
+						"position": [
+							-2.5,
+							0,
+							3.0
+						]
+					}
+				]
+			},
+			"role": "client"
+		},
+		"living": {
+			"name": "Salon client",
+			"price": 0,
+			"type": "loft",
+			"role": "client",
+			"description": "Un salon familial à transformer en cocon végétal.",
+			"start": {
+				"type": "loft",
+				"room": {
+					"width": 8,
+					"depth": 7,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 1,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/tv_cabinet.tscn",
+						"position": [
+							-1.0,
+							0,
+							-3.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							-1.0,
+							0,
+							0.5
+						],
+						"turns": 2
+					},
+					{
+						"scene": "res://scenes/furniture/table.tscn",
+						"position": [
+							-1.0,
+							0,
+							-1.0
+						]
+					}
+				]
+			}
+		}
+	},
+	"start_zone": "office",
+	"always_open": [
+		"office",
+		"greenhouse"
+	]
+}

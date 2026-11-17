@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pot"]
+albedo_color = Color(0.93, 0.86, 0.74, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_pot"]
+material = SubResource("Mat_pot")
+top_radius = 0.16
+bottom_radius = 0.13
+height = 0.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_soil"]
+albedo_color = Color(0.35, 0.24, 0.17, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_soil"]
+material = SubResource("Mat_soil")
+top_radius = 0.145
+bottom_radius = 0.145
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="Mat_cactus"]
+albedo_color = Color(0.42, 0.62, 0.4, 1)
+roughness = 0.6
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+material = SubResource("Mat_cactus")
+radius = 0.1
+height = 0.6
+
+[sub_resource type="CapsuleMesh" id="Mesh_arm"]
+material = SubResource("Mat_cactus")
+radius = 0.055
+height = 0.26
+
+[sub_resource type="BoxShape3D" id="Shape_plant"]
+size = Vector3(0.36, 0.85, 0.36)
+
+[node name="Cactus" type="StaticBody3D" groups=["draggable"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("Mesh_pot")
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
+mesh = SubResource("Mesh_soil")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.6, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.5, 0.02)
+mesh = SubResource("Mesh_arm")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+shape = SubResource("Shape_plant")

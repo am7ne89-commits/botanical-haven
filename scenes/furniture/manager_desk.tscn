@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/manager_desk.gd" id="1_desk"]
+
+[node name="ManagerDesk" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_desk")
+metadata/footprint = Vector2(1.6, 1.4)
+
+[node name="BernardSeatPos" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)

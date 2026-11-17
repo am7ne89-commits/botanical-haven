@@ -1,0 +1,140 @@
+extends Control
+## The care station's panel: the plant on the work top, what it is worth,
+## and two cares that raise its value for good (it earns more coins):
+##   Rempoter   a new glazed pot (next finish in the line), +25 % value,
+##              health back up; costs REPOT_PRICE.
+##   Tailler    dead leaves and dust off, a little health, +10 % value.
+## Value is capped at MAX_BONUS and saved in the plant's stats ("value_bonus").
+
+const REPOT_PRICE := 25
+const MAX_BONUS := 0.6
+const POT_LINE := ["Céramique blanche", "Terracotta", "Bois sombre", "Doré"]
+
+@export var economy: Node
+@export var economy_ui: Control
+@export var plant_care: Node
+@export var controller: Node3D
+
+var _station: Node3D
+var _plant: Node3D
+var _panel: PanelContainer
+var _info: Label
+var _repot: Button
+var _prune: Button
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build()
+	EventBus.interaction.connect(_on_interaction)
+
+
+func _on_interaction(object: Node3D, action: String) -> void:
+	if action != "care_station":
+		return
+	_station = object
+	_plant = object.plant_on_top()
+	if _plant == null:
+		economy_ui.show_message(tr("Pose une plante sur la station de soin, puis clique dessus."))
+		return
+	_refresh()
+	_panel.visible = true
+
+
+func _refresh() -> void:
+	if not is_instance_valid(_plant):
+		_panel.visible = false
+		return
+	var item := Catalog.by_scene(_plant.scene_file_path)
+	var bonus := float(RoomState.plant(_plant).get("value_bonus", 0.0))
+	var income: int = plant_care.income_of(_plant) if plant_care else 0
+	_info.text = "%s\n%s : +%d %%  ·  %s : %d $" % [
+		_plant.display_name() if _plant.has_method("display_name") else tr(str(item.get("name", ""))),
+		tr("Valeur"), roundi(bonus * 100.0), tr("Revenu"), income]
+	var full := bonus >= MAX_BONUS - 0.001
+	_repot.disabled = full
+	_prune.disabled = full
+	_repot.text = tr("Rempoter (pot neuf) · %d $") % REPOT_PRICE
+	_prune.text = tr("Tailler et nettoyer · gratuit")
+
+
+func _repot_plant() -> void:
+	if not is_instance_valid(_plant) or (economy and not economy.spend(REPOT_PRICE, tr("Pas assez d'argent pour rempoter"))):
+		return
+	var finish := str(_plant.get_meta("pot_finish", ""))
+	var at := -1
+	for i in POT_LINE.size():
+		if Tint.STYLES[POT_LINE[i]].finish == finish:
+			at = i
+	var next: String = POT_LINE[(at + 1) % POT_LINE.size()]
+	Tint.apply_style(_plant, next)
+	var state := RoomState.plant(_plant)
+	state.health = minf(1.0, float(state.health) + 0.25)
+	_raise(0.25, tr("Rempotée : %s") % tr(next))
+
+
+func _prune_plant() -> void:
+	if not is_instance_valid(_plant):
+		return
+	var state := RoomState.plant(_plant)
+	if int(state.dead_leaves) > 0 and plant_care:
+		plant_care.prune(_plant)
+	state.dead_leaves = 0
+	state.dust = 0.0
+	state.health = minf(1.0, float(state.health) + 0.1)
+	_raise(0.1, tr("Taillée et nettoyée"))
+
+
+func _raise(amount: float, what: String) -> void:
+	var state := RoomState.plant(_plant)
+	var bonus := minf(MAX_BONUS, float(state.get("value_bonus", 0.0)) + amount)
+	state.value_bonus = bonus
+	var base := float(_plant.get_meta("growth_scale", 1.0))
+	var pop := _plant.create_tween().set_trans(Tween.TRANS_BACK)
+	pop.tween_property(_plant, "scale", Vector3.ONE * 1.1 * base, 0.12)
+	pop.tween_property(_plant, "scale", Vector3.ONE * base, 0.2)
+	economy_ui.show_message("%s · %s +%d %%" % [what, tr("valeur"), roundi(bonus * 100.0)])
+	EventBus.plant_cared.emit(_plant, "repot")
+	if controller:
+		controller.layout_changed.emit()
+	_refresh()
+
+
+func _build() -> void:
+	_panel = PanelContainer.new()
+	_panel.visible = false
+	_panel.custom_minimum_size = Vector2(380, 0)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	_panel.add_child(column)
+	var header := HBoxContainer.new()
+	var title := Label.new()
+	title.text = "Atelier de rempotage"
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := Button.new()
+	close.text = "Fermer"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(func(): _panel.visible = false)
+	header.add_child(close)
+	column.add_child(header)
+	_info = Label.new()
+	_info.add_theme_color_override("font_color", Color(0.36, 0.25, 0.17))
+	column.add_child(_info)
+	_repot = Button.new()
+	_repot.focus_mode = Control.FOCUS_NONE
+	_repot.custom_minimum_size = Vector2(0, 36)
+	_repot.pressed.connect(_repot_plant)
+	column.add_child(_repot)
+	_prune = Button.new()
+	_prune.focus_mode = Control.FOCUS_NONE
+	_prune.custom_minimum_size = Vector2(0, 36)
+	_prune.pressed.connect(_prune_plant)
+	column.add_child(_prune)

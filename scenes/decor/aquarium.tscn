@@ -1,0 +1,275 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/aquarium.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.35, 0.25, 0.18, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(1, 0.6, 0.46)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(0.85, 0.95, 1, 0.12)
+roughness = 0.05
+transparency = 1
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(0.92, 0.5, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+albedo_color = Color(0.45, 0.72, 0.85, 0.3)
+roughness = 0.1
+transparency = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("StandardMaterial3D_5")
+size = Vector3(0.88, 0.42, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7"]
+albedo_color = Color(0.82, 0.74, 0.6, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(0.88, 0.04, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector3(0.94, 0.03, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_11"]
+albedo_color = Color(0.3, 0.62, 0.38, 1)
+roughness = 0.6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_12"]
+material = SubResource("StandardMaterial3D_11")
+radius = 0.02
+height = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_13"]
+material = SubResource("StandardMaterial3D_11")
+radius = 0.02
+height = 0.22
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_14"]
+material = SubResource("StandardMaterial3D_11")
+radius = 0.02
+height = 0.34
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_15"]
+material = SubResource("StandardMaterial3D_11")
+radius = 0.02
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_16"]
+albedo_color = Color(0.55, 0.55, 0.52, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_17"]
+material = SubResource("StandardMaterial3D_16")
+radius = 0.07
+height = 0.08
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_18"]
+albedo_color = Color(1, 0.55, 0.2, 1)
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_19"]
+material = SubResource("StandardMaterial3D_18")
+radius = 0.03
+height = 0.05
+radial_segments = 10
+rings = 5
+
+[sub_resource type="PrismMesh" id="PrismMesh_20"]
+material = SubResource("StandardMaterial3D_18")
+size = Vector3(0.04, 0.04, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_21"]
+albedo_color = Color(1, 0.82, 0.3, 1)
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_22"]
+material = SubResource("StandardMaterial3D_21")
+radius = 0.03
+height = 0.05
+radial_segments = 10
+rings = 5
+
+[sub_resource type="PrismMesh" id="PrismMesh_23"]
+material = SubResource("StandardMaterial3D_21")
+size = Vector3(0.04, 0.04, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_24"]
+albedo_color = Color(0.95, 0.4, 0.35, 1)
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_25"]
+material = SubResource("StandardMaterial3D_24")
+radius = 0.03
+height = 0.05
+radial_segments = 10
+rings = 5
+
+[sub_resource type="PrismMesh" id="PrismMesh_26"]
+material = SubResource("StandardMaterial3D_24")
+size = Vector3(0.04, 0.04, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27"]
+albedo_color = Color(0.4, 0.7, 0.95, 1)
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_28"]
+material = SubResource("StandardMaterial3D_27")
+radius = 0.03
+height = 0.05
+radial_segments = 10
+rings = 5
+
+[sub_resource type="PrismMesh" id="PrismMesh_29"]
+material = SubResource("StandardMaterial3D_27")
+size = Vector3(0.04, 0.04, 0.008)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_30"]
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.01, 0.1)
+direction = Vector3(0, 1, 0)
+spread = 5.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.14
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_31"]
+albedo_color = Color(0.9, 0.97, 1, 0.6)
+roughness = 0.1
+transparency = 1
+shading_mode = 0
+billboard_mode = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_32"]
+material = SubResource("StandardMaterial3D_31")
+radius = 0.008
+height = 0.016
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_33"]
+size = Vector3(1, 1.13, 0.46)
+
+[node name="Aquarium" type="StaticBody3D" groups=["draggable", "furniture"] node_paths=PackedStringArray("fish_root")]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_script")
+fish_root = NodePath("Fish")
+metadata/footprint = Vector2(1, 0.5)
+
+[node name="Stand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("BoxMesh_4")
+cast_shadow = 0
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+mesh = SubResource("BoxMesh_6")
+cast_shadow = 0
+
+[node name="Gravel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_8")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.115, 0)
+mesh = SubResource("BoxMesh_10")
+
+[node name="LeafWeed1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.79, -0.08)
+mesh = SubResource("CapsuleMesh_12")
+
+[node name="LeafWeed2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.75, 0.05)
+mesh = SubResource("CapsuleMesh_13")
+
+[node name="LeafWeed3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.81, -0.1)
+mesh = SubResource("CapsuleMesh_14")
+
+[node name="LeafWeed4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.74, 0)
+mesh = SubResource("CapsuleMesh_15")
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.65, -0.06)
+mesh = SubResource("SphereMesh_17")
+
+[node name="Fish" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+
+[node name="Fish1" type="Node3D" parent="Fish"]
+
+[node name="Body" type="MeshInstance3D" parent="Fish/Fish1"]
+transform = Transform3D(1.4, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0)
+mesh = SubResource("SphereMesh_19")
+
+[node name="Tail" type="MeshInstance3D" parent="Fish/Fish1"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.05, 0, 0)
+mesh = SubResource("PrismMesh_20")
+
+[node name="Fish2" type="Node3D" parent="Fish"]
+
+[node name="Body" type="MeshInstance3D" parent="Fish/Fish2"]
+transform = Transform3D(1.4, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0)
+mesh = SubResource("SphereMesh_22")
+
+[node name="Tail" type="MeshInstance3D" parent="Fish/Fish2"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.05, 0, 0)
+mesh = SubResource("PrismMesh_23")
+
+[node name="Fish3" type="Node3D" parent="Fish"]
+
+[node name="Body" type="MeshInstance3D" parent="Fish/Fish3"]
+transform = Transform3D(1.4, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0)
+mesh = SubResource("SphereMesh_25")
+
+[node name="Tail" type="MeshInstance3D" parent="Fish/Fish3"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.05, 0, 0)
+mesh = SubResource("PrismMesh_26")
+
+[node name="Fish4" type="Node3D" parent="Fish"]
+
+[node name="Body" type="MeshInstance3D" parent="Fish/Fish4"]
+transform = Transform3D(1.4, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, 0)
+mesh = SubResource("SphereMesh_28")
+
+[node name="Tail" type="MeshInstance3D" parent="Fish/Fish4"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.05, 0, 0)
+mesh = SubResource("PrismMesh_29")
+
+[node name="Bubbles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+cast_shadow = 0
+amount = 16
+lifetime = 3.2
+process_material = SubResource("ParticleProcessMaterial_30")
+draw_pass_1 = SubResource("SphereMesh_32")
+
+[node name="TankLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.1)
+light_color = Color(0.6, 0.85, 1, 1)
+light_energy = 0.35
+omni_range = 1.2
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.565, 0)
+shape = SubResource("BoxShape3D_33")

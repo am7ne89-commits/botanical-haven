@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/ceiling_planter.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.2, 0.2, 0.21, 1)
+roughness = 0.4
+metallic = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(0.86, 0.76, 0.58, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+material = SubResource("StandardMaterial3D_3")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 1
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+albedo_color = Color(0.95, 0.93, 0.88, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+material = SubResource("StandardMaterial3D_5")
+top_radius = 0.16
+bottom_radius = 0.09
+height = 0.16
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.42, 0.45, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+albedo_color = Color(0.38, 0.62, 0.3, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+albedo_color = Color(0.3, 0.55, 0.27, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_10"]
+material = SubResource("StandardMaterial3D_8")
+radius = 0.12
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="SphereMesh_11"]
+material = SubResource("StandardMaterial3D_9")
+radius = 0.12
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[node name="CeilingBostonFern" type="StaticBody3D" groups=["draggable", "ceiling_hung"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+metadata/sway_pivot = Vector3(0, 0, 0)
+metadata/sway_fixed = PackedStringArray("Hook")
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Rope" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Leaf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.35, 0, 0, 0, 0.0688, 1.966, 0, -0.0983, 1.3766, 0, -0.06, 0.22)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Leaf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2832, -0.0639, 0.5962, 0, 0.0507, 2.1751, -0.2057, -0.088, 0.8206, 0.1293, -0.1, 0.178)
+mesh = SubResource("SphereMesh_10")
+
+[node name="Leaf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1082, -0.1102, 0.5908, 0, 0.0311, 2.3182, -0.3329, -0.0358, 0.192, 0.2092, -0.14, 0.068)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Leaf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1082, -0.0935, 1.3092, 0, 0.0688, 1.966, -0.3329, 0.0304, -0.4254, 0.2092, -0.06, -0.068)
+mesh = SubResource("SphereMesh_10")
+
+[node name="Leaf5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2832, -0.0639, 0.5962, 0, 0.0507, 2.1751, -0.2057, 0.088, -0.8206, 0.1293, -0.1, -0.178)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Leaf6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.35, 0, 0, 0, 0.0311, 2.3182, 0, 0.1159, -0.6212, 0, -0.14, -0.22)
+mesh = SubResource("SphereMesh_10")
+
+[node name="Leaf7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2832, 0.0578, -0.8091, 0, 0.0688, 1.966, 0.2057, 0.0795, -1.1137, -0.1293, -0.06, -0.178)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Leaf8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1082, 0.1034, -0.9646, 0, 0.0507, 2.1751, 0.3329, 0.0336, -0.3134, -0.2092, -0.1, -0.068)
+mesh = SubResource("SphereMesh_10")
+
+[node name="Leaf9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1082, 0.1102, -0.5908, 0, 0.0311, 2.3182, 0.3329, -0.0358, 0.192, -0.2092, -0.14, 0.068)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Leaf10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2832, 0.0578, -0.8091, 0, 0.0688, 1.966, 0.2057, -0.0795, 1.1137, -0.1293, -0.06, 0.178)
+mesh = SubResource("SphereMesh_10")
+
+[node name="LeafCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.6, 0, 0, 0, 1.2, 0, 0.04, 0)
+mesh = SubResource("SphereMesh_10")

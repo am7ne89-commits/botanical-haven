@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/apothecary_prop.gd" id="1_s"]
+
+[node name="Hourglass" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_s")
+kind = "hourglass"
+metadata/footprint = Vector2(0.3, 0.3)

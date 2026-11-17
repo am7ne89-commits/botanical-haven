@@ -1,0 +1,58 @@
+{
+	"people": [
+		{
+			"name": "Léa",
+			"shirt": "#eda899",
+			"hair": "#593826",
+			"skin": "#f5d1b3",
+			"trousers": "#596180",
+			"eyes": "#4d734d",
+			"hair_style": "bob"
+		},
+		{
+			"name": "Malik",
+			"shirt": "#80ad9e",
+			"hair": "#1f1a17",
+			"skin": "#9e7354",
+			"trousers": "#665447",
+			"eyes": "#402b1a",
+			"hair_style": "curly"
+		},
+		{
+			"name": "Yuki",
+			"shirt": "#ada6e0",
+			"hair": "#1a1a1f",
+			"skin": "#f2d6b8",
+			"trousers": "#474d5c",
+			"eyes": "#33241a",
+			"hair_style": "bun"
+		},
+		{
+			"name": "Sofia",
+			"shirt": "#f2d180",
+			"hair": "#8c4d2e",
+			"skin": "#e0b38f",
+			"trousers": "#806b5c",
+			"eyes": "#594026",
+			"hair_style": "long"
+		},
+		{
+			"name": "Omar",
+			"shirt": "#8ca6d9",
+			"hair": "#33261f",
+			"skin": "#b88766",
+			"trousers": "#4d4d52",
+			"eyes": "#47331f",
+			"hair_style": "short"
+		},
+		{
+			"name": "Chloé",
+			"shirt": "#b8d699",
+			"hair": "#d9b373",
+			"skin": "#fadbc2",
+			"trousers": "#6b5c7a",
+			"eyes": "#4d80b3",
+			"hair_style": "long"
+		}
+	]
+}

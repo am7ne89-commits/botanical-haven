@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/potion.gd" id="1_potion"]
+
+[node name="PotionGrowth" type="StaticBody3D" groups=["draggable"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_potion")
+kind = "growth"
+metadata/footprint = Vector2(0.25, 0.25)

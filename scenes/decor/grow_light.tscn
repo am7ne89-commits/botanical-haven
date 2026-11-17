@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/toggle_light.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.18, 0.18, 0.19, 1)
+roughness = 0.4
+metallic = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+top_radius = 0.1
+bottom_radius = 0.13
+height = 0.04
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+material = SubResource("StandardMaterial3D_1")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.03, 0.03, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.36, 0.04, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+albedo_color = Color(0.95, 0.6, 1, 1)
+roughness = 0.6
+emission_enabled = true
+emission = Color(1, 0.35, 0.85, 1)
+emission_energy_multiplier = 2.5
+resource_local_to_scene = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(0.32, 0.01, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(0.3, 1.55, 0.3)
+
+[node name="GrowLight" type="StaticBody3D" groups=["draggable", "grow_light"] node_paths=PackedStringArray("light", "glow_meshes")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+light = NodePath("Light")
+glow_meshes = Array[NodePath]([NodePath("Panel")])
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0)
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.18)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.49, 0.38)
+mesh = SubResource("BoxMesh_5")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.465, 0.38)
+mesh = SubResource("BoxMesh_7")
+surface_material_override/0 = SubResource("StandardMaterial3D_6")
+
+[node name="Light" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1.44, 0.38)
+light_color = Color(1, 0.55, 0.9, 1)
+light_energy = 2.0
+spot_range = 2.6
+spot_angle = 55.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("BoxShape3D_8")

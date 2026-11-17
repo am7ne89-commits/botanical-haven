@@ -1,0 +1,38 @@
+{
+	"floors": [
+		"Parquet chaleureux",
+		"Bois clair scandinave",
+		"Carrelage vintage",
+		"Parquet sombre",
+		"Béton ciré",
+		"Marbre clair",
+		"Carrelage rétro",
+		"Gravier zen",
+		"Tatami",
+		"Chêne Moonroot"
+	],
+	"wallpapers": [
+		"Uni",
+		"Feuillage",
+		"Géométrique",
+		"Briques"
+	],
+	"walls": [
+		{
+			"name": "Blanc crème",
+			"color": "#f0e0c7"
+		},
+		{
+			"name": "Vert sauge",
+			"color": "#b5c4a3"
+		},
+		{
+			"name": "Terracotta doux",
+			"color": "#db9e80"
+		},
+		{
+			"name": "Crème Moonroot",
+			"color": "#f3e9d8"
+		}
+	]
+}

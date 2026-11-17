@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_fabric"]
+albedo_color = Color(0.86, 0.63, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cushion"]
+albedo_color = Color(0.92, 0.72, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillow"]
+albedo_color = Color(0.56, 0.68, 0.55, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.45, 0.29, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_base"]
+material = SubResource("Mat_fabric")
+size = Vector3(0.94, 0.3, 0.94)
+
+[sub_resource type="BoxMesh" id="Mesh_seat"]
+material = SubResource("Mat_cushion")
+size = Vector3(0.64, 0.1, 0.72)
+
+[sub_resource type="BoxMesh" id="Mesh_back"]
+material = SubResource("Mat_fabric")
+size = Vector3(0.94, 0.55, 0.2)
+
+[sub_resource type="CapsuleMesh" id="Mesh_arm"]
+material = SubResource("Mat_fabric")
+radius = 0.08
+height = 0.94
+
+[sub_resource type="SphereMesh" id="Mesh_pillow"]
+material = SubResource("Mat_pillow")
+radius = 0.18
+height = 0.36
+
+[sub_resource type="CylinderMesh" id="Mesh_leg"]
+material = SubResource("Mat_wood")
+top_radius = 0.03
+bottom_radius = 0.02
+height = 0.12
+
+[sub_resource type="BoxShape3D" id="Shape_seat"]
+size = Vector3(0.94, 0.5, 0.94)
+
+[sub_resource type="BoxShape3D" id="Shape_back"]
+size = Vector3(0.94, 0.95, 0.2)
+
+[node name="Armchair" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+metadata/footprint = Vector2(1, 1)
+metadata/tint_parts = PackedStringArray("Base", "Back", "ArmLeft", "ArmRight", "Seat")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.08)
+mesh = SubResource("Mesh_seat")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, -0.37)
+mesh = SubResource("Mesh_back")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.39, 0.5, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.39, 0.5, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="Pillow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0.2, 0, -0.15, 0.45, 0, 0.66, -0.2)
+mesh = SubResource("Mesh_pillow")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.06, -0.4)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.06, -0.4)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.06, 0.4)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.06, 0.4)
+mesh = SubResource("Mesh_leg")
+
+[node name="SeatCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_seat")
+
+[node name="BackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, -0.37)
+shape = SubResource("Shape_back")

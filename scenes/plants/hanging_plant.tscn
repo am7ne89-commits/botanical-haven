@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_hook"]
+albedo_color = Color(0.3, 0.26, 0.22, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_plate"]
+material = SubResource("Mat_hook")
+size = Vector3(0.12, 0.12, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+material = SubResource("Mat_hook")
+size = Vector3(0.03, 0.03, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rope"]
+albedo_color = Color(0.85, 0.75, 0.58, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_rope"]
+material = SubResource("Mat_rope")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.5
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_pot"]
+albedo_color = Color(0.9, 0.66, 0.6, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_pot"]
+material = SubResource("Mat_pot")
+top_radius = 0.15
+bottom_radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="Mat_leaf"]
+albedo_color = Color(0.3, 0.58, 0.3, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="Mesh_foliage"]
+material = SubResource("Mat_leaf")
+radius = 0.17
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="Mesh_vine"]
+material = SubResource("Mat_leaf")
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.5
+radial_segments = 6
+
+[sub_resource type="SphereMesh" id="Mesh_small_leaf"]
+material = SubResource("Mat_leaf")
+radius = 0.035
+height = 0.07
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxShape3D" id="Shape_plant"]
+size = Vector3(0.45, 1, 0.5)
+
+[node name="HangingPlant" type="StaticBody3D" groups=["draggable", "wall_mounted"]]
+collision_layer = 2
+collision_mask = 0
+metadata/footprint = Vector2(0.5, 1)
+metadata/sway_pivot = Vector3(0, 0.98, 0.3)
+metadata/sway_fixed = PackedStringArray("Plate", "Arm")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0.01)
+mesh = SubResource("Mesh_plate")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0.15)
+mesh = SubResource("Mesh_arm")
+
+[node name="Rope1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.9652, 0.26, 0, -0.2614, -0.96, 0, 0, 0, 1, 0.065, 0.740, 0.300)
+mesh = SubResource("Mesh_rope")
+
+[node name="Rope2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.991, -0.13, 0.0297, 0.1342, -0.96, 0.2195, 0, 0.22, 0.9752, -0.033, 0.740, 0.355)
+mesh = SubResource("Mesh_rope")
+
+[node name="Rope3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.991, -0.13, -0.0297, 0.1342, -0.96, -0.2195, 0, -0.22, 0.9752, -0.033, 0.740, 0.245)
+mesh = SubResource("Mesh_rope")
+
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.3)
+mesh = SubResource("Mesh_pot")
+
+[node name="Foliage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0.3)
+mesh = SubResource("Mesh_foliage")
+
+[node name="Vine1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90, 0, 0, 0, 1, -0.12, 0.195, 0.24)
+mesh = SubResource("Mesh_vine")
+
+[node name="Leaf1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.15, 0.291, 0.24)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.09, 0.163, 0.24)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.15, 0.034, 0.24)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Vine2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.20, 0, 0, 0, 1, 0.1, 0.120, 0.36)
+mesh = SubResource("Mesh_vine")
+
+[node name="Leaf2_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.07, 0.249, 0.36)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf2_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.13, 0.077, 0.36)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf2_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.07, -0.094, 0.36)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Vine3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.70, 0, 0, 0, 1, 0.0, 0.245, 0.18)
+mesh = SubResource("Mesh_vine")
+
+[node name="Leaf3_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.03, 0.320, 0.18)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf3_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.03, 0.220, 0.18)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf3_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.03, 0.120, 0.18)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Vine4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.00, 0, 0, 0, 1, 0.14, 0.170, 0.22)
+mesh = SubResource("Mesh_vine")
+
+[node name="Leaf4_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.11, 0.277, 0.22)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf4_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.17, 0.134, 0.22)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf4_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.11, -0.009, 0.22)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Vine5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.10, 0, 0, 0, 1, -0.08, 0.145, 0.4)
+mesh = SubResource("Mesh_vine")
+
+[node name="Leaf5_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.11, 0.263, 0.4)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf5_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.05, 0.106, 0.4)
+mesh = SubResource("Mesh_small_leaf")
+
+[node name="Leaf5_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.11, -0.051, 0.4)
+mesh = SubResource("Mesh_small_leaf")
+
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.27)
+shape = SubResource("Shape_plant")

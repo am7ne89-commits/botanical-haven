@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/care_station.gd" id="1_lab"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.55, 0.38, 0.24, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_top"]
+albedo_color = Color(0.36, 0.26, 0.18, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.78, 0.62, 0.32, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+transparency = 1
+albedo_color = Color(0.8, 0.95, 1, 0.25)
+roughness = 0.05
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+resource_local_to_scene = true
+albedo_color = Color(0.8, 0.45, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_top"]
+material = SubResource("Mat_top")
+size = Vector3(1.6, 0.06, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+material = SubResource("Mat_wood")
+size = Vector3(1.6, 0.08, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+material = SubResource("Mat_wood")
+size = Vector3(0.08, 0.7, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_shelf"]
+material = SubResource("Mat_wood")
+size = Vector3(1.45, 0.04, 0.75)
+
+[sub_resource type="CylinderMesh" id="Mesh_flask"]
+material = SubResource("Mat_glass")
+top_radius = 0.03
+bottom_radius = 0.07
+height = 0.18
+
+[sub_resource type="SphereMesh" id="Mesh_orb"]
+material = SubResource("Mat_glow")
+radius = 0.05
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="Mesh_arm"]
+material = SubResource("Mat_brass")
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.55
+
+[sub_resource type="CylinderMesh" id="Mesh_lamp"]
+material = SubResource("Mat_brass")
+top_radius = 0.05
+bottom_radius = 0.12
+height = 0.1
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.6, 0.8, 0.9)
+
+[node name="CareStation" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_lab")
+metadata/footprint = Vector2(1.6, 0.9)
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0)
+mesh = SubResource("Mesh_top")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+mesh = SubResource("Mesh_frame")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.35, -0.38)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.35, -0.38)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.35, 0.38)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.35, 0.38)
+mesh = SubResource("Mesh_leg")
+
+[node name="Shelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("Mesh_shelf")
+
+[node name="Flask1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.33, 0.1)
+mesh = SubResource("Mesh_flask")
+
+[node name="Flask2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.33, -0.15)
+mesh = SubResource("Mesh_flask")
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.29, 0.05)
+mesh = SubResource("Mesh_orb")
+
+[node name="LampArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.07, -0.38)
+mesh = SubResource("Mesh_arm")
+
+[node name="LampHead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 1.33, -0.32)
+mesh = SubResource("Mesh_lamp")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("Shape_body")

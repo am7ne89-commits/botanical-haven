@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_border"]
+albedo_color = Color(0.74, 0.42, 0.32, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_field"]
+albedo_color = Color(0.95, 0.88, 0.75, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_stripe"]
+albedo_color = Color(0.5, 0.64, 0.52, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_border"]
+material = SubResource("Mat_border")
+size = Vector3(2, 0.012, 1.5)
+
+[sub_resource type="BoxMesh" id="Mesh_field"]
+material = SubResource("Mat_field")
+size = Vector3(1.8, 0.016, 1.3)
+
+[sub_resource type="BoxMesh" id="Mesh_stripe"]
+material = SubResource("Mat_stripe")
+size = Vector3(1.5, 0.02, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_stripe_center"]
+material = SubResource("Mat_border")
+size = Vector3(1.5, 0.02, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_rug"]
+size = Vector3(2, 0.03, 1.5)
+
+[node name="Rug" type="StaticBody3D" groups=["draggable", "rug"]]
+collision_layer = 2
+collision_mask = 0
+metadata/footprint = Vector2(2, 1.5)
+metadata/tint_parts = PackedStringArray("Border", "Stripe2")
+
+[node name="Border" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_border")
+
+[node name="Field" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_field")
+
+[node name="Stripe1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.4)
+cast_shadow = 0
+mesh = SubResource("Mesh_stripe")
+
+[node name="Stripe2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_stripe_center")
+
+[node name="Stripe3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.4)
+cast_shadow = 0
+mesh = SubResource("Mesh_stripe")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+shape = SubResource("Shape_rug")

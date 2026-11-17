@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.32, 0.2, 0.13, 1)
+roughness = 0.38
+metallic_specular = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_bracket"]
+albedo_color = Color(0.25, 0.22, 0.2, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Mat_wood")
+size = Vector3(1.2, 0.05, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_bracket_v"]
+material = SubResource("Mat_bracket")
+size = Vector3(0.03, 0.25, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_bracket_h"]
+material = SubResource("Mat_bracket")
+size = Vector3(0.03, 0.03, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_board"]
+size = Vector3(1.2, 0.05, 0.55)
+
+[node name="WallShelf" type="StaticBody3D" groups=["draggable", "wall_mounted"]]
+collision_layer = 3
+collision_mask = 0
+metadata/footprint = Vector2(1.2, 0.3)
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0.275)
+mesh = SubResource("Mesh_board")
+
+[node name="BracketLeftV" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.125, 0.015)
+mesh = SubResource("Mesh_bracket_v")
+
+[node name="BracketLeftH" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.235, 0.2)
+mesh = SubResource("Mesh_bracket_h")
+
+[node name="BracketRightV" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.125, 0.015)
+mesh = SubResource("Mesh_bracket_v")
+
+[node name="BracketRightH" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.235, 0.2)
+mesh = SubResource("Mesh_bracket_h")
+
+[node name="BoardCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0.275)
+shape = SubResource("Shape_board")

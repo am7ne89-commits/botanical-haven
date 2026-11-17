@@ -1,0 +1,129 @@
+extends Node
+class_name AudioManager
+## The wizarding soundscape (all audio original, made by
+## tools/generate_wizard_audio.py):
+##   - in the shop, the background music becomes the celesta and harp loop,
+##     with a cozy fireplace crackling in the closed rooms;
+##   - the Wizards' Market and the Enchanted Forest play their own loops
+##     (AudioManager.play_scene_music, called by those scenes);
+##   - a "Son" button in the top bar opens a little panel: mute, and the
+##     overall volume. Kept in the settings (GameSettings), for every scene.
+## Created by economy_ui.
+
+const SHOP_MUSIC := "res://assets/audio/music_celesta_loop.wav"
+const FIREPLACE := "res://assets/audio/fireplace_loop.wav"
+
+var economy_ui: Control
+var room_save: Node
+var room_builder: Node
+var _fire: AudioStreamPlayer
+var _panel: PanelContainer
+var _mute: CheckButton
+var _slider: HSlider
+
+
+func _ready() -> void:
+	apply_saved()
+	_swap_shop_music.call_deferred()
+	_fire = _loop_player(load(FIREPLACE), -20.0)
+	add_child(_fire)
+	if room_builder and room_builder.has_signal("room_changed"):
+		room_builder.room_changed.connect(_update_fire)
+	_update_fire.call_deferred()
+	_add_button.call_deferred()
+
+
+## The saved overall volume and mute, on the master bus (any scene).
+static func apply_saved() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	var volume := float(GameSettings.get_value("master_volume", 1.0))
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
+	AudioServer.set_bus_mute(bus, bool(GameSettings.get_value("muted", false)))
+
+
+## A looping music player for a scene of its own (market, forest).
+static func play_scene_music(parent: Node, path: String, volume_db := -10.0) -> AudioStreamPlayer:
+	apply_saved()
+	if not ResourceLoader.exists(path):
+		return null
+	var player := _loop_player(load(path), volume_db + GameSettings.music_db())
+	parent.add_child(player)
+	player.volume_db = -40.0
+	player.play()
+	parent.create_tween().tween_property(player, "volume_db", volume_db + GameSettings.music_db(), 2.5)
+	return player
+
+
+static func _loop_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.finished.connect(player.play)
+	return player
+
+
+## The shop's music player (ambience.gd) gets the celesta loop.
+func _swap_shop_music() -> void:
+	if not ResourceLoader.exists(SHOP_MUSIC):
+		return
+	for node in get_tree().get_nodes_in_group("audio_volume"):
+		var player = node.get("_music_player")
+		if player is AudioStreamPlayer:
+			player.stream = load(SHOP_MUSIC)
+			player.play()
+			return
+
+
+## The fire crackles in the closed rooms only.
+func _update_fire() -> void:
+	var closed: bool = room_builder != null and str(room_builder.get("zone_type")) in ["loft", "greenhouse"]
+	if closed and not _fire.playing:
+		_fire.volume_db = -20.0 + GameSettings.effects_db()
+		_fire.play()
+	elif not closed and _fire.playing:
+		_fire.stop()
+
+
+# ------------------------------------------------------------------- HUD --
+
+func _add_button() -> void:
+	if economy_ui == null or economy_ui.get("top_bar") == null:
+		return
+	var button := Button.new()
+	button.text = tr("Son")
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(0, 34)
+	button.pressed.connect(func():
+		_panel.visible = not _panel.visible
+		if _panel.visible:
+			_panel.global_position = button.global_position + Vector2(0, button.size.y + 6))
+	economy_ui.top_bar.add_child(button)
+	_panel = PanelContainer.new()
+	_panel.visible = false
+	_panel.z_index = 30
+	_panel.custom_minimum_size = Vector2(240, 0)
+	economy_ui.add_child(_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_panel.add_child(box)
+	_mute = CheckButton.new()
+	_mute.text = tr("Muet")
+	_mute.focus_mode = Control.FOCUS_NONE
+	_mute.button_pressed = bool(GameSettings.get_value("muted", false))
+	_mute.toggled.connect(func(on: bool):
+		GameSettings.set_value("muted", on)
+		apply_saved())
+	box.add_child(_mute)
+	var label := Label.new()
+	label.text = tr("Volume général")
+	box.add_child(label)
+	_slider = HSlider.new()
+	_slider.min_value = 0.0
+	_slider.max_value = 1.0
+	_slider.step = 0.05
+	_slider.value = float(GameSettings.get_value("master_volume", 1.0))
+	_slider.custom_minimum_size = Vector2(200, 24)
+	_slider.value_changed.connect(func(value: float):
+		GameSettings.set_value("master_volume", value)
+		apply_saved())
+	box.add_child(_slider)

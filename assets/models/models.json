@@ -1,0 +1,734 @@
+{
+	"_note": "Réglages des modèles KayKit et Quaternius (CC0). scale, offset [x,y,z], yaw (degrés), fit, fit_size [x,z], character_scale, hide, keep, tint, glow, anims, sit_offset, tint_parts (matériaux recolorés), cozy (ombrage cartoon des personnages).",
+	"npc_elite_wizard": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"Spellbook",
+			"Spellbook_open",
+			"1H_Wand"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"creature_wizard": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"Spellbook_open",
+			"2H_Staff"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"creature_dwarf": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"1H_Axe_Offhand",
+			"Barbarian_Round_Shield",
+			"1H_Axe",
+			"2H_Axe"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"npc_manager": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"1H_Sword_Offhand",
+			"Badge_Shield",
+			"Rectangle_Shield",
+			"Round_Shield",
+			"Spike_Shield",
+			"1H_Sword",
+			"2H_Sword",
+			"Knight_Helmet"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"npc_seller": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"Knife_Offhand",
+			"1H_Crossbow",
+			"2H_Crossbow",
+			"Knife",
+			"Throwable"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"customer_vip": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"hide": [
+			"Knife_Offhand",
+			"1H_Crossbow",
+			"2H_Crossbow",
+			"Knife",
+			"Throwable"
+		],
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"creature_person": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walking_A",
+			"sit": "Sit_Chair_Idle"
+		},
+		"character_scale": 0.62,
+		"sit_offset": {
+			"stool": [
+				0,
+				0.38,
+				0.24
+			],
+			"desk": [
+				0,
+				0.38,
+				0.24
+			],
+			"sofa": [
+				0,
+				0.32,
+				0.2
+			],
+			"chair": [
+				0,
+				-0.33,
+				0.15
+			]
+		}
+	},
+	"display_table": {
+		"yaw": 90
+	},
+	"lamp": {
+		"scale": 0.42,
+		"fit": false
+	},
+	"creature_cat": {
+		"character_scale": 0.42,
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		}
+	},
+	"creature_goblin": {
+		"character_scale": 0.27,
+		"hide": [
+			"Orc_Weapon"
+		],
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		}
+	},
+	"creature_dragon": {
+		"character_scale": 0.35,
+		"anims": {
+			"idle": "Flying_Idle",
+			"walk": "Fast_Flying",
+			"sit": "Flying_Idle"
+		}
+	},
+	"creature_mushroom": {
+		"character_scale": 0.27,
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		}
+	},
+	"crystal_mushroom": {
+		"fit_size": [
+			0.42,
+			0.42
+		],
+		"offset": [
+			0,
+			0.27,
+			0
+		],
+		"keep": [
+			"Pot",
+			"Rim"
+		],
+		"tint": [
+			0.45,
+			0.85,
+			1.0
+		],
+		"glow": 0.6
+	},
+	"moon_flower": {
+		"fit_size": [
+			0.3,
+			0.3
+		],
+		"offset": [
+			0,
+			0.27,
+			0
+		],
+		"keep": [
+			"Pot",
+			"Rim"
+		],
+		"tint": [
+			1.0,
+			0.92,
+			0.65
+		],
+		"glow": 0.4
+	},
+	"creature_dryad": {
+		"character_scale": 0.25,
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		},
+		"hide": [
+			"Cactoro_Blob_001"
+		]
+	},
+	"creature_gargoyle": {
+		"character_scale": 0.3,
+		"anims": {
+			"idle": "Flying_Idle",
+			"walk": "Fast_Flying",
+			"sit": "Flying_Idle"
+		}
+	},
+	"creature_wizard_blob": {
+		"character_scale": 0.36,
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		}
+	},
+	"creature_fairy": {
+		"character_scale": 0.26,
+		"anims": {
+			"idle": "Flying_Idle",
+			"walk": "Fast_Flying",
+			"sit": "Flying_Idle"
+		}
+	},
+	"creature_owl": {
+		"character_scale": 0.29
+	},
+	"creature_frog": {
+		"character_scale": 0.4,
+		"sit_offset": {
+			"sofa": [
+				0,
+				0.62,
+				0.05
+			],
+			"chair": [
+				0,
+				-0.03,
+				0.05
+			]
+		}
+	},
+	"creature_fox": {
+		"character_scale": 0.17
+	},
+	"raw_crystal": {
+		"tint": [
+			0.7,
+			0.55,
+			1.0
+		],
+		"glow": 0.9
+	},
+	"mushroom_cluster": {
+		"tint": [
+			0.85,
+			0.95,
+			1.0
+		],
+		"glow": 0.2
+	},
+	"notice_board": {
+		"tint": [
+			0.62,
+			0.42,
+			0.26
+		]
+	},
+	"candle_set": {
+		"glow": 0.6
+	},
+	"wizard_potion_emerald": {
+		"fit": false
+	},
+	"arcane_crystal_cluster": {
+		"fit": false,
+		"scale": 1.15
+	},
+	"enchanted_lectern": {
+		"fit": false
+	},
+	"brass_hanging_lantern": {
+		"fit": false,
+		"offset": [
+			0,
+			-0.66,
+			0
+		]
+	},
+	"potion_emerald_healing": {
+		"fit": false
+	},
+	"potion_starlight_crescent": {
+		"fit": false
+	},
+	"potion_dragon_fire": {
+		"fit": false
+	},
+	"potion_moonflower_nectar": {
+		"fit": false
+	},
+	"potion_shadow_mist": {
+		"fit": false
+	},
+	"potion_golden_phoenix": {
+		"fit": false
+	},
+	"hero_copper_cauldron": {
+		"fit": false
+	},
+	"alchemical_alembic": {
+		"fit": false
+	},
+	"herb_mortar_station": {
+		"fit": false
+	},
+	"familiar_witch_cat": {
+		"fit": false
+	},
+	"astral_telescope": {
+		"fit": false
+	},
+	"dragon_lava_nest": {
+		"fit": false
+	},
+	"crystal_geode_large": {
+		"fit": false
+	},
+	"creature_baby_phoenix": {
+		"character_scale": 1.35,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"char_player_witch": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_bernard": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_ines": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"creature_ember_gecko": {
+		"scale": 0.55,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"creature_moss_tortoise": {
+		"scale": 0.55,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"creature_owl_cat": {
+		"scale": 0.55,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"creature_cloud_spirit": {
+		"scale": 0.55,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"char_shopkeeper": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_customer_mage": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_seller_hq": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_manager_hq": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"creature_ember_gecko_hq": {
+		"scale": 0.55,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"creature_frog_hq": {
+		"character_scale": 1.0,
+		"cozy": true,
+		"anims": {
+			"idle": "Idle",
+			"walk": "Idle",
+			"sit": "Idle"
+		}
+	},
+	"char_seller_hero": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	},
+	"char_manager_bernard": {
+		"anims": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"sit": "Sit"
+		},
+		"character_scale": 1.0,
+		"tint_parts": [
+			"Outfit"
+		],
+		"sit_offset": {
+			"default": [
+				0,
+				-0.21,
+				0.0
+			]
+		}
+	}
+}

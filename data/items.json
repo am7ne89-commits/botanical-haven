@@ -1,0 +1,858 @@
+{
+	"items": [
+		{
+			"id": "bush",
+			"name": "Buisson",
+			"scene": "res://scenes/plants/potted_bush.tscn",
+			"icon": "res://assets/icons/bush.svg",
+			"price": 25,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 5,
+			"needs": {
+				"light": "half",
+				"humid": false
+			}
+		},
+		{
+			"id": "cactus",
+			"name": "Cactus",
+			"scene": "res://scenes/plants/cactus.tscn",
+			"icon": "res://assets/icons/cactus.svg",
+			"price": 20,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 5,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "mini_cactus",
+			"name": "Mini cactus",
+			"scene": "res://scenes/plants/mini_cactus.tscn",
+			"icon": "res://assets/icons/mini_cactus.svg",
+			"price": 15,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 4,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "fern",
+			"name": "Fougère",
+			"scene": "res://scenes/plants/fern.tscn",
+			"icon": "res://assets/icons/fern.svg",
+			"price": 30,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 5,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			}
+		},
+		{
+			"id": "pothos",
+			"name": "Pothos rampant",
+			"scene": "res://scenes/plants/pothos.tscn",
+			"icon": "res://assets/icons/pothos.svg",
+			"price": 35,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 5,
+			"needs": {
+				"light": "half",
+				"humid": false
+			}
+		},
+		{
+			"id": "ivy",
+			"name": "Lierre suspendu",
+			"scene": "res://scenes/plants/ceiling_ivy.tscn",
+			"icon": "res://assets/icons/ceiling_ivy.svg",
+			"price": 40,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 6,
+			"needs": {
+				"light": "half",
+				"humid": false
+			}
+		},
+		{
+			"id": "bamboo",
+			"name": "Bambou en pot",
+			"scene": "res://scenes/plants/bamboo.tscn",
+			"icon": "res://assets/icons/bamboo.svg",
+			"price": 80,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 10,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "hanging_plant",
+			"name": "Plante suspendue murale",
+			"scene": "res://scenes/plants/hanging_plant.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 90,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 10,
+			"needs": {
+				"light": "half",
+				"humid": false
+			}
+		},
+		{
+			"id": "boston_fern",
+			"name": "Fougère de Boston",
+			"scene": "res://scenes/plants/ceiling_boston_fern.tscn",
+			"icon": "res://assets/icons/ceiling_boston_fern.svg",
+			"price": 110,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 11,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			}
+		},
+		{
+			"id": "monstera",
+			"name": "Monstera",
+			"scene": "res://scenes/plants/monstera.tscn",
+			"icon": "res://assets/icons/monstera.svg",
+			"price": 120,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 12,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "string_of_hearts",
+			"name": "Chaîne de cœurs",
+			"scene": "res://scenes/plants/ceiling_hearts.tscn",
+			"icon": "res://assets/icons/ceiling_hearts.svg",
+			"price": 130,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 12,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 2
+		},
+		{
+			"id": "orchid",
+			"name": "Orchidée",
+			"scene": "res://scenes/plants/orchid.tscn",
+			"icon": "res://assets/icons/orchid.svg",
+			"price": 140,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 13,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "macrame",
+			"name": "Macramé tropical",
+			"scene": "res://scenes/plants/ceiling_macrame.tscn",
+			"icon": "res://assets/icons/ceiling_macrame.svg",
+			"price": 220,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 20,
+			"needs": {
+				"light": "half",
+				"humid": true
+			},
+			"min_stars": 2
+		},
+		{
+			"id": "palm",
+			"name": "Grand palmier",
+			"scene": "res://scenes/plants/palm.tscn",
+			"icon": "res://assets/icons/palm.svg",
+			"price": 260,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 22,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 3
+		},
+		{
+			"id": "bonsai",
+			"name": "Bonsaï",
+			"scene": "res://scenes/plants/bonsai.tscn",
+			"icon": "res://assets/icons/bonsai.svg",
+			"price": 300,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 25,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 4
+		},
+		{
+			"id": "table",
+			"name": "Table basse",
+			"scene": "res://scenes/furniture/table.tscn",
+			"icon": "res://assets/icons/table.svg",
+			"price": 80,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "shelf",
+			"name": "Bibliothèque",
+			"scene": "res://scenes/furniture/shelf.tscn",
+			"icon": "res://assets/icons/shelf.svg",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "rug",
+			"name": "Tapis",
+			"scene": "res://scenes/decor/rug.tscn",
+			"icon": "res://assets/icons/rug.svg",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "armchair",
+			"name": "Fauteuil",
+			"scene": "res://scenes/decor/armchair.tscn",
+			"icon": "res://assets/icons/armchair.svg",
+			"price": 150,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "wall_shelf",
+			"name": "Étagère murale",
+			"scene": "res://scenes/decor/wall_shelf.tscn",
+			"icon": "res://assets/icons/wall_shelf.svg",
+			"price": 50,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "tv",
+			"name": "Télévision sur meuble bas",
+			"scene": "res://scenes/decor/tv_cabinet.tscn",
+			"icon": "res://assets/icons/tv.svg",
+			"price": 220,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "desk",
+			"name": "Bureau avec ordinateur",
+			"scene": "res://scenes/decor/desk.tscn",
+			"icon": "res://assets/icons/desk.svg",
+			"price": 200,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "lamp",
+			"name": "Lampe de chevet",
+			"scene": "res://scenes/decor/bedside_lamp.tscn",
+			"icon": "res://assets/icons/lamp.svg",
+			"price": 45,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "aquarium",
+			"name": "Aquarium",
+			"scene": "res://scenes/decor/aquarium.tscn",
+			"icon": "res://assets/icons/aquarium.svg",
+			"price": 350,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "frame",
+			"name": "Cadre mural",
+			"scene": "res://scenes/decor/picture_frame.tscn",
+			"icon": "res://assets/icons/frame.svg",
+			"price": 40,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "stone_lantern",
+			"name": "Lanterne en pierre",
+			"scene": "res://scenes/decor/stone_lantern.tscn",
+			"icon": "res://assets/icons/stone_lantern.svg",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "cauldron",
+			"name": "Chaudron de cuivre",
+			"scene": "res://scenes/decor/cauldron.tscn",
+			"icon": "res://assets/icons/cauldron.svg",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "bookcase_carved",
+			"name": "Bibliothèque sculptée",
+			"scene": "res://scenes/decor/bookcase_carved.tscn",
+			"icon": "res://assets/icons/bookcase_carved.webp",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "iron_chest",
+			"name": "Coffre cerclé de fer",
+			"scene": "res://scenes/decor/iron_chest.tscn",
+			"icon": "res://assets/icons/iron_chest.webp",
+			"price": 110,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "wooden_stool",
+			"name": "Tabouret en bois",
+			"scene": "res://scenes/decor/wooden_stool.tscn",
+			"icon": "res://assets/icons/wooden_stool.webp",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "scroll_bundle",
+			"name": "Parchemins roulés",
+			"scene": "res://scenes/decor/scroll_bundle.tscn",
+			"icon": "res://assets/icons/scroll_bundle.webp",
+			"price": 25,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "raw_crystal",
+			"name": "Cristaux bruts luminescents",
+			"scene": "res://scenes/decor/raw_crystal.tscn",
+			"icon": "res://assets/icons/raw_crystal.webp",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "terracotta_pot",
+			"name": "Pot en terre cuite",
+			"scene": "res://scenes/decor/terracotta_pot.tscn",
+			"icon": "res://assets/icons/terracotta_pot.webp",
+			"price": 15,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "flower_bush",
+			"name": "Buisson fleuri",
+			"scene": "res://scenes/decor/flower_bush.tscn",
+			"icon": "res://assets/icons/flower_bush.webp",
+			"price": 45,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "mushroom_cluster",
+			"name": "Champignons des bois",
+			"scene": "res://scenes/decor/mushroom_cluster.tscn",
+			"icon": "res://assets/icons/mushroom_cluster.webp",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "candle_set",
+			"name": "Bougies enchantées",
+			"scene": "res://scenes/decor/candle_set.tscn",
+			"icon": "res://assets/icons/candle_set.webp",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "notice_board",
+			"name": "Panneau des commandes",
+			"scene": "res://scenes/decor/notice_board.tscn",
+			"icon": "res://assets/icons/notice_board.webp",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "grandfather_clock",
+			"name": "Horloge ancienne",
+			"scene": "res://scenes/decor/grandfather_clock.tscn",
+			"icon": "res://assets/icons/grandfather_clock.svg",
+			"price": 150,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hourglass",
+			"name": "Sablier de laiton",
+			"scene": "res://scenes/decor/hourglass.tscn",
+			"icon": "res://assets/icons/hourglass.svg",
+			"price": 35,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "apothecary_scale",
+			"name": "Balance d'apothicaire",
+			"scene": "res://scenes/decor/apothecary_scale.tscn",
+			"icon": "res://assets/icons/apothecary_scale.svg",
+			"price": 55,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "mortar_pestle",
+			"name": "Mortier et pilon",
+			"scene": "res://scenes/decor/mortar_pestle.tscn",
+			"icon": "res://assets/icons/mortar_pestle.svg",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "crystal_ball",
+			"name": "Boule de cristal",
+			"scene": "res://scenes/decor/crystal_ball.tscn",
+			"icon": "res://assets/icons/crystal_ball.svg",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "magic_lantern",
+			"name": "Lanterne magique",
+			"scene": "res://scenes/decor/magic_lantern.tscn",
+			"icon": "res://assets/icons/magic_lantern.svg",
+			"price": 70,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "grimoire_lectern",
+			"name": "Lutrin et grimoire",
+			"scene": "res://scenes/decor/grimoire_lectern.tscn",
+			"icon": "res://assets/icons/grimoire_lectern.svg",
+			"price": 75,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "koi_pond",
+			"name": "Bassin à koïs",
+			"scene": "res://scenes/decor/koi_pond.tscn",
+			"icon": "res://assets/icons/koi_pond.svg",
+			"price": 280,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 3
+		},
+		{
+			"id": "plant_ladder",
+			"name": "Étagère en escalier",
+			"scene": "res://scenes/decor/plant_ladder.tscn",
+			"icon": "res://assets/icons/plant_ladder.svg",
+			"price": 160,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "plant_stand",
+			"name": "Grand présentoir",
+			"scene": "res://scenes/decor/plant_stand.tscn",
+			"icon": "res://assets/icons/plant_stand.svg",
+			"price": 200,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "grow_light",
+			"name": "Lampe horticole",
+			"scene": "res://scenes/decor/grow_light.tscn",
+			"icon": "res://assets/icons/grow_light.svg",
+			"price": 120,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "hybrid",
+			"name": "Plante hybride",
+			"scene": "res://scenes/plants/hybrid.tscn",
+			"icon": "res://assets/icons/hybrid.svg",
+			"price": 0,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 30,
+			"hidden": true,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "botanist_table",
+			"name": "Table de botaniste",
+			"scene": "res://scenes/furniture/botanist_table.tscn",
+			"icon": "res://assets/icons/botanist_table.svg",
+			"price": 280,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "display_table",
+			"name": "Table d'exposition",
+			"scene": "res://scenes/furniture/display_table.tscn",
+			"icon": "res://assets/icons/botanist_table.svg",
+			"price": 380,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "manager_desk",
+			"name": "Bureau de direction",
+			"scene": "res://scenes/furniture/manager_desk.tscn",
+			"icon": "res://assets/icons/desk.svg",
+			"price": 450,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "care_station",
+			"name": "Atelier de rempotage",
+			"scene": "res://scenes/furniture/care_station.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 180,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "humidifier",
+			"name": "Brumisateur d'ambiance",
+			"scene": "res://scenes/decor/humidifier.tscn",
+			"icon": "res://assets/icons/humidifier.svg",
+			"price": 120,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "job_board",
+			"name": "Tableau de commandes",
+			"scene": "res://scenes/decor/job_board.tscn",
+			"icon": "res://assets/icons/job_board.svg",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "trophy",
+			"name": "Trophée du concours",
+			"scene": "res://scenes/decor/trophy.tscn",
+			"icon": "res://assets/icons/trophy.svg",
+			"price": 0,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"hidden": true
+		},
+		{
+			"id": "potion_luck",
+			"name": "Potion de Chance",
+			"scene": "res://scenes/decor/potion_luck.tscn",
+			"icon": "res://assets/icons/potion_luck.svg",
+			"price": 60,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_growth",
+			"name": "Élixir de Pousse Rapide",
+			"scene": "res://scenes/decor/potion_growth.tscn",
+			"icon": "res://assets/icons/potion_growth.svg",
+			"price": 80,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_calm",
+			"name": "Potion d'Apaisement",
+			"scene": "res://scenes/decor/potion_calm.tscn",
+			"icon": "res://assets/icons/potion_calm.svg",
+			"price": 70,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_energy",
+			"name": "Potion d'Énergie",
+			"scene": "res://scenes/decor/potion_energy.tscn",
+			"icon": "res://assets/icons/potion_energy.svg",
+			"price": 90,
+			"rarity": "Exotique",
+			"category": "potion"
+		},
+		{
+			"id": "potion_fluo",
+			"name": "Élixir Fluorescent",
+			"scene": "res://scenes/decor/potion_fluo.tscn",
+			"icon": "res://assets/icons/potion_fluo.svg",
+			"price": 120,
+			"rarity": "Exotique",
+			"category": "potion"
+		},
+		{
+			"id": "potion_infusion",
+			"name": "Infusion Apaisante",
+			"scene": "res://scenes/decor/potion_infusion.tscn",
+			"icon": "res://assets/icons/potion_infusion.svg",
+			"price": 85,
+			"rarity": "Exotique",
+			"category": "potion"
+		},
+		{
+			"id": "potion_spark",
+			"name": "Potion d'Étincelle",
+			"scene": "res://scenes/decor/potion_spark.tscn",
+			"icon": "res://assets/icons/potion_spark.svg",
+			"price": 110,
+			"rarity": "Exotique",
+			"category": "potion"
+		},
+		{
+			"id": "lounge",
+			"name": "Coin salon d'attente",
+			"scene": "res://scenes/furniture/lounge.tscn",
+			"icon": "res://assets/icons/lounge.svg",
+			"price": 420,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "crystal_mushroom",
+			"name": "Champignons Cristallins",
+			"scene": "res://scenes/plants/crystal_mushroom.tscn",
+			"icon": "res://assets/icons/crystal_mushroom.svg",
+			"price": 140,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 14,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "neon_flytrap",
+			"name": "Dionée néon",
+			"scene": "res://scenes/plants/neon_flytrap.tscn",
+			"icon": "res://assets/icons/neon_flytrap.svg",
+			"price": 160,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 15,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "moon_flower",
+			"name": "Fleur de Lune dorée",
+			"scene": "res://scenes/plants/moon_flower.tscn",
+			"icon": "res://assets/icons/moon_flower.svg",
+			"price": 200,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 18,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "volatile_herb",
+			"name": "Herbes Volatiles",
+			"scene": "res://scenes/plants/volatile_herb.tscn",
+			"icon": "res://assets/icons/volatile_herb.svg",
+			"price": 120,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 12,
+			"needs": {
+				"light": "half",
+				"humid": true
+			}
+		},
+		{
+			"id": "wizard_station",
+			"name": "Comptoir du Sorcier Élite",
+			"scene": "res://scenes/furniture/wizard_station.tscn",
+			"icon": "res://assets/icons/botanist_table.svg",
+			"price": 500,
+			"rarity": "Structure",
+			"category": "structure"
+		},
+		{
+			"id": "wizard_potion_emerald",
+			"name": "Potion d'émeraude ornée",
+			"scene": "res://scenes/decor/wizard_potion_emerald.tscn",
+			"icon": "res://assets/icons/wizard_potion_emerald.svg",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "arcane_crystal_cluster",
+			"name": "Amas de cristaux arcaniques",
+			"scene": "res://scenes/decor/arcane_crystal_cluster.tscn",
+			"icon": "res://assets/icons/arcane_crystal_cluster.svg",
+			"price": 95,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "enchanted_lectern",
+			"name": "Grimoire enchanté sur lutrin",
+			"scene": "res://scenes/decor/enchanted_lectern.tscn",
+			"icon": "res://assets/icons/enchanted_lectern.svg",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "brass_hanging_lantern",
+			"name": "Lanterne suspendue en laiton",
+			"scene": "res://scenes/decor/brass_hanging_lantern.tscn",
+			"icon": "res://assets/icons/brass_hanging_lantern.svg",
+			"price": 85,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "potion_emerald_healing",
+			"name": "Flacon de soin d'émeraude",
+			"scene": "res://scenes/decor/potion_emerald_healing.tscn",
+			"icon": "res://assets/icons/potion_emerald_healing.svg",
+			"price": 70,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_starlight_crescent",
+			"name": "Fiole croissant d'étoiles",
+			"scene": "res://scenes/decor/potion_starlight_crescent.tscn",
+			"icon": "res://assets/icons/potion_starlight_crescent.svg",
+			"price": 85,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_dragon_fire",
+			"name": "Élixir du feu de dragon",
+			"scene": "res://scenes/decor/potion_dragon_fire.tscn",
+			"icon": "res://assets/icons/potion_dragon_fire.svg",
+			"price": 95,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_moonflower_nectar",
+			"name": "Nectar de fleur de lune",
+			"scene": "res://scenes/decor/potion_moonflower_nectar.tscn",
+			"icon": "res://assets/icons/potion_moonflower_nectar.svg",
+			"price": 90,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_shadow_mist",
+			"name": "Bocal de brume d'ombre",
+			"scene": "res://scenes/decor/potion_shadow_mist.tscn",
+			"icon": "res://assets/icons/potion_shadow_mist.svg",
+			"price": 80,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "potion_golden_phoenix",
+			"name": "Tonique du phénix doré",
+			"scene": "res://scenes/decor/potion_golden_phoenix.tscn",
+			"icon": "res://assets/icons/potion_golden_phoenix.svg",
+			"price": 120,
+			"rarity": "Rare",
+			"category": "potion"
+		},
+		{
+			"id": "hero_copper_cauldron",
+			"name": "Chaudron de cuivre gravé",
+			"scene": "res://scenes/decor/hero_copper_cauldron.tscn",
+			"icon": "res://assets/icons/hero_copper_cauldron.svg",
+			"price": 320,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "alchemical_alembic",
+			"name": "Alambic de distillation",
+			"scene": "res://scenes/decor/alchemical_alembic.tscn",
+			"icon": "res://assets/icons/alchemical_alembic.svg",
+			"price": 260,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "herb_mortar_station",
+			"name": "Atelier mortier et pilon",
+			"scene": "res://scenes/decor/herb_mortar_station.tscn",
+			"icon": "res://assets/icons/herb_mortar_station.svg",
+			"price": 150,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "familiar_witch_cat",
+			"name": "Chat-sorcière endormi",
+			"scene": "res://scenes/decor/familiar_witch_cat.tscn",
+			"icon": "res://assets/icons/familiar_witch_cat.svg",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		}
+	]
+}

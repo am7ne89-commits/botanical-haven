@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/job_board.gd" id="1_board"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.5, 0.34, 0.22, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_cork"]
+albedo_color = Color(0.74, 0.56, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.98, 0.96, 0.9, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper2"]
+albedo_color = Color(1, 0.92, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper3"]
+albedo_color = Color(0.82, 0.93, 0.8, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_pin"]
+albedo_color = Color(0.85, 0.25, 0.22, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+material = SubResource("Mat_frame")
+size = Vector3(1.2, 0.9, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_cork"]
+material = SubResource("Mat_cork")
+size = Vector3(1.08, 0.78, 0.02)
+
+[sub_resource type="QuadMesh" id="Mesh_note"]
+material = SubResource("Mat_paper")
+size = Vector2(0.24, 0.3)
+
+[sub_resource type="QuadMesh" id="Mesh_note2"]
+material = SubResource("Mat_paper2")
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="QuadMesh" id="Mesh_note3"]
+material = SubResource("Mat_paper3")
+size = Vector2(0.22, 0.28)
+
+[sub_resource type="SphereMesh" id="Mesh_pin"]
+material = SubResource("Mat_pin")
+radius = 0.018
+height = 0.036
+
+[sub_resource type="BoxShape3D" id="Shape_board"]
+size = Vector3(1.2, 0.9, 0.08)
+
+[node name="JobBoard" type="StaticBody3D" groups=["draggable", "wall_mounted"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_board")
+metadata/footprint = Vector2(1.2, 0.9)
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.02)
+mesh = SubResource("Mesh_frame")
+
+[node name="Cork" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.045)
+mesh = SubResource("Mesh_cork")
+
+[node name="Note1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996, -0.087, 0, 0.087, 0.996, 0, 0, 0, 1, -0.33, 0.5, 0.058)
+mesh = SubResource("Mesh_note")
+
+[node name="Note2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996, 0.087, 0, -0.087, 0.996, 0, 0, 0, 1, -0.02, 0.56, 0.058)
+mesh = SubResource("Mesh_note2")
+
+[node name="Note3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.46, 0.058)
+mesh = SubResource("Mesh_note3")
+
+[node name="Note4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.985, 0.174, 0, -0.174, 0.985, 0, 0, 0, 1, -0.2, 0.2, 0.059)
+mesh = SubResource("Mesh_note2")
+
+[node name="Note5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996, -0.087, 0, 0.087, 0.996, 0, 0, 0, 1, 0.22, 0.2, 0.059)
+mesh = SubResource("Mesh_note")
+
+[node name="Note6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.72, 0.059)
+mesh = SubResource("Mesh_note3")
+
+[node name="Pin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.63, 0.07)
+mesh = SubResource("Mesh_pin")
+
+[node name="Pin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.66, 0.07)
+mesh = SubResource("Mesh_pin")
+
+[node name="Pin3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.58, 0.07)
+mesh = SubResource("Mesh_pin")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.04)
+shape = SubResource("Shape_board")

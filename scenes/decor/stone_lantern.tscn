@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.66, 0.65, 0.62, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(1, 0.86, 0.6, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.75, 0.42, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+material = SubResource("StandardMaterial3D_2")
+top_radius = 0.17
+bottom_radius = 0.2
+height = 0.1
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+material = SubResource("StandardMaterial3D_1")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.45
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+material = SubResource("StandardMaterial3D_2")
+top_radius = 0.18
+bottom_radius = 0.14
+height = 0.07
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.22, 0.2, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(0.24, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(0.12, 0.1, 0.24)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
+material = SubResource("StandardMaterial3D_1")
+top_radius = 0.03
+bottom_radius = 0.26
+height = 0.14
+radial_segments = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_11"]
+material = SubResource("StandardMaterial3D_2")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(0.4, 1, 0.4)
+
+[node name="StoneLantern" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+metadata/footprint = Vector2(0.5, 0.5)
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Platform" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("CylinderMesh_6")
+
+[node name="LightBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BoxMesh_7")
+
+[node name="Window" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
+mesh = SubResource("BoxMesh_8")
+
+[node name="Window2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
+mesh = SubResource("BoxMesh_9")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+mesh = SubResource("CylinderMesh_10")
+
+[node name="Finial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("SphereMesh_11")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.5
+omni_range = 1.6
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_12")

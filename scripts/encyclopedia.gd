@@ -1,0 +1,288 @@
+extends Control
+## The collection book: a bound green book on the manager's desk. Opening it
+## shows every species (discovered ones named, the others "???"), the hybrids
+## made at the lab and the achievements. Every unlocked achievement puts a
+## small golden trophy on top of the shelves. Discoveries are saved.
+## Event-driven: species are counted when a plant is put down; the book and
+## trophies are rebuilt when the room changes or an achievement unlocks.
+
+const BOOK_OFFSET := Vector3(0.42, 0.75, 0.16)
+const SHELF_TOP := 1.6
+
+@export var economy_ui: Control
+@export var achievements: Node
+@export var room_save: Node
+@export var room_builder: Node3D
+
+## Species ids already seen in the shop's rooms.
+var species := {}
+
+var _book: Node3D
+var _trophies: Node3D
+var _panel: PanelContainer
+var _species_list: GridContainer
+var _goal_list: VBoxContainer
+var _count: Label
+
+
+func _ready() -> void:
+	add_to_group("encyclopedia")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build_panel()
+	EventBus.object_placed.connect(_on_placed)
+	EventBus.object_placed.connect(func(_o): _place_props.call_deferred())
+	EventBus.hybrid_created.connect(func(_p, _i): discover("hybrid"))
+	if achievements:
+		achievements.unlocked.connect(func(_id): _place_props.call_deferred())
+	if room_save:
+		room_save.zone_changed.connect(func(_z): _on_room.call_deferred())
+	if room_builder:
+		room_builder.room_changed.connect(func(): _on_room.call_deferred())
+	_on_room.call_deferred()
+
+
+func get_state() -> Dictionary:
+	return {"species": species.keys()}
+
+
+func set_state(state: Dictionary) -> void:
+	species.clear()
+	for id in state.get("species", []):
+		species[str(id)] = true
+
+
+## All species in the catalogue (the hybrid counts as one).
+static func all_species() -> Array:
+	var list := []
+	for item in Catalog.items():
+		if item.get("category", "") == "plant":
+			list.append(item)
+	return list
+
+
+func discovered_count() -> int:
+	return species.size()
+
+
+func discover(id: String) -> void:
+	if id.is_empty() or species.has(id):
+		return
+	species[id] = true
+	economy_ui.show_message(tr("Nouvelle espèce dans l'encyclopédie : %s") % tr(str(Catalog.get_item(id).get("name", id))))
+	if achievements:
+		achievements.check()
+
+
+func _on_placed(object: Node3D) -> void:
+	if Catalog.is_plant(object):
+		discover(str(Catalog.by_scene(object.scene_file_path).get("id", "")))
+
+
+func _on_room() -> void:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Catalog.is_plant(node):
+			var id := str(Catalog.by_scene(node.scene_file_path).get("id", ""))
+			if not id.is_empty() and not species.has(id):
+				species[id] = true
+	if achievements:
+		achievements.check()
+	_place_props()
+
+
+# ------------------------------------------------------------ 3D props ----
+
+func _find(scene_suffix: String) -> Node3D:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with(scene_suffix):
+			return node
+	return null
+
+
+func _place_props() -> void:
+	# On the manager's desk, or on the counter when there is none.
+	var desk := _find("manager_desk.tscn")
+	var offset := Transform3D(Basis(Vector3.UP, -0.25), Vector3(-0.58, 0.76, 0.1))
+	if desk == null:
+		desk = _find("/desk.tscn")
+		offset = Transform3D(Basis(Vector3.UP, 0.35), BOOK_OFFSET)
+	if desk:
+		if not is_instance_valid(_book):
+			_book = _make_book()
+			desk.get_parent().add_child(_book)
+		_book.global_transform = desk.global_transform * offset
+	elif is_instance_valid(_book):
+		_book.queue_free()
+		_book = null
+	_place_trophies()
+
+
+## One golden trophy per unlocked achievement, in a row on the shelf top.
+func _place_trophies() -> void:
+	if is_instance_valid(_trophies):
+		_trophies.queue_free()
+		_trophies = null
+	var shelf := _find("shelf.tscn")
+	var won: int = achievements.done.size() if achievements else 0
+	if shelf == null or won == 0:
+		return
+	_trophies = Node3D.new()
+	_trophies.name = "GoldTrophies"
+	shelf.get_parent().add_child(_trophies)
+	_trophies.global_transform = shelf.global_transform * Transform3D(Basis(), Vector3(0, SHELF_TOP + 0.025, 0.02))
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.95, 0.76, 0.3)
+	gold.metallic = 0.9
+	gold.roughness = 0.22
+	gold.emission_enabled = true
+	gold.emission = Color(0.5, 0.36, 0.08)
+	gold.emission_energy_multiplier = 0.25
+	var plinth := StandardMaterial3D.new()
+	plinth.albedo_color = Color(0.16, 0.13, 0.11)
+	plinth.roughness = 0.4
+	var count := mini(won, 8)
+	for i in count:
+		var cup := _trophy(gold, plinth)
+		cup.position = Vector3((i - (count - 1) * 0.5) * 0.19, 0, 0)
+		_trophies.add_child(cup)
+
+
+func _trophy(gold: Material, plinth: Material) -> Node3D:
+	var root := Node3D.new()
+	var base := MeshInstance3D.new()
+	var base_mesh := BoxMesh.new()
+	base_mesh.size = Vector3(0.09, 0.035, 0.09)
+	base.mesh = base_mesh
+	base.material_override = plinth
+	base.position.y = 0.0175
+	root.add_child(base)
+	var stem := MeshInstance3D.new()
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.top_radius = 0.008
+	stem_mesh.bottom_radius = 0.02
+	stem_mesh.height = 0.06
+	stem_mesh.radial_segments = 10
+	stem.mesh = stem_mesh
+	stem.material_override = gold
+	stem.position.y = 0.065
+	root.add_child(stem)
+	var bowl := MeshInstance3D.new()
+	var bowl_mesh := CylinderMesh.new()
+	bowl_mesh.top_radius = 0.045
+	bowl_mesh.bottom_radius = 0.015
+	bowl_mesh.height = 0.07
+	bowl_mesh.radial_segments = 14
+	bowl.mesh = bowl_mesh
+	bowl.material_override = gold
+	bowl.position.y = 0.13
+	root.add_child(bowl)
+	for side in [-1, 1]:
+		var handle := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.012
+		ring.outer_radius = 0.02
+		ring.rings = 8
+		ring.ring_segments = 6
+		handle.mesh = ring
+		handle.material_override = gold
+		handle.rotation.x = PI * 0.5
+		handle.position = Vector3(side * 0.048, 0.135, 0)
+		root.add_child(handle)
+	return root
+
+
+func _make_book() -> Node3D:
+	var book := StaticBody3D.new()
+	book.set_script(preload("res://scripts/objects/book_prop.gd"))
+	book.name = "CollectionBook"
+	book.clicked.connect(func(_b): open())
+	return book
+
+
+# ------------------------------------------------------------------- UI ----
+
+func open() -> void:
+	_refresh()
+	_panel.visible = true
+
+
+func _refresh() -> void:
+	for child in _species_list.get_children():
+		child.queue_free()
+	for child in _goal_list.get_children():
+		child.queue_free()
+	var all := all_species()
+	_count.text = tr("%d / %d espèces découvertes") % [discovered_count(), all.size()]
+	for item in all:
+		var known := species.has(str(item.id))
+		var cell := HBoxContainer.new()
+		cell.custom_minimum_size = Vector2(200, 30)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(26, 26)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if ResourceLoader.exists(str(item.get("icon", ""))):
+			icon.texture = load(str(item.icon))
+		icon.modulate = Color.WHITE if known else Color(0, 0, 0, 0.35)
+		cell.add_child(icon)
+		var name_label := Label.new()
+		name_label.text = tr(str(item.name)) if known else "???"
+		name_label.add_theme_font_size_override("font_size", 14)
+		var color: Color = Catalog.RARITY_COLORS.get(item.get("rarity", ""), Color(0.4, 0.35, 0.3))
+		name_label.add_theme_color_override("font_color", color if known else Color(0.6, 0.57, 0.53))
+		cell.add_child(name_label)
+		_species_list.add_child(cell)
+	if achievements == null:
+		return
+	for goal in achievements.GOALS:
+		var won: bool = achievements.done.has(goal.id)
+		var row := Label.new()
+		row.text = "%s  %s · %s  (%s)" % ["★" if won else "☆", tr(goal.name), tr(goal.description), achievements.progress_text(goal.id)]
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.custom_minimum_size = Vector2(420, 0)
+		row.add_theme_font_size_override("font_size", 13)
+		row.add_theme_color_override("font_color", Color(0.7, 0.52, 0.12) if won else Color(0.5, 0.45, 0.4))
+		_goal_list.add_child(row)
+
+
+func _build_panel() -> void:
+	_panel = PanelContainer.new()
+	_panel.visible = false
+	_panel.custom_minimum_size = Vector2(460, 0)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	_panel.add_child(column)
+	var header := HBoxContainer.new()
+	var title := Label.new()
+	title.text = "Encyclopédie botanique"
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := Button.new()
+	close.text = "Fermer"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(func(): _panel.visible = false)
+	header.add_child(close)
+	column.add_child(header)
+	_count = Label.new()
+	_count.add_theme_color_override("font_color", Color(0.36, 0.25, 0.17))
+	column.add_child(_count)
+	_species_list = GridContainer.new()
+	_species_list.columns = 2
+	column.add_child(_species_list)
+	var goals_title := Label.new()
+	goals_title.text = "Succès et trophées"
+	goals_title.add_theme_font_size_override("font_size", 16)
+	goals_title.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
+	column.add_child(goals_title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(440, 150)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	_goal_list = VBoxContainer.new()
+	scroll.add_child(_goal_list)

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/lounge.gd" id="1_lounge"]
+
+[node name="Lounge" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_lounge")
+metadata/footprint = Vector2(2.6, 1.5)

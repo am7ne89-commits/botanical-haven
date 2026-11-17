@@ -1,0 +1,194 @@
+{
+	"lines": {
+		"consult_intro": [
+			[
+				"Bonjour ! Merci de me recevoir.",
+				"Bonjour ! On m'a dit le plus grand bien de votre boutique.",
+				"Bonsoir, j'espère que je ne dérange pas !"
+			],
+			"J'aimerais faire décorer mon {room}, dans un style {style}.",
+			"{text}",
+			"J'ai prévu {budget} $ pour les plantes et le matériel, et {money} $ pour vous à la livraison. Il me le faudrait d'ici {days} jour(s)."
+		],
+		"consult_vip": [
+			"Bonjour. Je suis {name}. Vous avez sans doute entendu parler de moi.",
+			"Mon {room} doit devenir l'adresse la plus élégante du quartier. Style {style}, rien de moins.",
+			"{text} Et je veux des plantes resplendissantes.",
+			"Budget matériel : {budget} $. Vos honoraires : {money} $. Délai : {days} jour(s). Je ne transige pas sur la qualité."
+		],
+		"negotiate_yes": [
+			[
+				"Bon… c'est d'accord, vous le valez bien.",
+				"Vous êtes dur en affaires ! Allez, marché conclu.",
+				"Très bien, j'accepte."
+			]
+		],
+		"negotiate_no": [
+			[
+				"Désolé, c'est mon dernier mot.",
+				"Non, je ne peux pas aller plus loin.",
+				"Hmm… non. On garde les conditions de départ."
+			]
+		],
+		"signed": [
+			[
+				"Parfait ! J'ai hâte de voir le résultat.",
+				"Merci ! Je vous fais confiance.",
+				"Génial, à très vite !"
+			]
+		],
+		"declined": [
+			[
+				"Dommage… Une autre fois peut-être.",
+				"Je comprends. Bonne journée !"
+			]
+		],
+		"deliver_ready": [
+			"Le chantier pour {name} est prêt à être livré ? Précision actuelle : {accuracy}."
+		]
+	},
+	"lines_en": {
+		"consult_intro": [
+			[
+				"Hello! Thanks for seeing me.",
+				"Hello! I've heard great things about your shop.",
+				"Good evening, I hope I'm not disturbing you!"
+			],
+			"I'd like my {room} decorated in a {style} style.",
+			"{text}",
+			"I've set aside {budget} $ for plants and materials, and {money} $ for you on delivery. I'd need it within {days} day(s)."
+		],
+		"consult_vip": [
+			"Hello. I am {name}. You've surely heard of me.",
+			"My {room} must become the most elegant address in the neighbourhood. {style} style, nothing less.",
+			"{text} And I want glowing plants.",
+			"Materials budget: {budget} $. Your fee: {money} $. Deadline: {days} day(s). I won't compromise on quality."
+		],
+		"negotiate_yes": [
+			[
+				"Well... all right, you're worth it.",
+				"You drive a hard bargain! Deal.",
+				"Very well, I accept."
+			]
+		],
+		"negotiate_no": [
+			[
+				"Sorry, that's my final offer.",
+				"No, I can't go any further.",
+				"Hmm... no. We keep the original terms."
+			]
+		],
+		"signed": [
+			[
+				"Perfect! I can't wait to see the result.",
+				"Thank you! I trust you.",
+				"Great, see you soon!"
+			]
+		],
+		"declined": [
+			[
+				"Too bad... Maybe another time.",
+				"I understand. Have a nice day!"
+			]
+		],
+		"deliver_ready": [
+			"Is {name}'s job ready to deliver? Current accuracy: {accuracy}."
+		]
+	},
+	"lines_es": {
+		"consult_intro": [
+			[
+				"¡Hola! Gracias por recibirme.",
+				"¡Hola! Me han hablado muy bien de su tienda.",
+				"Buenas tardes, ¡espero no molestar!"
+			],
+			"Me gustaría decorar mi {room} con un estilo {style}.",
+			"{text}",
+			"He previsto {budget} $ para plantas y material, y {money} $ para usted en la entrega. Lo necesitaría en {days} día(s)."
+		],
+		"consult_vip": [
+			"Buenos días. Soy {name}. Seguro que ha oído hablar de mí.",
+			"Mi {room} debe ser la dirección más elegante del barrio. Estilo {style}, nada menos.",
+			"{text} Y quiero plantas resplandecientes.",
+			"Presupuesto de material: {budget} $. Sus honorarios: {money} $. Plazo: {days} día(s). No transijo con la calidad."
+		],
+		"negotiate_yes": [
+			[
+				"Bueno... de acuerdo, se lo merece.",
+				"¡Es usted duro negociando! Trato hecho.",
+				"Muy bien, acepto."
+			]
+		],
+		"negotiate_no": [
+			[
+				"Lo siento, es mi última palabra.",
+				"No, no puedo ir más lejos.",
+				"Hmm... no. Mantenemos las condiciones iniciales."
+			]
+		],
+		"signed": [
+			[
+				"¡Perfecto! Tengo ganas de ver el resultado.",
+				"¡Gracias! Confío en usted.",
+				"¡Genial, hasta pronto!"
+			]
+		],
+		"declined": [
+			[
+				"Qué pena... Quizás en otra ocasión.",
+				"Lo entiendo. ¡Buen día!"
+			]
+		],
+		"deliver_ready": [
+			"¿El encargo de {name} está listo para entregar? Precisión actual: {accuracy}."
+		]
+	},
+	"lines_ar": {
+		"consult_intro": [
+			[
+				"مرحباً! شكراً لاستقبالي.",
+				"مرحباً! سمعت كلاماً رائعاً عن متجرك.",
+				"مساء الخير، أرجو ألا أكون مزعجاً!"
+			],
+			"أودّ تزيين {room} بأسلوب {style}.",
+			"{text}",
+			"خصّصت {budget} $ للنباتات والمواد، و{money} $ لك عند التسليم. أحتاجه خلال {days} يوم."
+		],
+		"consult_vip": [
+			"مرحباً. أنا {name}. لا شك أنك سمعت عني.",
+			"يجب أن يصبح {room} أرقى عنوان في الحي. بأسلوب {style}، لا أقل.",
+			"{text} وأريد نباتات متألقة.",
+			"ميزانية المواد: {budget} $. أتعابك: {money} $. المهلة: {days} يوم. لا أتهاون في الجودة."
+		],
+		"negotiate_yes": [
+			[
+				"حسناً... موافق، أنت تستحق ذلك.",
+				"أنت مفاوض صعب! اتفقنا.",
+				"حسناً جداً، أوافق."
+			]
+		],
+		"negotiate_no": [
+			[
+				"آسف، هذه كلمتي الأخيرة.",
+				"لا، لا أستطيع أن أزيد.",
+				"همم... لا. نحتفظ بالشروط الأولى."
+			]
+		],
+		"signed": [
+			[
+				"ممتاز! أتشوق لرؤية النتيجة.",
+				"شكراً! أنا أثق بك.",
+				"رائع، أراك قريباً!"
+			]
+		],
+		"declined": [
+			[
+				"للأسف... ربما في مرة أخرى.",
+				"أتفهم. يوماً سعيداً!"
+			]
+		],
+		"deliver_ready": [
+			"هل مشروع {name} جاهز للتسليم؟ الدقة الحالية: {accuracy}."
+		]
+	}
+}

@@ -1,0 +1,451 @@
+{
+	"chapters": [
+		{
+			"id": "ch_lea",
+			"title": "Le studio de Léa",
+			"number": 1,
+			"summary": "Un studio gris sous les toits. Léa vient d'arriver en ville et ne connaît personne.",
+			"person": {
+				"name": "Léa",
+				"shirt": "#eda899"
+			},
+			"zone": {
+				"type": "loft",
+				"room": {
+					"width": 6.0,
+					"depth": 5.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 4,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/desk.tscn",
+						"position": [
+							-1.5,
+							0,
+							-1.5
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							1.5,
+							0,
+							0.5
+						],
+						"turns": 3
+					},
+					{
+						"scene": "res://scenes/plants/cactus.tscn",
+						"position": [
+							-2.5,
+							0,
+							1.5
+						],
+						"plant": {
+							"water": 0.05,
+							"health": 0.35,
+							"dust": 0.7,
+							"dead_leaves": 2,
+							"stage": 1
+						}
+					}
+				]
+			},
+			"goals": [
+				{
+					"type": "plants",
+					"n": 4
+				},
+				{
+					"type": "happy",
+					"n": 4
+				}
+			],
+			"money": 250,
+			"reputation": 2,
+			"intro": [
+				"Salut… Je m'appelle Léa. Je viens d'emménager ici pour mes études.",
+				"Ce studio est tellement gris. Même mon cactus a l'air de déprimer, regarde-le.",
+				"Tu pourrais y mettre un peu de vie ? Quatre plantes heureuses, c'est tout ce que je demande.",
+				"Astuce : clique sur une plante pour voir ce qu'elle aime. Arrose, taille, et trouve-lui la bonne lumière."
+			],
+			"outro": [
+				"Waouh… Je ne reconnais plus mon studio !",
+				"Hier, ma voisine a frappé pour me demander d'où venaient toutes ces plantes. On a pris un thé ensemble.",
+				"Je crois que je vais bien me plaire ici. Merci, vraiment. Mon ami Malik aurait besoin de toi, lui aussi…"
+			]
+		},
+		{
+			"id": "ch_malik",
+			"title": "Le café-terrasse de Malik",
+			"number": 2,
+			"summary": "Le toit du petit café de Malik est vide et les clients ne montent jamais.",
+			"person": {
+				"name": "Malik",
+				"shirt": "#80ad9e"
+			},
+			"zone": {
+				"type": "rooftop",
+				"room": {
+					"width": 8.0,
+					"depth": 6.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 4,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/furniture/table.tscn",
+						"position": [
+							0.0,
+							0,
+							0.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							-1.5,
+							0,
+							0.0
+						],
+						"turns": 1
+					},
+					{
+						"scene": "res://scenes/plants/fern.tscn",
+						"position": [
+							3.0,
+							0,
+							-2.0
+						],
+						"plant": {
+							"water": 0.1,
+							"health": 0.4,
+							"dust": 0.5,
+							"dead_leaves": 1,
+							"humidity": 0.1
+						}
+					}
+				]
+			},
+			"goals": [
+				{
+					"type": "happy",
+					"n": 6
+				},
+				{
+					"type": "ceiling",
+					"n": 2
+				},
+				{
+					"type": "garland"
+				}
+			],
+			"money": 350,
+			"reputation": 3,
+			"intro": [
+				"Salut ! Léa m'a tout raconté. Moi, c'est Malik, je tiens le petit café d'en bas.",
+				"Ce toit pourrait être la plus belle terrasse du quartier, mais personne n'a envie d'y monter.",
+				"Il me faudrait six plantes en pleine forme, deux suspensions sous la pergola et une guirlande pour les soirées."
+			],
+			"outro": [
+				"Tu as vu ça ? Il y a la queue dans l'escalier !",
+				"Les gens restent des heures sous la pergola, avec un café et un livre.",
+				"Tiens, une amie à moi, Yuki, cultive des plantes rares. Elle a une serre… mais elle a un problème."
+			]
+		},
+		{
+			"id": "ch_yuki",
+			"title": "La serre de Yuki",
+			"number": 3,
+			"summary": "La serre de la grand-mère de Yuki, laissée à l'abandon depuis des années.",
+			"person": {
+				"name": "Yuki",
+				"shirt": "#ada6e0"
+			},
+			"zone": {
+				"type": "greenhouse",
+				"room": {
+					"width": 8.0,
+					"depth": 7.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 2,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/plant_stand.tscn",
+						"position": [
+							1.0,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/orchid.tscn",
+						"position": [
+							-2.5,
+							0,
+							-2.5
+						],
+						"plant": {
+							"water": 0.05,
+							"health": 0.3,
+							"dust": 0.8,
+							"dead_leaves": 3,
+							"stage": 2
+						}
+					}
+				]
+			},
+			"goals": [
+				{
+					"type": "plants",
+					"n": 8
+				},
+				{
+					"type": "rarity",
+					"rarity": "Rare",
+					"n": 2
+				},
+				{
+					"type": "stage",
+					"stage": 3,
+					"n": 1
+				},
+				{
+					"type": "happy",
+					"n": 8
+				}
+			],
+			"money": 450,
+			"reputation": 3,
+			"intro": [
+				"Bonjour. Cette serre appartenait à ma grand-mère. Elle y passait toutes ses matinées.",
+				"Depuis qu'elle est partie, plus rien ne pousse. Son orchidée tient à peine debout.",
+				"J'aimerais la revoir fleurie. Huit plantes heureuses, dont deux rares, et au moins une en floraison.",
+				"Une plante fleurit quand elle reste en bonne santé assez longtemps. Patience et bons soins !"
+			],
+			"outro": [
+				"Son orchidée a refleuri… Exactement comme quand j'étais petite.",
+				"Je vais rouvrir la serre le dimanche pour les gens du quartier. Elle aurait adoré ça.",
+				"Omar, le libraire, passe souvent ici. Je crois que sa boutique aurait bien besoin de toi."
+			]
+		},
+		{
+			"id": "ch_omar",
+			"title": "La librairie d'Omar",
+			"number": 4,
+			"summary": "Une vieille librairie sombre et poussiéreuse que plus personne ne remarque.",
+			"person": {
+				"name": "Omar",
+				"shirt": "#8ca6d9"
+			},
+			"zone": {
+				"type": "loft",
+				"room": {
+					"width": 9.0,
+					"depth": 7.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 3,
+					"wallpaper": 3,
+					"wall_color": 2
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/furniture/shelf.tscn",
+						"position": [
+							-3.5,
+							0,
+							-3.0
+						]
+					},
+					{
+						"scene": "res://scenes/furniture/shelf.tscn",
+						"position": [
+							-1.5,
+							0,
+							-3.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/armchair.tscn",
+						"position": [
+							2.0,
+							0,
+							1.0
+						],
+						"turns": 3
+					},
+					{
+						"scene": "res://scenes/decor/bedside_lamp.tscn",
+						"position": [
+							3.0,
+							0,
+							1.0
+						]
+					},
+					{
+						"scene": "res://scenes/plants/pothos.tscn",
+						"position": [
+							3.5,
+							0,
+							-2.5
+						],
+						"plant": {
+							"water": 0.1,
+							"health": 0.35,
+							"dust": 0.9,
+							"dead_leaves": 2
+						}
+					}
+				]
+			},
+			"goals": [
+				{
+					"type": "happy",
+					"n": 8
+				},
+				{
+					"type": "count",
+					"id": "pothos",
+					"n": 2
+				},
+				{
+					"type": "weather",
+					"mode": 2
+				},
+				{
+					"type": "garland"
+				}
+			],
+			"money": 550,
+			"reputation": 4,
+			"intro": [
+				"Bonsoir. Omar, libraire depuis trente ans. Les gens passent devant ma vitrine sans la voir.",
+				"Je rêve d'organiser des lectures du soir, au milieu des plantes, à la lumière d'une guirlande.",
+				"Huit plantes heureuses, deux pothos qui retombent des étagères, et une belle ambiance de nuit."
+			],
+			"outro": [
+				"Notre première lecture du soir affichait complet. Complet !",
+				"Une petite fille m'a demandé si la librairie était une forêt magique. Je lui ai dit que oui.",
+				"Il reste une dernière personne à aider : Sofia. Son patio est son dernier refuge."
+			]
+		},
+		{
+			"id": "ch_sofia",
+			"title": "Le patio de Sofia",
+			"number": 5,
+			"summary": "Le patio japonais de Sofia, une jardinière à la retraite, est en friche.",
+			"person": {
+				"name": "Sofia",
+				"shirt": "#f2d180"
+			},
+			"zone": {
+				"type": "patio",
+				"room": {
+					"width": 9.0,
+					"depth": 8.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 7,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/decor/koi_pond.tscn",
+						"position": [
+							1.0,
+							0,
+							1.0
+						]
+					},
+					{
+						"scene": "res://scenes/decor/stone_lantern.tscn",
+						"position": [
+							-2.5,
+							0,
+							-2.5
+						]
+					},
+					{
+						"scene": "res://scenes/plants/bonsai.tscn",
+						"position": [
+							3.5,
+							0,
+							-2.5
+						],
+						"plant": {
+							"water": 0.05,
+							"health": 0.3,
+							"dust": 0.6,
+							"dead_leaves": 3
+						}
+					},
+					{
+						"scene": "res://scenes/plants/bamboo.tscn",
+						"position": [
+							-2.5,
+							0,
+							3.0
+						],
+						"plant": {
+							"water": 0.1,
+							"health": 0.4,
+							"dust": 0.4,
+							"dead_leaves": 1
+						}
+					}
+				]
+			},
+			"goals": [
+				{
+					"type": "happy",
+					"n": 12
+				},
+				{
+					"type": "count",
+					"id": "bonsai",
+					"n": 1
+				},
+				{
+					"type": "rarity",
+					"rarity": "Exotique",
+					"n": 2
+				},
+				{
+					"type": "stage",
+					"stage": 3,
+					"n": 2
+				}
+			],
+			"money": 800,
+			"reputation": 5,
+			"intro": [
+				"Ah, te voilà. Tout le quartier parle de toi, tu sais.",
+				"J'ai été jardinière toute ma vie. Mais mes mains ne suivent plus, et mon patio s'est endormi.",
+				"Rends-lui son âme : douze plantes heureuses, mon vieux bonsaï remis sur pied, deux plantes exotiques et deux en fleurs."
+			],
+			"outro": [
+				"… Je n'ai pas vu mon jardin aussi beau depuis vingt ans.",
+				"Léa, Malik, Yuki, Omar… Tu as changé tout le quartier, une plante à la fois.",
+				"Ce petit carnet de jardinière est à toi, maintenant. Continue de faire pousser des choses."
+			]
+		}
+	]
+}

@@ -1,0 +1,454 @@
+extends Camera3D
+## Isometric camera: mouse wheel zooms, middle-drag or Q / E turns the view a
+## little around the room, and dragging up / down (or Page Up / Page Down)
+## tilts it between a low, cinematic angle and a view from above. Home
+## resets it. Movement is smoothed.
+
+@export var pivot := Vector3(0, 0.6, 0)
+@export var distance := 17.0
+## Default isometric angles, in degrees.
+@export var base_yaw := 45.0
+@export var pitch := 35.264
+## How far the view may turn either way from the default, in degrees.
+@export var max_turn := 25.0
+## How low and how high the view may tilt, in degrees.
+@export var min_pitch := 22.0
+@export var max_pitch := 58.0
+@export var min_size := 5.0
+@export var max_size := 22.0
+@export var zoom_step := 0.8
+@export var smoothing := 10.0
+
+var _yaw := 0.0
+var _target_yaw := 0.0
+var _pitch := 35.264
+var _target_pitch := 35.264
+var _target_size := 9.5
+var _dragging := false
+var _default_size := 9.5
+var _target_pivot := Vector3(0, 0.6, 0)
+var _room_center := Vector3(0, 0.6, 0)
+var _focus_tween: Tween
+## Cinematic cuts: 0 = the usual view, 1 = the close-up (blended smoothly).
+var _cine := 0.0
+const CINEMATIC_FOV := 46.0
+## Free / orbital view: 360° turn with the right button, pan with the
+## middle button or WASD, closer zoom.
+var free_view := false
+## Closed rooms: the camera is a perspective view from inside, always kept
+## within the walls and under the roof (never seeing outside).
+var interior := false
+var interior_box := AABB()
+const INTERIOR_MARGIN := 0.35
+const INTERIOR_FOV := 75.0
+## The camera stays under this height: under the rafters (2.85 m) and the
+## ceiling (3.6 m), so neither ever crosses the view.
+const INTERIOR_CEILING := 2.75
+## Inside, the view looks down this much by default (degrees): from high
+## in a corner, across the whole room.
+const INTERIOR_PITCH := 20.0
+var _orbiting := false
+var _panning := false
+## The work spot the camera is framing ("" = the whole room).
+var focus := ""
+var _has_room := false
+## Where the first view starts (the front door), for the arrival glide.
+var intro_from := Vector3.INF
+var _glide := 1.0
+## Micro-vision: a close, slow orbit around one plant through a macro lens.
+var inspecting := false
+var _inspect_target: Node3D
+var _inspect_angle := 0.0
+var _inspect_distance := 1.2
+var _inspect_hint: CanvasLayer
+
+
+func _ready() -> void:
+	_pitch = pitch
+	_target_pitch = pitch
+	_target_size = size
+	_target_pivot = pivot
+	_apply()
+
+
+## Called by the room builder: centre on the room and fit it in view.
+func set_room(center: Vector3, longest_side: float) -> void:
+	_target_pivot = center
+	_room_center = center
+	focus = ""
+	# Tight framing: the surroundings fill the edges of the screen.
+	_default_size = longest_side * 1.0 + 3.4
+	_target_size = _default_size
+	# The first time: start close in by the front door and glide slowly out
+	# to the whole room, as if stepping in. Afterwards, glide normally.
+	if not _has_room:
+		_has_room = true
+		if intro_from != Vector3.INF:
+			pivot = intro_from + Vector3(0, 0.9, 0)
+			size = 2.6
+			_glide = 0.16
+			create_tween().tween_property(self, "_glide", 1.0, 3.0).set_delay(1.2)
+		else:
+			pivot = center
+			size = _default_size
+
+
+## Emitted whenever the player zooms or turns the view.
+signal moved
+## Emitted when a focus starts or ends (name, or "" for the whole room).
+signal focus_changed(name: String)
+## The close-up inspection view was left (click, Esc).
+signal inspection_ended
+
+
+## Glides to a close-up of one spot (a tween on the targets; the usual
+## smoothing in _process does the rest, no extra work per frame).
+func focus_on(name: String, point: Vector3, zoom: float) -> void:
+	focus = name
+	_animate_to(point, zoom, 0.0)
+	focus_changed.emit(name)
+
+
+## Back to the whole room.
+func reset_view() -> void:
+	if focus.is_empty():
+		return
+	focus = ""
+	_animate_to(_room_center, _default_size, 0.0)
+	focus_changed.emit("")
+
+
+func _animate_to(point: Vector3, zoom: float, yaw: float) -> void:
+	if _focus_tween:
+		_focus_tween.kill()
+	_focus_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_focus_tween.tween_property(self, "_target_pivot", point, 0.9)
+	_focus_tween.tween_property(self, "_target_size", zoom, 0.9)
+	_focus_tween.tween_property(self, "_target_yaw", yaw, 0.9)
+
+
+## A cinematic cut: glides and zooms from the room view down to a low,
+## dramatic medium close-up on `point` (a customer and their creature at the
+## counter). end_cinematic() pulls back to the room.
+func cinematic(point: Vector3, zoom: float, tilt := 24.0, yaw := -8.0, seconds := 1.6) -> void:
+	focus = "cinematic"
+	if _focus_tween:
+		_focus_tween.kill()
+	_focus_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_focus_tween.tween_property(self, "_target_pivot", point, seconds)
+	_focus_tween.tween_property(self, "_target_size", zoom, seconds)
+	_focus_tween.tween_property(self, "_target_pitch", clampf(tilt, min_pitch, max_pitch), seconds)
+	_focus_tween.tween_property(self, "_target_yaw", yaw, seconds)
+	_focus_tween.tween_property(self, "_cine", 1.0, seconds)
+	focus_changed.emit(focus)
+
+
+func end_cinematic(seconds := 1.4) -> void:
+	if focus != "cinematic":
+		return
+	focus = ""
+	if _focus_tween:
+		_focus_tween.kill()
+	_focus_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_focus_tween.tween_property(self, "_target_pivot", _room_center, seconds)
+	_focus_tween.tween_property(self, "_target_size", _default_size, seconds)
+	_focus_tween.tween_property(self, "_target_pitch", INTERIOR_PITCH if interior else pitch, seconds)
+	_focus_tween.tween_property(self, "_target_yaw", 0.0, seconds)
+	_focus_tween.tween_property(self, "_cine", 0.0, seconds)
+	focus_changed.emit("")
+
+
+## Emitted when the free / orbital view is switched on or off.
+signal view_mode_changed(free: bool)
+
+
+func set_interior(on: bool, box: AABB) -> void:
+	if on and not interior:
+		_target_pitch = INTERIOR_PITCH
+	elif not on and interior:
+		_target_pitch = pitch
+	interior = on
+	interior_box = box
+	if not inspecting:
+		projection = PROJECTION_PERSPECTIVE if on else PROJECTION_ORTHOGONAL
+		near = 0.05 if on else 0.1
+
+
+func set_free_view(on: bool) -> void:
+	free_view = on
+	view_mode_changed.emit(on)
+	_orbiting = false
+	_panning = false
+	if not on:
+		_target_yaw = clampf(wrapf(_target_yaw, -180.0, 180.0), -max_turn, max_turn)
+		_target_pitch = clampf(_target_pitch, min_pitch, max_pitch)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if inspecting:
+		return
+	if free_view and _free_input(event):
+		_apply()
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_MIDDLE]:
+		moved.emit()
+	elif event is InputEventMouseMotion and _dragging:
+		moved.emit()
+	elif event is InputEventKey and event.pressed and event.keycode in [KEY_Q, KEY_E, KEY_PAGEUP, KEY_PAGEDOWN]:
+		moved.emit()
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_target_size = clampf(_target_size - zoom_step, min_size, max_size)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_target_size = clampf(_target_size + zoom_step, min_size, max_size)
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			_dragging = event.pressed
+	elif event is InputEventMouseMotion and _dragging:
+		_target_yaw = clampf(_target_yaw - event.relative.x * 0.25, -max_turn, max_turn)
+		_target_pitch = clampf(_target_pitch + event.relative.y * 0.15, min_pitch, max_pitch)
+	elif event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_Q:
+				_target_yaw = clampf(_target_yaw - 8.0, -max_turn, max_turn)
+			KEY_E:
+				_target_yaw = clampf(_target_yaw + 8.0, -max_turn, max_turn)
+			KEY_PAGEUP:
+				_target_pitch = clampf(_target_pitch + 5.0, min_pitch, max_pitch)
+			KEY_PAGEDOWN:
+				_target_pitch = clampf(_target_pitch - 5.0, min_pitch, max_pitch)
+			KEY_HOME:
+				_target_yaw = 0.0
+				_target_pitch = INTERIOR_PITCH if interior else pitch
+				_target_size = _default_size
+
+
+## Free-view controls; true when the event was used.
+func _free_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_orbiting = event.pressed
+			return true
+		if event.button_index == MOUSE_BUTTON_MIDDLE:
+			_panning = event.pressed
+			return true
+		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_target_size = clampf(_target_size - zoom_step, 2.5, max_size)
+			moved.emit()
+			return true
+		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_target_size = clampf(_target_size + zoom_step, 2.5, max_size)
+			moved.emit()
+			return true
+	elif event is InputEventMouseMotion:
+		if _orbiting:
+			_target_yaw -= event.relative.x * 0.3
+			_target_pitch = clampf(_target_pitch + event.relative.y * 0.2, 12.0, 80.0)
+			moved.emit()
+			return true
+		if _panning:
+			_pan(Vector2(-event.relative.x, -event.relative.y) * size * 0.0018)
+			return true
+	elif event is InputEventKey and event.pressed:
+		var step := size * 0.06
+		match event.keycode:
+			KEY_W, KEY_UP:
+				_pan(Vector2(0, -step))
+				return true
+			KEY_S, KEY_DOWN:
+				_pan(Vector2(0, step))
+				return true
+			KEY_A, KEY_LEFT:
+				_pan(Vector2(-step, 0))
+				return true
+			KEY_D, KEY_RIGHT:
+				_pan(Vector2(step, 0))
+				return true
+	return false
+
+
+## Moves the point the camera looks at, along the ground, in screen terms.
+func _pan(delta: Vector2) -> void:
+	var yaw := deg_to_rad(base_yaw + _yaw)
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var forward := Vector3(sin(yaw), 0, cos(yaw))
+	_target_pivot += right * delta.x + forward * delta.y
+	focus = "free"
+	moved.emit()
+
+
+func _process(delta: float) -> void:
+	if inspecting:
+		_orbit_inspect(delta)
+		return
+	var t := clampf(smoothing * _glide * delta, 0.0, 1.0)
+	_yaw = lerpf(_yaw, _target_yaw, t)
+	_pitch = lerpf(_pitch, _target_pitch, t)
+	size = lerpf(size, _target_size, t)
+	pivot = pivot.lerp(_target_pivot, t)
+	_apply()
+
+
+func _apply() -> void:
+	var yaw := deg_to_rad(base_yaw + _yaw)
+	var tilt := deg_to_rad(_pitch)
+	var direction := Vector3(sin(yaw) * cos(tilt), sin(tilt), cos(yaw) * cos(tilt))
+	if interior and not inspecting:
+		_apply_interior(direction)
+		return
+	look_at_from_position(pivot + direction * distance, pivot, Vector3.UP)
+
+
+## From inside: the look-at point is kept in the room, and the camera backs
+## away from it (the zoom) only as far as the walls and the roof allow.
+func _apply_interior(direction: Vector3) -> void:
+	var box := interior_box.grow(-INTERIOR_MARGIN)
+	# Stay under the ceiling: the camera never leaves the room.
+	box.size.y = minf(box.size.y, INTERIOR_CEILING - box.position.y)
+	var target := Vector3(clampf(pivot.x, box.position.x + 0.5, box.end.x - 0.5), 0.6, clampf(pivot.z, box.position.z + 0.5, box.end.z - 0.5))
+	# Aim a little past the point, towards the far corner: more of the room.
+	var across := Vector3(-direction.x, 0, -direction.z).normalized() * 1.2
+	target = Vector3(clampf(target.x + across.x, box.position.x + 0.5, box.end.x - 0.5), 0.6, clampf(target.z + across.z, box.position.z + 0.5, box.end.z - 0.5))
+	var reach := size * 0.55
+	for axis in 3:
+		var d := direction[axis]
+		if absf(d) < 0.0001:
+			continue
+		var bound: float = box.end[axis] if d > 0.0 else box.position[axis]
+		reach = minf(reach, (bound - target[axis]) / d)
+	reach = maxf(reach, 0.8)
+	var from := target + direction * reach
+	projection = PROJECTION_PERSPECTIVE
+	fov = INTERIOR_FOV
+	near = 0.05
+	if _cine > 0.001:
+		# The cinematic close-up: aimed right at the point, from inside the
+		# room, with a longer lens; blended with the usual view.
+		var aim := pivot
+		var close := aim + direction * maxf(size * 0.5, 0.7)
+		close = Vector3(clampf(close.x, box.position.x, box.end.x), clampf(close.y, 0.4, box.end.y), clampf(close.z, box.position.z, box.end.z))
+		var w := smoothstep(0.0, 1.0, _cine)
+		from = from.lerp(close, w)
+		target = target.lerp(aim, w)
+		fov = lerpf(INTERIOR_FOV, CINEMATIC_FOV, w)
+	look_at_from_position(from, target, Vector3.UP)
+
+
+# ------------------------------------------------------------ micro-vision --
+
+## Flies in close to a plant: perspective lens, shallow depth of field, a
+## slow orbit. Mouse wheel moves closer or further; Esc, a click or the
+## right button comes back.
+func inspect(target: Node3D) -> void:
+	if inspecting or not is_instance_valid(target):
+		return
+	inspecting = true
+	_inspect_target = target
+	_inspect_angle = deg_to_rad(base_yaw + _yaw)
+	_inspect_distance = clampf(_plant_height(target) * 1.4, 0.7, 2.2)
+	_set_game_input(false)
+	_show_ui(false)
+	projection = PROJECTION_PERSPECTIVE
+	fov = 30.0
+	near = 0.02
+	var lens := CameraAttributesPractical.new()
+	lens.dof_blur_far_enabled = false  # TEMP perf: disabled (was true)
+	lens.dof_blur_near_enabled = false  # TEMP perf: disabled (was true)
+	lens.dof_blur_amount = 0.18
+	attributes = lens
+	# Start further out and glide in.
+	var final_distance := _inspect_distance
+	_inspect_distance = final_distance * 3.0
+	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT) \
+		.tween_property(self, "_inspect_distance", final_distance, 1.4)
+
+
+func stop_inspecting() -> void:
+	if not inspecting:
+		return
+	inspecting = false
+	inspection_ended.emit.call_deferred()
+	_inspect_target = null
+	projection = PROJECTION_PERSPECTIVE if interior else PROJECTION_ORTHOGONAL
+	near = 0.1
+	attributes = null
+	_set_game_input(true)
+	_show_ui(true)
+	_apply()
+
+
+func _input(event: InputEvent) -> void:
+	if not inspecting:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_inspect_distance = maxf(0.35, _inspect_distance * 0.9)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_inspect_distance = minf(4.0, _inspect_distance * 1.1)
+			MOUSE_BUTTON_LEFT:
+				# The inspection lens: a click on a symptom of the creature
+				# reveals it (instead of leaving the close-up).
+				if not (is_instance_valid(_inspect_target) and _inspect_target.has_method("inspect_click") and _inspect_target.inspect_click(event.position)):
+					stop_inspecting()
+			_:
+				stop_inspecting()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		stop_inspecting()
+		get_viewport().set_input_as_handled()
+
+
+func _orbit_inspect(delta: float) -> void:
+	if not is_instance_valid(_inspect_target):
+		stop_inspecting()
+		return
+	_inspect_angle += delta * 0.18
+	var focus := _inspect_target.global_position + Vector3(0, _plant_height(_inspect_target) * 0.65, 0)
+	var offset := Vector3(sin(_inspect_angle), 0.45, cos(_inspect_angle)).normalized() * _inspect_distance
+	look_at_from_position(focus + offset, focus, Vector3.UP)
+	# Sharp on the plant, soft before and behind it.
+	var lens := attributes as CameraAttributesPractical
+	if lens:
+		lens.dof_blur_far_distance = _inspect_distance + 0.25
+		lens.dof_blur_far_transition = maxf(0.4, _inspect_distance * 0.8)
+		lens.dof_blur_near_distance = maxf(0.05, _inspect_distance - 0.35)
+		lens.dof_blur_near_transition = 0.2
+
+
+func _plant_height(target: Node3D) -> float:
+	if target.has_method("inspect_height"):
+		return target.inspect_height()
+	var top := 0.5
+	for child in target.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = child.global_transform * child.get_aabb()
+		top = maxf(top, box.end.y - target.global_position.y)
+	return minf(top, 2.5)
+
+
+## The room's own controls (picking, dragging) pause while inspecting.
+func _set_game_input(on: bool) -> void:
+	var game := get_parent()
+	if game:
+		game.set_process_unhandled_input(on)
+		game.set_process_input(on)
+
+
+func _show_ui(on: bool) -> void:
+	for path in ["../UI", "../PostFX"]:
+		var layer := get_node_or_null(path) as CanvasLayer
+		if layer:
+			layer.visible = on
+	if _inspect_hint == null:
+		_inspect_hint = CanvasLayer.new()
+		var label := Label.new()
+		label.text = "Micro-vision  ·  molette : approcher  ·  clic ou Échap : revenir"
+		label.add_theme_font_size_override("font_size", 16)
+		label.add_theme_color_override("font_color", Color(1, 0.98, 0.94))
+		label.add_theme_color_override("font_outline_color", Color(0.2, 0.15, 0.1, 0.8))
+		label.add_theme_constant_override("outline_size", 6)
+		label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24)
+		label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_inspect_hint.add_child(label)
+		add_child(_inspect_hint)
+	_inspect_hint.visible = not on

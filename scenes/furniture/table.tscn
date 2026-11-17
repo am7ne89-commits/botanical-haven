@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.58, 0.38, 0.24, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="Mesh_top"]
+material = SubResource("Mat_wood")
+size = Vector3(1.4, 0.08, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+material = SubResource("Mat_wood")
+size = Vector3(0.08, 0.67, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.4, 0.75, 0.9)
+
+[node name="Table" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+metadata/footprint = Vector2(1.4, 0.9)
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+mesh = SubResource("Mesh_top")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.335, -0.37)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.335, -0.37)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.335, 0.37)
+mesh = SubResource("Mesh_leg")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.335, 0.37)
+mesh = SubResource("Mesh_leg")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("Shape_body")

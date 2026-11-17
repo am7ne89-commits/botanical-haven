@@ -1,0 +1,1110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/drag_snap_controller.gd" id="1_drag"]
+[ext_resource type="Shader" path="res://shaders/parquet.gdshader" id="2_parquet"]
+[ext_resource type="PackedScene" path="res://scenes/furniture/table.tscn" id="3_table"]
+[ext_resource type="PackedScene" path="res://scenes/furniture/shelf.tscn" id="4_shelf"]
+[ext_resource type="PackedScene" path="res://scenes/plants/potted_bush.tscn" id="5_bush"]
+[ext_resource type="PackedScene" path="res://scenes/plants/cactus.tscn" id="6_cactus"]
+[ext_resource type="PackedScene" path="res://scenes/plants/fern.tscn" id="7_fern"]
+[ext_resource type="Script" path="res://scripts/plant_menu.gd" id="8_menu"]
+[ext_resource type="Texture2D" path="res://assets/icons/bush.svg" id="9_icon_bush"]
+[ext_resource type="Texture2D" path="res://assets/icons/cactus.svg" id="10_icon_cactus"]
+[ext_resource type="Texture2D" path="res://assets/icons/fern.svg" id="11_icon_fern"]
+[ext_resource type="Texture2D" path="res://assets/icons/table.svg" id="12_icon_table"]
+[ext_resource type="Texture2D" path="res://assets/icons/shelf.svg" id="13_icon_shelf"]
+[ext_resource type="Shader" path="res://shaders/light_shaft.gdshader" id="14_shaft"]
+[ext_resource type="Script" path="res://scripts/room_save.gd" id="15_save"]
+[ext_resource type="Script" path="res://scripts/ambience.gd" id="16_ambience"]
+[ext_resource type="AudioStream" path="res://assets/audio/lofi_loop.wav" id="17_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/pick.wav" id="18_pick"]
+[ext_resource type="AudioStream" path="res://assets/audio/place.wav" id="19_place"]
+[ext_resource type="AudioStream" path="res://assets/audio/move_tick.wav" id="20_move"]
+[ext_resource type="AudioStream" path="res://assets/audio/rotate.wav" id="21_rotate"]
+[ext_resource type="AudioStream" path="res://assets/audio/remove.wav" id="22_remove"]
+[ext_resource type="PackedScene" path="res://scenes/plants/monstera.tscn" id="23_monstera"]
+[ext_resource type="PackedScene" path="res://scenes/plants/hanging_plant.tscn" id="24_hanging"]
+[ext_resource type="PackedScene" path="res://scenes/plants/mini_cactus.tscn" id="25_mini"]
+[ext_resource type="PackedScene" path="res://scenes/decor/rug.tscn" id="26_rug"]
+[ext_resource type="PackedScene" path="res://scenes/decor/armchair.tscn" id="27_armchair"]
+[ext_resource type="PackedScene" path="res://scenes/decor/wall_shelf.tscn" id="28_wallshelf"]
+[ext_resource type="Texture2D" path="res://assets/icons/monstera.svg" id="29_i_monstera"]
+[ext_resource type="Texture2D" path="res://assets/icons/hanging_plant.svg" id="30_i_hanging"]
+[ext_resource type="Texture2D" path="res://assets/icons/mini_cactus.svg" id="31_i_mini"]
+[ext_resource type="Texture2D" path="res://assets/icons/rug.svg" id="32_i_rug"]
+[ext_resource type="Texture2D" path="res://assets/icons/armchair.svg" id="33_i_armchair"]
+[ext_resource type="Texture2D" path="res://assets/icons/wall_shelf.svg" id="34_i_wallshelf"]
+[ext_resource type="Texture2D" path="res://assets/icons/camera.svg" id="35_i_camera"]
+[ext_resource type="Script" path="res://scripts/photo_mode.gd" id="36_photo"]
+[ext_resource type="Shader" path="res://shaders/window_glass.gdshader" id="37_glass"]
+[ext_resource type="Script" path="res://scripts/room_style.gd" id="38_style"]
+[ext_resource type="Script" path="res://scripts/weather.gd" id="39_weather"]
+[ext_resource type="Script" path="res://scripts/plant_sway.gd" id="40_sway"]
+[ext_resource type="Script" path="res://scripts/room_settings_ui.gd" id="41_settings"]
+[ext_resource type="AudioStream" path="res://assets/audio/rain_loop.wav" id="42_rain"]
+[ext_resource type="PackedScene" path="res://scenes/plants/orchid.tscn" id="50_orchid"]
+[ext_resource type="PackedScene" path="res://scenes/plants/bamboo.tscn" id="51_bamboo"]
+[ext_resource type="PackedScene" path="res://scenes/plants/bonsai.tscn" id="52_bonsai"]
+[ext_resource type="PackedScene" path="res://scenes/plants/pothos.tscn" id="53_pothos"]
+[ext_resource type="PackedScene" path="res://scenes/plants/palm.tscn" id="54_palm"]
+[ext_resource type="PackedScene" path="res://scenes/decor/tv_cabinet.tscn" id="55_tv"]
+[ext_resource type="PackedScene" path="res://scenes/decor/desk.tscn" id="56_desk"]
+[ext_resource type="PackedScene" path="res://scenes/decor/bedside_lamp.tscn" id="57_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/decor/aquarium.tscn" id="58_aquarium"]
+[ext_resource type="PackedScene" path="res://scenes/decor/picture_frame.tscn" id="59_frame"]
+[ext_resource type="Texture2D" path="res://assets/icons/orchid.svg" id="60_i_orchid"]
+[ext_resource type="Texture2D" path="res://assets/icons/bamboo.svg" id="61_i_bamboo"]
+[ext_resource type="Texture2D" path="res://assets/icons/bonsai.svg" id="62_i_bonsai"]
+[ext_resource type="Texture2D" path="res://assets/icons/pothos.svg" id="63_i_pothos"]
+[ext_resource type="Texture2D" path="res://assets/icons/palm.svg" id="64_i_palm"]
+[ext_resource type="Texture2D" path="res://assets/icons/tv.svg" id="65_i_tv"]
+[ext_resource type="Texture2D" path="res://assets/icons/desk.svg" id="66_i_desk"]
+[ext_resource type="Texture2D" path="res://assets/icons/lamp.svg" id="67_i_lamp"]
+[ext_resource type="Texture2D" path="res://assets/icons/aquarium.svg" id="68_i_aquarium"]
+[ext_resource type="Texture2D" path="res://assets/icons/frame.svg" id="69_i_frame"]
+[ext_resource type="Texture2D" path="res://assets/icons/watering_can.svg" id="70_i_can"]
+[ext_resource type="Shader" path="res://shaders/wallpaper.gdshader" id="71_wallpaper"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="72_camera"]
+[ext_resource type="Script" path="res://scripts/watering.gd" id="73_watering"]
+[ext_resource type="AudioStream" path="res://assets/audio/water.wav" id="74_water"]
+[ext_resource type="AudioStream" path="res://assets/audio/toggle.wav" id="75_toggle"]
+[ext_resource type="Script" path="res://scripts/room_builder.gd" id="80_builder"]
+[ext_resource type="Script" path="res://scripts/economy.gd" id="81_economy"]
+[ext_resource type="Script" path="res://scripts/plant_manager.gd" id="82_care"]
+[ext_resource type="Script" path="res://scripts/campaign.gd" id="150_campaign"]
+[ext_resource type="Script" path="res://scripts/dialogue_manager.gd" id="160_dialogues"]
+[ext_resource type="Script" path="res://scripts/contract_ui.gd" id="161_contract"]
+[ext_resource type="Script" path="res://scripts/event_manager.gd" id="162_events"]
+[ext_resource type="Script" path="res://scripts/zone_manager.gd" id="163_zones"]
+[ext_resource type="Script" path="res://scripts/surroundings.gd" id="170_surround"]
+[ext_resource type="Script" path="res://scripts/contract_hologram.gd" id="171_holo"]
+[ext_resource type="Script" path="res://scripts/job_board_ui.gd" id="172_board"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="174_vignette"]
+[ext_resource type="Script" path="res://scripts/radial_palette.gd" id="175_palette"]
+[ext_resource type="Script" path="res://scripts/graphics_quality.gd" id="177_quality"]
+[ext_resource type="Script" path="res://scripts/online_shop.gd" id="178_shop"]
+[ext_resource type="Script" path="res://scripts/hover_gauge.gd" id="179_gauge"]
+[ext_resource type="Texture2D" path="res://assets/icons/fertilizer.svg" id="180_i_fert"]
+[ext_resource type="Script" path="res://scripts/objects/click_target.gd" id="181_click"]
+[ext_resource type="Script" path="res://scripts/staff_manager.gd" id="182_staff"]
+[ext_resource type="Script" path="res://scripts/showroom_decor.gd" id="183_showroom"]
+[ext_resource type="Script" path="res://scripts/challenge_manager.gd" id="184_challenges"]
+[ext_resource type="AudioStream" path="res://assets/audio/wind_loop.wav" id="185_wind"]
+[ext_resource type="Script" path="res://scripts/care_station_ui.gd" id="186_care_ui"]
+[ext_resource type="Script" path="res://scripts/delivery_van.gd" id="187_van"]
+[ext_resource type="Script" path="res://scripts/encyclopedia.gd" id="188_book"]
+[ext_resource type="Script" path="res://scripts/decor_hologram.gd" id="189_holo"]
+[ext_resource type="AudioStream" path="res://assets/audio/impact.wav" id="190_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/register_ding.wav" id="191_ding"]
+[ext_resource type="Script" path="res://scripts/vip_orders.gd" id="192_vip"]
+[ext_resource type="Script" path="res://scripts/store_maintenance.gd" id="193_upkeep"]
+[ext_resource type="Script" path="res://scripts/shop_layout.gd" id="194_layout"]
+[ext_resource type="Script" path="res://scripts/counter_customers.gd" id="195_customers"]
+[ext_resource type="Script" path="res://scripts/city_map.gd" id="196_map"]
+[ext_resource type="Script" path="res://scripts/elite_wizard.gd" id="197_wizard"]
+[ext_resource type="Script" path="res://scripts/zone_inspector.gd" id="198_inspector"]
+[ext_resource type="Script" path="res://scripts/model_swapper.gd" id="199_models"]
+[ext_resource type="Texture2D" path="res://assets/icons/palette.svg" id="176_i_paint"]
+[ext_resource type="Texture2D" path="res://assets/icons/spray.svg" id="173_i_spray"]
+[ext_resource type="Texture2D" path="res://assets/icons/scissors.svg" id="140_i_prune"]
+[ext_resource type="Texture2D" path="res://assets/icons/mister.svg" id="141_i_mist"]
+[ext_resource type="Texture2D" path="res://assets/icons/dust.svg" id="142_i_dust"]
+[ext_resource type="Texture2D" path="res://assets/icons/dead_leaf.svg" id="143_i_leaf"]
+[ext_resource type="Texture2D" path="res://assets/icons/sun_need.svg" id="144_i_sun"]
+[ext_resource type="AudioStream" path="res://assets/audio/snip.wav" id="145_snip"]
+[ext_resource type="AudioStream" path="res://assets/audio/mist.wav" id="146_mist"]
+[ext_resource type="AudioStream" path="res://assets/audio/birds_loop.wav" id="147_birds"]
+[ext_resource type="AudioStream" path="res://assets/audio/crickets_loop.wav" id="148_crickets"]
+[ext_resource type="Texture2D" path="res://assets/icons/cloth.svg" id="151_i_cloth"]
+[ext_resource type="Texture2D" path="res://assets/icons/bug.svg" id="152_i_bug"]
+[ext_resource type="AudioStream" path="res://assets/audio/wipe.wav" id="153_wipe"]
+[ext_resource type="Script" path="res://scripts/economy_ui.gd" id="83_econ_ui"]
+[ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="84_i_coin"]
+[ext_resource type="Texture2D" path="res://assets/icons/water_drop.svg" id="85_i_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="86_coin"]
+[ext_resource type="PackedScene" path="res://scenes/plants/ceiling_ivy.tscn" id="87_ivy"]
+[ext_resource type="PackedScene" path="res://scenes/plants/ceiling_boston_fern.tscn" id="88_boston"]
+[ext_resource type="PackedScene" path="res://scenes/decor/plant_ladder.tscn" id="89_ladder"]
+[ext_resource type="PackedScene" path="res://scenes/decor/grow_light.tscn" id="90_growlight"]
+[ext_resource type="Script" path="res://scripts/achievements.gd" id="91_achievements"]
+[ext_resource type="AudioStream" path="res://assets/audio/achievement.wav" id="92_chime"]
+[ext_resource type="AudioStream" path="res://assets/audio/footsteps.wav" id="93_steps"]
+[ext_resource type="Shader" path="res://shaders/tilt_shift.gdshader" id="94_tilt"]
+[ext_resource type="Script" path="res://scripts/cat.gd" id="95_cat"]
+[ext_resource type="Script" path="res://scripts/customize_ui.gd" id="96_customize"]
+[ext_resource type="AudioStream" path="res://assets/audio/purr.wav" id="97_purr"]
+[ext_resource type="AudioStream" path="res://assets/audio/meow.wav" id="98_meow"]
+[ext_resource type="Script" path="res://scripts/material_tuner.gd" id="99_tuner"]
+[ext_resource type="Script" path="res://scripts/diorama_focus.gd" id="100_focus"]
+[ext_resource type="Script" path="res://scripts/visitor_manager.gd" id="101_visitors"]
+[ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="102_dialogue"]
+[ext_resource type="AudioStream" path="res://assets/audio/doorbell.wav" id="103_doorbell"]
+[ext_resource type="Script" path="res://scripts/glass_ui.gd" id="104_glass"]
+
+[sub_resource type="Gradient" id="Gradient_grade"]
+offsets = PackedFloat32Array(0, 0.22, 0.5, 0.78, 1)
+colors = PackedColorArray(0.035, 0.045, 0.06, 1, 0.2, 0.215, 0.225, 1, 0.51, 0.49, 0.46, 1, 0.8, 0.76, 0.69, 1, 1, 0.965, 0.9, 1)
+
+[sub_resource type="GradientTexture1D" id="Tex_grade"]
+gradient = SubResource("Gradient_grade")
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_cozy"]
+sky_top_color = Color(0.55, 0.72, 0.9, 1)
+sky_horizon_color = Color(0.82, 0.86, 0.88, 1)
+ground_bottom_color = Color(0.82, 0.86, 0.88, 1)
+ground_horizon_color = Color(0.82, 0.86, 0.88, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_cozy"]
+sky_material = SubResource("SkyMat_cozy")
+
+[sub_resource type="Environment" id="Environment_cozy"]
+background_mode = 2
+background_color = Color(0.82, 0.86, 0.88, 1)
+sky = SubResource("Sky_cozy")
+reflected_light_source = 2
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.86, 0.72, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 3
+tonemap_exposure = 0.92
+tonemap_white = 6.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.07
+; Light by default: SSAO, SSR, SSIL and volumetric fog stay off here and
+; are turned on only by GraphicsQuality on "Haute" (scripts/graphics_quality.gd).
+ssao_enabled = false
+ssr_enabled = false
+ssr_max_steps = 48
+ssr_fade_in = 0.2
+ssr_fade_out = 2.5
+ssr_depth_tolerance = 0.3
+ssao_radius = 1.2
+ssao_intensity = 1.6
+ssao_power = 1.5
+ssao_detail = 0.6
+ssil_enabled = false
+ssil_radius = 3.0
+ssil_intensity = 1.0
+sdfgi_enabled = false
+glow_enabled = true
+glow_intensity = 0.4
+glow_strength = 1.15
+glow_bloom = 0.0
+glow_hdr_threshold = 1.3
+glow_hdr_scale = 1.6
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.82, 0.86, 0.88, 1)
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_curve = 1.6
+fog_depth_begin = 26.0
+fog_depth_end = 70.0
+volumetric_fog_enabled = false
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(1, 0.9, 0.76, 1)
+volumetric_fog_emission_energy = 0.0
+volumetric_fog_length = 32.0
+volumetric_fog_ambient_inject = 0.15
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.04
+adjustment_saturation = 1.0
+adjustment_color_correction = SubResource("Tex_grade")
+
+[sub_resource type="ShaderMaterial" id="Mat_parquet"]
+shader = ExtResource("2_parquet")
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+material = SubResource("Mat_parquet")
+size = Vector2(6, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(6, 0.1, 6)
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("71_wallpaper")
+shader_parameter/wall_color = Color(0.94, 0.88, 0.78, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_baseboard"]
+albedo_color = Color(0.98, 0.95, 0.9, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_baseboard_back"]
+material = SubResource("Mat_baseboard")
+size = Vector3(6, 0.12, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_baseboard_left"]
+material = SubResource("Mat_baseboard")
+size = Vector3(0.03, 0.12, 6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.97, 0.94, 0.88, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_frame_h"]
+material = SubResource("Mat_frame")
+size = Vector3(0.26, 0.08, 1.76)
+
+[sub_resource type="BoxMesh" id="Mesh_frame_v"]
+material = SubResource("Mat_frame")
+size = Vector3(0.26, 1.2, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_sill"]
+material = SubResource("Mat_frame")
+size = Vector3(0.36, 0.06, 1.9)
+
+[sub_resource type="BoxMesh" id="Mesh_mullion_v"]
+material = SubResource("Mat_frame")
+size = Vector3(0.06, 1.2, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_mullion_h"]
+material = SubResource("Mat_frame")
+size = Vector3(0.06, 0.05, 1.6)
+
+[sub_resource type="ShaderMaterial" id="Mat_glass"]
+render_priority = 1
+shader = ExtResource("37_glass")
+
+[sub_resource type="QuadMesh" id="Mesh_glass"]
+material = SubResource("Mat_glass")
+size = Vector2(1.6, 1.2)
+
+[sub_resource type="ShaderMaterial" id="Mat_shaft"]
+render_priority = 1
+shader = ExtResource("14_shaft")
+
+[sub_resource type="QuadMesh" id="Mesh_shaft_a"]
+material = SubResource("Mat_shaft")
+size = Vector2(3.8, 1.1)
+
+[sub_resource type="QuadMesh" id="Mesh_shaft_b"]
+material = SubResource("Mat_shaft")
+size = Vector2(3.8, 1.6)
+
+[sub_resource type="Gradient" id="Gradient_dust_alpha"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 0.86, 0.5, 0, 1, 0.86, 0.5, 1, 1, 0.9, 0.6, 1, 1, 0.9, 0.6, 0)
+
+[sub_resource type="GradientTexture1D" id="Tex_dust_alpha"]
+gradient = SubResource("Gradient_dust_alpha")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(1.6, 0.4, 0.65)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.05
+gravity = Vector3(0, -0.005, 0)
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("Tex_dust_alpha")
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 3.0
+turbulence_noise_speed_random = 0.3
+turbulence_influence_min = 0.01
+turbulence_influence_max = 0.03
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dust"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.85, 0.5, 1)
+albedo_texture = SubResource("Tex_dot")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Mesh_dust"]
+material = SubResource("Mat_dust")
+size = Vector2(0.045, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.82, 0.45, 0.85)
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+material = SubResource("Mat_ring")
+inner_radius = 0.9
+outer_radius = 1.0
+rings = 48
+ring_segments = 8
+
+[sub_resource type="ShaderMaterial" id="Mat_vignette"]
+shader = ExtResource("174_vignette")
+
+[sub_resource type="ShaderMaterial" id="Mat_tilt"]
+shader = ExtResource("94_tilt")
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.98, 0.95, 0.42)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.6)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+
+[sub_resource type="StyleBoxFlat" id="Style_slot"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.4)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.5)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_slot_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.86, 0.95, 0.82, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Theme" id="Theme_menu"]
+default_font_size = 14
+Button/colors/font_color = Color(0.36, 0.25, 0.17, 1)
+Button/colors/font_hover_color = Color(0.3, 0.2, 0.13, 1)
+Button/colors/font_pressed_color = Color(0.3, 0.2, 0.13, 1)
+Button/constants/h_separation = 8
+Button/styles/normal = SubResource("Style_slot")
+Button/styles/hover = SubResource("Style_slot_hover")
+Button/styles/pressed = SubResource("Style_slot_hover")
+Button/styles/focus = SubResource("Style_slot")
+PanelContainer/styles/panel = SubResource("Style_panel")
+
+[node name="Main" type="Node3D" node_paths=PackedStringArray("plant_parent", "furniture_parent", "cancel_area", "selection_ring")]
+script = ExtResource("1_drag")
+plant_parent = NodePath("Plants")
+furniture_parent = NodePath("Furniture")
+cancel_area = NodePath("UI/PlantMenu")
+selection_ring = NodePath("SelectionRing")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_cozy")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.14834, 0.438338, -0.886484, 0, 0.896402, 0.443242, 0.988936, 0.065751, -0.132973, 0, 6, 0)
+light_color = Color(1, 0.84, 0.64, 1)
+light_energy = 1.6
+light_angular_distance = 1.6
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.2
+shadow_opacity = 0.88
+light_volumetric_fog_energy = 2.5
+shadow_blur = 3.0
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 48.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 0, 6, 0)
+light_color = Color(1, 0.93, 0.85, 1)
+light_energy = 0.35
+
+[node name="IsoCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 10, 10.6, 10)
+projection = 1
+current = true
+size = 9.5
+near = 0.1
+far = 100.0
+script = ExtResource("72_camera")
+distance = 17.32
+
+[node name="RoomBuilder" type="Node3D" parent="." node_paths=PackedStringArray("controller", "camera")]
+script = ExtResource("80_builder")
+controller = NodePath("..")
+camera = NodePath("../IsoCamera")
+floor_material = SubResource("Mat_parquet")
+wall_material = SubResource("Mat_wall")
+glass_material = SubResource("Mat_glass")
+shaft_material = SubResource("Mat_shaft")
+dust_process = SubResource("Process_dust")
+dust_mesh = SubResource("Mesh_dust")
+
+[node name="Surroundings" type="Node3D" parent="." node_paths=PackedStringArray("room_builder")]
+script = ExtResource("170_surround")
+room_builder = NodePath("../RoomBuilder")
+
+[node name="Cat" type="StaticBody3D" parent="." node_paths=PackedStringArray("room_builder", "plant_care", "economy_ui")]
+script = ExtResource("95_cat")
+room_builder = NodePath("../RoomBuilder")
+plant_care = NodePath("../PlantCare")
+economy_ui = NodePath("../UI/EconomyUI")
+purr_sound = ExtResource("97_purr")
+meow_sound = ExtResource("98_meow")
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Table" parent="Furniture" instance=ExtResource("3_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0.5)
+
+[node name="Shelf" parent="Furniture" instance=ExtResource("4_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -2.5)
+
+[node name="Rug" parent="Furniture" instance=ExtResource("26_rug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+
+[node name="Armchair" parent="Furniture" instance=ExtResource("27_armchair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -1.5)
+metadata/turns = 1
+
+[node name="WallShelf" parent="Furniture" instance=ExtResource("28_wallshelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.5, -3)
+
+[node name="HangingPlant" parent="Furniture" instance=ExtResource("24_hanging")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.75, -3)
+
+[node name="PictureFrame" parent="Furniture" instance=ExtResource("59_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -3)
+
+[node name="PlantLadder" parent="Furniture" instance=ExtResource("89_ladder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3.5)
+
+[node name="Plants" type="Node3D" parent="."]
+
+[node name="PottedBush" parent="Plants" instance=ExtResource("5_bush")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 1.5)
+
+[node name="Cactus" parent="Plants" instance=ExtResource("6_cactus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.75, 0.5)
+
+[node name="Fern" parent="Plants" instance=ExtResource("7_fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.6, -2.5)
+
+[node name="Monstera" parent="Plants" instance=ExtResource("23_monstera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1.5)
+
+[node name="MiniCactus" parent="Plants" instance=ExtResource("25_mini")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.8, -2.5)
+
+[node name="BedsideLamp" parent="Plants" instance=ExtResource("57_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.75, 0.5)
+
+[node name="CeilingIvy" parent="Plants" instance=ExtResource("87_ivy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 2)
+
+[node name="CeilingBostonFern" parent="Plants" instance=ExtResource("88_boston")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.85, 3.5)
+
+[node name="GrowLight" parent="Plants" instance=ExtResource("90_growlight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4.5)
+
+[node name="PostFX" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Diorama" type="ColorRect" parent="PostFX" node_paths=PackedStringArray("controller")]
+material = SubResource("Mat_tilt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("100_focus")
+controller = NodePath("../..")
+
+[node name="Lens" type="ColorRect" parent="PostFX"]
+material = SubResource("Mat_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlassUI" type="Node" parent="." node_paths=PackedStringArray("ui_root")]
+script = ExtResource("104_glass")
+ui_root = NodePath("../UI")
+
+[node name="MaterialTuner" type="Node" parent="."]
+script = ExtResource("99_tuner")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="PlantMenu" type="PanelContainer" parent="UI" node_paths=PackedStringArray("controller", "economy", "camera")]
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 170.0
+offset_right = 280.0
+offset_bottom = -16.0
+grow_vertical = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("8_menu")
+controller = NodePath("../..")
+watering_icon = ExtResource("70_i_can")
+prune_icon = ExtResource("140_i_prune")
+mist_icon = ExtResource("141_i_mist")
+wipe_icon = ExtResource("151_i_cloth")
+spray_icon = ExtResource("173_i_spray")
+paint_icon = ExtResource("176_i_paint")
+fertilizer_icon = ExtResource("180_i_fert")
+economy = NodePath("../../Economy")
+camera = NodePath("../../IsoCamera")
+
+[node name="Slots" type="HBoxContainer" parent="UI/PlantMenu"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PhotoButton" type="Button" parent="UI" node_paths=PackedStringArray("ui_layer", "controller")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -56.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 56.0
+grow_horizontal = 0
+tooltip_text = "Mode Photo (F12)"
+focus_mode = 0
+theme = SubResource("Theme_menu")
+icon = ExtResource("35_i_camera")
+expand_icon = true
+script = ExtResource("36_photo")
+ui_layer = NodePath("..")
+controller = NodePath("../..")
+
+[node name="RoomSettings" type="VBoxContainer" parent="UI" node_paths=PackedStringArray("style", "weather", "room_save", "controller", "diorama_overlay", "economy_ui", "achievements")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 16.0
+offset_right = -64.0
+offset_bottom = 16.0
+grow_horizontal = 0
+theme = SubResource("Theme_menu")
+theme_override_constants/separation = 6
+script = ExtResource("41_settings")
+style = NodePath("../../RoomStyle")
+weather = NodePath("../../Weather")
+room_save = NodePath("../../RoomSave")
+controller = NodePath("../..")
+diorama_overlay = NodePath("../../PostFX/Diorama")
+economy_ui = NodePath("../EconomyUI")
+achievements = NodePath("../../Achievements")
+
+[node name="CustomizeUI" type="PanelContainer" parent="UI" node_paths=PackedStringArray("controller", "camera")]
+offset_left = 16.0
+offset_top = 236.0
+offset_right = 272.0
+offset_bottom = 336.0
+theme = SubResource("Theme_menu")
+script = ExtResource("96_customize")
+controller = NodePath("../..")
+camera = NodePath("../../IsoCamera")
+
+[node name="EconomyUI" type="Control" parent="UI" node_paths=PackedStringArray("economy", "room_builder", "plant_care", "controller", "room_save")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("83_econ_ui")
+economy = NodePath("../../Economy")
+room_builder = NodePath("../../RoomBuilder")
+plant_care = NodePath("../../PlantCare")
+controller = NodePath("../..")
+coin_icon = ExtResource("84_i_coin")
+room_save = NodePath("../../RoomSave")
+footsteps_sound = ExtResource("93_steps")
+
+[node name="Dialogue" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("102_dialogue")
+
+[node name="Campaign" type="Control" parent="UI" node_paths=PackedStringArray("room_save", "economy", "weather", "style", "dialogue", "economy_ui", "environment")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("150_campaign")
+room_save = NodePath("../../RoomSave")
+economy = NodePath("../../Economy")
+weather = NodePath("../../Weather")
+style = NodePath("../../RoomStyle")
+dialogue = NodePath("../Dialogue")
+economy_ui = NodePath("../EconomyUI")
+environment = NodePath("../../WorldEnvironment")
+complete_sound = ExtResource("92_chime")
+
+[node name="RoomStyle" type="Node" parent="."]
+script = ExtResource("38_style")
+floor_material = SubResource("Mat_parquet")
+wall_material = SubResource("Mat_wall")
+
+[node name="Weather" type="Node3D" parent="." node_paths=PackedStringArray("sun", "fill", "environment", "room_builder")]
+script = ExtResource("39_weather")
+sun = NodePath("../SunLight")
+fill = NodePath("../FillLight")
+environment = NodePath("../WorldEnvironment")
+shaft_material = SubResource("Mat_shaft")
+room_builder = NodePath("../RoomBuilder")
+glass_material = SubResource("Mat_glass")
+rain_sound = ExtResource("42_rain")
+birds_sound = ExtResource("147_birds")
+crickets_sound = ExtResource("148_crickets")
+wind_sound = ExtResource("185_wind")
+
+[node name="PlantSway" type="Node" parent="." node_paths=PackedStringArray("weather")]
+script = ExtResource("40_sway")
+weather = NodePath("../Weather")
+
+[node name="Economy" type="Node" parent="." node_paths=PackedStringArray("controller")]
+script = ExtResource("81_economy")
+controller = NodePath("..")
+
+[node name="PlantCare" type="Node3D" parent="." node_paths=PackedStringArray("controller", "room_builder", "economy", "weather")]
+script = ExtResource("82_care")
+controller = NodePath("..")
+room_builder = NodePath("../RoomBuilder")
+economy = NodePath("../Economy")
+weather = NodePath("../Weather")
+drop_icon = ExtResource("85_i_drop")
+dust_icon = ExtResource("142_i_dust")
+dead_leaf_icon = ExtResource("143_i_leaf")
+light_icon = ExtResource("144_i_sun")
+pest_icon = ExtResource("152_i_bug")
+coin_sound = ExtResource("86_coin")
+snip_sound = ExtResource("145_snip")
+mist_sound = ExtResource("146_mist")
+wipe_sound = ExtResource("153_wipe")
+
+[node name="VisitorManager" type="Node3D" parent="." node_paths=PackedStringArray("controller", "room_builder", "economy", "weather", "style", "room_save", "dialogue", "economy_ui", "dialogues", "contract_ui", "event_manager")]
+dialogues = NodePath("../DialogueManager")
+contract_ui = NodePath("../UI/ContractUI")
+event_manager = NodePath("../UI/EventManager")
+script = ExtResource("101_visitors")
+controller = NodePath("..")
+room_builder = NodePath("../RoomBuilder")
+economy = NodePath("../Economy")
+weather = NodePath("../Weather")
+style = NodePath("../RoomStyle")
+room_save = NodePath("../RoomSave")
+dialogue = NodePath("../UI/Dialogue")
+economy_ui = NodePath("../UI/EconomyUI")
+arrive_sound = ExtResource("103_doorbell")
+reward_sound = ExtResource("92_chime")
+coin_sound = ExtResource("86_coin")
+
+[node name="Achievements" type="Node" parent="." node_paths=PackedStringArray("controller", "economy", "room_save", "economy_ui")]
+script = ExtResource("91_achievements")
+controller = NodePath("..")
+economy = NodePath("../Economy")
+room_save = NodePath("../RoomSave")
+economy_ui = NodePath("../UI/EconomyUI")
+sound = ExtResource("92_chime")
+
+[node name="RoomSave" type="Node" parent="." node_paths=PackedStringArray("controller", "plant_parent", "furniture_parent", "style", "weather", "economy", "room_builder", "plant_care", "achievements", "visitors", "campaign", "event_manager", "online_shop", "staff", "challenges", "delivery_van", "encyclopedia", "vip_orders", "maintenance", "shop_layout", "counter_customers", "city_map")]
+challenges = NodePath("../UI/Challenges")
+city_map = NodePath("../UI/CityMap")
+counter_customers = NodePath("../UI/CounterCustomers")
+shop_layout = NodePath("../ShopLayout")
+vip_orders = NodePath("../UI/VipOrders")
+maintenance = NodePath("../StoreMaintenance")
+delivery_van = NodePath("../UI/DeliveryVan")
+encyclopedia = NodePath("../UI/Encyclopedia")
+staff = NodePath("../UI/Staff")
+online_shop = NodePath("../UI/OnlineShop")
+event_manager = NodePath("../UI/EventManager")
+campaign = NodePath("../UI/Campaign")
+script = ExtResource("15_save")
+controller = NodePath("..")
+plant_parent = NodePath("../Plants")
+furniture_parent = NodePath("../Furniture")
+style = NodePath("../RoomStyle")
+weather = NodePath("../Weather")
+economy = NodePath("../Economy")
+room_builder = NodePath("../RoomBuilder")
+plant_care = NodePath("../PlantCare")
+achievements = NodePath("../Achievements")
+visitors = NodePath("../VisitorManager")
+
+[node name="Ambience" type="Node" parent="." node_paths=PackedStringArray("controller")]
+script = ExtResource("16_ambience")
+controller = NodePath("..")
+music = ExtResource("17_music")
+pick_sound = ExtResource("18_pick")
+place_sound = ExtResource("19_place")
+move_sound = ExtResource("20_move")
+rotate_sound = ExtResource("21_rotate")
+remove_sound = ExtResource("22_remove")
+toggle_sound = ExtResource("75_toggle")
+
+[node name="Watering" type="Node3D" parent="." node_paths=PackedStringArray("controller", "ui_layer")]
+script = ExtResource("73_watering")
+controller = NodePath("..")
+ui_layer = NodePath("../UI")
+can_icon = ExtResource("70_i_can")
+prune_icon = ExtResource("140_i_prune")
+mist_icon = ExtResource("141_i_mist")
+wipe_icon = ExtResource("151_i_cloth")
+spray_icon = ExtResource("173_i_spray")
+paint_icon = ExtResource("176_i_paint")
+fertilizer_icon = ExtResource("180_i_fert")
+water_sound = ExtResource("74_water")
+
+[node name="DialogueManager" type="Node" parent="." node_paths=PackedStringArray("dialogue")]
+script = ExtResource("160_dialogues")
+dialogue = NodePath("../UI/Dialogue")
+
+[node name="ZoneManager" type="Control" parent="UI" node_paths=PackedStringArray("room_save", "economy_ui", "visitors", "event_manager", "dialogues")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("163_zones")
+room_save = NodePath("../../RoomSave")
+economy_ui = NodePath("../EconomyUI")
+visitors = NodePath("../../VisitorManager")
+event_manager = NodePath("../EventManager")
+dialogues = NodePath("../../DialogueManager")
+
+[node name="ContractUI" type="Control" parent="UI" node_paths=PackedStringArray("weather", "style")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("161_contract")
+weather = NodePath("../../Weather")
+style = NodePath("../../RoomStyle")
+
+[node name="EventManager" type="Control" parent="UI" node_paths=PackedStringArray("weather", "economy", "plant_care", "visitors", "room_save")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("162_events")
+weather = NodePath("../../Weather")
+economy = NodePath("../../Economy")
+plant_care = NodePath("../../PlantCare")
+visitors = NodePath("../../VisitorManager")
+room_save = NodePath("../../RoomSave")
+
+[node name="ContractHologram" type="Node3D" parent="." node_paths=PackedStringArray("room_builder", "room_save", "visitors", "weather", "style")]
+script = ExtResource("171_holo")
+room_builder = NodePath("../RoomBuilder")
+room_save = NodePath("../RoomSave")
+visitors = NodePath("../VisitorManager")
+weather = NodePath("../Weather")
+style = NodePath("../RoomStyle")
+
+[node name="JobBoardUI" type="Control" parent="UI" node_paths=PackedStringArray("visitors", "room_save", "weather", "style")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("172_board")
+visitors = NodePath("../../VisitorManager")
+room_save = NodePath("../../RoomSave")
+weather = NodePath("../../Weather")
+style = NodePath("../../RoomStyle")
+
+[node name="RadialPalette" type="Control" parent="UI" node_paths=PackedStringArray("controller")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("175_palette")
+controller = NodePath("../..")
+paint_sound = ExtResource("19_place")
+
+[node name="GraphicsQuality" type="Node" parent="." node_paths=PackedStringArray("environment", "diorama_overlay")]
+script = ExtResource("177_quality")
+environment = NodePath("../WorldEnvironment")
+diorama_overlay = NodePath("../PostFX/Diorama")
+
+[node name="HoverGauge" type="Control" parent="UI" node_paths=PackedStringArray("controller")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("179_gauge")
+controller = NodePath("../..")
+
+[node name="OnlineShop" type="Control" parent="UI" node_paths=PackedStringArray("economy", "room_save", "room_builder", "economy_ui", "tablet")]
+tablet = NodePath("../../ShopTablet")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("178_shop")
+economy = NodePath("../../Economy")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+economy_ui = NodePath("../EconomyUI")
+arrive_sound = ExtResource("103_doorbell")
+
+[node name="ShopTablet" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("181_click")
+
+[node name="Staff" type="Control" parent="UI" node_paths=PackedStringArray("controller", "economy", "room_save", "room_builder", "economy_ui", "event_manager", "visitors", "online_shop")]
+register_sound = ExtResource("191_ding")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("182_staff")
+controller = NodePath("../..")
+economy = NodePath("../../Economy")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+economy_ui = NodePath("../EconomyUI")
+event_manager = NodePath("../EventManager")
+visitors = NodePath("../../VisitorManager")
+online_shop = NodePath("../OnlineShop")
+
+[node name="ShowroomDecor" type="Node3D" parent="." node_paths=PackedStringArray("room_save", "room_builder", "style")]
+script = ExtResource("183_showroom")
+room_save = NodePath("../RoomSave")
+room_builder = NodePath("../RoomBuilder")
+style = NodePath("../RoomStyle")
+
+[node name="Challenges" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("184_challenges")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+room_save = NodePath("../../RoomSave")
+
+[node name="CareStationUI" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "plant_care", "controller")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("186_care_ui")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+plant_care = NodePath("../../PlantCare")
+controller = NodePath("../..")
+
+[node name="DeliveryVan" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("187_van")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+
+[node name="Encyclopedia" type="Control" parent="UI" node_paths=PackedStringArray("economy_ui", "achievements", "room_save", "room_builder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("188_book")
+economy_ui = NodePath("../EconomyUI")
+achievements = NodePath("../../Achievements")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+
+[node name="DecorHologram" type="Node3D" parent="." node_paths=PackedStringArray("controller")]
+script = ExtResource("189_holo")
+controller = NodePath("..")
+impact_sound = ExtResource("190_impact")
+
+[node name="VipOrders" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("192_vip")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+
+[node name="StoreMaintenance" type="Node3D" parent="." node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
+script = ExtResource("193_upkeep")
+economy = NodePath("../Economy")
+economy_ui = NodePath("../UI/EconomyUI")
+room_save = NodePath("../RoomSave")
+room_builder = NodePath("../RoomBuilder")
+sweep_sound = ExtResource("153_wipe")
+
+[node name="ShopLayout" type="Node3D" parent="." node_paths=PackedStringArray("room_save", "room_builder", "style", "controller", "economy")]
+script = ExtResource("194_layout")
+room_save = NodePath("../RoomSave")
+room_builder = NodePath("../RoomBuilder")
+style = NodePath("../RoomStyle")
+controller = NodePath("..")
+economy = NodePath("../Economy")
+
+[node name="CounterCustomers" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("195_customers")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+coin_sound = ExtResource("86_coin")
+
+[node name="CityMap" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("196_map")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+
+[node name="EliteWizard" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("197_wizard")
+economy = NodePath("../../Economy")
+economy_ui = NodePath("../EconomyUI")
+room_save = NodePath("../../RoomSave")
+room_builder = NodePath("../../RoomBuilder")
+
+[node name="ZoneInspector" type="Control" parent="UI" node_paths=PackedStringArray("economy_ui")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("198_inspector")
+economy_ui = NodePath("../EconomyUI")
+
+[node name="ModelSwapper" type="Node" parent="." node_paths=PackedStringArray("room_save")]
+script = ExtResource("199_models")
+room_save = NodePath("../RoomSave")

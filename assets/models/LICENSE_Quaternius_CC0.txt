@@ -1,0 +1,29 @@
+Modèles Quaternius (https://quaternius.com), licence CC0 1.0 Universal (domaine public).
+https://creativecommons.org/publicdomain/zero/1.0/
+Téléchargés depuis poly.pizza (fichiers individuels, licence indiquée CC0 1.0) :
+- creature_cat.glb       Cat (Ultimate Monsters)          
+- creature_goblin.glb    Orc (Ultimate Monsters)
+- creature_dragon.glb    Dragon Evolved (Ultimate Monsters)
+- creature_mushroom.glb  Mushnub (Ultimate Monsters)
+- crystal_mushroom.glb   Mushroom  https://poly.pizza/m/aOW08oSrd4
+- moon_flower.glb        Flower Single  https://poly.pizza/m/GvfHo0roi3
+Bestiaire (Ultimate Monsters et Ultimate Animated Animals, Quaternius, CC0 1.0, via poly.pizza) :
+- creature_dryad.glb        Cactoro (Blob)
+- creature_gargoyle.glb     Goleling
+- creature_wizard_blob.glb  Wizard (Blob)
+- creature_fairy.glb        Hywirl
+- creature_owl.glb          Birb
+- creature_frog.glb         Frog (Big)
+- creature_fox.glb          Fox
+Mobilier et accessoires d'apothicaire (Quaternius, CC0 1.0, via poly.pizza) ; les icônes .webp sont les aperçus de ces modèles :
+- bookcase_carved.glb  Bookcase with Books
+- iron_chest.glb       Chest
+- wooden_stool.glb     Stool
+- scroll_bundle.glb    Scroll
+- raw_crystal.glb      Big Crystal
+- terracotta_pot.glb   Pot
+- flower_bush.glb      Bush with Flowers
+- mushroom_cluster.glb Mushroom
+- candle_set.glb       Candles
+- notice_board.glb     Sign
+- props/open_book.glb  Open Book

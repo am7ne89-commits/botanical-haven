@@ -1,0 +1,92 @@
+{
+	"events": [
+		{
+			"id": "calm",
+			"name": "Journée calme",
+			"text": "Rien de spécial aujourd'hui : profites-en pour soigner la pépinière.",
+			"weight": 4
+		},
+		{
+			"id": "heatwave",
+			"name": "Canicule",
+			"text": "Vague de chaleur : les plantes ont soif deux fois plus vite. Arrose souvent !",
+			"water_rate": 2.0,
+			"weather": 0,
+			"weight": 2
+		},
+		{
+			"id": "expo",
+			"name": "Salon des plantes",
+			"text": "Le salon des plantes attire du monde : +30 % sur les projets livrés aujourd'hui.",
+			"fee_bonus": 0.3,
+			"weight": 2
+		},
+		{
+			"id": "pests",
+			"name": "Invasion de pucerons",
+			"text": "Des pucerons envahissent le quartier ! Repère les petites bêtes vertes sur tes plantes et sors le spray bio.",
+			"pest_rate": 4.0,
+			"infest": 3,
+			"weight": 2
+		},
+		{
+			"id": "vip",
+			"name": "Visite VIP",
+			"text": "Une personnalité du quartier passera au bureau : gros contrat, grosses attentes.",
+			"vip": true,
+			"weight": 1
+		},
+		{
+			"id": "storm",
+			"name": "Tempête de pluie",
+			"text": "Une grosse tempête arrive : le balcon risque d'être inondé. Surélève les plantes posées au sol (étagères, tables) pour sauver leurs racines.",
+			"weather": 1,
+			"flood": true,
+			"weight": 2
+		},
+		{
+			"id": "frost",
+			"name": "Gel nocturne",
+			"text": "Gel annoncé cette nuit : sur le balcon et le patio, les plantes souffrent du froid la nuit, sauf près d'une lampe horticole.",
+			"frost": true,
+			"weight": 2
+		},
+		{
+			"id": "blood_moon",
+			"name": "Nuit de Lune de Sang",
+			"text": "Une lune rouge se lève : les créatures nocturnes (hiboux, gargouilles, renards) viennent en nombre, et les potions d'ombre (invisibilité, consistance) se vendent deux fois plus cher.",
+			"night_creatures": true,
+			"shadow_bonus": 2.0,
+			"window": [
+				1.0,
+				0.45,
+				0.45
+			],
+			"weight": 2
+		},
+		{
+			"id": "pollen_festival",
+			"name": "Fête du Pollen printanier",
+			"text": "Le pollen magique est dans l'air : les plantes de la pépinière poussent deux fois plus vite aujourd'hui.",
+			"growth_rate": 2.0,
+			"window": [
+				1.0,
+				0.95,
+				0.55
+			],
+			"weight": 2
+		},
+		{
+			"id": "wizard_tournament",
+			"name": "Ruée du Tournoi des Sorciers",
+			"text": "Le tournoi des sorciers bat son plein : sorciers, apprentis et familiers se succèdent au comptoir sans répit.",
+			"rush": true,
+			"window": [
+				0.6,
+				0.7,
+				1.0
+			],
+			"weight": 2
+		}
+	]
+}

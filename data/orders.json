@@ -1,0 +1,303 @@
+{
+	"orders": [
+		{
+			"text": "Je cherche une ambiance Nuit avec 2 Monsteras et une plante suspendue au plafond.",
+			"checks": [
+				{
+					"type": "weather",
+					"mode": 2
+				},
+				{
+					"type": "count",
+					"id": "monstera",
+					"n": 2
+				},
+				{
+					"type": "ceiling",
+					"n": 1
+				}
+			],
+			"money": 180,
+			"reputation": 3
+		},
+		{
+			"text": "J'adorerais voir une vraie jungle : au moins 8 plantes dans la pièce !",
+			"checks": [
+				{
+					"type": "plants",
+					"n": 8
+				}
+			],
+			"money": 120,
+			"reputation": 2
+		},
+		{
+			"text": "Un coin zen, s'il te plaît : un bonsaï et un sol en tatami.",
+			"checks": [
+				{
+					"type": "count",
+					"id": "bonsai",
+					"n": 1
+				},
+				{
+					"type": "floor",
+					"style": 8
+				}
+			],
+			"money": 220,
+			"reputation": 3
+		},
+		{
+			"text": "Quand il pleut, j'aime m'entourer de verdure : ambiance Pluie et 3 plantes suspendues.",
+			"checks": [
+				{
+					"type": "weather",
+					"mode": 1
+				},
+				{
+					"type": "ceiling",
+					"n": 3
+				}
+			],
+			"money": 200,
+			"reputation": 3
+		},
+		{
+			"text": "Une plante exotique et la guirlande allumée, et je suis comblée !",
+			"checks": [
+				{
+					"type": "rarity",
+					"rarity": "Exotique",
+					"n": 1
+				},
+				{
+					"type": "garland"
+				}
+			],
+			"money": 160,
+			"reputation": 2
+		},
+		{
+			"text": "Il me faut un coin lecture : un fauteuil, une lampe de chevet et une orchidée.",
+			"checks": [
+				{
+					"type": "count",
+					"id": "armchair",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "lamp",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "orchid",
+					"n": 1
+				}
+			],
+			"money": 170,
+			"reputation": 2
+		},
+		{
+			"text": "Des couleurs douces ! Trois pots peints en rose poudré.",
+			"checks": [
+				{
+					"type": "tint",
+					"index": 3,
+					"n": 3
+				}
+			],
+			"money": 140,
+			"reputation": 2
+		},
+		{
+			"text": "J'aimerais une fougère et un pothos posés sur une étagère en escalier.",
+			"checks": [
+				{
+					"type": "count",
+					"id": "fern",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "pothos",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "plant_ladder",
+					"n": 1
+				}
+			],
+			"money": 190,
+			"reputation": 3
+		},
+		{
+			"text": "Je voudrais voir au moins une plante en pleine floraison, et la guirlande allumée.",
+			"checks": [
+				{
+					"type": "stage",
+					"stage": 3,
+					"n": 1
+				},
+				{
+					"type": "garland"
+				}
+			],
+			"money": 240,
+			"reputation": 3
+		},
+		{
+			"text": "Des plantes en pleine forme : 5 plantes en très bonne santé (80 % ou plus).",
+			"checks": [
+				{
+					"type": "healthy",
+					"health": 0.8,
+					"n": 5
+				}
+			],
+			"money": 200,
+			"reputation": 3
+		},
+		{
+			"text": "Un aquarium et deux plantes rares, ce serait le paradis.",
+			"checks": [
+				{
+					"type": "count",
+					"id": "aquarium",
+					"n": 1
+				},
+				{
+					"type": "rarity",
+					"rarity": "Rare",
+					"n": 2
+				}
+			],
+			"money": 260,
+			"reputation": 4
+		},
+		{
+			"text": "C'est le printemps ! Je voudrais deux plantes en fleurs et un tapis clair.",
+			"seasons": [
+				0
+			],
+			"checks": [
+				{
+					"type": "stage",
+					"stage": 3,
+					"n": 2
+				},
+				{
+					"type": "count",
+					"id": "rug",
+					"n": 1
+				}
+			],
+			"money": 230,
+			"reputation": 3
+		},
+		{
+			"text": "Un été tropical : un grand palmier, une monstera et un macramé.",
+			"seasons": [
+				1
+			],
+			"checks": [
+				{
+					"type": "count",
+					"id": "palm",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "monstera",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "macrame",
+					"n": 1
+				}
+			],
+			"money": 320,
+			"reputation": 3
+		},
+		{
+			"text": "L'automne arrive : un coin cosy avec la guirlande, un fauteuil et 4 plantes.",
+			"seasons": [
+				2
+			],
+			"checks": [
+				{
+					"type": "garland"
+				},
+				{
+					"type": "count",
+					"id": "armchair",
+					"n": 1
+				},
+				{
+					"type": "plants",
+					"n": 4
+				}
+			],
+			"money": 220,
+			"reputation": 2
+		},
+		{
+			"text": "Pour l'hiver, des plantes robustes : 2 cactus, un bonsaï et du lierre.",
+			"seasons": [
+				3
+			],
+			"checks": [
+				{
+					"type": "count",
+					"id": "cactus",
+					"n": 2
+				},
+				{
+					"type": "count",
+					"id": "bonsai",
+					"n": 1
+				},
+				{
+					"type": "count",
+					"id": "ivy",
+					"n": 1
+				}
+			],
+			"money": 300,
+			"reputation": 3
+		}
+	],
+	"styles": [
+		"bohème",
+		"zen japonais",
+		"jungle tropicale",
+		"scandinave épuré",
+		"cosy lecture",
+		"art déco végétal"
+	],
+	"vip_people": [
+		{
+			"name": "Mme Delacroix",
+			"shirt": "#7a3b5e",
+			"hair": "#d9d4cc",
+			"skin": "#f2d6c2",
+			"trousers": "#2e2a33",
+			"eyes": "#4a6b8a",
+			"hair_style": "bun",
+			"vip": true
+		},
+		{
+			"name": "M. Okafor",
+			"shirt": "#1f4e5f",
+			"hair": "#141010",
+			"skin": "#6b4a35",
+			"trousers": "#222428",
+			"eyes": "#2a1c12",
+			"hair_style": "short",
+			"vip": true
+		}
+	]
+}

@@ -1,0 +1,863 @@
+extends Node3D
+## The Moonroot & Mortar look for the front office, applied once per save:
+## light oak parquet (#896860), cream walls (#F3E9D8), sage (#9BAF91) and
+## soft lavender (#B7A3CE) accents on the armchair and rug, and the big
+## centre display table placed near the middle of the room. Every visit it
+## adds two brass wall sconces with a warm golden glow, and soft golden
+## motes around rare plants. Event-driven: rebuilt on room or furniture
+## changes only; the player can still restyle the room afterwards.
+
+const DISPLAY_TABLE := "res://scenes/furniture/display_table.tscn"
+const FLOOR_OAK := 9
+const SAGE := 1
+const LAVENDER := 6
+const GOLD := Color(1.0, 0.8, 0.5)
+
+@export var room_save: Node
+@export var room_builder: Node3D
+@export var style: Node
+@export var controller: Node3D
+@export var economy: Node
+
+var styled := false
+var table_given := false
+## Cream brick walls ("Cottage Deluxe"), applied once per save.
+var bricks := false
+## The three potions set out on the shelf, once per save.
+var potions_given := false
+## The apothecary refresh (oak parquet, cream walls) re-applied once.
+var apothecary := false
+## The four crafted flasks shown on top of the shelf, once per save.
+var flasks_given := false
+## The customers' waiting corner, placed once per save.
+var lounge_given := false
+## The Elite Wizard's counter, placed once per save.
+var station_given := false
+## The plants tidied once per save: the office's (door and window framing,
+## beams, counter) and the nursery's (species benches). See PlantLayout.
+var plants_arranged := false
+var nursery_arranged := false
+## The Blender wizarding props (potion, crystals, lectern, lantern) set out
+## once in each room.
+var props_office := false
+var props_nursery := false
+## The six Blender potion bottles set out once in the office.
+var potion_set := false
+## The hero cauldron, alembic, herb station and sleeping witch-cat, once.
+var hero_props := false
+## The big Urban Jungle loft (12 x 14 m), grown once per save.
+var big_loft := false
+const LOFT_SIZE := Vector2(12.0, 14.0)
+
+
+func _ready() -> void:
+	if room_save:
+		room_save.zone_changed.connect(func(_z): rebuild.call_deferred())
+	if room_builder:
+		room_builder.room_changed.connect(func(): rebuild.call_deferred())
+	EventBus.object_placed.connect(_on_placed)
+	EventBus.hybrid_created.connect(func(plant, _i): if is_instance_valid(plant): MagicSparkles.decorate_plant(plant))
+	rebuild.call_deferred()
+
+
+func get_state() -> Dictionary:
+	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
+		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props}
+
+
+func set_state(state: Dictionary) -> void:
+	styled = bool(state.get("styled", false))
+	table_given = bool(state.get("table_given", false))
+	bricks = bool(state.get("bricks", false))
+	potions_given = bool(state.get("potions_given", false))
+	apothecary = bool(state.get("apothecary", false))
+	flasks_given = bool(state.get("flasks_given", false))
+	lounge_given = bool(state.get("lounge_given", false))
+	station_given = bool(state.get("station_given", false))
+	big_loft = bool(state.get("big_loft", false))
+	plants_arranged = bool(state.get("plants_arranged", false))
+	nursery_arranged = bool(state.get("nursery_arranged", false))
+	props_office = bool(state.get("props_office", false))
+	props_nursery = bool(state.get("props_nursery", false))
+	potion_set = bool(state.get("potion_set", false))
+	hero_props = bool(state.get("hero_props", false))
+
+
+func _in_office() -> bool:
+	return _role() == "office"
+
+
+func _role() -> String:
+	return str(room_save.zone_info(room_save.current_zone).get("role", "")) if room_save else ""
+
+
+func rebuild() -> void:
+	for child in get_children():
+		child.queue_free()
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and _is_rare(node):
+			MagicSparkles.decorate_plant(node)
+	if _role() == "nursery" and room_builder and not nursery_arranged:
+		nursery_arranged = true
+		PlantLayout.arrange_nursery(self)
+	if _role() == "nursery" and room_builder and not props_nursery:
+		props_nursery = true
+		_set_out_props_nursery.call_deferred()
+	if not _in_office() or room_builder == null:
+		return
+	# The loft grows to 12 x 14 m once (the back-left corner stays, so
+	# everything already placed keeps its spot); this rebuilds the room and
+	# calls rebuild() again.
+	if not big_loft:
+		big_loft = true
+		if room_builder.width < LOFT_SIZE.x or room_builder.depth < LOFT_SIZE.y:
+			room_builder.set_size(maxf(room_builder.width, LOFT_SIZE.x), maxf(room_builder.depth, LOFT_SIZE.y), room_builder.extensions)
+			if controller:
+				controller.layout_changed.emit()
+			return
+	if not styled:
+		styled = true
+		_apply_palette()
+	if not table_given:
+		table_given = true
+		_place_display_table()
+	if not bricks and style:
+		bricks = true
+		style.set_wallpaper(3)
+		var cream: int = style.wall_names.find("Crème Moonroot")
+		if cream >= 0:
+			style.set_walls(cream)
+		if controller:
+			controller.layout_changed.emit()
+	if not potions_given:
+		potions_given = true
+		_shelve_potions()
+	if not flasks_given:
+		flasks_given = true
+		_shelve_flasks()
+	if not lounge_given:
+		lounge_given = true
+		_place_lounge()
+	if not station_given:
+		station_given = true
+		_place_station()
+	if not plants_arranged:
+		plants_arranged = true
+		PlantLayout.arrange_office(self)
+	if not props_office:
+		props_office = true
+		_set_out_props_office.call_deferred()
+	if not potion_set:
+		potion_set = true
+		_set_out_potion_set.call_deferred()
+	if not hero_props:
+		hero_props = true
+		_set_out_hero_props.call_deferred()
+	if not apothecary and style:
+		apothecary = true
+		style.set_floor(FLOOR_OAK)
+		var cream: int = style.wall_names.find("Crème Moonroot")
+		if cream >= 0:
+			style.set_walls(cream)
+		if controller:
+			controller.layout_changed.emit()
+	_build_vitrine()
+	if str(room_builder.get("blender_room")) != "":
+		# The Blender room brings its own lanterns, plants, rugs and shelving.
+		return
+	_build_sconces()
+	_build_lanterns()
+	_stock_shelves()
+	_hang_herbs()
+	_build_jungle()
+	_tabletop_greens()
+	JungleDecor.fade_near_camera(self)
+
+
+func _on_placed(object: Node3D) -> void:
+	if _is_rare(object):
+		MagicSparkles.decorate_plant(object)
+
+
+func _is_rare(node: Node) -> bool:
+	var item := Catalog.by_scene(node.scene_file_path)
+	return item.get("category", "") == "plant" and (item.get("rarity", "") == Catalog.EXOTIC or item.get("id", "") == "hybrid")
+
+
+## Oak floor, plain cream walls, sage armchair and lavender rug.
+func _apply_palette() -> void:
+	if style:
+		style.set_floor(FLOOR_OAK)
+		style.set_wallpaper(0)
+		var cream: int = style.wall_names.find("Crème Moonroot")
+		if cream >= 0:
+			style.set_walls(cream)
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not node is Node3D or not Tint.can_tint(node):
+			continue
+		var path: String = node.scene_file_path
+		if path.ends_with("armchair.tscn"):
+			Tint.apply(node, SAGE)
+		elif path.ends_with("rug.tscn"):
+			Tint.apply(node, LAVENDER)
+	if controller:
+		controller.layout_changed.emit()
+
+
+## The display table goes on the free spot closest to the room's centre.
+func _place_display_table() -> void:
+	if controller == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node.scene_file_path == DISPLAY_TABLE:
+			return
+	if economy and economy.stock_of("display_table") > 0:
+		return
+	var table: Node3D = load(DISPLAY_TABLE).instantiate()
+	table.set_meta("turns", 0)
+	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	parent.add_child(table)
+	var center := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.55)
+	var door: Vector3 = room_builder.door.get("inside", Vector3(INF, 0, INF))
+	var best := Vector3.INF
+	var best_score := INF
+	var x: float = room_builder.x_min + 1.0
+	while x <= room_builder.x_max() - 1.0:
+		var z: float = room_builder.z_min + 0.6
+		while z <= room_builder.z_max() - 0.6:
+			var spot: Vector3 = controller._snap_floor_object(table, Vector3(x, 0, z))
+			if Vector2(spot.x - door.x, spot.z - door.z).length() > 1.5 and controller._is_free(table, spot, [] as Array[Node3D]):
+				var score: float = spot.distance_to(center)
+				if score < best_score:
+					best_score = score
+					best = spot
+			z += 0.5
+		x += 0.5
+	if best == Vector3.INF:
+		table.queue_free()
+		if economy:
+			economy.stock["display_table"] = economy.stock_of("display_table") + 1
+			economy.stock_changed.emit()
+		return
+	table.global_position = best
+	controller.layout_changed.emit()
+	EventBus.object_placed.emit(table)
+
+
+## A Potion de Chance, an Élixir de Pousse Rapide and a Potion d'Apaisement
+## on the middle board of the shelf (or in the inventory without a shelf).
+func _shelve_potions() -> void:
+	var shelf: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/shelf.tscn"):
+			shelf = node
+			break
+	var ids := ["potion_luck", "potion_growth", "potion_calm"]
+	if shelf == null or controller == null:
+		if economy:
+			for id in ids:
+				economy.stock[id] = economy.stock_of(id) + 1
+			economy.stock_changed.emit()
+		return
+	var parent: Node = controller.plant_parent if controller.plant_parent else controller
+	for i in ids.size():
+		var potion: Node3D = load(Catalog.get_item(ids[i]).scene).instantiate()
+		potion.set_meta("turns", 0)
+		parent.add_child(potion)
+		potion.global_position = shelf.global_transform * Vector3(-0.35 + i * 0.35, 1.125, 0.02)
+	controller.layout_changed.emit()
+
+
+## Potion d'Énergie, Élixir Fluorescent, Infusion Apaisante and Potion
+## d'Étincelle along the front of the shelf's top.
+func _shelve_flasks() -> void:
+	var shelf: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/shelf.tscn"):
+			shelf = node
+			break
+	var ids := ["potion_energy", "potion_fluo", "potion_infusion", "potion_spark"]
+	if shelf == null or controller == null:
+		if economy:
+			for id in ids:
+				economy.stock[id] = economy.stock_of(id) + 1
+			economy.stock_changed.emit()
+		return
+	var parent: Node = controller.plant_parent if controller.plant_parent else controller
+	for i in ids.size():
+		var flask: Node3D = load(Catalog.get_item(ids[i]).scene).instantiate()
+		flask.set_meta("turns", 0)
+		parent.add_child(flask)
+		flask.global_position = shelf.global_transform * Vector3(-0.6 + i * 0.4, 1.6, 0.17)
+	controller.layout_changed.emit()
+
+
+## The waiting corner goes by the windows (side wall), its sofa's back to
+## the wall, on the free spot closest to the windows and away from the door.
+func _place_lounge() -> void:
+	if controller == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node.scene_file_path.ends_with("lounge.tscn"):
+			return
+	var lounge: Node3D = load("res://scenes/furniture/lounge.tscn").instantiate()
+	lounge.set_meta("turns", 1)
+	RoomState.apply_rotation(lounge)
+	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	parent.add_child(lounge)
+	var door: Vector3 = room_builder.door.get("inside", Vector3(INF, 0, INF))
+	var best := Vector3.INF
+	var best_score := INF
+	var x: float = room_builder.x_min + 0.7
+	while x <= room_builder.x_max() - 0.7:
+		var z: float = room_builder.z_min + 0.7
+		while z <= room_builder.z_max() - 0.7:
+			var spot: Vector3 = controller._snap_floor_object(lounge, Vector3(x, 0, z))
+			if Vector2(spot.x - door.x, spot.z - door.z).length() > 1.7 and controller._is_free(lounge, spot, [] as Array[Node3D]):
+				var score: float = (spot.x - room_builder.x_min) * 2.0 + absf(spot.z - (room_builder.z_min + room_builder.depth * 0.5)) * 0.3
+				if score < best_score:
+					best_score = score
+					best = spot
+			z += 0.5
+		x += 0.5
+	if best == Vector3.INF:
+		lounge.queue_free()
+		if economy:
+			economy.stock["lounge"] = economy.stock_of("lounge") + 1
+			economy.stock_changed.emit()
+		return
+	lounge.global_position = best
+	controller.layout_changed.emit()
+	EventBus.object_placed.emit(lounge)
+
+
+## The Elite Wizard's arcane counter goes on the free spot nearest the
+## manager's desk (the main desk), away from the door and the counter.
+func _place_station() -> void:
+	if controller == null:
+		return
+	var near := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + 1.0)
+	var counter: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node.scene_file_path.ends_with("wizard_station.tscn"):
+			return
+		if node.scene_file_path.ends_with("manager_desk.tscn"):
+			near = node.global_position
+		if node.scene_file_path.ends_with("/desk.tscn"):
+			counter = node
+	var station: Node3D = load("res://scenes/furniture/wizard_station.tscn").instantiate()
+	station.set_meta("turns", 0)
+	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	parent.add_child(station)
+	var door: Vector3 = room_builder.door.get("inside", Vector3(INF, 0, INF))
+	var best := Vector3.INF
+	var best_turns := 0
+	var best_score := INF
+	# Every quarter turn is tried; facing the room (turn 0) wins ties.
+	for turns in [0, 1, 3, 2]:
+		station.set_meta("turns", turns)
+		var x: float = room_builder.x_min + 0.6
+		while x <= room_builder.x_max() - 0.6:
+			var z: float = room_builder.z_min + 0.6
+			while z <= room_builder.z_max() - 0.6:
+				var spot: Vector3 = controller._snap_floor_object(station, Vector3(x, 0, z))
+				var far_counter := counter == null or spot.distance_to(counter.global_position) > 1.2
+				if far_counter and Vector2(spot.x - door.x, spot.z - door.z).length() > 1.5 and controller._is_free(station, spot, [] as Array[Node3D]):
+					var score: float = spot.distance_to(near) + turns * 0.4
+					if score < best_score:
+						best_score = score
+						best = spot
+						best_turns = turns
+				z += 0.5
+			x += 0.5
+	station.set_meta("turns", best_turns)
+	RoomState.apply_rotation(station)
+	if best == Vector3.INF:
+		station.queue_free()
+		if economy:
+			economy.stock["wizard_station"] = economy.stock_of("wizard_station") + 1
+			economy.stock_changed.emit()
+		return
+	station.global_position = best
+	controller.layout_changed.emit()
+	EventBus.object_placed.emit(station)
+
+
+## Two brass lanterns hanging from the rails, their flames flickering
+## (looping tweens on one small light each).
+func _build_lanterns() -> void:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.72, 0.55, 0.28)
+	brass.metallic = 0.9
+	brass.roughness = 0.35
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(1.0, 0.85, 0.6, 0.35)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.7, 0.35)
+	glass.emission_energy_multiplier = 0.6
+	var flame := StandardMaterial3D.new()
+	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame.albedo_color = Color(1.0, 0.75, 0.3)
+	for spot in [Vector2(0.3, 0.6), Vector2(0.62, 0.35), Vector2(0.55, 0.78), Vector2(0.85, 0.6)]:
+		var at := Vector3(room_builder.x_min + room_builder.width * spot.x, 2.25, room_builder.z_min + room_builder.depth * spot.y)
+		var lantern := Node3D.new()
+		lantern.position = at
+		add_child(lantern)
+		_mesh(lantern, _cyl(0.004, 0.004, 0.6), brass, Vector3(0, 0.42, 0))
+		_mesh(lantern, _cyl(0.05, 0.08, 0.04), brass, Vector3(0, 0.12, 0))
+		_mesh(lantern, _cyl(0.065, 0.065, 0.16), glass, Vector3(0, 0.02, 0))
+		_mesh(lantern, _cyl(0.08, 0.08, 0.02), brass, Vector3(0, -0.07, 0))
+		var fire := _mesh(lantern, _cyl(0.0, 0.018, 0.05), flame, Vector3(0, 0.0, 0))
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.72, 0.4)
+		light.light_energy = 0.7
+		light.omni_range = 2.4
+		light.omni_attenuation = 1.4
+		light.shadow_enabled = false
+		lantern.add_child(light)
+		var flicker := light.create_tween().set_loops()
+		for k in 4:
+			var energy := randf_range(0.55, 0.85)
+			var time := randf_range(0.08, 0.2)
+			flicker.tween_property(light, "light_energy", energy, time)
+			flicker.parallel().tween_property(fire, "scale:y", energy * 1.3, time)
+		var sway := lantern.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		sway.tween_property(lantern, "rotation:z", 0.04, 1.8)
+		sway.tween_property(lantern, "rotation:z", -0.04, 1.8)
+
+
+## Colourful ingredient jars on the free boards of the shelves (decoration
+## only; built once per shelf).
+const JAR_FILLS := [Color(0.72, 0.45, 0.85), Color(0.95, 0.62, 0.22), Color(0.45, 0.68, 0.35), Color(0.85, 0.3, 0.3),
+	Color(0.35, 0.6, 0.85), Color(0.9, 0.85, 0.55), Color(0.55, 0.38, 0.25)]
+
+
+func _stock_shelves() -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.9, 0.96, 1.0, 0.25)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	glass.metallic_specular = 1.0
+	glass.rim_enabled = true
+	glass.rim = 0.4
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.85, 0.78, 0.62)
+	cloth.roughness = 0.9
+	var label := StandardMaterial3D.new()
+	label.albedo_color = Color(0.96, 0.92, 0.8)
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not node is Node3D or node.has_node("IngredientJars"):
+			continue
+		var spots := []
+		if node.scene_file_path.ends_with("/shelf.tscn"):
+			for x in [-0.6, -0.35, -0.1, 0.15]:
+				spots.append(Vector3(x, 0.075, 0.04))
+			for x in [-0.15, 0.1, 0.35, 0.58]:
+				spots.append(Vector3(x, 0.625, 0.04))
+		elif node.scene_file_path.ends_with("wall_shelf.tscn"):
+			spots = [Vector3(-0.48, 0.3, 0.3), Vector3(0.48, 0.3, 0.3)]
+		if spots.is_empty():
+			continue
+		var jars := Node3D.new()
+		jars.name = "IngredientJars"
+		node.add_child(jars)
+		for i in spots.size():
+			var at: Vector3 = spots[i]
+			var fill := StandardMaterial3D.new()
+			fill.albedo_color = JAR_FILLS[posmod(i + hash(node.name), JAR_FILLS.size())]
+			fill.roughness = 0.7
+			var tall := 0.13 + (i % 3) * 0.03
+			_mesh(jars, _cyl(0.042, 0.042, tall * 0.7), fill, at + Vector3(0, tall * 0.35, 0))
+			_mesh(jars, _cyl(0.05, 0.05, tall), glass, at + Vector3(0, tall * 0.5, 0))
+			_mesh(jars, _cyl(0.056, 0.052, 0.025), cloth, at + Vector3(0, tall + 0.01, 0))
+			var tag := _mesh(jars, BoxMesh.new(), label, at + Vector3(0, tall * 0.45, 0.05))
+			(tag.mesh as BoxMesh).size = Vector3(0.05, 0.035, 0.002)
+
+
+## Bunches of dried herbs (lavender, sage, rosemary) tied to the rails.
+func _hang_herbs() -> void:
+	var string := StandardMaterial3D.new()
+	string.albedo_color = Color(0.75, 0.66, 0.5)
+	var colors := [Color(0.62, 0.5, 0.78), Color(0.55, 0.65, 0.48), Color(0.45, 0.52, 0.32), Color(0.7, 0.55, 0.75)]
+	var xs: Array = room_builder.beam_xs
+	if xs.is_empty():
+		return
+	var count := 0
+	for x in xs:
+		for t in [0.25, 0.7]:
+			var top := Vector3(x, 2.85, room_builder.z_min + room_builder.depth * t)
+			var bunch := Node3D.new()
+			bunch.position = top
+			add_child(bunch)
+			_mesh(bunch, _cyl(0.003, 0.003, 0.3), string, Vector3(0, -0.15, 0))
+			var herb := StandardMaterial3D.new()
+			herb.albedo_color = colors[count % colors.size()]
+			herb.roughness = 0.85
+			_mesh(bunch, _cyl(0.012, 0.07, 0.24), herb, Vector3(0, -0.42, 0))
+			_mesh(bunch, _cyl(0.016, 0.016, 0.02), string, Vector3(0, -0.3, 0))
+			for k in 5:
+				var sprig := _mesh(bunch, _cyl(0.004, 0.012, 0.12), herb, Vector3(cos(k * 1.3) * 0.04, -0.55, sin(k * 1.3) * 0.04))
+				sprig.rotation = Vector3(sin(k * 1.3) * 0.3, 0, -cos(k * 1.3) * 0.3)
+			var sway := bunch.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			sway.tween_property(bunch, "rotation:x", 0.05, 2.2 + count * 0.3)
+			sway.tween_property(bunch, "rotation:x", -0.05, 2.2 + count * 0.3)
+			count += 1
+			if count >= 6:
+				return
+
+
+func _cyl(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 10
+	mesh.rings = 1
+	return mesh
+
+
+func _mesh(parent: Node3D, mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+	return instance
+
+
+## The Urban Jungle: copper planters overflowing with monstera, ferns,
+## enchanted vines and giant flytraps hanging from every beam, a living
+## wall of leaves with vial shelves and leaf creatures on the back wall, and
+## two big oriental rugs. Rebuilt with the room; leaves are MultiMeshes.
+func _build_jungle() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var kinds := ["vine", "fern", "monstera", "vine", "flytrap"]
+	var count := 0
+	for spot in PlantLayout.ceiling_spots(room_builder):
+		if not _ceiling_is_free(spot):
+			continue
+		var top := Vector3(spot.x, 2.85, spot.z)
+		JungleDecor.hanging_planter(self, top, rng.randf_range(0.45, 0.7), kinds[count % kinds.size()], rng)
+		count += 1
+		if count >= 10:
+			break
+	# Living wall on the back wall: the widest stretch of brick between the
+	# windows, away from the counter and the sign in the back-left corner.
+	var edges := [room_builder.x_min + 4.8]
+	var bays := []
+	for window in room_builder.windows:
+		if int(window.wall) == 0:
+			bays.append(float(window.along))
+	bays.sort()
+	for along in bays:
+		edges.append(along - 1.25)
+		edges.append(along + 1.25)
+	edges.append(room_builder.x_max() - 0.2)
+	var best_start := 0.0
+	var best_width := 0.0
+	for i in range(0, edges.size() - 1, 2):
+		var start: float = maxf(edges[i], room_builder.x_min + 4.8)
+		var span: float = edges[i + 1] - start
+		if span > best_width:
+			best_width = span
+			best_start = start
+	var x: float = best_start + best_width * 0.5
+	if best_width > 0.9:
+		JungleDecor.living_wall(self, Vector3(x, 0.05, room_builder.z_min + 0.01), minf(2.4, best_width - 0.2), 3.0)
+	# Big tropical planters in the corners and along the closing walls.
+	var x0: float = room_builder.x_min
+	var z0: float = room_builder.z_min
+	var x1: float = room_builder.x_max()
+	var z1: float = room_builder.z_max()
+	var planters := 0
+	for spot in PlantLayout.frame_spots(room_builder) + [Vector3(x1 - 0.55, 0, z1 - 0.55), Vector3(x0 + 0.55, 0, z0 + 0.55)]:
+		if planters < 6 and _floor_is_free(spot) and PlantLayout._clear_of_fixtures(room_builder, spot):
+			JungleDecor.floor_planter(self, spot, rng)
+			planters += 1
+	# Big cozy rugs: one in the middle of the new space, one under the lounge.
+	JungleDecor.rug(self, Vector3(room_builder.x_min + room_builder.width * 0.6, 0, room_builder.z_min + room_builder.depth * 0.55), Vector2(4.2, 3.0), 0.0)
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("lounge.tscn"):
+			JungleDecor.rug(self, node.global_position, Vector2(3.4, 2.4), node.rotation.y)
+	# Coloured glows from the potion shelves.
+	var colors := [Color(0.45, 1.0, 0.55), Color(0.85, 0.5, 1.0)]
+	for i in 2:
+		var light := OmniLight3D.new()
+		light.light_color = colors[i]
+		light.light_energy = 0.35
+		light.omni_range = 1.8
+		light.shadow_enabled = false
+		light.position = Vector3(x + (i - 0.5) * 1.2, 1.6 + i * 0.5, room_builder.z_min + 0.5)
+		add_child(light)
+
+
+# ------------------------------------------------- Blender props ----
+
+const POTION_SET := ["potion_emerald_healing", "potion_starlight_crescent", "potion_moonflower_nectar",
+	"potion_dragon_fire", "potion_shadow_mist", "potion_golden_phoenix"]
+
+const PROP_SCENES := {
+	"potion": "res://scenes/decor/wizard_potion_emerald.tscn",
+	"crystal": "res://scenes/decor/arcane_crystal_cluster.tscn",
+	"lectern": "res://scenes/decor/enchanted_lectern.tscn",
+	"lantern": "res://scenes/decor/brass_hanging_lantern.tscn",
+}
+
+
+func _new_prop(kind: String) -> Node3D:
+	var path: String = PROP_SCENES.get(kind, "res://scenes/decor/%s.tscn" % kind)
+	var prop := (load(path) as PackedScene).instantiate() as Node3D
+	prop.set_meta("turns", 0)
+	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	parent.add_child(prop)
+	# Its Blender model (ModelSwapper) once it stands in place.
+	EventBus.object_placed.emit.call_deferred(prop)
+	return prop
+
+
+## A small prop on top of a piece of furniture (local offset), or false.
+func _on_top_of(kind: String, furniture_suffix: String, offset: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with(furniture_suffix):
+			var at: Vector3 = node.global_transform * offset
+			var top := PlantLayout.surface_height(get_world_3d(), at, node)
+			if top > 0.3 and top < 1.75:
+				var prop := _new_prop(kind)
+				prop.global_position = Vector3(at.x, top, at.z)
+				prop.rotation.y = node.rotation.y
+				return true
+	return false
+
+
+## The free floor spot closest to `near`, by the walls, away from the doors.
+func _floor_prop(kind: String, near: Vector3, turns := 0) -> void:
+	var prop := _new_prop(kind)
+	prop.set_meta("turns", turns)
+	RoomState.apply_rotation(prop)
+	var none: Array[Node3D] = []
+	var best := Vector3.INF
+	var best_score := INF
+	var x: float = room_builder.x_min + 0.5
+	while x <= room_builder.x_max() - 0.5:
+		var z: float = room_builder.z_min + 0.5
+		while z <= room_builder.z_max() - 0.5:
+			var spot: Vector3 = controller._snap_floor_object(prop, Vector3(x, 0, z))
+			var by_wall := minf(minf(spot.x - room_builder.x_min, room_builder.x_max() - spot.x), minf(spot.z - room_builder.z_min, room_builder.z_max() - spot.z)) < 1.3
+			if by_wall and controller._is_free(prop, spot, none) and PlantLayout._clear_of_fixtures(room_builder, spot):
+				var score := spot.distance_to(near)
+				if score < best_score:
+					best_score = score
+					best = spot
+			z += 0.5
+		x += 0.5
+	if best == Vector3.INF:
+		prop.queue_free()
+		if economy:
+			var item_id := str(Catalog.by_scene(PROP_SCENES.get(kind, "res://scenes/decor/%s.tscn" % kind)).get("id", ""))
+			economy.stock[item_id] = economy.stock_of(item_id) + 1
+			economy.stock_changed.emit()
+		return
+	prop.global_position = best
+
+
+## A lantern under the free beam spot closest to `near`.
+func _hang_prop(near: Vector3) -> void:
+	var prop := _new_prop("lantern")
+	var none: Array[Node3D] = []
+	var best := Vector3.INF
+	for spot in PlantLayout.ceiling_spots(room_builder) + [near]:
+		var at: Vector3 = controller._snap_ceiling(spot)
+		if controller._is_free(prop, at, none) and (best == Vector3.INF or Vector2(at.x - near.x, at.z - near.z).length() < Vector2(best.x - near.x, best.z - near.z).length()):
+			best = at
+	if best == Vector3.INF:
+		prop.queue_free()
+		return
+	prop.global_position = best
+
+
+## Front office: the emerald potion and the crystals on the display table,
+## the lectern by the windows, a lantern over the entrance.
+func _set_out_props_office() -> void:
+	if controller == null or room_builder == null:
+		return
+	if not _on_top_of("potion", "display_table.tscn", Vector3(-0.45, 0, -0.25)):
+		_floor_prop("potion", Vector3(room_builder.x_min + 1.0, 0, room_builder.z_min + 1.0))
+	if not _on_top_of("crystal", "display_table.tscn", Vector3(0.45, 0, -0.22)):
+		_floor_prop("crystal", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + 1.0))
+	_floor_prop("lectern", Vector3(room_builder.x_max() - 0.8, 0, room_builder.z_min + room_builder.depth * 0.45), 3)
+	var door: Vector3 = room_builder.door.get("inside", Vector3(room_builder.x_min + 1.0, 0, room_builder.z_max() - 1.0))
+	_hang_prop(door + Vector3(1.5, 0, -1.0))
+	controller.layout_changed.emit()
+
+
+## The six potion bottles: three in a row along the back of the potion
+## shelf's top, three on the cauldron's prep counter (the Elite Wizard's
+## counter, else the workbench, else the display table). Whatever finds no
+## place waits in the inventory.
+func _set_out_potion_set() -> void:
+	if controller == null or room_builder == null:
+		return
+	var placed := []
+	for i in 3:
+		if _on_top_of(POTION_SET[i], "/shelf.tscn", Vector3(-0.45 + i * 0.45, 0, -0.1)):
+			placed.append(POTION_SET[i])
+	for i in range(3, 6):
+		var x := -0.35 + (i - 3) * 0.35
+		for counter in ["wizard_station.tscn", "botanist_table.tscn", "display_table.tscn"]:
+			var offset := Vector3(x, 0, 0.32) if counter != "display_table.tscn" else Vector3(x, 0, 0.3)
+			if _on_top_of(POTION_SET[i], counter, offset):
+				placed.append(POTION_SET[i])
+				break
+	if economy:
+		for id in POTION_SET:
+			if not placed.has(id):
+				economy.stock[id] = economy.stock_of(id) + 1
+		economy.stock_changed.emit()
+	controller.layout_changed.emit()
+
+
+## The alchemy corner: the hero cauldron by the Elite Wizard's counter (or
+## the back wall), the herb station beside it, the alembic along the wall,
+## and the sleeping witch-cat curled up on a rug.
+func _set_out_hero_props() -> void:
+	if controller == null or room_builder == null:
+		return
+	var near := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + 1.0)
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("wizard_station.tscn"):
+			near = node.global_position + Vector3(-1.2, 0, 1.4)
+	_floor_prop("hero_copper_cauldron", near)
+	_floor_prop("herb_mortar_station", near + Vector3(-1.0, 0, 0.2))
+	_floor_prop("alchemical_alembic", Vector3(room_builder.x_max() - 0.6, 0, near.z + 2.5), 3)
+	var rug: Node3D = null
+	for node in get_tree().get_nodes_in_group("rug"):
+		if node is Node3D and node.is_in_group("draggable"):
+			rug = node
+			break
+	var cat := _new_prop("familiar_witch_cat")
+	if rug:
+		cat.global_position = rug.global_position + Vector3(0.55, 0.06, -0.35)
+	else:
+		cat.global_position = Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
+	cat.rotation.y = 0.6
+	controller.layout_changed.emit()
+
+
+## Nursery: a lantern over the centre island, the potion at the island's
+## end, the crystals and the lectern by the front glass.
+func _set_out_props_nursery() -> void:
+	if controller == null or room_builder == null:
+		return
+	var benches := PlantLayout.nursery_benches(room_builder)
+	var island: Dictionary = benches[benches.size() - 1]
+	var centre: Vector3 = island.center
+	_hang_prop(centre)
+	var potion := _new_prop("potion")
+	potion.global_position = centre + Vector3(float(island.length) * 0.5 - 0.15, PlantLayout.BACK_TIER, 0)
+	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
+	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
+	controller.layout_changed.emit()
+
+
+## No hanging plant already under the beam there.
+func _ceiling_is_free(spot: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group("ceiling_hung"):
+		if node is Node3D and Vector2(node.global_position.x - spot.x, node.global_position.z - spot.z).length() < 0.9:
+			return false
+	return true
+
+
+## Succulents and glowing miniature herbs neatly lined up on the reception
+## counter and the display table.
+func _tabletop_greens() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var points := []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not node is Node3D:
+			continue
+		var path: String = node.scene_file_path
+		var offsets := []
+		if path.ends_with("/desk.tscn"):
+			offsets = [Vector3(0.35, 0, 0.22), Vector3(0.5, 0, 0.22), Vector3(0.65, 0, 0.22)]
+		elif path.ends_with("display_table.tscn"):
+			offsets = [Vector3(-0.78, 0, 0.3), Vector3(-0.78, 0, 0.15), Vector3(0.78, 0, 0.3), Vector3(0.78, 0, 0.15)]
+		for offset in offsets:
+			var at: Vector3 = node.global_transform * offset
+			var top := PlantLayout.surface_height(get_world_3d(), at, node)
+			if top > 0.4 and top < 1.3:
+				points.append(Vector3(at.x, top, at.z))
+	var greens := Node3D.new()
+	greens.name = "TabletopGreens"
+	add_child(greens)
+	PlantLayout.mini_garden(greens, points, rng)
+
+
+## The potion vitrine where freshly bottled potions are shown.
+func _build_vitrine() -> void:
+	var vitrine := preload("res://scripts/objects/potion_vitrine.gd").new()
+	vitrine.name = "PotionVitrine"
+	vitrine.room_builder = room_builder
+	add_child(vitrine)
+
+
+## No furniture or plant within a metre of this spot.
+func _floor_is_free(spot: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Vector2(node.global_position.x - spot.x, node.global_position.z - spot.z).length() < 1.0:
+			return false
+	return true
+
+
+## Two brass sconces on the back wall, each with a small warm light.
+func _build_sconces() -> void:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.86, 0.68, 0.36)
+	brass.metallic = 0.9
+	brass.roughness = 0.3
+	var shade := StandardMaterial3D.new()
+	shade.albedo_color = Color(1.0, 0.93, 0.8)
+	shade.emission_enabled = true
+	shade.emission = GOLD
+	shade.emission_energy_multiplier = 1.6
+	for t in [1.0 - 2.0 / room_builder.width, 1.0 - 0.9 / room_builder.width]:
+		var at := Vector3(room_builder.x_min + room_builder.width * t, 2.05, room_builder.z_min + 0.08)
+		var plate := MeshInstance3D.new()
+		var plate_mesh := CylinderMesh.new()
+		plate_mesh.top_radius = 0.06
+		plate_mesh.bottom_radius = 0.06
+		plate_mesh.height = 0.02
+		plate.mesh = plate_mesh
+		plate.material_override = brass
+		plate.rotation.x = PI * 0.5
+		plate.position = at
+		add_child(plate)
+		var arm := MeshInstance3D.new()
+		var arm_mesh := BoxMesh.new()
+		arm_mesh.size = Vector3(0.02, 0.02, 0.16)
+		arm.mesh = arm_mesh
+		arm.material_override = brass
+		arm.position = at + Vector3(0, 0, 0.08)
+		add_child(arm)
+		var cup := MeshInstance3D.new()
+		var cup_mesh := CylinderMesh.new()
+		cup_mesh.top_radius = 0.09
+		cup_mesh.bottom_radius = 0.05
+		cup_mesh.height = 0.14
+		cup.mesh = cup_mesh
+		cup.material_override = shade
+		cup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cup.position = at + Vector3(0, 0.07, 0.17)
+		add_child(cup)
+		var light := OmniLight3D.new()
+		light.light_color = GOLD
+		light.light_energy = 0.8
+		light.omni_range = 2.6
+		light.omni_attenuation = 1.3
+		light.shadow_enabled = false
+		light.position = at + Vector3(0, 0.1, 0.3)
+		add_child(light)

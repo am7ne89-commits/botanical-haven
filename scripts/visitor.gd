@@ -1,0 +1,566 @@
+extends StaticBody3D
+## A visiting friend or client, with an expressive stylised face: eyes with
+## iris, pupil and a highlight that blink, brows, a mouth that smiles or
+## gasps, rosy cheeks, one of several hairstyles, and clothes with a woven
+## fabric texture. Comes in through the door (or the open side outdoors),
+## admires plants with little speech bubbles, sits in an armchair, and waits
+## for you to talk. A "!" floats above them while they have something to say.
+
+signal clicked(visitor: Node3D)
+signal left(visitor: Node3D)
+
+enum State { ARRIVE, ADMIRE, WALK, SIT, WAIT, LEAVE }
+
+const REACTIONS := [
+	"Quelle belle plante !", "Ça sent bon la verdure…", "Trop mignon, ce coin !",
+	"J'adore cette lumière.", "Il faut que j'en prenne une comme ça !", "♥",
+	"On se croirait en forêt…", "Waouh !",
+]
+
+@export var room_builder: Node3D
+@export var walk_speed := 0.9
+
+var info := {}
+var state := State.ARRIVE
+## A scripted gesture (a wave) owns the arms while true.
+var gesturing := false
+
+var _route: Array[Vector3] = []
+var _target := Vector3.ZERO
+var _timer := 0.0
+var _time := 0.0
+var _blink := 3.0
+var _seat: Node3D
+## Sits until told to leave (clients at the office desk).
+var _stay := false
+var _body: Node3D
+var _head: Node3D
+var _legs: Array[Node3D] = []
+var _arms: Array[Node3D] = []
+var _eyes: Array[Node3D] = []
+var _brows: Array[Node3D] = []
+var _mouth: Array[Node3D] = []
+var _marker: Label3D
+var _bubble: Label3D
+var _bubble_tween: Tween
+
+
+## info: {"name", "shirt", "hair", "skin", "trousers", "eyes", "hair_style"}.
+## route: points to walk through first (e.g. outside the door, then inside).
+func setup(visitor_info: Dictionary, spawn: Vector3, route: Array[Vector3] = []) -> void:
+	info = visitor_info
+	position = spawn
+	_route = route.duplicate()
+
+
+## True when a real 3D model (ModelLibrary, info "model") replaced the body.
+var _has_model := false
+var _anim := ""
+
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 0
+	_build()
+	if ModelLibrary.apply(self, str(info.get("model", "")), Vector2.ZERO):
+		_has_model = true
+		_body.visible = false
+		var settings := ModelLibrary.settings(str(info.model))
+		# A bestiary variant brings its own size and colour.
+		get_node("Model").scale *= float(info.get("model_scale", settings.get("character_scale", 1.0)))
+		if info.has("model_tint") or float(info.get("model_glow", 0.0)) > 0.0:
+			ModelLibrary.tint_model(self, info.get("model_tint", Color.WHITE), float(info.get("model_glow", 0.0)), bool(info.get("model_hue", false)))
+	if info.get("static", false):
+		# Greeter: stays put, idling, until clicked.
+		state = State.WAIT
+		_timer = INF
+		set_expression("smile")
+	elif _route.is_empty():
+		_next_destination()
+	else:
+		_target = _route.pop_front()
+		state = State.ARRIVE
+
+
+func interact() -> void:
+	set_expression("smile")
+	clicked.emit(self)
+
+
+func set_marker(text: String) -> void:
+	_marker.text = text
+	_marker.visible = not text.is_empty()
+
+
+## A stylised speech bubble above the head for a few seconds.
+func say(text: String, seconds := 3.0) -> void:
+	_bubble.text = text
+	_bubble.visible = true
+	_bubble.modulate.a = 0.0
+	if _bubble_tween:
+		_bubble_tween.kill()
+	_bubble_tween = create_tween()
+	_bubble_tween.tween_property(_bubble, "modulate:a", 1.0, 0.2)
+	_bubble_tween.tween_interval(seconds)
+	_bubble_tween.tween_property(_bubble, "modulate:a", 0.0, 0.4)
+	_bubble_tween.tween_callback(func(): _bubble.visible = false)
+
+
+## Little hearts floating up over the head, with a smile.
+## A friendly wave with the right hand.
+func wave() -> void:
+	if gesturing:
+		return
+	gesturing = true
+	var arm: Node3D = _arms[1]
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(arm, "rotation:z", 2.5, 0.25)
+	for i in 3:
+		tween.tween_property(arm, "rotation:z", 2.15, 0.16)
+		tween.tween_property(arm, "rotation:z", 2.6, 0.16)
+	tween.tween_property(arm, "rotation:z", 0.0, 0.3)
+	tween.tween_callback(func(): gesturing = false)
+
+
+func cheer(hearts := 3) -> void:
+	set_expression("smile")
+	for i in hearts:
+		var heart := Label3D.new()
+		heart.text = "♥"
+		heart.font_size = 64
+		heart.pixel_size = 0.004
+		heart.modulate = Color(0.95, 0.42, 0.5)
+		heart.outline_modulate = Color(1, 1, 1, 0.9)
+		heart.outline_size = 10
+		heart.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		heart.no_depth_test = true
+		heart.position = Vector3(randf_range(-0.2, 0.2), 1.9, randf_range(-0.1, 0.1))
+		add_child(heart)
+		var tween := heart.create_tween().set_parallel()
+		tween.tween_property(heart, "position:y", 2.6 + randf() * 0.2, 1.4).set_delay(i * 0.18)
+		tween.tween_property(heart, "modulate:a", 0.0, 1.4).set_delay(i * 0.18)
+		tween.chain().tween_callback(heart.queue_free)
+
+
+## "neutral", "smile", "surprised" or "thinking".
+func set_expression(expression: String) -> void:
+	# A model with a face from Blender blends its Happy / Surprised /
+	# Sad_Sick shapes.
+	if _has_model:
+		CharacterLook.set_expression(self, expression)
+	# Mouth: five dots shaped into a line, a smile, an "o" or a little pout.
+	for i in _mouth.size():
+		var x := (i - 2) * 0.014
+		var y := 0.0
+		match expression:
+			"smile":
+				y = absf(i - 2) * absf(i - 2) * 0.004
+			"surprised":
+				var a := i / 5.0 * TAU
+				x = cos(a) * 0.012
+				y = sin(a) * 0.014
+			"thinking":
+				y = (i - 2) * 0.003
+			"sad":
+				y = -absf(i - 2) * absf(i - 2) * 0.004
+		_mouth[i].position = Vector3(x, -0.07 + y, 0.142)
+	var lift: float = {"smile": 0.008, "surprised": 0.018, "thinking": -0.004, "sad": 0.004}.get(expression, 0.0)
+	for i in _brows.size():
+		_brows[i].position.y = 0.065 + lift
+		var tilt := 0.0
+		if expression == "thinking" and i == 0:
+			tilt = 0.15
+		elif expression == "sad":
+			# Inner ends raised: a worried, let-down look.
+			tilt = -0.25
+		_brows[i].rotation.z = tilt * (1 if i == 0 else -1)
+
+
+## Walks back out (through the door when there is one).
+## Accepts any array of points (typed or not): each one is copied into the
+## typed route, so a plain [a, b] from another script never fails.
+func leave(route: Array = []) -> void:
+	if is_instance_valid(_seat):
+		_set_standing()
+	_seat = null
+	state = State.LEAVE
+	_route.clear()
+	for point in route:
+		if point is Vector3:
+			_route.append(point)
+	if _route.is_empty():
+		_route.append(Vector3(room_builder.x_max() + 1.5, 0, global_position.z) if room_builder else global_position + Vector3(6, 0, 0))
+	_target = _route.pop_front()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_marker.position.y = 1.95 + sin(_time * 3.0) * 0.04
+	_blink -= delta
+	if _blink <= 0.0:
+		_blink = randf_range(2.5, 5.0)
+		var tween := create_tween()
+		for eye in _eyes:
+			tween.parallel().tween_property(eye, "scale:y", 0.1, 0.06)
+		tween.tween_interval(0.05)
+		for eye in _eyes:
+			tween.parallel().tween_property(eye, "scale:y", 1.0, 0.08)
+	match state:
+		State.ARRIVE, State.WALK, State.LEAVE:
+			_walk(delta)
+		State.ADMIRE, State.WAIT:
+			_idle(delta)
+			_timer -= delta
+			if _timer <= 0.0:
+				set_expression("neutral")
+				_next_destination()
+		State.SIT:
+			_anim_to("sit")
+			_timer -= delta
+			_head.rotation.y = sin(_time * 0.4) * 0.25
+			if _timer <= 0.0 and not _stay:
+				_set_standing()
+				_next_destination()
+
+
+## Switches the model's animation (only when it changes, never per frame).
+func _anim_to(name: String) -> void:
+	if _has_model and _anim != name:
+		_anim = name
+		ModelLibrary.play(self, name)
+
+
+func _walk(delta: float) -> void:
+	_anim_to("walk")
+	var to := _target - global_position
+	to.y = 0
+	if to.length() < 0.06:
+		if not _route.is_empty():
+			_target = _route.pop_front()
+			return
+		_arrived()
+		return
+	var step := to.normalized() * walk_speed * delta
+	global_position += step if step.length() < to.length() else to
+	global_position.y = 0
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
+	var swing := sin(_time * 8.0) * 0.5
+	for i in _legs.size():
+		_legs[i].rotation.x = swing * (1 if i == 0 else -1)
+		_arms[i].rotation.x = -swing * 0.7 * (1 if i == 0 else -1)
+	_body.position.y = absf(sin(_time * 8.0)) * 0.02
+	_head.rotation.y = lerpf(_head.rotation.y, 0.0, 0.1)
+
+
+func _idle(_delta: float) -> void:
+	_anim_to("idle")
+	for i in _legs.size():
+		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, 0.0, 0.2)
+		if not gesturing:
+			_arms[i].rotation.x = lerpf(_arms[i].rotation.x, 0.0, 0.2)
+	_body.position.y = sin(_time * 1.5) * 0.008
+	_head.rotation.x = sin(_time * 0.8) * 0.06 + 0.1
+
+
+func _arrived() -> void:
+	if state == State.LEAVE:
+		left.emit(self)
+		queue_free()
+	elif (state == State.WALK or (state == State.ARRIVE and _stay)) and is_instance_valid(_seat):
+		_sit_down()
+	elif state == State.ARRIVE:
+		_next_destination()
+	else:
+		state = State.ADMIRE if randf() < 0.7 else State.WAIT
+		_timer = randf_range(5.0, 9.0)
+		if _face_nearest_plant() and randf() < 0.75:
+			set_expression("smile" if randf() < 0.7 else "surprised")
+			say(REACTIONS[randi() % REACTIONS.size()], 2.6)
+
+
+## Goes to look at a plant, or to an armchair to sit down.
+func _next_destination() -> void:
+	_seat = null
+	var chairs := []
+	var plants := []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not node is Node3D:
+			continue
+		if node.scene_file_path.ends_with("armchair.tscn") and not node.has_meta("_occupied"):
+			chairs.append(node)
+		elif Catalog.is_plant(node) and node.global_position.y < 0.1:
+			plants.append(node)
+	if not chairs.is_empty() and randf() < 0.35:
+		_seat = chairs[randi() % chairs.size()]
+		# Stand in front of the seat (its +Z side), then sit.
+		_target = _seat.global_position + _seat.global_basis.z * 0.75
+	elif not plants.is_empty():
+		var plant: Node3D = plants[randi() % plants.size()]
+		var side := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+		_target = plant.global_position + side * 0.7
+	else:
+		_target = global_position + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
+	if room_builder:
+		_target.x = clampf(_target.x, room_builder.x_min + 0.4, room_builder.x_max() - 0.4)
+		_target.z = clampf(_target.z, room_builder.z_min + 0.4, room_builder.z_max() - 0.4)
+	_target.y = 0
+	state = State.WALK
+
+
+## Walks to a given seat (after the current route) and stays there.
+func sit_at(seat: Node3D) -> void:
+	_seat = seat
+	_stay = true
+	var spot := seat.global_position + seat.global_basis.z * 0.75
+	spot.y = 0
+	if state == State.ARRIVE:
+		_route.append(spot)
+	else:
+		_target = spot
+		state = State.WALK
+
+
+func is_seated() -> bool:
+	return state == State.SIT
+
+
+func _sit_down() -> void:
+	state = State.SIT
+	set_meta("seat", "chair")
+	_timer = randf_range(14.0, 24.0)
+	_seat.set_meta("_occupied", true)
+	global_position = _seat.global_position + Vector3(0, 0.3, 0) + _seat.global_basis.z * 0.05
+	rotation.y = _seat.global_rotation.y
+	for leg in _legs:
+		leg.rotation.x = -1.4
+	for arm in _arms:
+		arm.rotation.x = -0.3
+	set_expression("smile")
+	if _stay:
+		say("Bonjour ! Je peux vous parler de mon projet ?", 3.5)
+		set_marker("!")
+	else:
+		say("Qu'est-ce qu'on est bien ici…", 3.0)
+
+
+func _set_standing() -> void:
+	if state == State.SIT:
+		var seat_pos := global_position
+		global_position = Vector3(seat_pos.x, 0, seat_pos.z) + global_basis.z * 0.7
+	if is_instance_valid(_seat):
+		_seat.remove_meta("_occupied")
+	for leg in _legs:
+		leg.rotation.x = 0.0
+
+
+func _face_nearest_plant() -> bool:
+	var best: Node3D = null
+	var best_d := INF
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Catalog.is_plant(node):
+			var d := global_position.distance_to(node.global_position)
+			if d < best_d:
+				best_d = d
+				best = node
+	if best and best_d < 2.0:
+		var to := best.global_position - global_position
+		rotation.y = atan2(to.x, to.z)
+		return true
+	return false
+
+
+func _build() -> void:
+	var shirt := _fabric(info.get("shirt", Color(0.55, 0.7, 0.6)))
+	var trousers := _fabric(info.get("trousers", Color(0.3, 0.32, 0.4)))
+	var skin_color: Color = info.get("skin", Color(0.95, 0.8, 0.68))
+	var skin := _material(skin_color, 0.55)
+	# Skin lets a little light through: soft, warm shading instead of plastic.
+	skin.subsurf_scatter_enabled = true
+	skin.subsurf_scatter_strength = 0.4
+	skin.subsurf_scatter_skin_mode = true
+	skin.rim_enabled = true
+	skin.rim = 0.15
+	var hair := _material(info.get("hair", Color(0.3, 0.2, 0.14)), 0.55)
+	var shoes := _material(Color(0.22, 0.18, 0.16), 0.6)
+	_body = Node3D.new()
+	add_child(_body)
+	# Torso, neck, legs with shoes, arms with hands.
+	_body.add_child(_part(_capsule(0.17, 0.62), shirt, Vector3(0, 0.98, 0)))
+	_body.add_child(_part(_capsule(0.05, 0.14), skin, Vector3(0, 1.3, 0)))
+	for side in [-1, 1]:
+		var leg := Node3D.new()
+		_body.add_child(leg)
+		leg.position = Vector3(side * 0.08, 0.7, 0)
+		leg.add_child(_part(_capsule(0.065, 0.66), trousers, Vector3(0, -0.32, 0)))
+		leg.add_child(_part(_sphere(0.06), shoes, Vector3(0, -0.66, 0.03), Vector3(1.0, 0.6, 1.5)))
+		_legs.append(leg)
+		var arm := Node3D.new()
+		_body.add_child(arm)
+		arm.position = Vector3(side * 0.22, 1.2, 0)
+		arm.add_child(_part(_capsule(0.05, 0.46), shirt, Vector3(0, -0.2, 0)))
+		arm.add_child(_part(_sphere(0.045), skin, Vector3(0, -0.46, 0)))
+		_arms.append(arm)
+
+	# Head and face, all facing +Z.
+	_head = Node3D.new()
+	_body.add_child(_head)
+	_head.position = Vector3(0, 1.48, 0)
+	_head.add_child(_part(_sphere(0.15), skin, Vector3.ZERO, Vector3(1.0, 1.08, 1.0)))
+	for side in [-1, 1]:
+		_head.add_child(_part(_sphere(0.035), skin, Vector3(side * 0.15, -0.005, 0)))
+	_head.add_child(_part(_sphere(0.022), _material(skin_color.darkened(0.08), 0.7), Vector3(0, -0.025, 0.15)))
+	var white := _material(Color(0.98, 0.98, 0.97), 0.3)
+	var iris := _material(info.get("eyes", Color(0.35, 0.25, 0.15)), 0.3)
+	var dark := _material(Color(0.08, 0.06, 0.06), 0.2)
+	var shine := _material(Color(1, 1, 1), 0.1)
+	shine.emission_enabled = true
+	shine.emission = Color(1, 1, 1)
+	var blush := _material(Color(1.0, 0.55, 0.55), 0.9)
+	blush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	blush.albedo_color.a = 0.45
+	var brow_material := _material((info.get("hair", Color(0.3, 0.2, 0.14)) as Color).darkened(0.2), 0.8)
+	for side in [-1, 1]:
+		var eye := Node3D.new()
+		_head.add_child(eye)
+		eye.position = Vector3(side * 0.055, 0.02, 0.125)
+		eye.add_child(_part(_sphere(0.03), white, Vector3.ZERO, Vector3(1.0, 1.15, 0.6)))
+		eye.add_child(_part(_sphere(0.019), iris, Vector3(0, -0.002, 0.014), Vector3(1.0, 1.0, 0.5)))
+		eye.add_child(_part(_sphere(0.01), dark, Vector3(0, -0.002, 0.021), Vector3(1.0, 1.0, 0.5)))
+		eye.add_child(_part(_sphere(0.005), shine, Vector3(0.007, 0.008, 0.024)))
+		_eyes.append(eye)
+		var brow := Node3D.new()
+		_head.add_child(brow)
+		brow.position = Vector3(side * 0.058, 0.065, 0.13)
+		brow.add_child(_part(_capsule(0.007, 0.05), brow_material, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI / 2.0)))
+		_brows.append(brow)
+		_head.add_child(_part(_sphere(0.026), blush, Vector3(side * 0.085, -0.04, 0.12), Vector3(1.0, 0.6, 0.4)))
+	var lips := _material(Color(0.62, 0.28, 0.3), 0.5)
+	for i in 5:
+		var dot := _part(_sphere(0.008), lips, Vector3.ZERO)
+		_head.add_child(dot)
+		_mouth.append(dot)
+	set_expression("neutral")
+	_build_hair(hair)
+
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 1.75, 0.4)
+	shape.shape = box
+	shape.position = Vector3(0, 0.87, 0)
+	add_child(shape)
+
+	_marker = Label3D.new()
+	_marker.font_size = 72
+	_marker.pixel_size = 0.005
+	_marker.outline_size = 10
+	_marker.modulate = Color(1.0, 0.8, 0.3)
+	_marker.outline_modulate = Color(0.35, 0.22, 0.1)
+	_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_marker.no_depth_test = true
+	_marker.visible = false
+	add_child(_marker)
+
+	_bubble = Label3D.new()
+	_bubble.font_size = 44
+	_bubble.pixel_size = 0.004
+	_bubble.outline_size = 28
+	_bubble.modulate = Color(0.32, 0.22, 0.15)
+	_bubble.outline_modulate = Color(1, 0.99, 0.96)
+	_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_bubble.no_depth_test = true
+	_bubble.width = 380
+	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble.position = Vector3(0, 2.15, 0)
+	_bubble.visible = false
+	add_child(_bubble)
+
+
+## Five hairstyles built from a few rounded shapes.
+func _build_hair(hair: Material) -> void:
+	var style := str(info.get("hair_style", "bob"))
+	_head.add_child(_part(_sphere(0.158), hair, Vector3(0, 0.045, -0.012), Vector3(1.04, 0.86, 1.04)))
+	match style:
+		"bob":
+			_head.add_child(_part(_sphere(0.16), hair, Vector3(0, -0.03, -0.04), Vector3(1.1, 0.9, 0.95)))
+			_head.add_child(_part(_capsule(0.04, 0.24), hair, Vector3(0, 0.085, 0.11), Vector3(1, 1, 0.6), Vector3(0, 0, PI / 2.0)))
+		"bun":
+			_head.add_child(_part(_sphere(0.07), hair, Vector3(0, 0.15, -0.09)))
+		"curly":
+			for i in 9:
+				var a := i / 9.0 * TAU
+				_head.add_child(_part(_sphere(0.055), hair, Vector3(cos(a) * 0.12, 0.08 + sin(i * 1.7) * 0.02, sin(a) * 0.1 - 0.02)))
+		"long":
+			_head.add_child(_part(_capsule(0.12, 0.42), hair, Vector3(0, -0.14, -0.07), Vector3(1.1, 1, 0.6)))
+		_:
+			pass
+
+
+func _material(color: Color, roughness := 0.85) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	return material
+
+
+## Cloth: a soft woven noise in the colour, with a matching bump.
+func _fabric(color: Color) -> StandardMaterial3D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+	noise.frequency = 0.25
+	var texture := NoiseTexture2D.new()
+	texture.width = 64
+	texture.height = 64
+	texture.seamless = true
+	texture.noise = noise
+	# Only a light weave: from almost white to white.
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.84, 0.84, 0.84))
+	ramp.set_color(1, Color(1, 1, 1))
+	texture.color_ramp = ramp
+	var bump := NoiseTexture2D.new()
+	bump.width = 64
+	bump.height = 64
+	bump.seamless = true
+	bump.as_normal_map = true
+	bump.bump_strength = 4.0
+	bump.noise = noise
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.albedo_texture = texture
+	material.normal_enabled = true
+	material.normal_texture = bump
+	material.normal_scale = 0.4
+	material.uv1_scale = Vector3(6, 6, 6)
+	material.roughness = 0.95
+	# Keep the colour true: the noise only adds a light weave.
+	material.detail_enabled = false
+	material.albedo_color = color.lightened(0.12)
+	return material
+
+
+func _part(mesh: Mesh, material: Material, pos: Vector3, scl := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = pos
+	instance.scale = scl
+	instance.rotation = rot
+	return instance
+
+
+func _capsule(radius: float, height: float) -> CapsuleMesh:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	capsule.radial_segments = 12
+	capsule.rings = 4
+	return capsule
+
+
+func _sphere(radius: float) -> SphereMesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = radius * 2.0
+	sphere.radial_segments = 16
+	sphere.rings = 8
+	return sphere

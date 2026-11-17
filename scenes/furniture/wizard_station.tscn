@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/wizard_station.gd" id="1_station"]
+
+[node name="WizardStation" type="StaticBody3D" groups=["draggable", "furniture"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_station")
+metadata/footprint = Vector2(1.4, 1.2)
