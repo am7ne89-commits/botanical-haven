@@ -182,6 +182,7 @@ func save_layout() -> void:
 		"city_map": city_map.get_state() if city_map else {},
 		"owl_post": get_tree().get_first_node_in_group("owl_post").get_state() if get_tree().get_first_node_in_group("owl_post") else {},
 		"familiar": get_tree().get_first_node_in_group("familiar").get_state() if get_tree().get_first_node_in_group("familiar") else {},
+		"propagation": Propagation.get_state(),
 		# Volumes and display, also kept in user://settings.cfg for the menu.
 		"settings": {
 			"music_volume": GameSettings.music_volume(),
@@ -259,6 +260,8 @@ func load_layout() -> void:
 		vip_orders.set_state(data.vip_orders)
 	if maintenance and data.get("maintenance") is Dictionary:
 		maintenance.set_state(data.maintenance)
+	if data.get("propagation") is Dictionary:
+		Propagation.set_state(data.propagation)
 	if shop_layout and data.get("shop_layout") is Dictionary:
 		shop_layout.set_state(data.shop_layout)
 	if counter_customers and data.get("counter_customers") is Dictionary:

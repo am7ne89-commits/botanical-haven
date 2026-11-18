@@ -809,6 +809,77 @@ def build_glass_lantern(m):
     return [body, join(candle, "Glow")]
 
 
+# ------------------------------------------------- propagation & mascot ---
+
+def build_propagation_vase(m):
+    """A small glass bud vase of water for a cutting on the windowsill.
+    Nodes Godot drives: CuttingHeart / CuttingMonstera / CuttingBlade (one
+    shown, by species) and Roots (grows with rooting progress)."""
+    glass = mat("VaseGlass", "#d9efe9", 0.05, alpha=0.35)
+    water = mat("Water", "#bfe6ea", 0.05, alpha=0.45)
+    vase = [lathe("Vase", [(0.03, 0.0), (0.04, 0.01), (0.045, 0.05), (0.04, 0.09), (0.022, 0.12), (0.02, 0.14), (0.024, 0.145)], glass, segs=20)]
+    vase.append(lathe("Water", [(0.036, 0.004), (0.041, 0.05), (0.036, 0.085)], water, segs=20, top=True))
+    vase.append(tube("Twine", [(math.cos(a) * 0.0215, math.sin(a) * 0.0215, 0.125) for a in (2 * math.pi * i / 16 for i in range(17))], 0.003, 0.003,
+                     m["cord"], sides=4))
+    objs = [join(vase, "Vase")]
+    # Cuttings: a node stem rising out of the water with its leaves.
+    stem = [(0.004, 0.0, 0.03), (0.0, 0.0, 0.12), (-0.01, 0.0, 0.2)]
+    heart = [tube("Stem", stem, 0.004, 0.003, m["stem"], sides=5)]
+    heart.append(heart_leaf("Leaf", (-0.01, 0, 0.2), 0.3, 0.09, m, 0.7, 0.8))
+    heart.append(heart_leaf("Leaf", (-0.004, 0, 0.16), 3.3, 0.07, m, 0.5, 0.7))
+    objs.append(join(heart, "CuttingHeart"))
+    mon = [tube("Stem", [(0.004, 0.0, 0.03), (0.0, 0.0, 0.13), (-0.02, 0.0, 0.22)], 0.005, 0.004, m["stem"], sides=5)]
+    mon.append(monstera_leaf("Leaf", (-0.02, 0, 0.22), 0.4, 0.16, m, 0.5, 0.9))
+    objs.append(join(mon, "CuttingMonstera"))
+    sword = lambda u: max(0.03, (0.6 + 0.4 * math.sin(math.pi * min(1, u * 1.4))) * (1 - u) ** 0.5)
+    blade = [leaf("Blade", (0, 0, 0.03), 0.0, 0.2, 0.025, sword, [mat("SnakeBand", "#3d6b3f", 0.4), mat("SnakeEdge", "#d8c45a", 0.45)],
+                  pitch=math.pi / 2 - 0.05, droop=0.1, fold=0.3, nu=8, nv=4, pick=lambda u, v: 1 if abs(v) > 0.8 else 0)]
+    objs.append(join(blade, "CuttingBlade"))
+    # Roots: white threads curling down in the water (scaled by progress).
+    root = mat("Root", "#f3ead8", 0.7)
+    roots = []
+    random.seed(77)
+    for i in range(6):
+        a = i * math.pi / 3 + random.uniform(-0.3, 0.3)
+        pts = [(0.0, 0.0, 0.035), (math.cos(a) * 0.012, math.sin(a) * 0.012, 0.025), (math.cos(a) * 0.025, math.sin(a) * 0.025, 0.012),
+               (math.cos(a + 0.4) * 0.03, math.sin(a + 0.4) * 0.03, 0.006)]
+        roots.append(tube("Root", pts, 0.0022, 0.0012, root, sides=4))
+    r = join(roots, "Roots")
+    objs.append(r)
+    return objs
+
+
+def build_leaf_spirit(m):
+    """Pousse, the shop's leaf spirit: a round, softly glowing little body,
+    a sprout on its head, leaf arms and big dark eyes. Floats (no legs).
+    Nodes: Body (bobs), Sprout (sways), Glow (cheeks and belly light)."""
+    skin = mat("SpiritSkin", "#cfeec0", 0.45, emit="#bff5b0", strength=0.25)
+    belly = mat("SpiritBelly", "#f4fbe9", 0.5, emit="#eaffd8", strength=0.35)
+    eye = mat("SpiritEye", "#1e2a24", 0.2)
+    shine = mat("SpiritShine", "#ffffff", 0.1, emit="#ffffff", strength=1.0)
+    blush = mat("SpiritBlush", "#f6a9a0", 0.6)
+    body = [blob("Body", (0, 0, 0.16), (0.11, 0.1, 0.12), skin, 16, 10)]
+    body.append(blob("Belly", (0, -0.065, 0.14), (0.07, 0.04, 0.075), belly, 12, 8))
+    for side in (-1, 1):
+        body.append(blob("Eye", (side * 0.04, -0.09, 0.19), (0.018, 0.012, 0.024), eye, 10, 6))
+        body.append(blob("Shine", (side * 0.04 + 0.006, -0.101, 0.2), (0.006, 0.004, 0.006), shine, 6, 4))
+        body.append(blob("Blush", (side * 0.065, -0.08, 0.16), (0.016, 0.006, 0.01), blush, 8, 4))
+        # Leaf arms.
+        body.append(leaf("Arm", (side * 0.1, -0.01, 0.14), -side * math.pi / 2, 0.07, 0.03, lambda u: max(0.05, math.sin(math.pi * u) ** 0.8),
+                         [m["leaf_light"]], pitch=-0.4, droop=0.3, fold=0.2, nu=5, nv=4))
+    body.append(lathe("Mouth", [(0.008, 0.0), (0.01, 0.002)], eye, segs=8, bottom=True, at=(0, -0.097, 0.165)))
+    # A little tail wisp.
+    body.append(blob("Wisp", (0, 0.05, 0.06), (0.04, 0.05, 0.05), skin, 10, 6))
+    objs = [join(body, "Body")]
+    sprout = [tube("Stalk", bezier((0, 0, 0.27), (0.0, 0.0, 0.31), (0.015, 0.0, 0.34), 5), 0.006, 0.004, m["stem"], sides=5)]
+    for side in (-1, 1):
+        sprout.append(leaf("SproutLeaf", (0.015, 0, 0.34), side * math.pi / 2, 0.08, 0.035, lambda u: max(0.05, math.sin(math.pi * u) ** 0.7),
+                           [m["leaf_mid"], m["leaf_light"]], pitch=0.5, droop=0.9, fold=0.25, nu=6, nv=4, pick=lambda u, v: 1 if abs(v) < 0.15 else 0))
+    sprout.append(blob("Bud", (0.015, 0, 0.35), (0.012, 0.012, 0.016), mat("SproutBud", "#ffe9a3", 0.3, emit="#ffd56a", strength=1.5), 8, 5))
+    objs.append(join(sprout, "Sprout"))
+    return objs
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -824,6 +895,8 @@ BUILDERS = {
     "wind_chime": ("furniture", build_wind_chime),
     "fairy_lights": ("furniture", build_fairy_lights),
     "glass_lantern": ("furniture", build_glass_lantern),
+    "propagation_vase": ("props", build_propagation_vase),
+    "leaf_spirit": ("creatures", build_leaf_spirit),
 }
 
 

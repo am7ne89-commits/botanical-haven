@@ -28,3 +28,5 @@ func _swap(node: Node) -> void:
 		return
 	var footprint: Vector2 = node.get_meta("footprint", Vector2.ZERO)
 	ModelLibrary.apply(node, id, footprint)
+	# A rare variant grown from a cutting (PlantVariants).
+	PlantVariants.apply(node)

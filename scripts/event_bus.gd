@@ -29,6 +29,8 @@ signal plant_grew(plant: Node3D, stage: int)
 signal plant_pests_appeared(plant: Node3D)
 ## A new hybrid grew at the botanist's table. info: {"a", "b", "name", "hue"}.
 signal hybrid_created(plant: Node3D, info: Dictionary)
+## A rooted cutting was potted (Propagation); variant "" or PlantVariants id.
+signal plant_propagated(plant: Node3D, species: String, variant: String)
 
 # --- Pets ---
 ## action: "pet" (more to come: "feed", "play"...).

@@ -12,6 +12,7 @@ extends StaticBody3D
 ##   herb_prep  the mortar station: grinds fresh herbs, so the next potions
 ##              come out better (CounterCustomers.prep_herbs)
 ##   purr       the sleeping witch-cat: purrs, hearts
+##   propagate  the potting table: cuttings and magic variants (Propagation)
 ##   chime      the wind chime: its tubes sway, ring when someone walks by
 ##   garland / candle_lantern   warm lights that come on as evening falls
 ##              (the model's "Glow" parts brighten with them)
@@ -163,6 +164,8 @@ func interact() -> void:
 	match action:
 		"chime":
 			ring()
+		"propagate":
+			Propagation.open_table(self)
 		"candles":
 			_cycle_candles()
 		"board":
