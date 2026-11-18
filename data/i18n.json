@@ -1462,7 +1462,10 @@
 		"Prête !": "Ready!",
 		"Variegata": "Variegata",
 		"Lumineuse": "Luminous",
-		"Variegata lunaire": "Moon Variegata"
+		"Variegata lunaire": "Moon Variegata",
+		"Oh, qu'il est mignon !": "Oh, how cute!",
+		"Pousse brille de joie et brumise %d plantes autour de lui.": "Sprout glows with joy and mists %d plants around it.",
+		"Pousse brille de joie !": "Sprout glows with joy!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2212,7 +2215,10 @@
 		"Prête !": "¡Lista!",
 		"Variegata": "Variegata",
 		"Lumineuse": "Luminosa",
-		"Variegata lunaire": "Variegata lunar"
+		"Variegata lunaire": "Variegata lunar",
+		"Oh, qu'il est mignon !": "¡Oh, qué mono!",
+		"Pousse brille de joie et brumise %d plantes autour de lui.": "Brote brilla de alegría y rocía %d plantas a su alrededor.",
+		"Pousse brille de joie !": "¡Brote brilla de alegría!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3677,6 +3683,9 @@
 		"Prête !": "جاهزة!",
 		"Variegata": "مُبرقشة",
 		"Lumineuse": "مضيئة",
-		"Variegata lunaire": "مُبرقشة قمرية"
+		"Variegata lunaire": "مُبرقشة قمرية",
+		"Oh, qu'il est mignon !": "آه، كم هو لطيف!",
+		"Pousse brille de joie et brumise %d plantes autour de lui.": "يتوهج برعم فرحًا ويرش %d نباتات حوله.",
+		"Pousse brille de joie !": "يتوهج برعم فرحًا!"
 	}
 }

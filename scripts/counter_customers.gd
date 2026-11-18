@@ -194,6 +194,9 @@ var _last_index := -1
 ## Customers sitting in the lounge, waiting their turn: [{..., "seat"}].
 var waiting: Array = []
 var _waiting_npcs := {}
+## Until when (msec) a customer soothed by the leaf spirit loses patience at half speed.
+var comfort_until := 0
+var _comfort_skip := false
 var _queue: Timer
 ## The customer on their way out (the next one waits until they are gone).
 var _leaving: Node3D
@@ -1141,10 +1144,20 @@ func _classic_line() -> String:
 	return tr("Bonjour ! Je cherche un(e) %s pour mon salon.") % tr(str(Catalog.get_item(current.item).get("name", current.item)))
 
 
+## The leaf spirit was petted: patience drains at half speed for a while.
+func comfort(seconds: float) -> void:
+	comfort_until = maxi(comfort_until, Time.get_ticks_msec() + int(seconds * 1000.0))
+
+
 func _tick() -> void:
 	if current.is_empty():
 		_patience.stop()
 		return
+	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
+	if Time.get_ticks_msec() < comfort_until:
+		_comfort_skip = not _comfort_skip
+		if _comfort_skip:
+			return
 	current.left = int(current.left) - 1
 	if int(current.left) <= 0:
 		_leave(false, tr("%s n'a pas pu attendre plus longtemps.") % tr(_who()))
