@@ -198,6 +198,8 @@ var waiting: Array = []
 var _waiting_npcs := {}
 ## Until when (msec) a customer soothed by the leaf spirit loses patience at half speed.
 var comfort_until := 0
+## The regulars' stories (Regulars): {id: {chapter, last_day, quality, gift}}.
+var regulars := {}
 var _comfort_skip := false
 var _queue: Timer
 ## The customer on their way out (the next one waits until they are gone).
@@ -265,11 +267,13 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"current": current.duplicate(true), "extracts": extracts.duplicate(), "prepared": prepared.duplicate(),
 		"known": known.keys(), "served": served, "waiting": waiting.duplicate(true), "healed": healed.duplicate(),
-		"bottles": bottles.duplicate(true), "quality": quality.duplicate(true), "prepped": prepped, "vip_progress": vip_progress.duplicate()}
+		"bottles": bottles.duplicate(true), "quality": quality.duplicate(true), "prepped": prepped, "vip_progress": vip_progress.duplicate(),
+		"regulars": regulars.duplicate(true)}
 
 
 func set_state(state: Dictionary) -> void:
 	vip_progress = state.get("vip_progress", {}) if state.get("vip_progress") is Dictionary else {}
+	regulars = state.get("regulars", {}) if state.get("regulars") is Dictionary else {}
 	current = state.get("current", {}) if state.get("current") is Dictionary else {}
 	waiting = state.get("waiting", []) if state.get("waiting") is Array else []
 	if state.get("extracts") is Dictionary:
@@ -350,8 +354,13 @@ func _try_arrival() -> void:
 		var wants_pot := randf() < 0.3
 		current = {"kind": "classic", "index": randi() % CLASSIC_PEOPLE.size(),
 			"item": "pot" if wants_pot else CLASSIC_PLANTS[randi() % CLASSIC_PLANTS.size()], "left": int(PATIENCE)}
+		# A regular comes back (once a day each, until their story ends).
+		var regular := Regulars.due(self, _today()) if randf() < 0.55 else ""
+		if regular != "":
+			current.item = Regulars.request(regular, int(Regulars.state_of(self, regular).chapter))
+			current["regular"] = regular
 		# Grey, rainy days: half the walk-ins want a comforting elixir.
-		if _rainy() and randf() < 0.5:
+		elif _rainy() and randf() < 0.5:
 			current.item = COMFORT_ELIXIRS[randi() % COMFORT_ELIXIRS.size()]
 			current["rainy"] = true
 	else:
@@ -502,7 +511,7 @@ func busy() -> bool:
 
 
 func _who_of(customer: Dictionary) -> String:
-	return CLASSIC_PEOPLE[int(customer.index)].who if customer.kind == "classic" else _strange()[int(customer.index)].who
+	return _classic_profile(customer).who if customer.kind == "classic" else _strange()[int(customer.index)].who
 
 
 func _lounge() -> Node3D:
@@ -627,7 +636,7 @@ func _promote() -> void:
 func _who() -> String:
 	if current.is_empty():
 		return ""
-	return CLASSIC_PEOPLE[int(current.index)].who if current.kind == "classic" else _strange()[int(current.index)].who
+	return _classic_profile(current).who if current.kind == "classic" else _strange()[int(current.index)].who
 
 
 func _spawn(at_counter: bool) -> void:
@@ -657,7 +666,7 @@ func _spawn(at_counter: bool) -> void:
 
 
 func _create_npc(customer: Dictionary) -> Node3D:
-	var profile: Dictionary = CLASSIC_PEOPLE[int(customer.index)] if customer.kind == "classic" else _strange()[int(customer.index)]
+	var profile: Dictionary = _classic_profile(customer) if customer.kind == "classic" else _strange()[int(customer.index)]
 	var model := str(profile.get("model", ("customer_person" if randi() % 2 == 0 else "customer_person_b") if customer.kind == "classic" else "creature_%s" % profile.get("portrait", "person")))
 	# A patient's owner is a drawn person; the creature comes on the counter.
 	var patient := bool(profile.get("patient", false))
@@ -1151,7 +1160,45 @@ func _rainy() -> bool:
 	return weather != null and (int(weather.mode) == 1 or int(weather.mode) == 3)
 
 
+## An ordinary customer's look, or a regular's (Regulars.CAST).
+func _classic_profile(customer: Dictionary) -> Dictionary:
+	if Regulars.CAST.has(str(customer.get("regular", ""))):
+		return Regulars.CAST[str(customer.regular)]
+	return CLASSIC_PEOPLE[int(customer.index) % CLASSIC_PEOPLE.size()]
+
+
+func _today() -> int:
+	var calendar := get_tree().get_first_node_in_group("event_manager")
+	return int(calendar.day) if calendar else 0
+
+
+## A regular's visit ends: their story moves on (and may end with a gift).
+func _regular_done(served: bool) -> void:
+	var id := str(current.get("regular", ""))
+	if id == "":
+		return
+	var quality := 0
+	if served:
+		quality = 2 if float(current.left) > PATIENCE * 0.5 or _splendid(str(current.item)) else 1
+	var gift := Regulars.finish_visit(self, id, _today(), quality)
+	if gift != "" and economy_ui:
+		economy_ui.show_message.call_deferred(gift)
+		Sfx.play("chime", -4.0)
+
+
+## A healthy, cared-for plant of this species in the shop.
+func _splendid(item: String) -> bool:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Catalog.is_plant(node) and str(Catalog.by_scene(node.scene_file_path).get("id", "")) == item:
+			var state := RoomState.plant(node)
+			if float(state.get("health", 0.0)) >= 0.85 and float(state.get("value_bonus", 0.0)) > 0.0:
+				return true
+	return false
+
+
 func _classic_line() -> String:
+	if current.has("regular"):
+		return Regulars.line(self, str(current.regular), tr(str(Catalog.get_item(current.item).get("name", current.item))))
 	if current.get("rainy", false):
 		return tr("Quel temps ! Vous auriez un(e) %s pour me réchauffer ?") % tr(str(Catalog.get_item(current.item).get("name", current.item)))
 	if current.item == "pot":
@@ -1175,6 +1222,7 @@ func _tick() -> void:
 			return
 	current.left = int(current.left) - 1
 	if int(current.left) <= 0:
+		_regular_done(false)
 		_leave(false, tr("%s n'a pas pu attendre plus longtemps.") % tr(_who()))
 	elif _panel.visible:
 		_refresh()
@@ -1516,6 +1564,7 @@ func _sell_classic() -> void:
 		economy.stock[current.item] = economy.stock_of(current.item) - 1
 		economy.stock_changed.emit()
 	_pay(price, 0)
+	_regular_done(true)
 	_leave(true, tr("Vendu à %s : +%d $") % [tr(_who()), price])
 
 
