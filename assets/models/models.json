@@ -853,5 +853,17 @@
 	},
 	"record_player": {
 		"fit": false
+	},
+	"dwarf_olive": {
+		"fit": false
+	},
+	"enchanted_citrus": {
+		"fit": false
+	},
+	"star_cactus": {
+		"fit": false
+	},
+	"moon_lavender": {
+		"fit": false
 	}
 }

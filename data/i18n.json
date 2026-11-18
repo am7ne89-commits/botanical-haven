@@ -1630,7 +1630,17 @@
 		"Les clients se montrent plus généreux : +10 % de pourboires.": "Customers feel more generous: +10 % tips.",
 		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "A soft, humid mood: plants grow 10 % faster.",
 		"Une veillée apaisante : les clients patientent plus longtemps.": "A soothing evening: customers wait longer.",
-		"Le gramophone se repose.": "The gramophone is resting."
+		"Le gramophone se repose.": "The gramophone is resting.",
+		"Olivier nain": "Dwarf olive tree",
+		"Agrumes enchantés": "Enchanted citrus",
+		"Cactus étoilé": "Star cactus",
+		"Lavande lunaire": "Moon lavender",
+		"Balcon": "Balcony",
+		"Balcon ensoleillé": "Sunny balcony",
+		"Un petit balcon urbain en plein soleil pour les plantes qui aiment la lumière et l'air frais.": "A small sunny city balcony for plants that love light and fresh air.",
+		"Le soir fraîchit sur le balcon : déroule le store (clique dessus) ou rentre les plantes !": "The evening turns cool on the balcony: roll out the awning (click it) or bring the plants in!",
+		"Store déroulé : les plantes du balcon sont à l'abri.": "Awning rolled out: the balcony plants are sheltered.",
+		"Store replié : plein soleil sur le balcon !": "Awning folded: full sun on the balcony!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2550,7 +2560,17 @@
 		"Les clients se montrent plus généreux : +10 % de pourboires.": "Los clientes son más generosos: +10 % de propinas.",
 		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "Un ambiente suave y húmedo: las plantas crecen un 10 % más rápido.",
 		"Une veillée apaisante : les clients patientent plus longtemps.": "Una velada relajante: los clientes esperan más tiempo.",
-		"Le gramophone se repose.": "El gramófono descansa."
+		"Le gramophone se repose.": "El gramófono descansa.",
+		"Olivier nain": "Olivo enano",
+		"Agrumes enchantés": "Cítricos encantados",
+		"Cactus étoilé": "Cactus estrellado",
+		"Lavande lunaire": "Lavanda lunar",
+		"Balcon": "Balcón",
+		"Balcon ensoleillé": "Balcón soleado",
+		"Un petit balcon urbain en plein soleil pour les plantes qui aiment la lumière et l'air frais.": "Un pequeño balcón urbano a pleno sol para las plantas que aman la luz y el aire fresco.",
+		"Le soir fraîchit sur le balcon : déroule le store (clique dessus) ou rentre les plantes !": "La tarde refresca en el balcón: despliega el toldo (haz clic) o mete las plantas.",
+		"Store déroulé : les plantes du balcon sont à l'abri.": "Toldo desplegado: las plantas del balcón están a cubierto.",
+		"Store replié : plein soleil sur le balcon !": "Toldo recogido: ¡pleno sol en el balcón!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4183,6 +4203,16 @@
 		"Les clients se montrent plus généreux : +10 % de pourboires.": "الزبائن أكثر كرمًا: +10 % بقشيش.",
 		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "أجواء ناعمة ورطبة: تنمو النباتات أسرع بـ 10 %.",
 		"Une veillée apaisante : les clients patientent plus longtemps.": "سهرة مهدئة: ينتظر الزبائن مدة أطول.",
-		"Le gramophone se repose.": "الفونوغراف يستريح."
+		"Le gramophone se repose.": "الفونوغراف يستريح.",
+		"Olivier nain": "شجرة زيتون قزمة",
+		"Agrumes enchantés": "حمضيات مسحورة",
+		"Cactus étoilé": "صبار نجمي",
+		"Lavande lunaire": "خزامى قمرية",
+		"Balcon": "الشرفة",
+		"Balcon ensoleillé": "الشرفة المشمسة",
+		"Un petit balcon urbain en plein soleil pour les plantes qui aiment la lumière et l'air frais.": "شرفة مدينة صغيرة مشمسة للنباتات التي تحب الضوء والهواء النقي.",
+		"Le soir fraîchit sur le balcon : déroule le store (clique dessus) ou rentre les plantes !": "يبرد المساء على الشرفة: افتح المظلة (انقر عليها) أو أدخل النباتات!",
+		"Store déroulé : les plantes du balcon sont à l'abri.": "المظلة مفتوحة: نباتات الشرفة محمية.",
+		"Store replié : plein soleil sur le balcon !": "المظلة مطوية: شمس كاملة على الشرفة!"
 	}
 }

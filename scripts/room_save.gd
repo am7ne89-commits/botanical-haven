@@ -186,6 +186,7 @@ func save_layout() -> void:
 		"brewing": Brewing.get_state(),
 		"signage": Signage.get_state(),
 		"soundscape": Soundscape.get_state(),
+		"urban_life": UrbanLife.get_state(),
 		# Volumes and display, also kept in user://settings.cfg for the menu.
 		"settings": {
 			"music_volume": GameSettings.music_volume(),
@@ -271,6 +272,8 @@ func load_layout() -> void:
 		Signage.set_state(data.signage)
 	if data.get("soundscape") is Dictionary:
 		Soundscape.set_state(data.soundscape)
+	if data.get("urban_life") is Dictionary:
+		UrbanLife.set_state(data.urban_life)
 	if shop_layout and data.get("shop_layout") is Dictionary:
 		shop_layout.set_state(data.shop_layout)
 	if counter_customers and data.get("counter_customers") is Dictionary:

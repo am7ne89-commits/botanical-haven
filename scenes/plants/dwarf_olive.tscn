@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="CylinderMesh" id="Mesh_pot"]
+top_radius = 0.15
+bottom_radius = 0.12
+height = 0.22
+
+[sub_resource type="BoxShape3D" id="Shape_plant"]
+size = Vector3(0.45, 1.0, 0.45)
+
+[node name="DwarfOlive" type="StaticBody3D" groups=["draggable"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("Mesh_pot")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.500, 0)
+shape = SubResource("Shape_plant")

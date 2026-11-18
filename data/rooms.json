@@ -2,6 +2,7 @@
 	"order": [
 		"office",
 		"greenhouse",
+		"balcony",
 		"loft",
 		"living",
 		"rooftop",
@@ -299,11 +300,58 @@
 					}
 				]
 			}
+		},
+		"balcony": {
+			"name": "Balcon ensoleillé",
+			"price": 0,
+			"type": "rooftop",
+			"role": "balcony",
+			"description": "Un petit balcon urbain en plein soleil pour les plantes qui aiment la lumière et l'air frais.",
+			"start": {
+				"type": "rooftop",
+				"room": {
+					"width": 6.0,
+					"depth": 4.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 1,
+					"wallpaper": 0,
+					"wall_color": 0
+				},
+				"objects": [
+					{
+						"scene": "res://scenes/plants/dwarf_olive.tscn",
+						"position": [
+							-1.6,
+							0,
+							-1.0
+						]
+					},
+					{
+						"scene": "res://scenes/plants/moon_lavender.tscn",
+						"position": [
+							-0.6,
+							0,
+							-1.2
+						]
+					},
+					{
+						"scene": "res://scenes/plants/star_cactus.tscn",
+						"position": [
+							0.4,
+							0,
+							-1.2
+						]
+					}
+				]
+			}
 		}
 	},
 	"start_zone": "office",
 	"always_open": [
 		"office",
-		"greenhouse"
+		"greenhouse",
+		"balcony"
 	]
 }

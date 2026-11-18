@@ -25,7 +25,8 @@ static func _item(plant: Node) -> Dictionary:
 
 
 ## Enchanted flora (the rest is "classic").
-const MAGIC := ["crystal_mushroom", "neon_flytrap", "moon_flower", "volatile_herb", "hybrid", "glow_calathea", "floating_fern", "spark_bud", "star_fern"]
+const MAGIC := ["crystal_mushroom", "neon_flytrap", "moon_flower", "volatile_herb", "hybrid", "glow_calathea", "floating_fern", "spark_bud", "star_fern",
+	"enchanted_citrus", "star_cactus", "moon_lavender"]
 
 
 static func is_magic(item: Dictionary) -> bool:

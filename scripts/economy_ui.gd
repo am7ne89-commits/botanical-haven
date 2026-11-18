@@ -578,7 +578,7 @@ func _refresh_map() -> void:
 	# The three places: the clinic (its consultation office and greenhouse),
 	# the Whispering Grove and the Market Square.
 	for zone_id in room_save.zone_order:
-		if str(room_save.zone_info(zone_id).get("role", "")) in ["office", "nursery"]:
+		if str(room_save.zone_info(zone_id).get("role", "")) in ["office", "nursery", "balcony"]:
 			_map_cards.add_child(_make_zone_card(zone_id))
 	_map_cards.add_child(_make_place_card("forest", tr("Bosquet Murmurant"), tr("Herbes médicinales fraîches")))
 	_map_cards.add_child(_make_place_card("market", tr("Bazar Nocturne"), tr("Extraits et améliorations")))

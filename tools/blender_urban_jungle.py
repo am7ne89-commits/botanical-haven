@@ -1160,6 +1160,204 @@ def build_ivy_garland(m):
     return [holder, join(bulbs, "Glow")]
 
 
+# ------------------------------------ balcony, photos, seeds, music ---
+
+def build_dwarf_olive(m):
+    """Olivier nain: a twisted silvery trunk and a crown of narrow grey-green
+    leaves, in a weathered terracotta pot."""
+    parts, soil = pot_terracotta(m, r=0.16, h=0.26)
+    bark = mat("OliveBark", "#8a7d6a", 0.9)
+    trunk = bezier((0, 0, soil - 0.02), (0.06, 0.03, soil + 0.3), (-0.02, -0.02, soil + 0.62), 10)
+    parts.append(tube("Trunk", trunk, 0.035, 0.016, bark, sides=7))
+    parts.append(tube("Branch", bezier(trunk[6], Vector(trunk[6]) + Vector((0.12, 0.02, 0.1)), Vector(trunk[6]) + Vector((0.18, -0.03, 0.2)), 5), 0.014, 0.008, bark, sides=5))
+    olive = mat("OliveLeaf", "#7f9a72", 0.55)
+    silver = mat("OliveLeafSilver", "#a9b89c", 0.5)
+    narrow = lambda u: max(0.04, math.sin(math.pi * u) ** 0.8)
+    random.seed(170)
+    tops = [Vector(trunk[-1]), Vector(trunk[6]) + Vector((0.18, -0.03, 0.2))]
+    for k in range(150):
+        c = tops[k % 2]
+        p = c + Vector((random.uniform(-0.17, 0.17), random.uniform(-0.17, 0.17), random.uniform(-0.08, 0.14)))
+        parts.append(leaf("Leaf", p, random.uniform(0, 6.28), random.uniform(0.05, 0.07), 0.009, narrow, [olive, silver], pitch=random.uniform(-0.3, 0.6),
+                          droop=0.2, fold=0.2, nu=3, nv=2, pick=lambda u, v: 1 if v > 0 else 0))
+    fruit = mat("Olive", "#3c3a2a", 0.4)
+    for k in range(8):
+        c = tops[k % 2]
+        parts.append(blob("Olive", c + Vector((random.uniform(-0.12, 0.12), random.uniform(-0.12, 0.12), random.uniform(-0.06, 0.06))),
+                          (0.009, 0.009, 0.012), fruit, 6, 4))
+    return [join(parts, "DwarfOlive")]
+
+
+def build_enchanted_citrus(m):
+    """Agrumes enchantés: a little citrus tree with glossy leaves and softly
+    glowing lemons and oranges ("Glow"), in a sage ceramic pot."""
+    parts, soil = pot_ceramic(m, m["sage"], r=0.16, h=0.26)
+    parts.append(tube("Trunk", bezier((0, 0, soil - 0.02), (0.02, 0, soil + 0.25), (0, 0, soil + 0.42), 6), 0.022, 0.014, m["bark"], sides=6))
+    glossy = mat("CitrusLeaf", "#2f6b33", 0.3)
+    oval = lambda u: max(0.05, math.sin(math.pi * u) ** 0.7)
+    random.seed(180)
+    centre = Vector((0, 0, soil + 0.58))
+    for k in range(130):
+        d = Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-0.7, 1))).normalized()
+        p = centre + Vector((d.x * 0.2, d.y * 0.2, d.z * 0.16))
+        parts.append(leaf("Leaf", p, math.atan2(d.y, d.x) - math.pi / 2, 0.07, 0.03, oval, [glossy], pitch=random.uniform(-0.2, 0.7), droop=0.3,
+                          fold=0.15, nu=4, nv=2))
+    tree = join(parts, "EnchantedCitrus")
+    lemon = mat("GlowLemon", "#ffe36b", 0.35, emit="#ffd23d", strength=1.4)
+    orange = mat("GlowOrange", "#ffa142", 0.35, emit="#ff9a2e", strength=1.4)
+    fruits = []
+    for k in range(10):
+        d = Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-0.6, 0.8))).normalized()
+        p = centre + Vector((d.x * 0.21, d.y * 0.21, d.z * 0.16))
+        fruits.append(blob("Fruit", p, (0.026, 0.026, 0.03 if k % 2 else 0.026), lemon if k % 2 else orange, 8, 6))
+    return [tree, join(fruits, "Glow")]
+
+
+def build_star_cactus(m):
+    """Cactus étoilé: a round ribbed cactus speckled with tiny stars, and a
+    glowing star-shaped flower on top ("Glow")."""
+    parts, soil = pot_terracotta(m, r=0.12, h=0.18)
+    green = mat("StarCactus", "#5f8f6a", 0.6)
+    parts.append(lathe("Cactus", [(0.04, soil), (0.095, soil + 0.04), (0.1, soil + 0.1), (0.08, soil + 0.16), (0.03, soil + 0.19), (0.0, soil + 0.195)],
+                       green, segs=32, bottom=False, wobble=lambda a, k: 1.0 + 0.09 * abs(math.sin(a * 4))))
+    speck = mat("StarSpeck", "#f4f1dc", 0.7)
+    random.seed(190)
+    for k in range(24):
+        a = random.uniform(0, 2 * math.pi)
+        z = random.uniform(0.03, 0.17)
+        r = 0.1 * math.sin(math.pi * (z / 0.2) ** 0.8) * (1.0 + 0.09 * abs(math.sin(a * 4))) + 0.004
+        parts.append(blob("Speck", (math.cos(a) * r, math.sin(a) * r, soil + z), (0.005, 0.005, 0.005), speck, 4, 3))
+    body = join(parts, "StarCactus")
+    petal = mat("StarFlower", "#ffd2f0", 0.4, emit="#ff9ad8", strength=1.8)
+    flower = []
+    top = Vector((0, 0, soil + 0.2))
+    for k in range(5):
+        flower.append(leaf("Petal", top, k * 2 * math.pi / 5, 0.04, 0.012, lambda u: max(0.05, math.sin(math.pi * u) ** 0.5), [petal], pitch=0.4, droop=0.3, fold=0.1, nu=3, nv=2))
+    flower.append(blob("Heart", top + Vector((0, 0, 0.006)), (0.008, 0.008, 0.006), mat("StarHeart2", "#fff3b0", 0.3, emit="#ffe08a", strength=2.0), 6, 4))
+    return [body, join(flower, "Glow")]
+
+
+def build_moon_lavender(m):
+    """Lavande lunaire: a tuft of silvery stems with softly glowing violet
+    spikes ("Glow"), in a cream ceramic pot."""
+    parts, soil = pot_ceramic(m, m["cream"], r=0.14, h=0.2)
+    stem = mat("LavenderStem", "#8da38a", 0.6)
+    spike = mat("MoonLavender", "#a68ad9", 0.45, emit="#9b7bff", strength=1.2)
+    random.seed(200)
+    spikes = []
+    for k in range(26):
+        a = random.uniform(0, 2 * math.pi)
+        tilt = random.uniform(0.0, 0.35)
+        h = random.uniform(0.28, 0.42)
+        base = Vector((math.cos(a) * 0.04, math.sin(a) * 0.04, soil))
+        tip = base + Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt))) * h
+        parts.append(tube("Stem", [base, base + (tip - base) * 0.6, tip], 0.003, 0.002, stem, sides=3))
+        spikes.append(tube("Spike", [base + (tip - base) * 0.72, tip + (tip - base) * 0.08], 0.011, 0.005, spike, sides=5, cap=True))
+    for k in range(14):
+        a = random.uniform(0, 2 * math.pi)
+        parts.append(leaf("Leaf", (math.cos(a) * 0.03, math.sin(a) * 0.03, soil), a, 0.1, 0.008, lambda u: max(0.04, 1 - u), [stem], pitch=0.9, droop=0.6, fold=0.0, nu=3, nv=1))
+    return [join(parts, "MoonLavender"), join(spikes, "Glow")]
+
+
+def build_balcony_awning(m):
+    """A striped canvas awning on brass arms, for the balcony wall (origin
+    at the wall, centre bottom; "Canvas" folds in and out). 2 m wide."""
+    brass = m["brass"]
+    parts = [box("WallBar", (2.0, 0.06, 0.06), (0, -0.03, 0.0), brass)]
+    for x in (-0.95, 0.95):
+        parts.append(tube("Arm", [(x, -0.03, 0.0), (x, -0.6, -0.25)], 0.012, 0.012, brass, sides=5))
+    holder = join(parts, "AwningFrame")
+    stripes = []
+    for i in range(10):
+        c = "#f3ead8" if i % 2 else "#5f8f6a"
+        x0 = -1.0 + i * 0.2
+        verts = [(x0, -0.02, 0.0), (x0 + 0.2, -0.02, 0.0), (x0 + 0.2, -0.62, -0.26), (x0, -0.62, -0.26)]
+        stripes.append(mesh("Stripe", verts, [(0, 1, 2, 3)], [mat("Canvas" + c, c, 0.9)], smooth=False))
+    for i in range(10):
+        c = "#f3ead8" if i % 2 else "#5f8f6a"
+        x0 = -1.0 + i * 0.2
+        verts = [(x0, -0.62, -0.26), (x0 + 0.2, -0.62, -0.26), (x0 + 0.15, -0.63, -0.34), (x0 + 0.05, -0.63, -0.34)]
+        stripes.append(mesh("Scallop", verts, [(0, 1, 2, 3)], [mat("Canvas" + c, c, 0.9)], smooth=False))
+    return [holder, join(stripes, "Canvas")]
+
+
+def build_polaroid_camera(m):
+    """A vintage instant camera for the counter, 0.14 m wide."""
+    cream = mat("CameraCream", "#efe6d2", 0.5)
+    black = mat("CameraBlack", "#26262a", 0.4)
+    parts = [box("Body", (0.14, 0.1, 0.1), (0, 0, 0.05), cream)]
+    parts.append(box("Top", (0.14, 0.06, 0.03), (0, 0.02, 0.115), cream))
+    parts.append(box("Stripe", (0.142, 0.102, 0.012), (0, 0, 0.07), mat("CameraRainbow", "#e86f5a", 0.5)))
+    parts.append(lathe("Lens", [(0.035, 0.0), (0.035, 0.02), (0.028, 0.025), (0.018, 0.028)], black, segs=20, top=True, bottom=False))
+    lens = parts[-1]
+    lens.rotation_euler = (math.radians(90), 0, 0)
+    lens.location = (0, -0.05, 0.05)
+    glass = lathe("Glass", [(0.017, 0.028), (0.0, 0.029)], mat("LensGlass", "#4a6a8a", 0.05, metal=0.5), segs=16, bottom=False)
+    glass.rotation_euler = (math.radians(90), 0, 0)
+    glass.location = (0, -0.05, 0.05)
+    parts.append(glass)
+    parts.append(box("Flash", (0.04, 0.01, 0.025), (0.045, -0.035, 0.115), mat("FlashGlass", "#f4f6f8", 0.1, emit="#ffffff", strength=0.4)))
+    parts.append(lathe("Button", [(0.008, 0.13), (0.008, 0.136)], mat("ShutterRed", "#d6453b", 0.4), segs=8, top=True, bottom=False, at=(-0.045, 0.0, 0)))
+    parts.append(box("PhotoSlot", (0.1, 0.004, 0.01), (0, -0.051, 0.012), black))
+    parts.append(box("Photo", (0.08, 0.002, 0.07), (0.0, -0.06, -0.02), mat("PhotoPaper", "#fbfaf4", 0.7), rot=(0.4, 0, 0.1)))
+    return [join(parts, "PolaroidCamera")]
+
+
+def build_cork_board(m):
+    """A cork pin board for the wall (origin bottom centre, on the wall,
+    facing front), 0.9 x 0.6 m; Godot pins the photos onto it."""
+    cork = mat("Cork", "#b58a5a", 0.95)
+    frame = m["oak"]
+    parts = [box("Cork", (0.86, 0.02, 0.56), (0, -0.015, 0.3), cork)]
+    for z in (0.01, 0.59):
+        parts.append(box("FrameH", (0.9, 0.03, 0.03), (0, -0.02, z), frame))
+    for x in (-0.44, 0.44):
+        parts.append(box("FrameV", (0.03, 0.03, 0.6), (x, -0.02, 0.3), frame))
+    return [join(parts, "CorkBoard")]
+
+
+def build_seed_packets(m):
+    """Seed packets and the courier's parcel: nodes "Parcel" (kraft box with
+    twine) and "Packet_Common/Rare/Mystery" (illustrated paper sachets)."""
+    kraft = mat("Kraft", "#c49a6c", 0.85)
+    twine = m["cord"]
+    parcel = [box("Box", (0.36, 0.28, 0.2), (0, 0, 0.1), kraft)]
+    parcel.append(box("Lid", (0.37, 0.29, 0.03), (0, 0, 0.205), mat("KraftDark", "#a87e52", 0.85)))
+    parcel.append(box("TwineX", (0.375, 0.012, 0.012), (0, 0, 0.222), twine))
+    parcel.append(box("TwineY", (0.012, 0.295, 0.012), (0, 0, 0.222), twine))
+    parcel.append(box("Label", (0.12, 0.002, 0.07), (0.08, -0.141, 0.12), mat("ParcelLabel", "#f4ecd6", 0.9)))
+    parcel.append(leaf("Stamp", (0.0, 0.0, 0.225), 0.4, 0.06, 0.02, lambda u: max(0.05, math.sin(math.pi * u)), [m["leaf_mid"]], pitch=0.0, droop=0.0, fold=0.0, nu=3, nv=2))
+    objs = [join(parcel, "Parcel")]
+    for name, color, art in (("Common", "#7fb35a", "#f4ecd6"), ("Rare", "#5a7fc4", "#f6e7a6"), ("Mystery", "#5a3f7a", "#e9d2ff")):
+        paper = mat("Packet" + name, color, 0.8)
+        packet = [box("Paper", (0.09, 0.008, 0.13), (0, 0, 0.065), paper)]
+        packet.append(box("Fold", (0.09, 0.01, 0.02), (0, 0.0, 0.135), mat("PacketFold" + name, "#f4ecd6", 0.8)))
+        packet.append(box("Window", (0.06, 0.009, 0.06), (0, -0.0005, 0.07),
+                          mat("PacketArt" + name, art, 0.6, emit=art if name == "Mystery" else None, strength=0.6)))
+        packet.append(leaf("Sprout", (0, -0.006, 0.05), 0.0, 0.04, 0.012, lambda u: max(0.05, math.sin(math.pi * u)), [m["leaf_mid"]],
+                           pitch=math.pi / 2 - 0.1, droop=0.3, fold=0.0, nu=3, nv=2))
+        o = join(packet, "Packet_" + name)
+        objs.append(o)
+    return objs
+
+
+def build_hand_chime(m):
+    """Carillon botanique: a little stand holding a wooden-handled hand chime
+    of brass bells and leaf-shaped tongues. 0.25 m."""
+    brass = m["brass"]
+    wood = m["oak_dark"]
+    parts = [lathe("Base", [(0.07, 0.0), (0.075, 0.015), (0.06, 0.025)], wood, segs=16, top=True)]
+    parts.append(tube("Post", [(0, 0, 0.02), (0, 0, 0.24)], 0.008, 0.008, brass, sides=6))
+    parts.append(tube("Hook", bezier((0, 0, 0.24), (0.04, 0, 0.27), (0.07, 0, 0.24), 5), 0.005, 0.005, brass, sides=5))
+    frame = join(parts, "ChimeStand")
+    chime = [tube("Handle", [(0.07, 0, 0.235), (0.07, 0, 0.19)], 0.006, 0.006, wood, sides=6)]
+    chime.append(box("Bar", (0.12, 0.012, 0.012), (0.07, 0, 0.185), brass))
+    for k, x in enumerate((0.025, 0.055, 0.085, 0.115)):
+        length = 0.07 - k * 0.01
+        chime.append(tube("Bell", [(x, 0, 0.18), (x, 0, 0.18 - length)], 0.008, 0.008, brass, sides=8, cap=True))
+    return [frame, join(chime, "Chime")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1186,6 +1384,15 @@ BUILDERS = {
     "soil_bags": ("props", build_soil_bags),
     "brass_mirror": ("furniture", build_brass_mirror),
     "ivy_garland": ("furniture", build_ivy_garland),
+    "dwarf_olive": ("plants", build_dwarf_olive),
+    "enchanted_citrus": ("plants", build_enchanted_citrus),
+    "star_cactus": ("plants", build_star_cactus),
+    "moon_lavender": ("plants", build_moon_lavender),
+    "balcony_awning": ("props", build_balcony_awning),
+    "polaroid_camera": ("props", build_polaroid_camera),
+    "cork_board": ("furniture", build_cork_board),
+    "seed_packets": ("props", build_seed_packets),
+    "hand_chime": ("furniture", build_hand_chime),
 }
 
 

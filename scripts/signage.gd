@@ -95,8 +95,9 @@ func _place_board() -> void:
 	_board.name = "Chalkboard"
 	_board.collision_layer = 2
 	_board.collision_mask = 0
-	desk.get_parent().add_child(_board)
-	_board.global_transform = desk.global_transform * Transform3D(Basis(Vector3.UP, -0.35), Vector3(-1.15, 0, 0.55))
+	# A child of the counter: it goes away with it (another room).
+	desk.add_child(_board)
+	_board.transform = Transform3D(Basis(Vector3.UP, -0.35), Vector3(-1.15, 0, 0.55))
 	_board.add_child((load(MODEL) as PackedScene).instantiate())
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

@@ -15,6 +15,10 @@ var _spirit: Node3D
 var _controller: Node
 var _halo: Node3D
 var _golden := false
+## The balcony's striped awning is unrolled (Balcony).
+var awning_open := false
+var _awning: Node3D
+var _warned_cold := false
 var _light_map: MeshInstance3D
 var _map_told := false
 var _tick := 0.0
@@ -52,12 +56,61 @@ func _process(delta: float) -> void:
 	_hook_controller()
 	_night_bloomers()
 	_soil_bags()
+	_balcony()
 	var builder := scene.find_child("RoomBuilder", true, false)
 	if builder != _builder:
 		_builder = builder
 		if _builder and _builder.has_signal("room_changed"):
 			_builder.room_changed.connect(_on_room)
 		_on_room()
+
+
+func get_state() -> Dictionary:
+	return {"awning_open": awning_open}
+
+
+func set_state(state: Dictionary) -> void:
+	awning_open = bool(state.get("awning_open", false))
+
+
+## The balcony: the awning against the back parapet, and a word when the
+## evening turns cold or it rains on the plants outside.
+func _balcony() -> void:
+	if not Balcony.here():
+		_warned_cold = false
+		return
+	if not is_instance_valid(_awning) and _builder:
+		var path := "res://assets/models/props/balcony_awning.glb"
+		if ResourceLoader.exists(path):
+			_awning = StaticBody3D.new()
+			_awning.set_script(preload("res://scripts/objects/awning.gd"))
+			_awning.name = "BalconyAwning"
+			_awning.collision_layer = 2
+			_awning.add_child((load(path) as PackedScene).instantiate())
+			_builder.add_child(_awning)
+			_awning.position = Vector3(_builder.x_min + _builder.width * 0.5, 2.2, _builder.z_min + 0.02)
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(2.0, 0.4, 0.7)
+			shape.shape = box
+			shape.position = Vector3(0, -0.15, 0.32)
+			_awning.add_child(shape)
+			_awning.call("show_state", awning_open, false)
+	if Balcony.harsh() and not awning_open and not _warned_cold:
+		_warned_cold = true
+		_say(tr("Le soir fraîchit sur le balcon : déroule le store (clique dessus) ou rentre les plantes !"))
+	elif not Balcony.harsh():
+		_warned_cold = false
+
+
+func toggle_awning() -> void:
+	awning_open = not awning_open
+	if is_instance_valid(_awning):
+		_awning.call("show_state", awning_open, true)
+	_say(tr("Store déroulé : les plantes du balcon sont à l'abri.") if awning_open else tr("Store replié : plein soleil sur le balcon !"))
+	var controller := get_tree().get_first_node_in_group("drag_controller")
+	if controller:
+		controller.layout_changed.emit()
 
 
 ## The three special mixes (SoilMixes) stand beside the potting workshop.

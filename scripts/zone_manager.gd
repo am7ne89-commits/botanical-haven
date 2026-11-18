@@ -150,7 +150,7 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 6)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(row)
-	for entry in [["office", "Bureau"], ["nursery", "Pépinière"]]:
+	for entry in [["office", "Bureau"], ["balcony", "Balcon"], ["nursery", "Pépinière"]]:
 		var button := _button(entry[1])
 		button.pressed.connect(go_role.bind(entry[0]))
 		row.add_child(button)

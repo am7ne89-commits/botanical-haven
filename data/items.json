@@ -243,6 +243,62 @@
 			"min_stars": 2
 		},
 		{
+			"id": "dwarf_olive",
+			"name": "Olivier nain",
+			"scene": "res://scenes/plants/dwarf_olive.tscn",
+			"icon": "res://assets/icons/dwarf_olive.png",
+			"price": 150,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 13,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "enchanted_citrus",
+			"name": "Agrumes enchantés",
+			"scene": "res://scenes/plants/enchanted_citrus.tscn",
+			"icon": "res://assets/icons/enchanted_citrus.png",
+			"price": 240,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 21,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "star_cactus",
+			"name": "Cactus étoilé",
+			"scene": "res://scenes/plants/star_cactus.tscn",
+			"icon": "res://assets/icons/star_cactus.png",
+			"price": 120,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 11,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "moon_lavender",
+			"name": "Lavande lunaire",
+			"scene": "res://scenes/plants/moon_lavender.tscn",
+			"icon": "res://assets/icons/moon_lavender.png",
+			"price": 180,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 16,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
 			"id": "string_of_hearts",
 			"name": "Chaîne de cœurs",
 			"scene": "res://scenes/plants/ceiling_hearts.tscn",
