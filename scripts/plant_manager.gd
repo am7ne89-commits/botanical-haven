@@ -245,10 +245,16 @@ func _astral_aura(plant: Node3D) -> void:
 func prune(plant: Node3D) -> void:
 	# Blooming magical flora: the secateurs harvest it.
 	if harvest(plant):
+		# A golden petal for the infusion corner, too (Brewing).
+		Brewing.harvest_from(plant)
 		return
 	var state := RoomState.plant(plant)
 	if int(state.dead_leaves) == 0:
-		_say(plant, "Rien à tailler")
+		# A healthy plant gives an ingredient for the infusion corner.
+		if Brewing.harvest_from(plant) == "":
+			_say(plant, "Rien à tailler")
+		else:
+			_play(snip_sound)
 		return
 	state.health = minf(1.0, float(state.health) + 0.05 * int(state.dead_leaves))
 	state.dead_leaves = 0
@@ -443,7 +449,8 @@ func _simulate(plant: Node3D, dt: float) -> void:
 		_apply_stage_look(plant, false)
 	var raining: bool = weather != null and int(weather.mode) == 1
 	# Water and air.
-	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration)
+	# The anti-wilt dew (Brewing): plants drink half as fast.
+	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration * (0.5 if Brewing.active("anti_wilt") else 1.0))
 	var neighbours := _neighbours(plant)
 	var misted := _misted(plant)
 	# Plant synergies (Synergy): worked out here, once a second.
@@ -468,7 +475,10 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	target -= int(state.dead_leaves) * 0.06
 	target -= float(state.get("pests", 0.0)) * 0.5
 	var speed := 1.0 / (40.0 if float(state.water) <= 0.0 else 70.0)
+	var before := float(state.health)
 	state.health = clampf(float(state.health) + (target - float(state.health)) * dt * speed * 3.0, 0.0, 1.0)
+	if Brewing.active("anti_wilt"):
+		state.health = maxf(float(state.health), minf(before, 0.7))
 	# Dead leaves: often on weak plants, rarely on healthy ones.
 	var chance := dt / (60.0 if float(state.health) < 0.5 else 400.0)
 	if int(state.dead_leaves) < 3 and randf() < chance:
@@ -477,7 +487,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0)
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor()
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1

@@ -932,6 +932,110 @@ def build_star_fern(m):
     return [join(parts, "StarFern"), join(blooms, "Blooms")]
 
 
+# ------------------------------------------- infusion & terrarium kit ---
+
+def jar(parts, at, fill_mat, label_color, contents=None):
+    glass = mat("JarGlass", "#e8f4f0", 0.05, alpha=0.3)
+    x, y, z = at
+    parts.append(lathe("Jar", [(0.03, 0.0), (0.034, 0.008), (0.034, 0.075), (0.026, 0.085), (0.026, 0.095)], glass, segs=16, at=at))
+    parts.append(lathe("Fill", [(0.029, 0.004), (0.031, 0.05)], fill_mat, segs=16, top=True, at=at))
+    parts.append(lathe("Lid", [(0.028, 0.095), (0.029, 0.11)], mat("Cork", "#b58a5a", 0.9), segs=12, top=True, bottom=False, at=at))
+    parts.append(lathe("Label", [(0.0345, 0.03), (0.0345, 0.06)], mat("Label" + label_color, label_color, 0.9), segs=16, bottom=False, at=at))
+    if contents:
+        contents(parts, x, y, z)
+
+
+def build_infusion_station(m):
+    """A small brewing corner for the counter: a wooden tray, a copper
+    kettle on a brass spirit burner, three ingredient jars (moon mint,
+    golden petals, rain water) and a teacup. 0.5 x 0.28 m."""
+    parts = [box("Tray", (0.5, 0.28, 0.02), (0, 0, 0.01), m["oak"])]
+    for side in (-1, 1):
+        parts.append(box("Rim", (0.5, 0.012, 0.03), (0, side * 0.134, 0.025), m["oak_dark"]))
+    # Burner and kettle.
+    bx = -0.12
+    parts.append(lathe("Burner", [(0.05, 0.02), (0.055, 0.03), (0.05, 0.05), (0.03, 0.06)], m["brass"], segs=16, top=True, at=(bx, 0, 0)))
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        parts.append(tube("Stand", [(bx + math.cos(a) * 0.05, math.sin(a) * 0.05, 0.05), (bx + math.cos(a) * 0.06, math.sin(a) * 0.06, 0.1)], 0.004, 0.004, m["black_metal"], sides=4))
+    parts.append(blob("Flame", (bx, 0, 0.075), (0.01, 0.01, 0.02), mat("BurnerFlame", "#9fd2ff", 0.2, emit="#7fb8ff", strength=4.0), 6, 4))
+    parts.append(lathe("Kettle", [(0.03, 0.1), (0.06, 0.12), (0.065, 0.15), (0.055, 0.18), (0.025, 0.2), (0.02, 0.205)], m["copper"], segs=20, at=(bx, 0, 0)))
+    parts.append(blob("Knob", (bx, 0, 0.212), (0.012, 0.012, 0.01), m["oak_dark"], 8, 5))
+    parts.append(tube("Spout", [(bx + 0.05, 0, 0.13), (bx + 0.09, 0, 0.16), (bx + 0.11, 0, 0.19)], 0.01, 0.005, m["copper"], sides=6))
+    parts.append(tube("Handle", bezier((bx - 0.05, 0, 0.17), (bx - 0.1, 0, 0.21), (bx - 0.04, 0, 0.2), 6), 0.006, 0.006, m["oak_dark"], sides=5))
+    # Ingredient jars.
+    mint = mat("MoonMint", "#7fd6a8", 0.5, emit="#7fe8b8", strength=0.4)
+    petal = mat("GoldPetal", "#f2c45a", 0.4, emit="#ffc64a", strength=0.5)
+    rain = mat("RainWater", "#a9d6f2", 0.05, alpha=0.6)
+    jar(parts, (0.06, -0.06, 0.02), mint, "#e7f2e0")
+    jar(parts, (0.14, -0.06, 0.02), petal, "#f6ecd2")
+    jar(parts, (0.22, -0.06, 0.02), rain, "#e1ecf6")
+    # A teacup on its saucer.
+    parts.append(lathe("Saucer", [(0.005, 0.02), (0.045, 0.025), (0.05, 0.03)], m["cream"], segs=16, at=(0.15, 0.07, 0)))
+    parts.append(lathe("Cup", [(0.022, 0.03), (0.03, 0.04), (0.034, 0.07)], m["cream"], segs=16, at=(0.15, 0.07, 0)))
+    parts.append(lathe("Tea", [(0.031, 0.062), (0.0, 0.063)], mat("Tea", "#a8652a", 0.2), segs=16, bottom=False, at=(0.15, 0.07, 0)))
+    return [join(parts, "InfusionStation")]
+
+
+def build_terrarium_kit(m):
+    """Parts of a glass terrarium, each a node Godot shows or hides:
+    Glass, Gravel_Dark/Sand/White, Moss_Deep/Light, Plant_Fern/Cactus/
+    Succulent/Ivy/Moss (built at the origin; Godot moves them to a slot),
+    Top_Crystal/Mushroom."""
+    objs = []
+    glass = mat("TerrariumGlass", "#e6f5f2", 0.03, alpha=0.22)
+    brass = m["brass"]
+    g = [lathe("Glass", [(0.11, 0.0), (0.13, 0.03), (0.14, 0.1), (0.12, 0.17), (0.07, 0.22), (0.05, 0.24)], glass, segs=24, bottom=True)]
+    g.append(lathe("Base", [(0.115, -0.005), (0.12, 0.01), (0.115, 0.015)], brass, segs=24, bottom=True))
+    g.append(lathe("Neck", [(0.052, 0.235), (0.056, 0.25)], brass, segs=16, bottom=False, top=True))
+    objs.append(join(g, "Glass"))
+    for name, color in (("Gravel_Dark", "#4a4744"), ("Gravel_Sand", "#e2c58e"), ("Gravel_White", "#e9e6df")):
+        stones = mat(name, color, 0.9)
+        objs.append(join([lathe(name, [(0.112, 0.003), (0.125, 0.03), (0.12, 0.035), (0.0, 0.036)], stones, segs=20, wobble=lambda a, k: 1.0 + 0.02 * math.sin(a * 13))], name))
+    for name, color in (("Moss_Deep", "#3f6b30"), ("Moss_Light", "#88b05a")):
+        moss = mat(name, color, 0.95)
+        objs.append(join([lathe(name, [(0.125, 0.035), (0.11, 0.055), (0.06, 0.065), (0.0, 0.068)], moss, segs=20, bottom=False, top=True,
+                                wobble=lambda a, k: 1.0 + 0.04 * math.sin(a * 7 + k))], name))
+    z0 = 0.06
+    fern = []
+    for i in range(6):
+        yaw = i * math.pi / 3
+        fern_frond(fern, Vector((0, 0, z0)), yaw, 0.09, m, m["leaf_light"], pitch=1.2, droop=1.6)
+    objs.append(join(fern, "Plant_Fern"))
+    cactus = [lathe("Cactus", [(0.012, z0), (0.018, z0 + 0.03), (0.016, z0 + 0.07), (0.0, z0 + 0.08)], mat("CactusGreen", "#5f9a5a", 0.6), segs=8, top=False,
+                    wobble=lambda a, k: 1.0 + 0.15 * abs(math.sin(a * 4)))]
+    cactus.append(blob("Flower", (0, 0, z0 + 0.082), (0.008, 0.008, 0.006), mat("CactusFlower", "#f28aa8", 0.5), 6, 4))
+    objs.append(join(cactus, "Plant_Cactus"))
+    succ = []
+    for ring, (n, r, tilt) in enumerate(((5, 0.012, 0.6), (5, 0.02, 1.0), (6, 0.026, 1.3))):
+        for k in range(n):
+            a = k * 2 * math.pi / n + ring * 0.3
+            succ.append(leaf("Rosette", (math.cos(a) * r * 0.3, math.sin(a) * r * 0.3, z0), a - math.pi / 2, 0.03 + ring * 0.006, 0.012,
+                             lambda u: max(0.05, math.sin(math.pi * min(1, u * 1.1)) ** 0.6), [mat("Succulent", "#9cc7a8", 0.4)],
+                             pitch=tilt, droop=0.2, fold=0.3, nu=4, nv=2))
+    objs.append(join(succ, "Plant_Succulent"))
+    ivy = []
+    random.seed(140)
+    for i in range(3):
+        a = i * 2.1
+        d = Vector((math.cos(a), math.sin(a), 0))
+        ivy.append(tube("Vine", bezier((0, 0, z0), d * 0.03 + Vector((0, 0, z0 + 0.04)), d * 0.06 + Vector((0, 0, z0 + 0.01)), 5), 0.002, 0.0015, m["stem"], sides=3))
+        for k in range(3):
+            p = d * (0.015 + k * 0.018) + Vector((0, 0, z0 + 0.03 - k * 0.006))
+            ivy.append(heart_leaf("Leaf", p, a + k, 0.025, m, 0.6, 0.6))
+    objs.append(join(ivy, "Plant_Ivy"))
+    objs.append(join([blob("MossBall", (0, 0, z0 + 0.02), (0.025, 0.025, 0.02), mat("MossBallGreen", "#5d8f3c", 0.95), 10, 6)], "Plant_Moss"))
+    crystal(c := [], (0, 0, z0), "#c9b5ff", 0.05, 8)
+    objs.append(join(c, "Top_Crystal"))
+    shroom = []
+    cap = mat("GlowCap", "#9fe8ff", 0.3, emit="#6fd8ff", strength=2.0)
+    for k, (x, y, h) in enumerate(((0.0, 0.0, 0.05), (0.02, 0.012, 0.035), (-0.018, 0.01, 0.03))):
+        shroom.append(tube("ShroomStem", [(x, y, z0), (x, y, z0 + h)], 0.004, 0.003, mat("ShroomStem", "#f1ead8", 0.6), sides=5))
+        shroom.append(lathe("Cap", [(0.016 - k * 0.003, z0 + h - 0.004), (0.012 - k * 0.002, z0 + h + 0.004), (0.0, z0 + h + 0.008)], cap, segs=10, at=(x, y, 0)))
+    objs.append(join(shroom, "Top_Mushroom"))
+    return objs
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -951,6 +1055,8 @@ BUILDERS = {
     "leaf_spirit": ("creatures", build_leaf_spirit),
     "pot_charms": ("props", build_pot_charms),
     "star_fern": ("plants", build_star_fern),
+    "infusion_station": ("props", build_infusion_station),
+    "terrarium_kit": ("props", build_terrarium_kit),
 }
 
 
