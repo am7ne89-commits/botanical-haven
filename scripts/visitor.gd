@@ -61,6 +61,8 @@ var _anim := ""
 
 
 func _ready() -> void:
+	# Customers, visitors and staff: magic plants notice them walking past.
+	add_to_group("people")
 	collision_layer = 2
 	collision_mask = 0
 	_build()

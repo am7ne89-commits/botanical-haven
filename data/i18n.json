@@ -1415,7 +1415,13 @@
 		"Herboriste novice": "Novice Herbalist",
 		"Apothicaire de la ville": "Town Apothecary",
 		"Maître guérisseur de créatures": "Master Beast-Healer",
-		"Ça va être long…": "This is taking ages…"
+		"Ça va être long…": "This is taking ages…",
+		"Ficus lyrata": "Fiddle-leaf fig",
+		"Calathéa": "Calathea",
+		"Sansevieria": "Snake plant",
+		"Calathéa aux nervures d'or": "Golden-vein calathea",
+		"Fougère flottante": "Floating fern",
+		"Lumibourgeon": "Glowbud"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2118,7 +2124,13 @@
 		"Herboriste novice": "Herbolaria novata",
 		"Apothicaire de la ville": "Boticario del pueblo",
 		"Maître guérisseur de créatures": "Maestro sanador de criaturas",
-		"Ça va être long…": "Esto va para largo…"
+		"Ça va être long…": "Esto va para largo…",
+		"Ficus lyrata": "Ficus lyrata",
+		"Calathéa": "Calathea",
+		"Sansevieria": "Sansevieria",
+		"Calathéa aux nervures d'or": "Calathea de nervios dorados",
+		"Fougère flottante": "Helecho flotante",
+		"Lumibourgeon": "Lumibrote"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3536,6 +3548,12 @@
 		"Herboriste novice": "عشّاب مبتدئ",
 		"Apothicaire de la ville": "عطّار البلدة",
 		"Maître guérisseur de créatures": "معالج المخلوقات الخبير",
-		"Ça va être long…": "سيطول الانتظار…"
+		"Ça va être long…": "سيطول الانتظار…",
+		"Ficus lyrata": "تين الكمان",
+		"Calathéa": "كالاثيا",
+		"Sansevieria": "سانسيفيريا",
+		"Calathéa aux nervures d'or": "كالاثيا ذات العروق الذهبية",
+		"Fougère flottante": "سرخس طائر",
+		"Lumibourgeon": "البرعم المضيء"
 	}
 }

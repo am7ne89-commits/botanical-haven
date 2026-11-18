@@ -60,6 +60,14 @@ func evening_target() -> float:
 	return 0.0 if hour >= 8.0 and hour < 17.0 else 1.0
 
 
+## How far into the evening the shop is (0 day, 1 night), for anything
+## that lights up by itself.
+static func evening_in(tree: SceneTree) -> float:
+	var weather_node := tree.get_first_node_in_group("weather")
+	var director = weather_node.get_node_or_null("AmbienceDirector") if weather_node else null
+	return float(director.evening) if director else 0.0
+
+
 ## The name of the moment, for the day label.
 static func phase_name(weather_node: Node) -> String:
 	if weather_node == null:
@@ -90,6 +98,9 @@ func _scan_lights() -> void:
 		return
 	for light in scene.find_children("*", "OmniLight3D", true, false):
 		if weather and weather.is_ancestor_of(light):
+			continue
+		# Lights that follow the evening themselves (magic plants, garlands).
+		if light.has_meta("own_evening"):
 			continue
 		if not light.has_meta("_day_energy"):
 			light.set_meta("_day_energy", light.light_energy)

@@ -60,7 +60,7 @@
 			"id": "pothos",
 			"name": "Pothos rampant",
 			"scene": "res://scenes/plants/pothos.tscn",
-			"icon": "res://assets/icons/pothos.svg",
+			"icon": "res://assets/icons/pothos.png",
 			"price": 35,
 			"rarity": "Commune",
 			"category": "plant",
@@ -130,7 +130,7 @@
 			"id": "monstera",
 			"name": "Monstera",
 			"scene": "res://scenes/plants/monstera.tscn",
-			"icon": "res://assets/icons/monstera.svg",
+			"icon": "res://assets/icons/monstera.png",
 			"price": 120,
 			"rarity": "Rare",
 			"category": "plant",
@@ -139,6 +139,93 @@
 				"light": "half",
 				"humid": true
 			}
+		},
+		{
+			"id": "ficus_lyrata",
+			"name": "Ficus lyrata",
+			"scene": "res://scenes/plants/ficus_lyrata.tscn",
+			"icon": "res://assets/icons/ficus_lyrata.png",
+			"price": 140,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 13,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			}
+		},
+		{
+			"id": "calathea",
+			"name": "Calathéa",
+			"scene": "res://scenes/plants/calathea.tscn",
+			"icon": "res://assets/icons/calathea.png",
+			"price": 60,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 7,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			}
+		},
+		{
+			"id": "sansevieria",
+			"name": "Sansevieria",
+			"scene": "res://scenes/plants/sansevieria.tscn",
+			"icon": "res://assets/icons/sansevieria.png",
+			"price": 45,
+			"rarity": "Commune",
+			"category": "plant",
+			"income": 6,
+			"needs": {
+				"light": "half",
+				"humid": false
+			}
+		},
+		{
+			"id": "glow_calathea",
+			"name": "Calathéa aux nervures d'or",
+			"scene": "res://scenes/plants/glow_calathea.tscn",
+			"icon": "res://assets/icons/glow_calathea.png",
+			"price": 240,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 21,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			},
+			"min_stars": 2
+		},
+		{
+			"id": "floating_fern",
+			"name": "Fougère flottante",
+			"scene": "res://scenes/plants/floating_fern.tscn",
+			"icon": "res://assets/icons/floating_fern.png",
+			"price": 320,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 26,
+			"needs": {
+				"light": "half",
+				"humid": true
+			},
+			"min_stars": 3
+		},
+		{
+			"id": "spark_bud",
+			"name": "Lumibourgeon",
+			"scene": "res://scenes/plants/spark_bud.tscn",
+			"icon": "res://assets/icons/spark_bud.png",
+			"price": 260,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 22,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 2
 		},
 		{
 			"id": "string_of_hearts",
@@ -173,7 +260,7 @@
 			"id": "macrame",
 			"name": "Macramé tropical",
 			"scene": "res://scenes/plants/ceiling_macrame.tscn",
-			"icon": "res://assets/icons/ceiling_macrame.svg",
+			"icon": "res://assets/icons/macrame.png",
 			"price": 220,
 			"rarity": "Exotique",
 			"category": "plant",

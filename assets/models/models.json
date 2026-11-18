@@ -795,5 +795,32 @@
 		],
 		"sit_lift": 0.07,
 		"cozy": true
+	},
+	"monstera": {
+		"fit": false
+	},
+	"ficus_lyrata": {
+		"fit": false
+	},
+	"pothos": {
+		"fit": false
+	},
+	"calathea": {
+		"fit": false
+	},
+	"sansevieria": {
+		"fit": false
+	},
+	"macrame": {
+		"fit": false
+	},
+	"glow_calathea": {
+		"fit": false
+	},
+	"floating_fern": {
+		"fit": false
+	},
+	"spark_bud": {
+		"fit": false
 	}
 }
