@@ -1,5 +1,5 @@
 extends Control
-## The collection book: a bound green book on the manager's desk. Opening it
+## The collection book (Codex du Botaniste, key C): a bound green book on the manager's desk. Opening it
 ## shows every species (discovered ones named, the others "???"), the hybrids
 ## made at the lab and the achievements. Every unlocked achievement puts a
 ## small golden trophy on top of the shelves. Discoveries are saved.
@@ -16,6 +16,8 @@ const SHELF_TOP := 1.6
 
 ## Species ids already seen in the shop's rooms.
 var species := {}
+## Magic variants grown from cuttings: {species id: [variant ids]}.
+var variants := {}
 
 var _book: Node3D
 var _trophies: Node3D
@@ -33,6 +35,7 @@ func _ready() -> void:
 	EventBus.object_placed.connect(_on_placed)
 	EventBus.object_placed.connect(func(_o): _place_props.call_deferred())
 	EventBus.hybrid_created.connect(func(_p, _i): discover("hybrid"))
+	EventBus.plant_propagated.connect(_on_propagated)
 	if achievements:
 		achievements.unlocked.connect(func(_id): _place_props.call_deferred())
 	if room_save:
@@ -43,13 +46,18 @@ func _ready() -> void:
 
 
 func get_state() -> Dictionary:
-	return {"species": species.keys()}
+	return {"species": species.keys(), "variants": variants.duplicate(true)}
 
 
 func set_state(state: Dictionary) -> void:
 	species.clear()
 	for id in state.get("species", []):
 		species[str(id)] = true
+	variants = {}
+	var saved = state.get("variants", {})
+	if saved is Dictionary:
+		for id in saved:
+			variants[str(id)] = Array(saved[id])
 
 
 ## All species in the catalogue (the hybrid counts as one).
@@ -69,9 +77,22 @@ func discover(id: String) -> void:
 	if id.is_empty() or species.has(id):
 		return
 	species[id] = true
-	economy_ui.show_message(tr("Nouvelle espèce dans l'encyclopédie : %s") % tr(str(Catalog.get_item(id).get("name", id))))
+	economy_ui.show_message(tr("Tampon « Découvert » dans le Codex du Botaniste : %s") % tr(str(Catalog.get_item(id).get("name", id))))
+	Sfx.play("chime", -10.0)
 	if achievements:
 		achievements.check()
+
+
+## A cutting grew into a rare variant: a new line in the codex.
+func _on_propagated(_plant: Node3D, id: String, variant: String) -> void:
+	discover(id)
+	if variant == "":
+		return
+	var list: Array = variants.get(id, [])
+	if not list.has(variant):
+		list.append(variant)
+		variants[id] = list
+		economy_ui.show_message(tr("Nouvelle variante dans le Codex : %s %s") % [tr(str(Catalog.get_item(id).get("name", id))), PlantVariants.label(variant)])
 
 
 func _on_placed(object: Node3D) -> void:
@@ -200,10 +221,36 @@ func _make_book() -> Node3D:
 
 
 # ------------------------------------------------------------------- UI ----
+# The Codex du Botaniste: an illustrated herbarium. Left page: every species
+# as a little picture (a silhouette until it is grown in the shop). Right
+# page: the chosen species, its preferences (light, watering, elixir), the
+# magic variants grown from its cuttings, and a "Découvert" stamp.
+
+const LIGHT_TEXT := {"sun": "Plein soleil, près d'une fenêtre", "half": "Mi-ombre, lumière douce", "shade": "Ombre douce, loin des vitres"}
+const PAPER := Color(0.97, 0.93, 0.84)
+const INK := Color(0.32, 0.24, 0.16)
+const GREEN_INK := Color(0.25, 0.42, 0.26)
+
+var _detail: VBoxContainer
+var _tabs := {}
+var _pages := {}
+var _selected := ""
+
 
 func open() -> void:
 	_refresh()
 	_panel.visible = true
+	Sfx.play("parchment")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# C opens and closes the codex.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C and not event.ctrl_pressed:
+		if _panel.visible:
+			_panel.visible = false
+		else:
+			open()
+		get_viewport().set_input_as_handled()
 
 
 func _refresh() -> void:
@@ -214,24 +261,40 @@ func _refresh() -> void:
 	var all := all_species()
 	_count.text = tr("%d / %d espèces découvertes") % [discovered_count(), all.size()]
 	for item in all:
-		var known := species.has(str(item.id))
-		var cell := HBoxContainer.new()
-		cell.custom_minimum_size = Vector2(200, 30)
+		var id := str(item.id)
+		var known := species.has(id)
+		var cell := Button.new()
+		cell.custom_minimum_size = Vector2(76, 86)
+		cell.focus_mode = Control.FOCUS_NONE
+		cell.flat = id != _selected
+		cell.tooltip_text = tr(str(item.name)) if known else "???"
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.set_anchors_preset(Control.PRESET_FULL_RECT)
 		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(26, 26)
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if ResourceLoader.exists(str(item.get("icon", ""))):
 			icon.texture = load(str(item.icon))
-		icon.modulate = Color.WHITE if known else Color(0, 0, 0, 0.35)
-		cell.add_child(icon)
+		icon.modulate = Color.WHITE if known else Color(0.2, 0.25, 0.2, 0.35)
+		box.add_child(icon)
 		var name_label := Label.new()
 		name_label.text = tr(str(item.name)) if known else "???"
-		name_label.add_theme_font_size_override("font_size", 14)
-		var color: Color = Catalog.RARITY_COLORS.get(item.get("rarity", ""), Color(0.4, 0.35, 0.3))
-		name_label.add_theme_color_override("font_color", color if known else Color(0.6, 0.57, 0.53))
-		cell.add_child(name_label)
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.clip_text = true
+		name_label.custom_minimum_size.x = 72
+		name_label.add_theme_font_size_override("font_size", 11)
+		name_label.add_theme_color_override("font_color", INK if known else Color(0.6, 0.57, 0.53))
+		box.add_child(name_label)
+		cell.add_child(box)
+		cell.pressed.connect(_select.bind(id))
 		_species_list.add_child(cell)
+	if _selected == "" and not all.is_empty():
+		_selected = str(all[0].id)
+	_show_detail(_selected)
 	if achievements == null:
 		return
 	for goal in achievements.GOALS:
@@ -239,16 +302,107 @@ func _refresh() -> void:
 		var row := Label.new()
 		row.text = "%s  %s · %s  (%s)" % ["★" if won else "☆", tr(goal.name), tr(goal.description), achievements.progress_text(goal.id)]
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.custom_minimum_size = Vector2(420, 0)
+		row.custom_minimum_size = Vector2(640, 0)
 		row.add_theme_font_size_override("font_size", 13)
 		row.add_theme_color_override("font_color", Color(0.7, 0.52, 0.12) if won else Color(0.5, 0.45, 0.4))
 		_goal_list.add_child(row)
 
 
+func _select(id: String) -> void:
+	_selected = id
+	Sfx.play("parchment", -8.0, 1.2)
+	_refresh()
+
+
+## The right page: one species.
+func _show_detail(id: String) -> void:
+	for child in _detail.get_children():
+		child.queue_free()
+	var item := Catalog.get_item(id)
+	if item.is_empty():
+		return
+	var known := species.has(id)
+	var top := CenterContainer.new()
+	top.custom_minimum_size = Vector2(300, 150)
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = Vector2(140, 140)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(str(item.get("icon", ""))):
+		picture.texture = load(str(item.icon))
+	picture.modulate = Color.WHITE if known else Color(0.2, 0.25, 0.2, 0.3)
+	top.add_child(picture)
+	if known:
+		picture.add_child(_stamp())
+	_detail.add_child(top)
+	_detail.add_child(_line(tr(str(item.name)) if known else "???", 20, GREEN_INK))
+	_detail.add_child(_line("%s · %d $" % [tr(str(item.get("rarity", ""))), int(item.get("price", 0))], 13, Color(0.55, 0.45, 0.35)))
+	if not known:
+		_detail.add_child(_line(tr("Cultive cette plante dans la boutique pour remplir sa page et recevoir le tampon « Découvert »."), 14, INK))
+		return
+	var needs: Dictionary = item.get("needs", {})
+	var humid := bool(needs.get("humid", false))
+	_detail.add_child(_line("☀  " + tr(str(LIGHT_TEXT.get(str(needs.get("light", "half")), "Mi-ombre, lumière douce"))), 14, INK))
+	_detail.add_child(_line("💧  " + (tr("Arrosage régulier, aime l'air humide (brumisateur, pluie)") if humid else tr("Laisser sécher la terre entre deux arrosages")), 14, INK))
+	var magic := str(item.get("rarity", "")) == "Exotique"
+	_detail.add_child(_line("⚗  " + (tr("Élixir conseillé : Nectar de Fleur de Lune") if magic else tr("Élixir conseillé : Élixir de Pousse Rapide")), 14, INK))
+	_detail.add_child(_line("💰  " + tr("Revenu : %d $ par cycle quand elle est en forme") % int(item.get("income", 0)), 14, INK))
+	if Propagation.CUTTABLE.has(id):
+		_detail.add_child(_line(tr("Bouturage (table de rempotage)"), 15, GREEN_INK))
+		var recipes := {"lumineuse": tr("élixir lunaire"), "variegata": tr("cristal"), "variegata_lunaire": tr("élixir lunaire") + " + " + tr("cristal")}
+		for variant in PlantVariants.VARIANTS:
+			var grown: bool = variants.get(id, []).has(variant)
+			_detail.add_child(_line("%s  %s %s  ·  %s" % ["✦" if grown else "✧", tr(str(item.name)), PlantVariants.label(variant) if grown else "???", recipes[variant]], 13,
+				Color(0.65, 0.48, 0.1) if grown else Color(0.55, 0.5, 0.45)))
+
+
+## The red-ink "Découvert" stamp, tilted on the corner of the picture.
+func _stamp() -> Control:
+	var stamp := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0.72, 0.18, 0.14, 0.85)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(4)
+	stamp.add_theme_stylebox_override("panel", style)
+	var label := Label.new()
+	label.text = tr("DÉCOUVERT")
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", Color(0.72, 0.18, 0.14, 0.9))
+	stamp.add_child(label)
+	stamp.position = Vector2(30, 100)
+	stamp.rotation = -0.22
+	return stamp
+
+
+func _line(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 300
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+func _show_page(page: String) -> void:
+	for key in _pages:
+		_pages[key].visible = key == page
+		_tabs[key].flat = key != page
+
+
 func _build_panel() -> void:
 	_panel = PanelContainer.new()
 	_panel.visible = false
-	_panel.custom_minimum_size = Vector2(460, 0)
+	_panel.custom_minimum_size = Vector2(720, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = PAPER
+	style.border_color = Color(0.36, 0.5, 0.34)
+	style.set_border_width_all(6)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(16)
+	_panel.add_theme_stylebox_override("panel", style)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -258,11 +412,18 @@ func _build_panel() -> void:
 	_panel.add_child(column)
 	var header := HBoxContainer.new()
 	var title := Label.new()
-	title.text = "Encyclopédie botanique"
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
+	title.text = "Codex du Botaniste"
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", GREEN_INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	for key in ["Espèces", "Succès et trophées"]:
+		var tab := Button.new()
+		tab.text = key
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.pressed.connect(_show_page.bind(key))
+		header.add_child(tab)
+		_tabs[key] = tab
 	var close := Button.new()
 	close.text = "Fermer"
 	close.focus_mode = Control.FOCUS_NONE
@@ -270,19 +431,33 @@ func _build_panel() -> void:
 	header.add_child(close)
 	column.add_child(header)
 	_count = Label.new()
-	_count.add_theme_color_override("font_color", Color(0.36, 0.25, 0.17))
+	_count.add_theme_color_override("font_color", INK)
 	column.add_child(_count)
+	# Species: the herbarium spread over two pages.
+	var spread := HBoxContainer.new()
+	spread.add_theme_constant_override("separation", 14)
+	var left := ScrollContainer.new()
+	left.custom_minimum_size = Vector2(350, 400)
+	left.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_species_list = GridContainer.new()
-	_species_list.columns = 2
-	column.add_child(_species_list)
-	var goals_title := Label.new()
-	goals_title.text = "Succès et trophées"
-	goals_title.add_theme_font_size_override("font_size", 16)
-	goals_title.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
-	column.add_child(goals_title)
+	_species_list.columns = 4
+	left.add_child(_species_list)
+	spread.add_child(left)
+	spread.add_child(VSeparator.new())
+	var right := ScrollContainer.new()
+	right.custom_minimum_size = Vector2(330, 400)
+	right.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 6)
+	right.add_child(_detail)
+	spread.add_child(right)
+	column.add_child(spread)
+	_pages["Espèces"] = spread
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(440, 150)
+	scroll.custom_minimum_size = Vector2(680, 400)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
 	_goal_list = VBoxContainer.new()
 	scroll.add_child(_goal_list)
+	column.add_child(scroll)
+	_pages["Succès et trophées"] = scroll
+	_show_page("Espèces")
