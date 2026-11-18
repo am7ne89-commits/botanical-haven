@@ -140,6 +140,17 @@ func water(plant: Node3D) -> void:
 	var state := RoomState.plant(plant)
 	state.water = 1.0
 	plant.set_meta("water", 1.0)
+	# The star plants respond to care: a good watering nudges them on
+	# (once a minute), and a new stage plays its metamorphosis.
+	if GrowthStages.is_staged(plant) and int(state.stage) < 3 and float(state.health) > 0.5 \
+			and Time.get_ticks_msec() > int(plant.get_meta("_nudge_until", 0)):
+		plant.set_meta("_nudge_until", Time.get_ticks_msec() + 60000)
+		state.growth = float(state.growth) + 0.35
+		if float(state.growth) >= 1.0:
+			state.growth = 0.0
+			state.stage = int(state.stage) + 1
+			_apply_stage_look(plant, true)
+			plant_grew.emit(plant, int(state.stage))
 	_update_icons(plant)
 	_droplets(plant)
 	EventBus.plant_cared.emit(plant, "water")
@@ -827,6 +838,10 @@ func _neighbours(plant: Node3D) -> int:
 func _apply_stage_look(plant: Node3D, animate: bool) -> void:
 	var stage := clampi(int(RoomState.plant(plant).stage), 0, 3)
 	var scale_factor: float = STAGE_SCALE[stage]
+	# The star plants change model with their stage (GrowthStages).
+	var staged := GrowthStages.apply(plant, stage, animate)
+	if staged:
+		scale_factor = GrowthStages.STAGE_SCALE[stage]
 	plant.set_meta("growth_scale", scale_factor)
 	if animate:
 		var tween := plant.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -839,7 +854,7 @@ func _apply_stage_look(plant: Node3D, animate: bool) -> void:
 	if bool(RoomState.plant(plant).get("rare_bloom", false)) and not plant.has_node("RareBloom"):
 		CareEvents.show_bloom(self, plant, true)
 	var blooms := plant.get_node_or_null("Blooms")
-	if stage == 3 and blooms == null:
+	if stage == 3 and blooms == null and not staged:
 		_add_blooms(plant)
 	elif stage < 3 and blooms:
 		blooms.queue_free()

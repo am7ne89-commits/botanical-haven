@@ -243,6 +243,21 @@
 			"min_stars": 2
 		},
 		{
+			"id": "crystal_tree",
+			"name": "Arbre à Cristaux",
+			"scene": "res://scenes/plants/crystal_tree.tscn",
+			"icon": "res://assets/icons/crystal_tree.png",
+			"price": 360,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 28,
+			"needs": {
+				"light": "half",
+				"humid": false
+			},
+			"min_stars": 3
+		},
+		{
 			"id": "dwarf_olive",
 			"name": "Olivier nain",
 			"scene": "res://scenes/plants/dwarf_olive.tscn",

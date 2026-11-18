@@ -19,6 +19,7 @@ const SOUNDS := {
 	"parchment": "res://assets/audio/parchment.wav",
 	"chime": "res://assets/audio/achievement.wav",
 	"sparkle": "res://assets/audio/magic_sparkle.wav",
+	"harp": "res://assets/audio/harp_bloom.wav",
 	"clink": "res://assets/audio/vial_clink.wav",
 	"chord": "res://assets/audio/success_chord.wav",
 	"hoot": "res://assets/audio/owl_hoot.wav",

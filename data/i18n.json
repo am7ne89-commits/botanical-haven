@@ -1657,7 +1657,8 @@
 		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "The courier also brings a town hall order: %d × %s (van).",
 		"Carillon botanique": "Botanical hand chime",
 		"Le carillon chante : %d plante(s) ondulent et poussent plus vite aujourd'hui.": "The chime sings: %d plant(s) sway and grow faster today.",
-		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "Bring the chime closer to the plants so they can hear it."
+		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "Bring the chime closer to the plants so they can hear it.",
+		"Arbre à Cristaux": "Crystal Tree"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2604,7 +2605,8 @@
 		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "El mensajero trae también un pedido del ayuntamiento: %d × %s (furgoneta).",
 		"Carillon botanique": "Carillón botánico",
 		"Le carillon chante : %d plante(s) ondulent et poussent plus vite aujourd'hui.": "El carillón canta: %d planta(s) se mecen y crecen más rápido hoy.",
-		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "Acerca el carillón a las plantas para que lo oigan."
+		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "Acerca el carillón a las plantas para que lo oigan.",
+		"Arbre à Cristaux": "Árbol de Cristales"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4264,6 +4266,7 @@
 		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "يجلب الساعي أيضًا طلبًا من البلدية: %d × %s (الشاحنة).",
 		"Carillon botanique": "جرس نباتي يدوي",
 		"Le carillon chante : %d plante(s) ondulent et poussent plus vite aujourd'hui.": "الجرس يغني: %d نبتة تتمايل وتنمو أسرع اليوم.",
-		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "قرّب الجرس من النباتات لتسمعه."
+		"Rapproche le carillon des plantes pour qu'elles l'entendent.": "قرّب الجرس من النباتات لتسمعه.",
+		"Arbre à Cristaux": "شجرة البلّورات"
 	}
 }

@@ -32,10 +32,10 @@ func _process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.25
 		var model := get_parent().get_node_or_null("Model")
-		if _blooms == null and model:
+		if (_blooms == null or not is_instance_valid(_blooms)) and model:
 			_blooms = model.find_child("Blooms", true, false) as Node3D
 		var target := GoldenHour.bloom(get_tree())
 		_open = target if _open < 0.0 else move_toward(_open, target, 0.05)
-		if _blooms:
+		if _blooms and is_instance_valid(_blooms):
 			_blooms.scale = Vector3.ONE * lerpf(0.25, 1.0, _open)
 	_light.light_energy = _open * (0.7 + 0.25 * sin(_time * 1.3))

@@ -1487,6 +1487,220 @@ def build_placement_ghost(m):
     return [join(parts, "Ghost")]
 
 
+# ------------------------------------------------ growth stages (3 x 3) ---
+# Each star plant has three models in assets/models/plants/stages/:
+#   <id>_0  juvenile (small, rolled-up leaves)
+#   <id>_1  mature (ample, cut foliage)
+#   <id>_2  enchanted bloom (open buds, bioluminescent petals, golden stamens)
+# Nodes Godot animates: "Foliage" (leaves unfurl), "Blooms" (petals open).
+
+def rolled_leaf(name, base, yaw, size, material, pitch=1.3):
+    """A young leaf still rolled up like a cigar (strong fold), thick."""
+    narrow = lambda u: max(0.05, math.sin(math.pi * min(1, u)) ** 0.9 * (1 - 0.3 * u))
+    return polish(leaf(name, base, yaw, size, size * 0.3, narrow, [material], pitch=pitch, droop=0.25, fold=2.2, nu=8, nv=6), solid=0.0015)
+
+
+def stamens(parts, centre, count, radius, height, gold, seed):
+    random.seed(seed)
+    for k in range(count):
+        a = 2 * math.pi * k / count + random.uniform(-0.2, 0.2)
+        tip = Vector(centre) + Vector((math.cos(a) * radius, math.sin(a) * radius, height))
+        parts.append(tube("Filament", [Vector(centre), (Vector(centre) + tip) / 2 + Vector((0, 0, height * 0.2)), tip], 0.0012, 0.0008, gold, sides=4))
+        parts.append(blob("Anther", tip, (0.0035, 0.0035, 0.005), gold, 6, 4))
+
+
+# --- Monstera ------------------------------------------------------------
+
+def build_monstera_0(m):
+    parts, soil = pot_terracotta(m)
+    foliage = []
+    heart = lambda u: max(0.05, math.sin(math.pi * min(1.0, u * 0.95 + 0.05)) ** 0.7 * (1.0 - 0.25 * u))
+    random.seed(301)
+    for i in range(3):
+        yaw = i * 2.3
+        d = Vector((math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0))
+        tip = Vector((0, 0, soil + random.uniform(0.15, 0.25))) + d * 0.08
+        parts.append(tube("Petiole", bezier((0, 0, soil), Vector((0, 0, soil + 0.12)), tip, 6), 0.007, 0.005, m["stem"], sides=6))
+        # Young monstera leaves: whole hearts, not yet split.
+        foliage.append(polish(leaf("Leaf", tip, yaw, random.uniform(0.15, 0.19), 0.08, heart, [m["leaf_mid"], m["leaf_light"]], pitch=0.5, droop=0.9,
+                                   fold=0.2, nu=10, nv=8, pick=lambda u, v: 1 if abs(v) < 0.08 else 0), solid=0.0015))
+    tip = Vector((0, 0, soil + 0.3))
+    parts.append(tube("Shoot", bezier((0, 0, soil), Vector((0.01, 0, soil + 0.15)), tip, 6), 0.007, 0.005, m["stem"], sides=6))
+    foliage.append(rolled_leaf("Rolled", tip, 0.5, 0.14, m["leaf_light"]))
+    return [join(parts, "Monstera"), join(foliage, "Foliage")]
+
+
+def monstera_mature_parts(m, leaves=11, seed=11):
+    parts, soil = pot_terracotta(m)
+    foliage = []
+    random.seed(seed)
+    tips = []
+    for i in range(leaves):
+        yaw = i * 2.4 + random.uniform(-0.2, 0.2)
+        reach = random.uniform(0.12, 0.3)
+        top = random.uniform(0.35, 0.8)
+        d = Vector((math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0))
+        tip = Vector((0, 0, soil + top)) + d * reach
+        tips.append(tip)
+        parts.append(tube("Petiole", bezier((0, 0, soil), Vector((0, 0, soil + top * 0.7)) + d * reach * 0.3, tip, 8), 0.011, 0.007, m["stem"], sides=6))
+        foliage.append(polish(monstera_leaf("Leaf", tip, yaw, random.uniform(0.4, 0.55), m, random.uniform(0.25, 0.65), random.uniform(0.8, 1.3)), solid=0.002))
+    return parts, foliage, soil
+
+
+def build_monstera_1(m):
+    parts, foliage, soil = monstera_mature_parts(m)
+    return [join(parts, "Monstera"), join(foliage, "Foliage")]
+
+
+def build_monstera_2(m):
+    parts, foliage, soil = monstera_mature_parts(m)
+    spathe = mat("Spathe", "#f6efdc", 0.45, emit="#fff0c8", strength=0.6)
+    glow = mat("SpatheGlow", "#9ff2d6", 0.35, emit="#6fe8c8", strength=2.0)
+    spadix = mat("Spadix", "#f2c45a", 0.5, emit="#ffc23d", strength=1.2)
+    gold = mat("Stamen", "#ffd66b", 0.4, emit="#ffc64a", strength=2.0)
+    blooms = []
+    random.seed(302)
+    for k in range(3):
+        a = k * 2.1 + 0.6
+        d = Vector((math.cos(a), math.sin(a), 0))
+        base = Vector((0, 0, soil + 0.42 + 0.06 * k)) + d * 0.08
+        parts.append(tube("FlowerStalk", [Vector((0, 0, soil)), base - Vector((0, 0, 0.05)), base], 0.008, 0.006, m["stem"], sides=6))
+        # The spathe: a cupped cream hood, its rim glowing turquoise.
+        cup = lambda u: max(0.06, math.sin(math.pi * min(1.0, u)) ** 0.6)
+        blooms.append(polish(leaf("Spathe", base, a + math.pi / 2, 0.16, 0.07, cup, [spathe, glow], pitch=1.25, droop=0.6, fold=1.5, nu=9, nv=7,
+                                  pick=lambda u, v: 1 if abs(v) > 0.75 else 0), solid=0.002))
+        blooms.append(polish(tube("Spadix", [base, base + Vector((0, 0, 0.06)), base + Vector((0, 0, 0.1))], 0.012, 0.007, spadix, sides=10, cap=True), subdiv=1))
+        stamens(blooms, base + Vector((0, 0, 0.09)), 6, 0.02, 0.02, gold, 310 + k)
+    return [join(parts, "Monstera"), join(foliage, "Foliage"), join(blooms, "Blooms")]
+
+
+# --- Star fern -----------------------------------------------------------
+
+def fiddlehead(parts, base, yaw, height, material):
+    """A fern frond still curled into a crozier (a spiral at the top)."""
+    d = Vector((math.cos(yaw), math.sin(yaw), 0))
+    pts = [Vector(base), Vector(base) + Vector((0, 0, height * 0.6)) + d * 0.01]
+    centre = Vector(base) + Vector((0, 0, height)) + d * 0.02
+    for k in range(10):
+        t = k / 9
+        ang = t * 2.4 * math.pi
+        r = 0.025 * (1 - t * 0.8)
+        pts.append(centre + d * (math.cos(ang) * r) + Vector((0, 0, math.sin(ang) * r)))
+    parts.append(polish(tube("Crozier", pts, 0.006, 0.003, material, sides=6), subdiv=0))
+
+
+def build_star_fern_0(m):
+    glaze = mat("NightGlaze", "#2c3550", 0.25)
+    parts, soil = pot_ceramic(m, glaze, r=0.15, h=0.24)
+    frond_mat = mat("StarFrond", "#6f93a6", 0.5)
+    foliage = []
+    for i in range(5):
+        yaw = i * 2 * math.pi / 5
+        fiddlehead(foliage, Vector((math.cos(yaw) * 0.03, math.sin(yaw) * 0.03, soil)), yaw, random.uniform(0.1, 0.16), frond_mat)
+    for i in range(3):
+        yaw = i * 2.1 + 0.5
+        fern_frond(foliage, Vector((0, 0, soil + 0.01)), yaw, 0.15, m, frond_mat, pitch=1.2, droop=1.6)
+    return [join(parts, "StarFern"), join(foliage, "Foliage")]
+
+
+def star_fern_mature_parts(m):
+    glaze = mat("NightGlaze", "#2c3550", 0.25)
+    parts, soil = pot_ceramic(m, glaze, r=0.15, h=0.24)
+    frond_mat = mat("StarFrond", "#6f93a6", 0.5)
+    foliage = []
+    random.seed(121)
+    for i in range(12):
+        yaw = i * 2 * math.pi / 12 + random.uniform(-0.2, 0.2)
+        d = Vector((math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0))
+        fern_frond(foliage, Vector((0, 0, soil + 0.02)) + d * 0.03, yaw, random.uniform(0.32, 0.45), m, frond_mat,
+                   pitch=random.uniform(0.9, 1.3), droop=random.uniform(1.4, 2.0))
+    return parts, foliage, soil
+
+
+def build_star_fern_1(m):
+    parts, foliage, soil = star_fern_mature_parts(m)
+    return [join(parts, "StarFern"), join(foliage, "Foliage")]
+
+
+def build_star_fern_2(m):
+    parts, foliage, soil = star_fern_mature_parts(m)
+    star_mat = mat("StarBloom", "#e8f2ff", 0.3, emit="#9fd2ff", strength=2.6)
+    gold = mat("Stamen", "#ffd66b", 0.4, emit="#ffc64a", strength=2.0)
+    blooms = []
+    for i in range(6):
+        a = i * 2 * math.pi / 6 + 0.3
+        c = Vector((math.cos(a) * 0.13, math.sin(a) * 0.13, soil + 0.34 + 0.05 * (i % 2)))
+        parts.append(tube("Stalk", [Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, soil)), c], 0.003, 0.002, m["stem"], sides=4))
+        for k in range(6):
+            blooms.append(polish(leaf("Petal", c, k * math.pi / 3 - math.pi / 2, 0.04, 0.014, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6),
+                                      [star_mat], pitch=0.3, droop=0.4, fold=0.2, nu=4, nv=3), solid=0.0012))
+        stamens(blooms, c, 5, 0.008, 0.016, gold, 320 + i)
+    return [join(parts, "StarFern"), join(foliage, "Foliage"), join(blooms, "Blooms")]
+
+
+# --- Crystal tree ----------------------------------------------------------
+
+def crystal_point(parts, base, direction, length, width, material):
+    d = Vector(direction).normalized()
+    tip = Vector(base) + d * length
+    parts.append(polish(tube("Crystal", [Vector(base), Vector(base) + d * length * 0.75, tip], width, width * 0.15, material, sides=6, cap=True), bevel=0.0008))
+
+
+def crystal_tree_parts(m, stage):
+    """The pot, a silvery trunk and crystal 'leaves'; more of them with age."""
+    stone = mat("CrystalPotStone", "#6b6f7a", 0.7)
+    parts, soil = pot_ceramic(m, stone, r=0.16, h=0.24, shape="cylinder")
+    bark = mat("SilverBark", "#b9b4c2", 0.45, metal=0.3)
+    crystal = mat("TreeCrystal" + str(stage), "#9fe8e2", 0.08, emit="#6fd8d0", strength=0.5 if stage < 2 else 1.8, alpha=0.9)
+    foliage = []
+    height = [0.22, 0.6, 0.62][stage]
+    trunk = bezier((0, 0, soil - 0.02), (0.03, 0.02, soil + height * 0.5), (-0.01, 0, soil + height), 8)
+    parts.append(tube("Trunk", trunk, 0.03 if stage else 0.016, 0.012 if stage else 0.008, bark, sides=7))
+    random.seed(330)
+    if stage == 0:
+        for k in range(3):
+            a = k * 2.1
+            crystal_point(foliage, trunk[-1], (math.cos(a) * 0.5, math.sin(a) * 0.5, 1), 0.08, 0.016, crystal)
+        return parts, foliage, crystal, trunk
+    tips = []
+    for k in range(5):
+        a = k * 2 * math.pi / 5 + 0.3
+        start = Vector(trunk[4 + k % 4])
+        end = start + Vector((math.cos(a) * 0.2, math.sin(a) * 0.2, 0.12 + 0.05 * (k % 2)))
+        parts.append(tube("Branch", bezier(start, (start + end) / 2 + Vector((0, 0, 0.06)), end, 6), 0.012, 0.005, bark, sides=5))
+        tips.append(end)
+    tips.append(Vector(trunk[-1]))
+    for tip in tips:
+        for j in range(5):
+            dirn = (random.uniform(-0.8, 0.8), random.uniform(-0.8, 0.8), random.uniform(0.4, 1.2))
+            crystal_point(foliage, tip, dirn, random.uniform(0.08, 0.14), random.uniform(0.018, 0.026), crystal)
+    return parts, foliage, crystal, tips
+
+
+def build_crystal_tree_0(m):
+    parts, foliage, crystal, trunk = crystal_tree_parts(m, 0)
+    return [join(parts, "CrystalTree"), join(foliage, "Foliage")]
+
+
+def build_crystal_tree_1(m):
+    parts, foliage, crystal, tips = crystal_tree_parts(m, 1)
+    return [join(parts, "CrystalTree"), join(foliage, "Foliage")]
+
+
+def build_crystal_tree_2(m):
+    parts, foliage, crystal, tips = crystal_tree_parts(m, 2)
+    petal = mat("CrystalBlossom", "#ffe9f6", 0.3, emit="#ff9ad8", strength=1.8)
+    gold = mat("Stamen", "#ffd66b", 0.4, emit="#ffc64a", strength=2.0)
+    blooms = []
+    for i, tip in enumerate(tips):
+        c = Vector(tip) + Vector((0, 0, 0.05))
+        for k in range(5):
+            blooms.append(polish(leaf("Petal", c, k * 2 * math.pi / 5, 0.035, 0.016, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6), [petal],
+                                      pitch=0.45, droop=0.3, fold=0.25, nu=4, nv=3), solid=0.0012))
+        stamens(blooms, c, 5, 0.008, 0.016, gold, 340 + i)
+    return [join(parts, "CrystalTree"), join(foliage, "Foliage"), join(blooms, "Blooms")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1526,7 +1740,46 @@ BUILDERS = {
     "polaroid_photo": ("props", build_polaroid_photo),
     "workbench_top": ("props", build_workbench_top),
     "placement_ghost": ("props", build_placement_ghost),
+    "monstera_0": ("plants/stages", build_monstera_0),
+    "monstera_1": ("plants/stages", build_monstera_1),
+    "monstera_2": ("plants/stages", build_monstera_2),
+    "star_fern_0": ("plants/stages", build_star_fern_0),
+    "star_fern_1": ("plants/stages", build_star_fern_1),
+    "star_fern_2": ("plants/stages", build_star_fern_2),
+    "crystal_tree_0": ("plants/stages", build_crystal_tree_0),
+    "crystal_tree_1": ("plants/stages", build_crystal_tree_1),
+    "crystal_tree_2": ("plants/stages", build_crystal_tree_2),
 }
+
+
+## The Intel UHD budget for a complex prop (pipeline rule).
+MAX_TRIANGLES = 6000
+
+
+def cap_triangles(limit):
+    """Brings an asset under the triangle budget: a Collapse decimate on its
+    meshes, the heaviest first, keeping silhouettes and materials."""
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    count = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+    total = sum(count(o) for o in meshes)
+    if total <= limit:
+        return
+    excess = total - limit
+    for o in sorted(meshes, key=count, reverse=True):
+        if excess <= 0:
+            break
+        n = count(o)
+        if n < 400:
+            continue
+        ratio = max(0.25, (n - excess) / n)
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        d = o.modifiers.new("Budget", "DECIMATE")
+        d.decimate_type = "COLLAPSE"
+        d.ratio = ratio
+        bpy.ops.object.modifier_apply(modifier=d.name)
+        excess -= n - count(o)
 
 
 def main():
@@ -1536,6 +1789,7 @@ def main():
         folder, builder = BUILDERS[asset_id]
         new_scene()
         builder(M())
+        cap_triangles(MAX_TRIANGLES)
         export(asset_id, folder)
         if "--no-icon" not in args:
             icon(asset_id)
