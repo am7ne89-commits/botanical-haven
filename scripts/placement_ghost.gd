@@ -20,17 +20,24 @@ void fragment() {
 static var _hover_material: ShaderMaterial
 
 
-static func _ghost(controller: Node3D) -> MeshInstance3D:
+const GHOST_MODEL := "res://assets/models/props/placement_ghost.glb"
+
+static var _ghost_material: StandardMaterial3D
+
+
+static func _ghost(controller: Node3D) -> Node3D:
 	if controller.has_meta("_ghost") and is_instance_valid(controller.get_meta("_ghost")):
 		return controller.get_meta("_ghost")
-	var ghost := MeshInstance3D.new()
+	var ghost := Node3D.new()
 	ghost.name = "PlacementGhost"
-	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.no_depth_test = false
-	ghost.material_override = material
+	if ResourceLoader.exists(GHOST_MODEL):
+		ghost.add_child((load(GHOST_MODEL) as PackedScene).instantiate())
+	_ghost_material = StandardMaterial3D.new()
+	_ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for mesh in ghost.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = _ghost_material
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	controller.add_child(ghost)
 	controller.set_meta("_ghost", ghost)
 	return ghost
@@ -42,21 +49,17 @@ static func show_at(controller: Node3D, object: Node3D, at: Vector3, valid: bool
 	var shape := object.get_node_or_null("Collision") as CollisionShape3D
 	if shape and shape.shape is BoxShape3D:
 		height = clampf((shape.shape as BoxShape3D).size.y, 0.1, 2.0)
-	var box := ghost.mesh as BoxMesh
-	if box == null:
-		box = BoxMesh.new()
-		ghost.mesh = box
-	box.size = Vector3(maxf(footprint.x, 0.2), height, maxf(footprint.y, 0.2))
-	ghost.global_position = at + Vector3(0, height * 0.5, 0)
+	ghost.scale = Vector3(maxf(footprint.x, 0.2), height, maxf(footprint.y, 0.2))
+	ghost.global_position = at
 	ghost.rotation = Vector3(0, object.rotation.y, 0)
-	var material := ghost.material_override as StandardMaterial3D
-	material.albedo_color = Color(0.4, 1.0, 0.55, 0.3) if valid else Color(1.0, 0.28, 0.28, 0.5)
+	if _ghost_material:
+		_ghost_material.albedo_color = Color(0.4, 1.0, 0.55, 0.3) if valid else Color(1.0, 0.28, 0.28, 0.5)
 	ghost.visible = true
 
 
 static func hide_ghost(controller: Node3D) -> void:
 	if controller.has_meta("_ghost") and is_instance_valid(controller.get_meta("_ghost")):
-		(controller.get_meta("_ghost") as MeshInstance3D).visible = false
+		(controller.get_meta("_ghost") as Node3D).visible = false
 
 
 ## A soft glow over the object under the mouse (cleared on the previous one).

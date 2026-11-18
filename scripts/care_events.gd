@@ -14,6 +14,8 @@ const SOIL_SECONDS := 1500.0
 const TIRED := 0.3
 ## A rare bloom is likely within this many seconds of perfect care.
 const BLOOM_SECONDS := 900.0
+## The flower itself, modelled in Blender (tools/blender_urban_jungle.py).
+const BLOOM_MODEL := "res://assets/models/props/rare_bloom.glb"
 
 
 static func tick(manager: Node, plant: Node3D, state: Dictionary, dt: float) -> void:
@@ -88,43 +90,16 @@ static func show_bloom(manager: Node, plant: Node3D, on: bool) -> void:
 		return
 	var bloom := Node3D.new()
 	bloom.name = "RareBloom"
-	bloom.position = Vector3(0.08, manager._top_of(plant) + 0.05, 0.08)
-	bloom.scale = Vector3.ONE * 1.4
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(1.0, 0.85, 0.45)
-	gold.emission_enabled = true
-	gold.emission = Color(1.0, 0.7, 0.3)
-	gold.emission_energy_multiplier = 1.2
-	for i in 6:
-		var petal := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.03
-		sphere.height = 0.025
-		sphere.radial_segments = 8
-		sphere.rings = 4
-		petal.mesh = sphere
-		petal.material_override = gold
-		var a := TAU * i / 6.0
-		petal.position = Vector3(cos(a) * 0.035, 0, sin(a) * 0.035)
-		petal.scale = Vector3(1.0, 0.5, 0.6)
-		petal.rotation.y = -a
-		bloom.add_child(petal)
-	var heart := MeshInstance3D.new()
-	var core := SphereMesh.new()
-	core.radius = 0.018
-	core.height = 0.03
-	heart.mesh = core
-	var orange := StandardMaterial3D.new()
-	orange.albedo_color = Color(0.95, 0.55, 0.2)
-	heart.material_override = orange
-	heart.position.y = 0.01
-	bloom.add_child(heart)
+	bloom.position = Vector3(0.08, manager._top_of(plant) - 0.02, 0.08)
+	if ResourceLoader.exists(BLOOM_MODEL):
+		bloom.add_child((load(BLOOM_MODEL) as PackedScene).instantiate())
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.8, 0.45)
 	light.light_energy = 0.4
 	light.omni_range = 0.9
 	light.shadow_enabled = false
+	light.position.y = 0.07
 	bloom.add_child(light)
 	plant.add_child(bloom)
 	bloom.scale = Vector3.ONE * 0.05
-	plant.create_tween().set_trans(Tween.TRANS_BACK).tween_property(bloom, "scale", Vector3.ONE * 1.4, 0.6)
+	plant.create_tween().set_trans(Tween.TRANS_BACK).tween_property(bloom, "scale", Vector3.ONE * 1.6, 0.6)

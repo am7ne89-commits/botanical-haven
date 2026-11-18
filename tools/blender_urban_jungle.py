@@ -1358,6 +1358,135 @@ def build_hand_chime(m):
     return [frame, join(chime, "Chime")]
 
 
+# ------------------------------------------- quality finish (pipeline) ---
+
+def polish(obj, solid=0.0, bevel=0.0, subdiv=0, smooth_angle=40.0):
+    """The pipeline's finish for an asset part: real thickness (Solidify),
+    edges that catch the light (Bevel), a light Subdivision and auto
+    smoothing by angle. Applied before export."""
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if solid:
+        m = obj.modifiers.new("Solidify", "SOLIDIFY")
+        m.thickness = solid
+        m.offset = 0.0
+    if bevel:
+        m = obj.modifiers.new("Bevel", "BEVEL")
+        m.width = bevel
+        m.segments = 2
+        m.limit_method = "ANGLE"
+    if subdiv:
+        m = obj.modifiers.new("Subdivision", "SUBSURF")
+        m.levels = subdiv
+        m.render_levels = subdiv
+    for mod in list(obj.modifiers):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    try:
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth_angle))
+    except Exception:
+        bpy.ops.object.shade_smooth()
+    return obj
+
+
+def uv_plane(obj):
+    """Planar 0-1 UVs over a flat part's X/Z extent (a photo, a label)."""
+    me = obj.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    uv = me.uv_layers.active.data
+    xs = [v.co.x for v in me.vertices]
+    zs = [v.co.z for v in me.vertices]
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uv[li].uv = ((co.x - x0) / max(x1 - x0, 1e-6), (co.z - z0) / max(z1 - z0, 1e-6))
+
+
+def build_rare_bloom(m):
+    """The rare golden flower a well-kept plant opens by itself: two rings of
+    cupped, thick, softly glowing petals around a textured heart, on a short
+    stem with two leaves. ~2-3k triangles, origin at the stem's base."""
+    gold = mat("RareBloomPetal", "#ffd27a", 0.38, emit="#ffb648", strength=1.1)
+    blush = mat("RareBloomInner", "#ffb36b", 0.4, emit="#ff9a3c", strength=1.3)
+    heart = mat("RareBloomHeart", "#e8892f", 0.65)
+    pollen = mat("RareBloomPollen", "#fff1a8", 0.5, emit="#ffe27a", strength=2.0)
+    petal = lambda u: max(0.06, math.sin(math.pi * min(1.0, u * 1.05)) ** 0.7 * (1 - 0.15 * u))
+    parts = [tube("Stem", bezier((0, 0, 0), (0.005, 0, 0.03), (0, 0, 0.06), 6), 0.004, 0.003, m["stem"], sides=6)]
+    for side in (-1, 1):
+        parts.append(polish(leaf("Leaf", (0, 0, 0.025), side * math.pi / 2, 0.045, 0.016, lambda u: max(0.05, math.sin(math.pi * u) ** 0.8),
+                                 [m["leaf_mid"]], pitch=0.4, droop=0.8, fold=0.25, nu=6, nv=4), solid=0.0015))
+    for ring, (count, size, pitch, material, rot) in enumerate(((8, 0.05, 0.55, gold, 0.0), (6, 0.036, 0.95, blush, 0.4))):
+        for k in range(count):
+            p = leaf("Petal", (0, 0, 0.06), k * 2 * math.pi / count + rot, size, size * 0.42, petal, [material], pitch=pitch, droop=-0.35,
+                     fold=0.45, nu=7, nv=5)
+            parts.append(polish(p, solid=0.0018, subdiv=0))
+    parts.append(polish(blob("Heart", (0, 0, 0.066), (0.013, 0.013, 0.009), heart, 12, 8), subdiv=1))
+    random.seed(210)
+    for k in range(10):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.003, 0.011)
+        parts.append(blob("Pollen", (math.cos(a) * r, math.sin(a) * r, 0.075), (0.0025, 0.0025, 0.0025), pollen, 6, 4))
+    return [join(parts, "RareBloom")]
+
+
+def build_polaroid_photo(m):
+    """A Polaroid print to pin on the cork board: a thick bevelled paper
+    frame ("Paper"), a picture window with 0-1 UVs ("Picture", Godot puts
+    the photo on it) and a brass-headed push pin ("Pin"). 0.2 x 0.24 m,
+    origin at the bottom centre, facing front (-Y in Blender)."""
+    paper = mat("PolaroidPaper", "#fbf8ef", 0.75)
+    parts = [polish(box("Paper", (0.2, 0.004, 0.24), (0, 0, 0.12), paper), bevel=0.0012)]
+    frame = join(parts, "Paper")
+    pic = mesh("Picture", [(-0.085, -0.0025, 0.055), (0.085, -0.0025, 0.055), (0.085, -0.0025, 0.225), (-0.085, -0.0025, 0.225)], [(0, 1, 2, 3)],
+               [mat("PolaroidPicture", "#8a9a8a", 0.4)], smooth=False)
+    uv_plane(pic)
+    pin_head = mat("PinHead", "#c8463c", 0.35)
+    pin = [polish(lathe("Head", [(0.0, 0.0), (0.011, 0.002), (0.012, 0.007), (0.007, 0.011), (0.0, 0.013)], pin_head, segs=16), subdiv=1)]
+    pin.append(lathe("Collar", [(0.004, -0.002), (0.005, 0.0)], m["brass"], segs=10, bottom=False))
+    pin.append(tube("Needle", [(0, 0, -0.002), (0, 0, -0.012)], 0.0012, 0.0006, m["black_metal"], sides=5))
+    p = join(pin, "Pin")
+    p.rotation_euler = (math.radians(90), 0, 0)
+    p.location = (0, -0.004, 0.225)
+    return [frame, pic, p]
+
+
+def build_workbench_top(m):
+    """The terrarium workbench top: three bevelled oak planks with grain
+    grooves and brass corner plates. 0.62 x 0.42 x 0.04 m, origin at the
+    bottom centre."""
+    oak = mat("BenchOak", "#c99a64", 0.62)
+    groove = mat("BenchGroove", "#8a6440", 0.8)
+    parts = []
+    for i, y in enumerate((-0.14, 0.0, 0.14)):
+        parts.append(polish(box("Plank", (0.62, 0.135, 0.04), (0, y, 0.02), oak), bevel=0.004))
+    for i, y in enumerate((-0.07, 0.07)):
+        parts.append(box("Gap", (0.62, 0.006, 0.006), (0, y, 0.039), groove))
+    random.seed(220)
+    for k in range(9):
+        y = random.choice((-0.14, 0.0, 0.14)) + random.uniform(-0.04, 0.04)
+        x0 = random.uniform(-0.28, 0.1)
+        parts.append(box("Grain", (random.uniform(0.08, 0.2), 0.003, 0.002), (x0, y, 0.0405), groove))
+    for x in (-0.3, 0.3):
+        for y in (-0.2, 0.2):
+            parts.append(polish(box("Corner", (0.03, 0.03, 0.003), (x, y, 0.0415), m["brass"]), bevel=0.001))
+    return [join(parts, "WorkbenchTop")]
+
+
+def build_placement_ghost(m):
+    """The placement preview: a 1 x 1 x 1 m soft, bevelled slab with an
+    outlined rim (Godot scales it to the footprint and tints it green or
+    red). Origin at the bottom centre."""
+    body = mat("GhostBody", "#ffffff", 0.3)
+    parts = [polish(box("Ghost", (1.0, 1.0, 1.0), (0, 0, 0.5), body), bevel=0.04, subdiv=0)]
+    rim = mat("GhostRim", "#ffffff", 0.2)
+    pts = [(0.5, 0.5, 0.01), (-0.5, 0.5, 0.01), (-0.5, -0.5, 0.01), (0.5, -0.5, 0.01), (0.5, 0.5, 0.01)]
+    parts.append(tube("Rim", pts, 0.015, 0.015, rim, sides=6))
+    return [join(parts, "Ghost")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1393,6 +1522,10 @@ BUILDERS = {
     "cork_board": ("furniture", build_cork_board),
     "seed_packets": ("props", build_seed_packets),
     "hand_chime": ("furniture", build_hand_chime),
+    "rare_bloom": ("props", build_rare_bloom),
+    "polaroid_photo": ("props", build_polaroid_photo),
+    "workbench_top": ("props", build_workbench_top),
+    "placement_ghost": ("props", build_placement_ghost),
 }
 
 

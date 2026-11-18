@@ -193,15 +193,12 @@ func _ensure_panel() -> void:
 	camera.position = Vector3(0, 0.32, 0.9)
 	camera.rotation.x = -0.3
 	_viewport.add_child(camera)
-	var bench := MeshInstance3D.new()
-	var top := BoxMesh.new()
-	top.size = Vector3(0.6, 0.03, 0.4)
-	bench.mesh = top
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.82, 0.68, 0.48)
-	bench.material_override = wood
-	bench.position.y = -0.015
-	_viewport.add_child(bench)
+	# The bench top, modelled in Blender (tools/blender_urban_jungle.py).
+	var bench_path := "res://assets/models/props/workbench_top.glb"
+	if ResourceLoader.exists(bench_path):
+		var bench := (load(bench_path) as PackedScene).instantiate() as Node3D
+		bench.position.y = -0.042
+		_viewport.add_child(bench)
 	_pivot = Node3D.new()
 	_viewport.add_child(_pivot)
 	if ResourceLoader.exists(KIT):

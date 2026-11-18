@@ -14,6 +14,8 @@ extends Node
 const FOLDER := "user://screenshots"
 const CAMERA_MODEL := "res://assets/models/props/polaroid_camera.glb"
 const CAMERA_SPOT := Vector3(-0.6, 0.75, -0.2)
+## A Polaroid print with its push pin, modelled in Blender.
+const PRINT_MODEL := "res://assets/models/props/polaroid_photo.glb"
 const MAX_PHOTOS := 30
 const MAX_PINNED := 6
 
@@ -195,39 +197,18 @@ func refresh_boards() -> void:
 		board.add_child(holder)
 		for i in mini(pinned.size(), MAX_PINNED):
 			var texture := _texture(str(pinned[i].path))
-			if texture == null:
+			if texture == null or not ResourceLoader.exists(PRINT_MODEL):
 				continue
-			var x := -0.27 + (i % 3) * 0.27
-			var y := 0.44 - int(i / 3) * 0.27
-			var frame := MeshInstance3D.new()
-			var paper := QuadMesh.new()
-			paper.size = Vector2(0.2, 0.22)
-			frame.mesh = paper
-			var white := StandardMaterial3D.new()
-			white.albedo_color = Color(0.98, 0.97, 0.93)
-			frame.material_override = white
-			frame.position = Vector3(x, y, 0.035)
-			frame.rotation.z = randf_range(-0.12, 0.12)
-			holder.add_child(frame)
-			var picture := MeshInstance3D.new()
-			var quad := QuadMesh.new()
-			quad.size = Vector2(0.17, 0.17 * float(texture.get_height()) / maxf(texture.get_width(), 1.0))
-			picture.mesh = quad
-			var material := StandardMaterial3D.new()
-			material.albedo_texture = texture
-			picture.material_override = material
-			picture.position = Vector3(0, 0.012, 0.002)
-			frame.add_child(picture)
-			var pin := MeshInstance3D.new()
-			var dot := SphereMesh.new()
-			dot.radius = 0.012
-			dot.height = 0.024
-			pin.mesh = dot
-			var red := StandardMaterial3D.new()
-			red.albedo_color = Color(0.8, 0.25, 0.22)
-			pin.material_override = red
-			pin.position = Vector3(0, 0.1, 0.01)
-			frame.add_child(pin)
+			var print_node := (load(PRINT_MODEL) as PackedScene).instantiate() as Node3D
+			print_node.position = Vector3(-0.27 + (i % 3) * 0.27, 0.32 - int(i / 3) * 0.27, 0.03)
+			print_node.rotation.z = randf_range(-0.12, 0.12)
+			holder.add_child(print_node)
+			var picture := print_node.find_child("Picture", true, false) as MeshInstance3D
+			if picture:
+				var material := StandardMaterial3D.new()
+				material.albedo_texture = texture
+				material.roughness = 0.45
+				picture.material_override = material
 
 
 func _texture(path: String) -> Texture2D:
