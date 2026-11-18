@@ -852,6 +852,51 @@
 			"category": "decor"
 		},
 		{
+			"id": "urban_shelf",
+			"name": "Étagère chêne et métal",
+			"scene": "res://scenes/decor/urban_shelf.tscn",
+			"icon": "res://assets/icons/urban_shelf.png",
+			"price": 160,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "potting_table",
+			"name": "Table de rempotage",
+			"scene": "res://scenes/decor/potting_table.tscn",
+			"icon": "res://assets/icons/potting_table.png",
+			"price": 210,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "wind_chime",
+			"name": "Carillon de laiton et verre",
+			"scene": "res://scenes/decor/wind_chime.tscn",
+			"icon": "res://assets/icons/wind_chime.png",
+			"price": 70,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "fairy_lights",
+			"name": "Guirlande lumineuse",
+			"scene": "res://scenes/decor/fairy_lights.tscn",
+			"icon": "res://assets/icons/fairy_lights.png",
+			"price": 55,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "glass_lantern",
+			"name": "Lanterne en verre",
+			"scene": "res://scenes/decor/glass_lantern.tscn",
+			"icon": "res://assets/icons/glass_lantern.png",
+			"price": 40,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "potion_emerald_healing",
 			"name": "Flacon de soin d'émeraude",
 			"scene": "res://scenes/decor/potion_emerald_healing.tscn",

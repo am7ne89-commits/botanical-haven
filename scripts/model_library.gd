@@ -107,6 +107,10 @@ static func apply(node: Node3D, id: String, footprint := Vector2.ZERO) -> bool:
 	# (no footprint) keeps its own origin, its feet (or a dragon's hover).
 	var centre := (box.position + box.size * 0.5) * factor
 	var base := Vector3(-centre.x, -box.position.y * factor, -centre.z) if footprint != Vector2.ZERO else Vector3.ZERO
+	# "keep_origin": modelled around the node's origin already (a garland's
+	# middle, a chime's hook).
+	if bool(options.get("keep_origin", false)):
+		base = Vector3.ZERO
 	model.position = base + Vector3(offset[0], offset[1], offset[2])
 	model.set_meta("base_position", model.position)
 	for part in options.get("hide", []):

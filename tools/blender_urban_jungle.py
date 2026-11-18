@@ -597,6 +597,218 @@ def build_spark_bud(m):
     return [join(parts, "SparkBud"), join(buds, "Buds")]
 
 
+# -------------------------------------------------------- furniture & co ---
+
+def book_row(parts, x0, x1, z, depth, seed):
+    """Botany books standing on a shelf, some leaning."""
+    random.seed(seed)
+    colors = ["#5d7a52", "#a8553c", "#e2d6b8", "#3f5f78", "#c99b45", "#7a4a5e", "#2f4a3a"]
+    x = x0
+    while x < x1:
+        w = random.uniform(0.025, 0.045)
+        h = random.uniform(0.17, 0.25)
+        if x + w > x1:
+            break
+        c = random.choice(colors)
+        tilt = random.choice([0, 0, 0, 0.12])
+        parts.append(box("Book", (w, depth * random.uniform(0.6, 0.8), h), (x + w / 2, 0, z + h / 2), mat("Book" + c, c, 0.7), rot=(0, tilt, 0)))
+        x += w + (0.012 if tilt else 0.002)
+
+
+def vial(parts, at, color, seed):
+    """A small growth-elixir vial: tinted glass, cork, handwritten label."""
+    random.seed(seed)
+    glass = mat("Vial" + color, color, 0.15, alpha=0.75)
+    h = random.uniform(0.07, 0.1)
+    r = random.uniform(0.018, 0.025)
+    parts.append(lathe("Vial", [(r * 0.8, 0), (r, 0.008), (r, h * 0.7), (r * 0.45, h * 0.85), (r * 0.4, h)], glass, segs=12, at=at))
+    parts.append(lathe("Cork", [(r * 0.42, h), (r * 0.46, h + 0.018)], mat("Cork", "#b58a5a", 0.9), segs=8, top=True, bottom=False, at=at))
+    parts.append(lathe("Label", [(r * 1.01, h * 0.25), (r * 1.01, h * 0.5)], mat("Label", "#f1e8cf", 0.9), segs=12, bottom=False, at=at))
+
+
+def watering_can(parts, at, m):
+    x, y, z = at
+    parts.append(lathe("Can", [(0.06, 0.0), (0.065, 0.01), (0.065, 0.11), (0.055, 0.13)], m["copper"], segs=20, top=True, at=at))
+    parts.append(tube("Spout", [(x + 0.05, y, z + 0.03), (x + 0.12, y, z + 0.1), (x + 0.2, y, z + 0.17)], 0.008, 0.004, m["copper"], sides=6))
+    parts.append(lathe("Rose", [(0.004, -0.004), (0.012, 0.01)], m["copper"], segs=8, top=True, bottom=False, at=(x + 0.2, y, z + 0.165)))
+    parts.append(tube("Handle", bezier((x - 0.055, y, z + 0.1), (x - 0.1, y, z + 0.24), (x + 0.03, y, z + 0.14), 8), 0.007, 0.007, m["copper"], sides=5))
+
+
+def spray_bottle(parts, at):
+    amber = mat("AmberGlass", "#b8661e", 0.15, alpha=0.8)
+    parts.append(lathe("Bottle", [(0.03, 0), (0.033, 0.01), (0.033, 0.11), (0.018, 0.14), (0.012, 0.15)], amber, segs=14, at=at))
+    x, y, z = at
+    black = mat("SprayHead", "#202022", 0.4)
+    parts.append(box("Head", (0.03, 0.022, 0.03), (x, y, z + 0.165), black))
+    parts.append(box("Nozzle", (0.02, 0.012, 0.01), (x + 0.022, y, z + 0.172), black))
+    parts.append(box("Trigger", (0.008, 0.016, 0.04), (x + 0.012, y, z + 0.14), black, rot=(0, 0.3, 0)))
+
+
+def small_pot(parts, m, at, r=0.05, leaf_count=5, seed=0):
+    parts.append(lathe("SmallPot", [(r * 0.75, 0), (r, r * 1.6), (r * 1.08, r * 1.65), (r * 1.08, r * 1.9), (r * 0.95, r * 1.9)],
+                       m["terracotta"], segs=14, at=at))
+    random.seed(seed)
+    x, y, z = at
+    for i in range(leaf_count):
+        yaw = i * 2.4
+        parts.append(heart_leaf("Leaf", (x, y, z + r * 1.8), yaw, random.uniform(0.05, 0.08) * r / 0.05, m, random.uniform(0.6, 1.1), 0.8))
+
+
+def crystal(parts, at, color, size, seed):
+    random.seed(seed)
+    stone = mat("Crystal" + color, color, 0.15, emit=color, strength=0.6, alpha=0.85)
+    for k in range(4):
+        a = random.uniform(0, 2 * math.pi)
+        tilt = random.uniform(0.0, 0.5)
+        h = size * random.uniform(0.6, 1.0)
+        base = Vector(at) + Vector((math.cos(a), math.sin(a), 0)) * size * 0.2
+        tip = base + Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt))) * h
+        parts.append(tube("Shard", [base, base + (tip - base) * 0.8, tip], size * 0.18, size * 0.02, stone, sides=6, cap=True))
+
+
+def build_urban_shelf(m):
+    """Light oak shelves on a thin black metal frame, 1.0 x 0.34 x 1.65 m."""
+    W, D, H = 1.0, 0.34, 1.65
+    parts = []
+    for x in (-W / 2 + 0.015, W / 2 - 0.015):
+        for y in (-D / 2 + 0.015, D / 2 - 0.015):
+            parts.append(box("Post", (0.02, 0.02, H), (x, y, H / 2), m["black_metal"]))
+    levels = [0.08, 0.5, 0.92, 1.34]
+    for z in levels:
+        parts.append(box("Board", (W, D, 0.028), (0, 0, z), m["oak"]))
+        parts.append(box("Lip", (W, 0.006, 0.03), (0, -D / 2, z), m["oak_dark"]))
+    parts.append(box("TopRail", (W, 0.02, 0.02), (0, D / 2 - 0.015, H - 0.01), m["black_metal"]))
+    top = 0.014
+    # Bottom: two terracotta pots of greenery.
+    small_pot(parts, m, (-0.25, 0.0, levels[0] + top), r=0.08, leaf_count=8, seed=3)
+    small_pot(parts, m, (0.25, 0.0, levels[0] + top), r=0.07, leaf_count=7, seed=4)
+    # Second: botany books, the amber spray bottle, a little pot.
+    book_row(parts, -0.46, 0.05, levels[1] + top, D, 7)
+    spray_bottle(parts, (0.2, -0.02, levels[1] + top))
+    small_pot(parts, m, (0.38, 0.03, levels[1] + top), r=0.05, seed=5)
+    # Third: the copper watering can and the growth elixirs.
+    watering_can(parts, (-0.3, 0.0, levels[2] + top), m)
+    for i, c in enumerate(["#b8e6c9", "#f4c6d6", "#c9d8f5", "#f7e4a8", "#d9c7f0"]):
+        vial(parts, (0.02 + i * 0.075, -0.03 + (i % 2) * 0.05, levels[2] + top), c, 30 + i)
+    # Top: books lying flat and a trailing pothos.
+    for k in range(3):
+        c = ["#5d7a52", "#c99b45", "#3f5f78"][k]
+        parts.append(box("FlatBook", (0.24, 0.17, 0.035), (-0.3, 0.0, levels[3] + 0.03 + k * 0.036), mat("Book" + c, c, 0.7), rot=(0, 0, 0.1 * k)))
+    pot_parts, soil = pot_ceramic(m, m["cream"], r=0.08, h=0.13)
+    for o in pot_parts:
+        o.location = (0.25, 0.0, levels[3] + top)
+    parts.extend(pot_parts)
+    for i in range(4):
+        a = -0.6 + i * 0.45
+        d = Vector((math.cos(a) * 0.3, -1, 0)).normalized()
+        vine(parts, m, Vector((0.25, -0.02, levels[3] + top + soil)) + d * 0.04, d, 0.34, 0.12 + 0.05 * i, 200 + i, leaves=7)
+    return [join(parts, "UrbanShelf")]
+
+
+def soil_bag(parts, at, m):
+    sack = mat("Sack", "#8a6a45", 0.95)
+    x, y, z = at
+    parts.append(blob("Bag", (x, y, z + 0.12), (0.16, 0.1, 0.13), sack, 12, 8))
+    parts.append(box("BagLabel", (0.14, 0.005, 0.09), (x, y - 0.1, z + 0.13), mat("BagLabel", "#e7dcc0", 0.9)))
+    parts.append(lathe("Fold", [(0.12, z + 0.22), (0.1, z + 0.27), (0.06, z + 0.29)], sack, segs=12, bottom=False, top=True, at=(x, y, 0)))
+    parts.append(blob("Spill", (x + 0.2, y - 0.02, z + 0.005), (0.09, 0.07, 0.015), m["soil"], 10, 4))
+
+
+def build_potting_table(m):
+    """A modern potting bench in light wood, 1.3 x 0.6 x 0.88 m."""
+    W, D, H = 1.3, 0.6, 0.88
+    parts = [box("Top", (W, D, 0.04), (0, 0, H - 0.02), m["oak"])]
+    parts.append(box("BackBoard", (W, 0.025, 0.28), (0, D / 2 - 0.0125, H + 0.14), m["oak"]))
+    parts.append(box("Ledge", (W - 0.1, 0.12, 0.02), (0, D / 2 - 0.07, H + 0.25), m["oak_dark"]))
+    for x in (-W / 2 + 0.05, W / 2 - 0.05):
+        for y in (-D / 2 + 0.05, D / 2 - 0.05):
+            parts.append(box("Leg", (0.045, 0.045, H - 0.04), (x, y, (H - 0.04) / 2), m["black_metal"]))
+    parts.append(box("Shelf", (W - 0.08, D - 0.08, 0.025), (0, 0, 0.18), m["oak"]))
+    for i, x in enumerate((-0.45, -0.32)):
+        parts.append(box("ToolHandle", (0.02, 0.02, 0.12), (x, D / 2 - 0.04, H + 0.14), m["oak_dark"]))
+        parts.append(box("ToolBlade", (0.045, 0.006, 0.08), (x, D / 2 - 0.04, H + 0.04), m["brass"] if i == 0 else m["copper"]))
+    for k, c in enumerate(["#b8e6c9", "#f7e4a8", "#d9c7f0"]):
+        vial(parts, (0.1 + k * 0.08, D / 2 - 0.07, H + 0.26), c, 60 + k)
+    soil_bag(parts, (-0.38, -0.02, H), m)
+    small_pot(parts, m, (0.05, -0.05, H), r=0.07, leaf_count=7, seed=12)
+    for k in range(3):
+        parts.append(lathe("Stack", [(0.05, H + k * 0.03), (0.07, H + 0.08 + k * 0.03), (0.075, H + 0.085 + k * 0.03)], m["terracotta"], segs=16,
+                           bottom=k == 0, at=(0.38, 0.12, 0)))
+    crystal(parts, (0.3, -0.15, H), "#d7c9ff", 0.07, 3)
+    crystal(parts, (0.45, -0.12, H), "#bff3ea", 0.05, 4)
+    for k in range(3):
+        parts.append(blob("Moonstone", (0.2 + k * 0.05, -0.2 + (k % 2) * 0.03, H + 0.012), (0.02, 0.016, 0.012),
+                          mat("Moonstone", "#e9eef7", 0.15, emit="#cfe0ff", strength=0.4), 8, 5))
+    for k in range(3):
+        parts.append(lathe("SparePot", [(0.06, 0.19), (0.085, 0.3), (0.09, 0.31)], m["terracotta"], segs=14, at=(-0.4 + k * 0.2, 0.0, 0)))
+    return [join(parts, "PottingTable")]
+
+
+def build_wind_chime(m):
+    """Hangs from the ceiling: origin at the hook. Its tubes ("Chime") sway."""
+    brass = m["brass"]
+    parts = [lathe("Hook", [(0.012, -0.03), (0.015, 0.0)], brass, segs=10, top=True)]
+    parts.append(tube("Chain", [(0, 0, -0.02), (0, 0, -0.22)], 0.003, 0.003, brass, sides=4))
+    holder = join(parts, "Hanger")
+    chime = [lathe("Crown", [(0.09, -0.24), (0.1, -0.225), (0.09, -0.21), (0.03, -0.2)], brass, segs=20, top=True)]
+    for i in range(6):
+        a = i * math.pi / 3
+        chime.append(tube("String", [(0, 0, -0.205), (math.cos(a) * 0.09, math.sin(a) * 0.09, -0.23)], 0.0015, 0.0015, m["cord"], sides=3))
+    colors = ["#9fd8d1", "#f2c46b", "#c7a6e8", "#f29b8c", "#a9d48a", "#8fb8ef"]
+    for i in range(6):
+        a = i * math.pi / 3 + math.pi / 6
+        x, y = math.cos(a) * 0.07, math.sin(a) * 0.07
+        length = 0.22 + 0.05 * (i % 3)
+        chime.append(tube("Thread", [(x, y, -0.24), (x, y, -0.27)], 0.0012, 0.0012, m["cord"], sides=3))
+        chime.append(tube("Tube", [(x, y, -0.27), (x, y, -0.27 - length)], 0.011, 0.011, brass, sides=8, cap=True))
+    chime.append(tube("Clapper", [(0, 0, -0.205), (0, 0, -0.4)], 0.0012, 0.0012, m["cord"], sides=3))
+    chime.append(lathe("Disc", [(0.03, -0.41), (0.032, -0.4), (0.03, -0.39)], mat("ChimeGlass", "#9fd8d1", 0.1, emit="#9fd8d1", strength=0.3, alpha=0.8),
+                       segs=16, top=True))
+    chime.append(tube("SailString", [(0, 0, -0.41), (0, 0, -0.52)], 0.0012, 0.0012, m["cord"], sides=3))
+    for i, c in enumerate(colors[:3]):
+        chime.append(box("Glass", (0.05, 0.004, 0.06), (0, 0, -0.55 - i * 0.065), mat("Sail" + c, c, 0.1, emit=c, strength=0.35, alpha=0.75), rot=(0, 0, i * 0.4)))
+    return [holder, join(chime, "Chime")]
+
+
+def build_fairy_lights(m):
+    """A garland swag 2.4 m long (origin at its middle, at hook height,
+    sagging 0.35 m): warm bulbs ("Glow")."""
+    wire = mat("Wire", "#3b3a33", 0.6)
+    L, sag = 2.4, 0.35
+    pts = [(L * (t - 0.5), 0, -sag * 4 * t * (1 - t)) for t in (i / 24 for i in range(25))]
+    parts = [tube("Wire", pts, 0.003, 0.003, wire, sides=4)]
+    for x in (-L / 2, L / 2):
+        parts.append(blob("Hook", (x, 0, 0.005), (0.012, 0.012, 0.012), m["brass"], 6, 4))
+    holder = join(parts, "Garland")
+    bulb = mat("Bulb", "#fff0c4", 0.3, emit="#ffc46b", strength=4.0)
+    bulbs = []
+    for i in range(1, 16):
+        t = i / 16
+        x, z = L * (t - 0.5), -sag * 4 * t * (1 - t)
+        bulbs.append(tube("Cap", [(x, 0, z - 0.004), (x, 0, z - 0.014)], 0.004, 0.004, m["brass"], sides=5))
+        bulbs.append(blob("Bulb", (x, 0, z - 0.03), (0.011, 0.011, 0.018), bulb, 8, 5))
+    return [holder, join(bulbs, "Glow")]
+
+
+def build_glass_lantern(m):
+    """A glass lantern with a candle: 0.18 x 0.18 x 0.42 m."""
+    frame = m["black_metal"]
+    parts = [box("Base", (0.18, 0.18, 0.025), (0, 0, 0.0125), frame), box("Roof", (0.19, 0.19, 0.02), (0, 0, 0.33), frame)]
+    parts.append(lathe("Cap", [(0.08, 0.34), (0.02, 0.39)], frame, segs=4, bottom=True, top=True))
+    parts.append(lathe("Ring", [(0.03, 0.4), (0.034, 0.41), (0.03, 0.42)], frame, segs=10, bottom=False))
+    for x in (-0.085, 0.085):
+        for y in (-0.085, 0.085):
+            parts.append(box("Bar", (0.012, 0.012, 0.31), (x, y, 0.17), frame))
+    glass = mat("LanternGlass", "#f6efe0", 0.05, alpha=0.25)
+    for side in range(4):
+        a = side * math.pi / 2
+        parts.append(box("Pane", (0.16, 0.003, 0.3), (math.cos(a + math.pi / 2) * 0.083, math.sin(a + math.pi / 2) * 0.083, 0.175), glass, rot=(0, 0, a)))
+    body = join(parts, "Lantern")
+    candle = [lathe("Candle", [(0.03, 0.025), (0.03, 0.13), (0.026, 0.135)], mat("Wax", "#f3ead6", 0.6), segs=14, top=True)]
+    candle.append(blob("Flame", (0, 0, 0.16), (0.009, 0.009, 0.022), mat("Flame", "#ffd27a", 0.2, emit="#ffae3d", strength=6.0), 8, 5))
+    return [body, join(candle, "Glow")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -607,6 +819,11 @@ BUILDERS = {
     "glow_calathea": ("plants", lambda m: build_calathea(m, glow=True)),
     "floating_fern": ("plants", build_floating_fern),
     "spark_bud": ("plants", build_spark_bud),
+    "urban_shelf": ("furniture", build_urban_shelf),
+    "potting_table": ("furniture", build_potting_table),
+    "wind_chime": ("furniture", build_wind_chime),
+    "fairy_lights": ("furniture", build_fairy_lights),
+    "glass_lantern": ("furniture", build_glass_lantern),
 }
 
 

@@ -822,5 +822,22 @@
 	},
 	"spark_bud": {
 		"fit": false
+	},
+	"urban_shelf": {
+		"fit": false
+	},
+	"potting_table": {
+		"fit": false
+	},
+	"wind_chime": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"fairy_lights": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"glass_lantern": {
+		"fit": false
 	}
 }

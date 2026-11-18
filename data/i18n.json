@@ -1421,7 +1421,12 @@
 		"Sansevieria": "Snake plant",
 		"Calathéa aux nervures d'or": "Golden-vein calathea",
 		"Fougère flottante": "Floating fern",
-		"Lumibourgeon": "Glowbud"
+		"Lumibourgeon": "Glowbud",
+		"Étagère chêne et métal": "Oak and metal shelf",
+		"Table de rempotage": "Potting bench",
+		"Carillon de laiton et verre": "Brass and glass wind chime",
+		"Guirlande lumineuse": "String lights",
+		"Lanterne en verre": "Glass lantern"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2130,7 +2135,12 @@
 		"Sansevieria": "Sansevieria",
 		"Calathéa aux nervures d'or": "Calathea de nervios dorados",
 		"Fougère flottante": "Helecho flotante",
-		"Lumibourgeon": "Lumibrote"
+		"Lumibourgeon": "Lumibrote",
+		"Étagère chêne et métal": "Estantería de roble y metal",
+		"Table de rempotage": "Mesa de trasplante",
+		"Carillon de laiton et verre": "Carillón de latón y vidrio",
+		"Guirlande lumineuse": "Guirnalda de luces",
+		"Lanterne en verre": "Farol de vidrio"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3554,6 +3564,11 @@
 		"Sansevieria": "سانسيفيريا",
 		"Calathéa aux nervures d'or": "كالاثيا ذات العروق الذهبية",
 		"Fougère flottante": "سرخس طائر",
-		"Lumibourgeon": "البرعم المضيء"
+		"Lumibourgeon": "البرعم المضيء",
+		"Étagère chêne et métal": "رف من البلوط والمعدن",
+		"Table de rempotage": "طاولة إعادة الزراعة",
+		"Carillon de laiton et verre": "جرس رياح من النحاس والزجاج",
+		"Guirlande lumineuse": "سلسلة أضواء",
+		"Lanterne en verre": "فانوس زجاجي"
 	}
 }

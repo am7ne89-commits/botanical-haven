@@ -12,6 +12,9 @@ extends StaticBody3D
 ##   herb_prep  the mortar station: grinds fresh herbs, so the next potions
 ##              come out better (CounterCustomers.prep_herbs)
 ##   purr       the sleeping witch-cat: purrs, hearts
+##   chime      the wind chime: its tubes sway, ring when someone walks by
+##   garland / candle_lantern   warm lights that come on as evening falls
+##              (the model's "Glow" parts brighten with them)
 ## A prop in the "ceiling_hung" group hangs from a beam: its box is below it.
 ## Until the model is applied, a plain box stands in.
 
@@ -63,6 +66,12 @@ func _ready() -> void:
 		light.shadow_enabled = false
 		light.position.y = spec[3]
 		add_child(light)
+	if action in ["garland", "candle_lantern"]:
+		_evening_lights()
+	if action in ["chime", "garland", "candle_lantern"]:
+		set_process(true)
+	else:
+		set_process(false)
 	if action == "candles":
 		_light = OmniLight3D.new()
 		_light.light_color = HUES[0]
@@ -72,8 +81,88 @@ func _ready() -> void:
 		add_child(_light)
 
 
+# ------------------------------------------- chime and evening lights --
+
+var _evening: Array = []
+var _glow_materials: Array = []
+var _time := randf() * 10.0
+var _swing := 0.0
+var _tick := 0.0
+var _chime: Node3D
+
+
+## Small warm lights without shadows: one for a lantern, three along a garland.
+func _evening_lights() -> void:
+	var spots: Array = [Vector3(0, 0.17, 0)] if action == "candle_lantern" else [Vector3(-0.8, -0.3, 0), Vector3(0, -0.4, 0), Vector3(0.8, -0.3, 0)]
+	for spot in spots:
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.76, 0.45)
+		light.omni_range = 2.2 if action == "garland" else 1.6
+		light.shadow_enabled = false
+		light.light_energy = 0.0
+		light.position = spot
+		light.set_meta("own_evening", true)
+		add_child(light)
+		_evening.append(light)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.25
+		_slow_update()
+	if _chime:
+		_swing = move_toward(_swing, 0.04, delta * 0.05)
+		_chime.rotation = Vector3(sin(_time * 1.7) * _swing, 0, sin(_time * 1.3 + 1.0) * _swing * 0.8)
+
+
+func _slow_update() -> void:
+	var model := get_node_or_null("Model")
+	if action == "chime":
+		if _chime == null and model:
+			_chime = model.find_child("Chime", true, false) as Node3D
+		if _chime and _swing < 0.12 and _someone_near(1.2):
+			ring()
+		return
+	var evening := AmbienceDirector.evening_in(get_tree())
+	for light in _evening:
+		light.light_energy = (0.15 + 0.85 * evening) * (0.55 if action == "garland" else 0.7)
+	if _glow_materials.is_empty() and model:
+		var glow := model.find_child("Glow", true, false)
+		if glow:
+			for mesh in glow.find_children("*", "MeshInstance3D", true, false) + ([glow] if glow is MeshInstance3D else []):
+				for i in mesh.get_surface_override_material_count():
+					var material := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+					if material and material.emission_enabled:
+						material = material.duplicate()
+						mesh.set_surface_override_material(i, material)
+						material.set_meta("_day_glow", material.emission_energy_multiplier)
+						_glow_materials.append(material)
+	for material in _glow_materials:
+		material.emission_energy_multiplier = float(material.get_meta("_day_glow")) * (0.25 + 0.75 * evening)
+
+
+func _someone_near(radius: float) -> bool:
+	for person in get_tree().get_nodes_in_group("people"):
+		if person is Node3D:
+			var d: Vector3 = person.global_position - global_position
+			d.y = 0
+			if d.length() < radius:
+				return true
+	return false
+
+
+## The chime swings and rings (a click, or someone walking by).
+func ring() -> void:
+	_swing = 0.18
+	Sfx.play("sparkle", -16.0, randf_range(1.4, 1.8))
+
+
 func interact() -> void:
 	match action:
+		"chime":
+			ring()
 		"candles":
 			_cycle_candles()
 		"board":
