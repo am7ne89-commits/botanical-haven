@@ -92,6 +92,12 @@ func apply() -> void:
 	RenderingServer.positional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if high else RenderingServer.SHADOW_QUALITY_HARD)
 	RenderingServer.directional_shadow_atlas_set_size(4096 if high else 2048, true)
+	# Crisp, economical sun shadows: only as far as the shop reaches.
+	var sun := get_tree().current_scene.find_child("SunLight", true, false) as DirectionalLight3D if get_tree().current_scene else null
+	if sun:
+		sun.directional_shadow_max_distance = 26.0
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.shadow_blur = 1.2 if not low else 1.0
 	if environment and environment.environment:
 		var env := environment.environment
 		var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -101,6 +107,25 @@ func apply() -> void:
 		# light volumetric fog. Moyenne keeps SSAO and the glow. Basse keeps
 		# only the glow. (These exist in Forward+ only.)
 		env.ssao_enabled = forward and not low
+		# Soft contact shadows in the corners, under pots and shelves.
+		env.ssao_radius = 0.7
+		env.ssao_intensity = 1.5
+		env.ssao_power = 1.4
+		env.ssao_detail = 0.5
+		env.ssao_horizon = 0.06
+		env.ssao_light_affect = 0.15
+		# AgX: natural highlights, warm and soft; a touch of warmth on top.
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_exposure = 1.18
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 1.22
+		env.adjustment_contrast = 1.04
+		# Glow only on what really shines (magic plants, lanterns, bulbs).
+		env.glow_intensity = 0.45
+		env.glow_strength = 1.0
+		env.glow_bloom = 0.0
+		env.glow_hdr_threshold = 1.1
+		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 		# No SSIL or volumetric fog: the sunbeams are light shaft meshes
 		# through the windows (Weather), far cheaper.
 		env.ssil_enabled = false

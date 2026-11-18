@@ -37,7 +37,13 @@ func _tune_mesh(mesh) -> void:
 		return
 	for i in mesh.mesh.get_surface_count():
 		var material := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-		if material == null or material.has_meta("_tuned") or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		if material == null or material.has_meta("_tuned"):
+			continue
+		# The Blender models: tuned by what their material is made of.
+		if _tune_by_name(material):
+			material.set_meta("_tuned", true)
+			continue
+		if material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			continue
 		material.set_meta("_tuned", true)
 		var part := String(mesh.name)
@@ -84,6 +90,50 @@ func _tune_mesh(mesh) -> void:
 		elif _matches(part, WOOD_WORDS):
 			material.roughness = maxf(material.roughness, 0.82)
 			material.metallic_specular = 0.3
+
+
+## Finishes for the Urban Jungle models (tools/blender_urban_jungle.py):
+## matte terracotta, satin ceramic, waxy leaves, soft gleams on brass,
+## copper and glass. True when the material was one of them.
+func _tune_by_name(material: StandardMaterial3D) -> bool:
+	var name := material.resource_name
+	if name == "":
+		return false
+	if name.begins_with("Terracotta") or name in ["SparePot", "Soil", "Moss", "Sack", "Cork"]:
+		material.roughness = 0.94
+		material.metallic_specular = 0.2
+	elif name in ["SageCeramic", "CreamCeramic", "NightGlaze"]:
+		# Satin glaze: a soft, broad highlight and a thin clear coat.
+		material.roughness = 0.32
+		material.metallic_specular = 0.6
+		material.clearcoat_enabled = true
+		material.clearcoat = 0.25
+		material.clearcoat_roughness = 0.35
+	elif name.begins_with("Leaf") or name.begins_with("Calathea") or name.begins_with("Snake") or name in ["StarFrond", "Succulent", "CactusGreen"]:
+		# Waxy leaves: sheen, a little light through them.
+		material.roughness = 0.42
+		material.metallic_specular = 0.6
+		material.clearcoat_enabled = true
+		material.clearcoat = 0.3
+		material.clearcoat_roughness = 0.35
+		material.backlight_enabled = true
+		material.backlight = (material.albedo_color * 0.5).lerp(Color(0.5, 0.72, 0.25), 0.3)
+	elif name in ["Brass", "Copper"]:
+		material.metallic = 0.9
+		material.roughness = 0.28
+		material.metallic_specular = 0.7
+	elif name in ["BlackMetal"]:
+		material.metallic = 0.75
+		material.roughness = 0.42
+	elif name in ["LightOak", "OakEdge", "Bark", "Rattan", "RattanDark"]:
+		material.roughness = maxf(material.roughness, 0.72)
+		material.metallic_specular = 0.35
+	elif name.contains("Glass") or name.begins_with("Vial") or name == "Quartz":
+		material.roughness = 0.05
+		material.metallic_specular = 0.85
+	else:
+		return false
+	return true
 
 
 func _matches(text: String, words: Array) -> bool:
