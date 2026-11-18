@@ -188,7 +188,7 @@ func set_free_view(on: bool) -> void:
 	_orbiting = false
 	_panning = false
 	if not on:
-		_target_yaw = clampf(wrapf(_target_yaw, -180.0, 180.0), -max_turn, max_turn)
+		_target_yaw = wrapf(_target_yaw, -180.0, 180.0)
 		_target_pitch = clampf(_target_pitch, min_pitch, max_pitch)
 
 

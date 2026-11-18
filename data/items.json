@@ -481,6 +481,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "cork_board",
+			"name": "Panneau en liège à photos",
+			"scene": "res://scenes/decor/cork_board.tscn",
+			"icon": "res://assets/icons/cork_board.png",
+			"price": 35,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "stone_lantern",
 			"name": "Lanterne en pierre",
 			"scene": "res://scenes/decor/stone_lantern.tscn",

@@ -57,12 +57,21 @@ func _process(delta: float) -> void:
 	_night_bloomers()
 	_soil_bags()
 	_balcony()
+	_cork_boards()
 	var builder := scene.find_child("RoomBuilder", true, false)
 	if builder != _builder:
 		_builder = builder
 		if _builder and _builder.has_signal("room_changed"):
 			_builder.room_changed.connect(_on_room)
 		_on_room()
+
+
+## Cork boards without their pinned photos yet (just placed, room loaded).
+func _cork_boards() -> void:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and str(node.get("action")) == "corkboard" and not node.has_node("Pinned"):
+			PhotoStudio.refresh_boards()
+			return
 
 
 func get_state() -> Dictionary:

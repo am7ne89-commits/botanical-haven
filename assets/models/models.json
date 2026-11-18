@@ -865,5 +865,9 @@
 	},
 	"moon_lavender": {
 		"fit": false
+	},
+	"cork_board": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

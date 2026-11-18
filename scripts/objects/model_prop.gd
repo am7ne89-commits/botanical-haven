@@ -13,6 +13,7 @@ extends StaticBody3D
 ##              come out better (CounterCustomers.prep_herbs)
 ##   purr       the sleeping witch-cat: purrs, hearts
 ##   propagate  the potting table: cuttings and magic variants (Propagation)
+##   corkboard  the cork board: the Polaroid album, pinned photos (PhotoStudio)
 ##   gramophone the vintage gramophone: changes the shop's music (Soundscape)
 ##   chime      the wind chime: its tubes sway, ring when someone walks by
 ##   garland / candle_lantern   warm lights that come on as evening falls
@@ -179,6 +180,8 @@ func interact() -> void:
 		"gramophone":
 			Soundscape.next_mood()
 			_hop()
+		"corkboard":
+			PhotoStudio.open_album()
 		"candles":
 			_cycle_candles()
 		"board":

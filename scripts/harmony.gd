@@ -35,6 +35,12 @@ func _process(delta: float) -> void:
 			_layer.visible = false
 		return
 	_compute()
+	# Never in a photo (PhotoStudio).
+	var studio := get_node_or_null("/root/PhotoStudio")
+	if studio and studio.active:
+		if _layer:
+			_layer.visible = false
+		return
 	_show_chip()
 	_update_fireflies()
 
@@ -75,6 +81,9 @@ func _compute() -> void:
 	var playing: bool = music != null and music.mood != "silence"
 	parts.ambience = (10.0 if playing else 4.0) + minf(lights, 4.0) / 4.0 * 10.0
 	parts.magic = minf(magic, 6.0) / 6.0 * 20.0
+	# Souvenir photos pinned on the cork board add a personal touch.
+	var studio := get_node_or_null("/root/PhotoStudio")
+	parts.ambience = minf(parts.ambience + (minf(studio.pinned_count(), 5.0) if studio else 0.0), 25.0)
 	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic), 0, 100)
 
 
