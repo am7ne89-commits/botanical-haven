@@ -1621,7 +1621,16 @@
 		"Pas assez d'argent pour ce substrat": "Not enough money for this mix",
 		"Rempotée en %s : badge « Soin Expert » !": "Repotted in %s: “Expert care” badge!",
 		"Rempotée en %s (pas idéal pour cette plante)": "Repotted in %s (not ideal for this plant)",
-		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Expert care: ideal mix (+30 % value)"
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Expert care: ideal mix (+30 % value)",
+		"Gramophone d'ambiance": "Ambience gramophone",
+		"Après-midi Ensoleillé": "Sunny Afternoon",
+		"Matin Pluvieux": "Rainy Morning",
+		"Veillée Étoilée": "Starry Evening",
+		"Silence": "Silence",
+		"Les clients se montrent plus généreux : +10 % de pourboires.": "Customers feel more generous: +10 % tips.",
+		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "A soft, humid mood: plants grow 10 % faster.",
+		"Une veillée apaisante : les clients patientent plus longtemps.": "A soothing evening: customers wait longer.",
+		"Le gramophone se repose.": "The gramophone is resting."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2532,7 +2541,16 @@
 		"Pas assez d'argent pour ce substrat": "No hay dinero para este sustrato",
 		"Rempotée en %s : badge « Soin Expert » !": "Trasplantada en %s: ¡insignia «Cuidado experto»!",
 		"Rempotée en %s (pas idéal pour cette plante)": "Trasplantada en %s (no es ideal para esta planta)",
-		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Cuidado experto: sustrato ideal (+30 % de valor)"
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Cuidado experto: sustrato ideal (+30 % de valor)",
+		"Gramophone d'ambiance": "Gramófono de ambiente",
+		"Après-midi Ensoleillé": "Tarde Soleada",
+		"Matin Pluvieux": "Mañana Lluviosa",
+		"Veillée Étoilée": "Velada Estrellada",
+		"Silence": "Silencio",
+		"Les clients se montrent plus généreux : +10 % de pourboires.": "Los clientes son más generosos: +10 % de propinas.",
+		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "Un ambiente suave y húmedo: las plantas crecen un 10 % más rápido.",
+		"Une veillée apaisante : les clients patientent plus longtemps.": "Una velada relajante: los clientes esperan más tiempo.",
+		"Le gramophone se repose.": "El gramófono descansa."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4156,6 +4174,15 @@
 		"Pas assez d'argent pour ce substrat": "لا يكفي المال لهذه التربة",
 		"Rempotée en %s : badge « Soin Expert » !": "أُعيدت زراعتها في %s: شارة «عناية خبيرة»!",
 		"Rempotée en %s (pas idéal pour cette plante)": "أُعيدت زراعتها في %s (ليست مثالية لهذه النبتة)",
-		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ عناية خبيرة: تربة مثالية (+30 % قيمة)"
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ عناية خبيرة: تربة مثالية (+30 % قيمة)",
+		"Gramophone d'ambiance": "فونوغراف الأجواء",
+		"Après-midi Ensoleillé": "عصر مشمس",
+		"Matin Pluvieux": "صباح ممطر",
+		"Veillée Étoilée": "سهرة مرصّعة بالنجوم",
+		"Silence": "صمت",
+		"Les clients se montrent plus généreux : +10 % de pourboires.": "الزبائن أكثر كرمًا: +10 % بقشيش.",
+		"Une ambiance douce et humide : les plantes poussent 10 % plus vite.": "أجواء ناعمة ورطبة: تنمو النباتات أسرع بـ 10 %.",
+		"Une veillée apaisante : les clients patientent plus longtemps.": "سهرة مهدئة: ينتظر الزبائن مدة أطول.",
+		"Le gramophone se repose.": "الفونوغراف يستريح."
 	}
 }

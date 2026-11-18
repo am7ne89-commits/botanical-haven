@@ -850,5 +850,8 @@
 	"ivy_garland": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"record_player": {
+		"fit": false
 	}
 }

@@ -1238,6 +1238,10 @@ func _tick() -> void:
 	var skip := Harmony.patience_skip()
 	if skip > 0 and _harmony_tick % skip == 0:
 		return
+	# The gramophone's starry evening soothes the waiting (Soundscape).
+	var calm := Soundscape.patience_skip()
+	if calm > 0 and _harmony_tick % calm == 0:
+		return
 	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
 	if Time.get_ticks_msec() < comfort_until:
 		_comfort_skip = not _comfort_skip
@@ -1730,7 +1734,7 @@ func _give_plant() -> void:
 
 func _pay(amount: int, reputation: int) -> void:
 	# A cosy, charming shop earns bigger tips (Harmony).
-	amount = roundi(amount * Harmony.tip_factor())
+	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor())
 	if economy:
 		economy.add_money(amount)
 		if reputation > 0:

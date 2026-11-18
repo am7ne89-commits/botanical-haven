@@ -13,6 +13,7 @@ extends StaticBody3D
 ##              come out better (CounterCustomers.prep_herbs)
 ##   purr       the sleeping witch-cat: purrs, hearts
 ##   propagate  the potting table: cuttings and magic variants (Propagation)
+##   gramophone the vintage gramophone: changes the shop's music (Soundscape)
 ##   chime      the wind chime: its tubes sway, ring when someone walks by
 ##   garland / candle_lantern   warm lights that come on as evening falls
 ##              (the model's "Glow" parts brighten with them)
@@ -69,7 +70,7 @@ func _ready() -> void:
 		add_child(light)
 	if action in ["garland", "candle_lantern", "wall_garland"]:
 		_evening_lights()
-	if action in ["chime", "garland", "candle_lantern", "wall_garland"]:
+	if action in ["chime", "garland", "candle_lantern", "wall_garland", "gramophone"]:
 		set_process(true)
 	else:
 		set_process(false)
@@ -115,6 +116,13 @@ func _process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.25
 		_slow_update()
+	# The gramophone's record turns while music plays.
+	if action == "gramophone":
+		var record := get_node_or_null("Model/Record") as Node3D
+		if record == null and has_node("Model"):
+			record = get_node("Model").find_child("Record", true, false) as Node3D
+		if record and Soundscape.mood != "silence":
+			record.rotation.y += delta * 3.5
 	if _chime:
 		_swing = move_toward(_swing, 0.04, delta * 0.05)
 		_chime.rotation = Vector3(sin(_time * 1.7) * _swing, 0, sin(_time * 1.3 + 1.0) * _swing * 0.8)
@@ -168,6 +176,9 @@ func interact() -> void:
 			ring()
 		"propagate":
 			Propagation.open_table(self)
+		"gramophone":
+			Soundscape.next_mood()
+			_hop()
 		"candles":
 			_cycle_candles()
 		"board":

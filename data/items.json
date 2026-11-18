@@ -930,6 +930,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "record_player",
+			"name": "Gramophone d'ambiance",
+			"scene": "res://scenes/decor/record_player.tscn",
+			"icon": "res://assets/icons/record_player.png",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "potion_emerald_healing",
 			"name": "Flacon de soin d'émeraude",
 			"scene": "res://scenes/decor/potion_emerald_healing.tscn",
