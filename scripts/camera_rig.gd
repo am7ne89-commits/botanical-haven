@@ -18,6 +18,11 @@ extends Camera3D
 @export var max_size := 22.0
 @export var zoom_step := 0.8
 @export var smoothing := 10.0
+## Full turns round the shop: right-drag or Q / E (45° steps).
+@export var turn_step := 45.0
+## Keyboard panning (arrows / WASD) with a little inertia.
+@export var pan_speed := 7.0
+@export var pan_damping := 6.0
 
 var _yaw := 0.0
 var _target_yaw := 0.0
@@ -25,6 +30,9 @@ var _pitch := 35.264
 var _target_pitch := 35.264
 var _target_size := 9.5
 var _dragging := false
+var _right_turning := false
+var _right_moved := 0.0
+var _pan_velocity := Vector2.ZERO
 var _default_size := 9.5
 var _target_pivot := Vector3(0, 0.6, 0)
 var _room_center := Vector3(0, 0.6, 0)
@@ -203,15 +211,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			_target_size = clampf(_target_size + zoom_step, min_size, max_size)
 		elif event.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = event.pressed
-	elif event is InputEventMouseMotion and _dragging:
-		_target_yaw = clampf(_target_yaw - event.relative.x * 0.25, -max_turn, max_turn)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			# Right button held (not on an object): turn round the shop.
+			_right_turning = event.pressed
+			_right_moved = 0.0
+	elif event is InputEventMouseMotion and (_dragging or _right_turning):
+		_target_yaw -= event.relative.x * 0.3
 		_target_pitch = clampf(_target_pitch + event.relative.y * 0.15, min_pitch, max_pitch)
+		moved.emit()
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_Q:
-				_target_yaw = clampf(_target_yaw - 8.0, -max_turn, max_turn)
+				_target_yaw = snappedf(_target_yaw, turn_step) - turn_step
 			KEY_E:
-				_target_yaw = clampf(_target_yaw + 8.0, -max_turn, max_turn)
+				_target_yaw = snappedf(_target_yaw, turn_step) + turn_step
 			KEY_PAGEUP:
 				_target_pitch = clampf(_target_pitch + 5.0, min_pitch, max_pitch)
 			KEY_PAGEDOWN:
@@ -266,6 +279,38 @@ func _free_input(event: InputEvent) -> bool:
 	return false
 
 
+## Arrows / WASD glide the view: it speeds up, then coasts to a stop.
+func _keyboard_pan(delta: float) -> void:
+	var wish := Vector2.ZERO
+	var typing := get_viewport().gui_get_focus_owner() is LineEdit
+	if not typing:
+		if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+			wish.x -= 1.0
+		if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+			wish.x += 1.0
+		if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
+			wish.y -= 1.0
+		if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
+			wish.y += 1.0
+	var goal := wish.normalized() * pan_speed * (size / 10.0)
+	_pan_velocity = _pan_velocity.lerp(goal, clampf((pan_damping if wish == Vector2.ZERO else pan_damping * 1.5) * delta, 0.0, 1.0))
+	if _pan_velocity.length() < 0.01:
+		_pan_velocity = Vector2.ZERO
+		return
+	var yaw := deg_to_rad(base_yaw + _yaw)
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var forward := Vector3(sin(yaw), 0, cos(yaw))
+	var next := _target_pivot + (right * _pan_velocity.x + forward * _pan_velocity.y) * delta
+	# Stay over the shop.
+	var reach := maxf(_default_size * 0.6, 4.0)
+	var offset := next - _room_center
+	offset.y = 0.0
+	if offset.length() > reach:
+		offset = offset.normalized() * reach
+	_target_pivot = Vector3(_room_center.x + offset.x, _target_pivot.y, _room_center.z + offset.z)
+	moved.emit()
+
+
 ## Moves the point the camera looks at, along the ground, in screen terms.
 func _pan(delta: Vector2) -> void:
 	var yaw := deg_to_rad(base_yaw + _yaw)
@@ -280,6 +325,8 @@ func _process(delta: float) -> void:
 	if inspecting:
 		_orbit_inspect(delta)
 		return
+	if not free_view:
+		_keyboard_pan(delta)
 	var t := clampf(smoothing * _glide * delta, 0.0, 1.0)
 	_yaw = lerpf(_yaw, _target_yaw, t)
 	_pitch = lerpf(_pitch, _target_pitch, t)

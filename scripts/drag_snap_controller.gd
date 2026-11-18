@@ -86,6 +86,7 @@ var watering_mode: bool:
 		tool = "water" if value else ""
 
 var _held: Node3D
+var _hover_tick := 0.0
 var _held_is_new := false
 var _target := Vector3.ZERO
 var _target_valid := false
@@ -145,7 +146,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		match event.keycode:
 			KEY_R:
-				rotate_object(object, event.shift_pressed)
+				# 45° steps; Shift+R a quarter turn.
+				if event.shift_pressed or _kind(object) in [Kind.WALL, Kind.CEILING]:
+					rotate_object(object, false)
+				else:
+					_turn_fine(object, 1, 45.0)
 				get_viewport().set_input_as_handled()
 			KEY_DELETE, KEY_BACKSPACE:
 				remove_object(object)
@@ -165,13 +170,17 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		# Free 360° rotation while carrying: the wheel turns by 15°.
 		if _kind(_held) in [Kind.PLANT, Kind.FURNITURE, Kind.RUG]:
-			_turn_fine(_held, 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+			_turn_fine(_held, 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1, 45.0)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_drop(event.position)
 
 
 func _process(delta: float) -> void:
+	_hover_tick -= delta
+	if _hover_tick <= 0.0:
+		_hover_tick = 0.06
+		PlacementGhost.hover(self, null if _held else _object_under(get_viewport().get_mouse_position()))
 	if _held:
 		var goal := _target + _lift_direction(_held) * lift_height
 		_held.global_position = _held.global_position.lerp(goal, clampf(follow_speed * delta, 0.0, 1.0))
@@ -334,7 +343,9 @@ func _update_target(screen_pos: Vector2) -> void:
 		else:
 			candidate = _snap_floor_object(_held, hit.point)
 	if not _is_free(_held, candidate, _carried, wall):
+		PlacementGhost.show_at(self, _held, candidate, false, _footprint(_held))
 		return
+	PlacementGhost.show_at(self, _held, candidate, true, _footprint(_held))
 	if wall >= 0:
 		_face_wall(_held, wall)
 	if _target_valid and not candidate.is_equal_approx(_target):
@@ -348,6 +359,7 @@ func _update_target(screen_pos: Vector2) -> void:
 
 
 func _drop(screen_pos: Vector2) -> void:
+	PlacementGhost.hide_ghost(self)
 	var object := _held
 	if not _target_valid or (cancel_area and cancel_area.get_global_rect().has_point(screen_pos)):
 		remove_object(object)
@@ -652,9 +664,8 @@ func _raycast(from: Vector3, to: Vector3, mask: int) -> Dictionary:
 func _pop(object: Node3D) -> void:
 	var base := float(object.get_meta("growth_scale", 1.0))
 	object.scale = Vector3(1.14, 0.84, 1.14) * base
-	var tween := object.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(object, "scale", Vector3(0.95, 1.07, 0.95) * base, 0.1)
-	tween.tween_property(object, "scale", Vector3.ONE * base, 0.22)
+	var tween := object.create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(object, "scale", Vector3.ONE * base, 0.55)
 	if _kind(object) in [Kind.WALL, Kind.CEILING]:
 		return
 	var puff := GPUParticles3D.new()
@@ -703,10 +714,10 @@ func _pop(object: Node3D) -> void:
 
 ## Free 360° rotation, 15° at a time (Shift+R, Shift+right-click or the
 ## mouse wheel while carrying), on top of the quarter turns.
-func _turn_fine(object: Node3D, direction := 1) -> void:
+func _turn_fine(object: Node3D, direction := 1, step := 15.0) -> void:
 	if object.has_meta("_turning"):
 		return
-	var yaw := fposmod(float(object.get_meta("yaw", 0.0)) + 15.0 * direction, 360.0)
+	var yaw := fposmod(float(object.get_meta("yaw", 0.0)) + step * direction, 360.0)
 	object.set_meta("yaw", yaw)
 	object_rotated.emit(object)
 	_active_tweens += 1
