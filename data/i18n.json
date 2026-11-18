@@ -1484,7 +1484,11 @@
 		"Bouturage (table de rempotage)": "Cuttings (potting bench)",
 		"Cultive cette plante dans la boutique pour remplir sa page et recevoir le tampon « Découvert ».": "Grow this plant in the shop to fill its page and earn the “Discovered” stamp.",
 		"Tampon « Découvert » dans le Codex du Botaniste : %s": "“Discovered” stamp in the Botanist's Codex: %s",
-		"Nouvelle variante dans le Codex : %s %s": "New variant in the Codex: %s %s"
+		"Nouvelle variante dans le Codex : %s %s": "New variant in the Codex: %s %s",
+		"Micro-climat tropical": "Tropical micro-climate",
+		"Voisinage enchanté": "Enchanted neighbour",
+		"Muse des plantes": "Muse of the plants",
+		"Rocaille ensoleillée": "Sunny rockery"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2256,7 +2260,11 @@
 		"Bouturage (table de rempotage)": "Esquejes (mesa de trasplante)",
 		"Cultive cette plante dans la boutique pour remplir sa page et recevoir le tampon « Découvert ».": "Cultiva esta planta en la tienda para completar su página y recibir el sello «Descubierto».",
 		"Tampon « Découvert » dans le Codex du Botaniste : %s": "Sello «Descubierto» en el Códice del Botánico: %s",
-		"Nouvelle variante dans le Codex : %s %s": "Nueva variante en el Códice: %s %s"
+		"Nouvelle variante dans le Codex : %s %s": "Nueva variante en el Códice: %s %s",
+		"Micro-climat tropical": "Microclima tropical",
+		"Voisinage enchanté": "Vecindad encantada",
+		"Muse des plantes": "Musa de las plantas",
+		"Rocaille ensoleillée": "Rocalla soleada"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3743,6 +3751,10 @@
 		"Bouturage (table de rempotage)": "العُقَل (طاولة إعادة الزراعة)",
 		"Cultive cette plante dans la boutique pour remplir sa page et recevoir le tampon « Découvert ».": "ازرع هذه النبتة في المتجر لملء صفحتها والحصول على ختم «مُكتشَف».",
 		"Tampon « Découvert » dans le Codex du Botaniste : %s": "ختم «مُكتشَف» في مخطوطة عالم النبات: %s",
-		"Nouvelle variante dans le Codex : %s %s": "نسخة جديدة في المخطوطة: %s %s"
+		"Nouvelle variante dans le Codex : %s %s": "نسخة جديدة في المخطوطة: %s %s",
+		"Micro-climat tropical": "مناخ استوائي مصغّر",
+		"Voisinage enchanté": "جوار مسحور",
+		"Muse des plantes": "ملهمة النباتات",
+		"Rocaille ensoleillée": "حديقة صخرية مشمسة"
 	}
 }

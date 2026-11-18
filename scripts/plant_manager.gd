@@ -379,6 +379,7 @@ func income_of(plant: Node3D) -> int:
 	var stage_bonus: float = STAGE_INCOME[clampi(int(state.stage), 0, 3)]
 	# Repotted and pruned at the care station: worth more for good.
 	boost *= 1.0 + float(state.get("value_bonus", 0.0))
+	boost *= Synergy.factor(plant, "income")
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
 
 
@@ -440,7 +441,12 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration)
 	var neighbours := _neighbours(plant)
 	var misted := _misted(plant)
-	var air_target := 0.25 + minf(neighbours, 3) * 0.1 + (0.25 if raining else 0.0)
+	# Plant synergies (Synergy): worked out here, once a second.
+	var links := Synergy.bonuses(plant, plant.global_position, plants())
+	if links != plant.get_meta("_synergy", []):
+		plant.set_meta("_synergy", links)
+		Synergy.show_motes(plant, links.has("enchanted"))
+	var air_target := 0.25 + minf(neighbours, 3) * 0.1 + (0.25 if raining else 0.0) + Synergy.humidity(plant)
 	if misted:
 		air_target = 0.95
 	_show_dew(plant, misted)
@@ -464,7 +470,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant)
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth")
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1

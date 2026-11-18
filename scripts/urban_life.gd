@@ -2,12 +2,15 @@ extends Node
 ## UrbanLife (autoload): the living Urban Jungle shop.
 ##   - Pousse, the leaf spirit mascot (LeafSpirit), lives in every room of
 ##     the shop, beside the cat.
+##   - the synergy halo under a pot while it is carried (SynergyHalo).
 ## Checks the room once a second; nothing per frame.
 
 const SPIRIT_SCRIPT := preload("res://scripts/objects/leaf_spirit.gd")
 
 var _builder: Node
 var _spirit: Node3D
+var _controller: Node
+var _halo: Node3D
 var _tick := 0.0
 
 
@@ -39,12 +42,46 @@ func _process(delta: float) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
+	_hook_controller()
 	var builder := scene.find_child("RoomBuilder", true, false)
 	if builder != _builder:
 		_builder = builder
 		if _builder and _builder.has_signal("room_changed"):
 			_builder.room_changed.connect(_on_room)
 		_on_room()
+
+
+func _hook_controller() -> void:
+	var controller := get_tree().get_first_node_in_group("drag_controller")
+	if controller == _controller:
+		return
+	_controller = controller
+	if _controller == null:
+		return
+	_controller.target_moved.connect(_on_carried)
+	_controller.object_dropped.connect(func(_o): _hide_halo())
+	_controller.object_removed.connect(func(_o): _hide_halo())
+
+
+## A pot being carried: the synergy halo follows it.
+func _on_carried(object: Node3D) -> void:
+	if not Catalog.is_plant(object):
+		return
+	if not is_instance_valid(_halo):
+		_halo = Node3D.new()
+		_halo.set_script(preload("res://scripts/synergy_halo.gd"))
+		_halo.name = "SynergyHalo"
+		get_tree().current_scene.add_child(_halo)
+	var plants := []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Catalog.is_plant(node):
+			plants.append(node)
+	_halo.follow(object, plants)
+
+
+func _hide_halo() -> void:
+	if is_instance_valid(_halo):
+		_halo.follow(null, [])
 
 
 func _on_room() -> void:
