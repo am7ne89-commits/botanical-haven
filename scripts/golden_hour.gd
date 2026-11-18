@@ -1,0 +1,36 @@
+class_name GoldenHour
+## Golden Hour & Night Bloom: at the end of the day (18:00 to 21:30 with the
+## day/night cycle, or whenever the night ambience is on without it) the
+## rare night bloomers open and glow (NightBloom), and night collectors come
+## in, paying a high price for luminous specimens (CounterCustomers).
+
+## Plants that open at dusk.
+const NIGHT_BLOOMERS := ["moon_flower", "star_fern"]
+## What the night collectors ask for.
+const LUMINOUS := ["moon_flower", "star_fern", "glow_calathea", "spark_bud"]
+const PRICE_FACTOR := 2.5
+
+const COLLECTOR := {"who": "Collectionneur nocturne", "skin": Color(0.86, 0.78, 0.72), "shirt": Color(0.2, 0.22, 0.35), "hair_style": "short",
+	"model": "customer_person", "model_tint": Color(0.45, 0.5, 0.85)}
+
+
+static func active(tree: SceneTree) -> bool:
+	var weather := tree.get_first_node_in_group("weather")
+	if weather == null:
+		return false
+	if weather.day_cycle:
+		return float(weather.clock) >= 18.0 and float(weather.clock) < 21.5
+	return int(weather.mode) == 2
+
+
+## How open the night bloomers are (0 by day, 1 at the golden hour and at night).
+static func bloom(tree: SceneTree) -> float:
+	var weather := tree.get_first_node_in_group("weather")
+	if weather == null:
+		return 0.0
+	if weather.day_cycle:
+		var hour := float(weather.clock)
+		if hour >= 17.5 and hour < 18.5:
+			return hour - 17.5
+		return 1.0 if hour >= 18.5 or hour < 6.0 else (1.0 - (hour - 6.0) if hour < 7.0 else 0.0)
+	return 1.0 if int(weather.mode) == 2 else 0.0

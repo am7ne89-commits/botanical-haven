@@ -3,6 +3,8 @@ extends Node
 ##   - Pousse, the leaf spirit mascot (LeafSpirit), lives in every room of
 ##     the shop, beside the cat.
 ##   - the synergy halo under a pot while it is carried (SynergyHalo).
+##   - the Golden Hour: night bloomers open (NightBloom), and a word when
+##     it begins (night collectors come to the counter).
 ## Checks the room once a second; nothing per frame.
 
 const SPIRIT_SCRIPT := preload("res://scripts/objects/leaf_spirit.gd")
@@ -11,6 +13,7 @@ var _builder: Node
 var _spirit: Node3D
 var _controller: Node
 var _halo: Node3D
+var _golden := false
 var _tick := 0.0
 
 
@@ -43,12 +46,36 @@ func _process(delta: float) -> void:
 	if scene == null:
 		return
 	_hook_controller()
+	_night_bloomers()
 	var builder := scene.find_child("RoomBuilder", true, false)
 	if builder != _builder:
 		_builder = builder
 		if _builder and _builder.has_signal("room_changed"):
 			_builder.room_changed.connect(_on_room)
 		_on_room()
+
+
+## Gives every night-blooming plant its bloom, and announces the golden hour.
+func _night_bloomers() -> void:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and not node.has_node("NightBloom") and Catalog.is_plant(node):
+			if GoldenHour.NIGHT_BLOOMERS.has(str(Catalog.by_scene(node.scene_file_path).get("id", ""))):
+				var bloom := Node3D.new()
+				bloom.set_script(preload("res://scripts/objects/night_bloom.gd"))
+				bloom.name = "NightBloom"
+				node.add_child(bloom)
+	var golden := GoldenHour.active(get_tree())
+	if golden and not _golden:
+		_say(tr("Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !"))
+		Sfx.play("chime", -6.0, 0.8)
+	_golden = golden
+
+
+func _say(text: String) -> void:
+	var scene := get_tree().current_scene
+	var ui := scene.find_child("EconomyUI", true, false) if scene else null
+	if ui and ui.has_method("show_message"):
+		ui.show_message(text)
 
 
 func _hook_controller() -> void:

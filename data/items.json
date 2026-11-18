@@ -228,6 +228,21 @@
 			"min_stars": 2
 		},
 		{
+			"id": "star_fern",
+			"name": "Fougère Étoilée",
+			"scene": "res://scenes/plants/star_fern.tscn",
+			"icon": "res://assets/icons/star_fern.png",
+			"price": 280,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 22,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			},
+			"min_stars": 2
+		},
+		{
 			"id": "string_of_hearts",
 			"name": "Chaîne de cœurs",
 			"scene": "res://scenes/plants/ceiling_hearts.tscn",

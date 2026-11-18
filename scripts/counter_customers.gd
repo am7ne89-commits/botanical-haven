@@ -356,7 +356,11 @@ func _try_arrival() -> void:
 			"item": "pot" if wants_pot else CLASSIC_PLANTS[randi() % CLASSIC_PLANTS.size()], "left": int(PATIENCE)}
 		# A regular comes back (once a day each, until their story ends).
 		var regular := Regulars.due(self, _today()) if randf() < 0.55 else ""
-		if regular != "":
+		# The golden hour: night collectors want luminous specimens.
+		if GoldenHour.active(get_tree()) and randf() < 0.6:
+			current.item = GoldenHour.LUMINOUS[randi() % GoldenHour.LUMINOUS.size()]
+			current["night"] = true
+		elif regular != "":
 			current.item = Regulars.request(regular, int(Regulars.state_of(self, regular).chapter))
 			current["regular"] = regular
 		# Grey, rainy days: half the walk-ins want a comforting elixir.
@@ -1164,6 +1168,8 @@ func _rainy() -> bool:
 func _classic_profile(customer: Dictionary) -> Dictionary:
 	if Regulars.CAST.has(str(customer.get("regular", ""))):
 		return Regulars.CAST[str(customer.regular)]
+	if customer.get("night", false):
+		return GoldenHour.COLLECTOR
 	return CLASSIC_PEOPLE[int(customer.index) % CLASSIC_PEOPLE.size()]
 
 
@@ -1199,6 +1205,8 @@ func _splendid(item: String) -> bool:
 func _classic_line() -> String:
 	if current.has("regular"):
 		return Regulars.line(self, str(current.regular), tr(str(Catalog.get_item(current.item).get("name", current.item))))
+	if current.get("night", false):
+		return tr("Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).") % tr(str(Catalog.get_item(current.item).get("name", current.item)))
 	if current.get("rainy", false):
 		return tr("Quel temps ! Vous auriez un(e) %s pour me réchauffer ?") % tr(str(Catalog.get_item(current.item).get("name", current.item)))
 	if current.item == "pot":
@@ -1372,7 +1380,9 @@ func recipe_name(id: String) -> String:
 func _classic_price() -> int:
 	if current.item == "pot":
 		return POT_PRICE
-	return roundi(float(Catalog.get_item(current.item).get("price", 20)) * 1.25)
+	# Night collectors pay a high price for luminous specimens.
+	var factor := GoldenHour.PRICE_FACTOR if current.get("night", false) else 1.25
+	return roundi(float(Catalog.get_item(current.item).get("price", 20)) * factor)
 
 
 func _strange_reward() -> int:

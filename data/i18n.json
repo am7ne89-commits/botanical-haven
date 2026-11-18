@@ -1532,7 +1532,11 @@
 		"Pas assez d'argent pour ce pot": "Not enough money for this pot",
 		"Pas assez d'argent pour ce charme": "Not enough money for this charm",
 		"Nouveau pot : %s": "New pot: %s",
-		"Charme accroché : %s": "Charm hung: %s"
+		"Charme accroché : %s": "Charm hung: %s",
+		"Fougère Étoilée": "Star fern",
+		"Collectionneur nocturne": "Night collector",
+		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "Golden Hour: the night flowers open, and collectors come looking for luminous plants!",
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Good evening… They say your plants awaken at the Golden Hour. I'll pay top price for a luminous %s."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2352,7 +2356,11 @@
 		"Pas assez d'argent pour ce pot": "No hay dinero para esta maceta",
 		"Pas assez d'argent pour ce charme": "No hay dinero para este amuleto",
 		"Nouveau pot : %s": "Maceta nueva: %s",
-		"Charme accroché : %s": "Amuleto colgado: %s"
+		"Charme accroché : %s": "Amuleto colgado: %s",
+		"Fougère Étoilée": "Helecho estrellado",
+		"Collectionneur nocturne": "Coleccionista nocturno",
+		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "Hora Dorada: las flores nocturnas se abren y llegan coleccionistas buscando plantas luminosas.",
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Buenas noches… Dicen que sus plantas despiertan en la Hora Dorada. Pago bien por un(a) %s luminoso(a)."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3887,6 +3895,10 @@
 		"Pas assez d'argent pour ce pot": "لا يكفي المال لهذا الأصيص",
 		"Pas assez d'argent pour ce charme": "لا يكفي المال لهذه التعويذة",
 		"Nouveau pot : %s": "أصيص جديد: %s",
-		"Charme accroché : %s": "عُلّقت التعويذة: %s"
+		"Charme accroché : %s": "عُلّقت التعويذة: %s",
+		"Fougère Étoilée": "السرخس النجمي",
+		"Collectionneur nocturne": "جامع ليلي",
+		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "الساعة الذهبية: تتفتح الأزهار الليلية، ويأتي جامعون بحثًا عن نباتات مضيئة!",
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "مساء الخير… يقال إن نباتاتك تستيقظ في الساعة الذهبية. سأدفع ثمنًا مرتفعًا مقابل %s مضيئة."
 	}
 }

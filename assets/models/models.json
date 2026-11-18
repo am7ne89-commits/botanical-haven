@@ -839,5 +839,8 @@
 	},
 	"glass_lantern": {
 		"fit": false
+	},
+	"star_fern": {
+		"fit": false
 	}
 }
