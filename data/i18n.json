@@ -1587,7 +1587,14 @@
 		"Livrer au client": "Deliver to the customer",
 		"Composer le terrarium sur l'établi": "Build the terrarium on the workbench",
 		"Bonjour ! J'aimerais un terrarium en verre sur le thème « %s ». Vous pouvez le composer ?": "Hello! I'd like a glass terrarium on the theme “%s”. Can you make it?",
-		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "Terrarium delivered to %s (%s): +%d $ including a %d $ tip"
+		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "Terrarium delivered to %s (%s): +%d $ including a %d $ tip",
+		"Terreau épuisé : enrichis-le avec du compost": "Tired soil: enrich it with compost",
+		"Une fleur rare est apparue toute seule sur votre %s, si bien entretenue !": "A rare flower opened all by itself on your %s, so well cared for!",
+		"Feuilles jaunies au compost : +%d": "Yellowed leaves to the compost: +%d",
+		"Fleur rare cueillie : +2 pétales dorés": "Rare flower picked: +2 golden petals",
+		"terreau épuisé : enrichis-le (compost ou engrais)": "tired soil: enrich it (compost or fertilizer)",
+		"fleur rare ! (+25 % de revenu, le sécateur la cueille)": "rare flower! (+25 % income, the secateurs pick it)",
+		"Terreau enrichi au compost": "Soil enriched with compost"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2464,7 +2471,14 @@
 		"Livrer au client": "Entregar al cliente",
 		"Composer le terrarium sur l'établi": "Montar el terrario en el banco",
 		"Bonjour ! J'aimerais un terrarium en verre sur le thème « %s ». Vous pouvez le composer ?": "¡Hola! Quisiera un terrario de vidrio con el tema «%s». ¿Puede montarlo?",
-		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "Terrario entregado a %s (%s): +%d $ con %d $ de propina"
+		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "Terrario entregado a %s (%s): +%d $ con %d $ de propina",
+		"Terreau épuisé : enrichis-le avec du compost": "Tierra agotada: enriquécela con compost",
+		"Une fleur rare est apparue toute seule sur votre %s, si bien entretenue !": "¡Una flor rara apareció sola en su %s, tan bien cuidada!",
+		"Feuilles jaunies au compost : +%d": "Hojas amarillas al compost: +%d",
+		"Fleur rare cueillie : +2 pétales dorés": "Flor rara recogida: +2 pétalos dorados",
+		"terreau épuisé : enrichis-le (compost ou engrais)": "tierra agotada: enriquécela (compost o abono)",
+		"fleur rare ! (+25 % de revenu, le sécateur la cueille)": "¡flor rara! (+25 % de ingresos, las tijeras la recogen)",
+		"Terreau enrichi au compost": "Tierra enriquecida con compost"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4054,6 +4068,13 @@
 		"Livrer au client": "سلّم للزبون",
 		"Composer le terrarium sur l'établi": "ركّب الحوض الزجاجي على طاولة العمل",
 		"Bonjour ! J'aimerais un terrarium en verre sur le thème « %s ». Vous pouvez le composer ?": "مرحبًا! أريد حوضًا زجاجيًا بموضوع «%s». هل يمكنك تركيبه؟",
-		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "سُلّم الحوض إلى %s (%s): +%d $ منها %d $ بقشيش"
+		"Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire": "سُلّم الحوض إلى %s (%s): +%d $ منها %d $ بقشيش",
+		"Terreau épuisé : enrichis-le avec du compost": "التربة منهكة: أغنِها بالسماد العضوي",
+		"Une fleur rare est apparue toute seule sur votre %s, si bien entretenue !": "ظهرت زهرة نادرة من تلقاء نفسها على %s المعتنى بها جيدًا!",
+		"Feuilles jaunies au compost : +%d": "الأوراق الصفراء إلى السماد: +%d",
+		"Fleur rare cueillie : +2 pétales dorés": "قُطفت الزهرة النادرة: +2 بتلات ذهبية",
+		"terreau épuisé : enrichis-le (compost ou engrais)": "تربة منهكة: أغنِها (سماد عضوي أو مخصّب)",
+		"fleur rare ! (+25 % de revenu, le sécateur la cueille)": "زهرة نادرة! (+25 % دخل، يقطفها المقص)",
+		"Terreau enrichi au compost": "أُغنيت التربة بالسماد العضوي"
 	}
 }

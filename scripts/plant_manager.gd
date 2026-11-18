@@ -250,6 +250,10 @@ func prune(plant: Node3D) -> void:
 		return
 	var state := RoomState.plant(plant)
 	if int(state.dead_leaves) == 0:
+		# A rare bloom is picked for its petals (CareEvents).
+		if CareEvents.on_prune(self, plant, state, 0):
+			_play(snip_sound)
+			return
 		# A healthy plant gives an ingredient for the infusion corner.
 		if Brewing.harvest_from(plant) == "":
 			_say(plant, "Rien à tailler")
@@ -257,6 +261,8 @@ func prune(plant: Node3D) -> void:
 			_play(snip_sound)
 		return
 	state.health = minf(1.0, float(state.health) + 0.05 * int(state.dead_leaves))
+	# The yellowed leaves go to the compost (CareEvents).
+	CareEvents.on_prune(self, plant, state, int(state.dead_leaves))
 	state.dead_leaves = 0
 	var leaves := plant.get_node_or_null("DeadLeaves")
 	if leaves:
@@ -389,6 +395,7 @@ func income_of(plant: Node3D) -> int:
 	# In its ideal light, a plant of better quality.
 	if plant.get_meta("_ideal_light", false):
 		boost *= Exposure.IDEAL_INCOME
+	boost *= CareEvents.income_factor(state)
 	# Its pot and charm from the pot workshop (PotWorkshop).
 	boost *= 1.0 + PotWorkshop.bonus(state)
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
@@ -420,6 +427,7 @@ func describe(plant: Node3D) -> Dictionary:
 		advice.append(tr("%d feuille(s) morte(s) à tailler") % int(state.dead_leaves))
 	if float(state.get("pests", 0.0)) > 0.0:
 		advice.append("pucerons ! sors le spray bio")
+	advice.append_array(CareEvents.advice(state))
 	return {
 		"name": plant.display_name() if plant.has_method("display_name") else item.get("name", plant.name),
 		"rarity": item.get("rarity", ""),
@@ -465,6 +473,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 		air_target = 0.95
 	_show_dew(plant, misted)
 	_weather_hazards(plant, state, dt)
+	CareEvents.tick(self, plant, state, dt)
 	_rain_watering(plant, state, raining, dt)
 	state.humidity = move_toward(float(state.humidity), air_target, dt / 90.0)
 	state.dust = minf(1.0, float(state.dust) + dt / 420.0)
@@ -487,7 +496,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor()
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state)
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1
@@ -583,9 +592,14 @@ func _show_pests(plant: Node3D) -> void:
 ## Fertilizer: one dose revives a wilting plant (health back up, dead
 ## leaves gone) and pushes its growth on by half a stage.
 func fertilize(plant: Node3D) -> void:
-	if economy and economy.has_method("use_fertilizer") and not economy.use_fertilizer():
-		return
 	var state := RoomState.plant(plant)
+	# Tired soil takes compost first (CareEvents); then the fertilizer.
+	var composted := float(state.get("soil", 1.0)) < 0.8 and CareEvents.enrich(state)
+	if composted:
+		_say(plant, "Terreau enrichi au compost")
+	elif economy and economy.has_method("use_fertilizer") and not economy.use_fertilizer():
+		return
+	state.soil = 1.0
 	var wilting := float(state.health) < 0.5
 	state.health = minf(1.0, maxf(float(state.health) + 0.3, 0.7))
 	state.water = maxf(float(state.water), 0.4)
@@ -816,6 +830,8 @@ func _apply_stage_look(plant: Node3D, animate: bool) -> void:
 		plant.scale = Vector3.ONE * scale_factor
 	if bool(RoomState.plant(plant).get("astral", false)):
 		_astral_aura(plant)
+	if bool(RoomState.plant(plant).get("rare_bloom", false)) and not plant.has_node("RareBloom"):
+		CareEvents.show_bloom(self, plant, true)
 	var blooms := plant.get_node_or_null("Blooms")
 	if stage == 3 and blooms == null:
 		_add_blooms(plant)
