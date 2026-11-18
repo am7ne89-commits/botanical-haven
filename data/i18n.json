@@ -1611,7 +1611,17 @@
 		"Objectif du jour": "Today's goal",
 		"clients ravis": "delighted customers",
 		"Objectif atteint !": "Goal reached!",
-		"Objectif du jour atteint : %d clients ravis ! +%d $": "Today's goal reached: %d delighted customers! +%d $"
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "Today's goal reached: %d delighted customers! +%d $",
+		"Terreau Tropical Drainant": "Draining tropical mix",
+		"Sable Minéral": "Mineral sand",
+		"Humus Féerique": "Fairy humus",
+		"Soin Expert": "Expert care",
+		"Substrat de rempotage": "Repotting mix",
+		"Idéal pour cette plante : %s": "Ideal for this plant: %s",
+		"Pas assez d'argent pour ce substrat": "Not enough money for this mix",
+		"Rempotée en %s : badge « Soin Expert » !": "Repotted in %s: “Expert care” badge!",
+		"Rempotée en %s (pas idéal pour cette plante)": "Repotted in %s (not ideal for this plant)",
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Expert care: ideal mix (+30 % value)"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2512,7 +2522,17 @@
 		"Objectif du jour": "Objetivo del día",
 		"clients ravis": "clientes encantados",
 		"Objectif atteint !": "¡Objetivo cumplido!",
-		"Objectif du jour atteint : %d clients ravis ! +%d $": "¡Objetivo del día cumplido: %d clientes encantados! +%d $"
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "¡Objetivo del día cumplido: %d clientes encantados! +%d $",
+		"Terreau Tropical Drainant": "Sustrato tropical drenante",
+		"Sable Minéral": "Arena mineral",
+		"Humus Féerique": "Humus feérico",
+		"Soin Expert": "Cuidado experto",
+		"Substrat de rempotage": "Sustrato de trasplante",
+		"Idéal pour cette plante : %s": "Ideal para esta planta: %s",
+		"Pas assez d'argent pour ce substrat": "No hay dinero para este sustrato",
+		"Rempotée en %s : badge « Soin Expert » !": "Trasplantada en %s: ¡insignia «Cuidado experto»!",
+		"Rempotée en %s (pas idéal pour cette plante)": "Trasplantada en %s (no es ideal para esta planta)",
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ Cuidado experto: sustrato ideal (+30 % de valor)"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4126,6 +4146,16 @@
 		"Objectif du jour": "هدف اليوم",
 		"clients ravis": "زبائن سعداء",
 		"Objectif atteint !": "تحقق الهدف!",
-		"Objectif du jour atteint : %d clients ravis ! +%d $": "تحقق هدف اليوم: %d زبائن سعداء! +%d $"
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "تحقق هدف اليوم: %d زبائن سعداء! +%d $",
+		"Terreau Tropical Drainant": "تربة استوائية جيدة التصريف",
+		"Sable Minéral": "رمل معدني",
+		"Humus Féerique": "دبال سحري",
+		"Soin Expert": "عناية خبيرة",
+		"Substrat de rempotage": "تربة إعادة الزراعة",
+		"Idéal pour cette plante : %s": "مثالي لهذه النبتة: %s",
+		"Pas assez d'argent pour ce substrat": "لا يكفي المال لهذه التربة",
+		"Rempotée en %s : badge « Soin Expert » !": "أُعيدت زراعتها في %s: شارة «عناية خبيرة»!",
+		"Rempotée en %s (pas idéal pour cette plante)": "أُعيدت زراعتها في %s (ليست مثالية لهذه النبتة)",
+		"✦ Soin Expert : substrat idéal (+30 % de valeur)": "✦ عناية خبيرة: تربة مثالية (+30 % قيمة)"
 	}
 }

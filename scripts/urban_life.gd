@@ -51,12 +51,27 @@ func _process(delta: float) -> void:
 		return
 	_hook_controller()
 	_night_bloomers()
+	_soil_bags()
 	var builder := scene.find_child("RoomBuilder", true, false)
 	if builder != _builder:
 		_builder = builder
 		if _builder and _builder.has_signal("room_changed"):
 			_builder.room_changed.connect(_on_room)
 		_on_room()
+
+
+## The three special mixes (SoilMixes) stand beside the potting workshop.
+func _soil_bags() -> void:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("care_station.tscn") and not node.has_node("SoilBags"):
+			var path := "res://assets/models/props/soil_bags.glb"
+			if not ResourceLoader.exists(path):
+				return
+			var bags := (load(path) as PackedScene).instantiate() as Node3D
+			bags.name = "SoilBags"
+			bags.position = Vector3(0.75, 0, 0.1)
+			bags.rotation.y = -0.4
+			node.add_child(bags)
 
 
 ## Gives every night-blooming plant its bloom, and announces the golden hour.

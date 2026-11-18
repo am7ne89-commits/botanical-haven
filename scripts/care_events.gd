@@ -23,7 +23,7 @@ static func tick(manager: Node, plant: Node3D, state: Dictionary, dt: float) -> 
 		if before >= TIRED and float(state.soil) < TIRED:
 			manager._say(plant, TranslationServer.translate("Terreau épuisé : enrichis-le avec du compost"))
 	if not bool(state.get("rare_bloom", false)) and int(state.get("stage", 0)) >= 2 and float(state.get("soil", 1.0)) >= 0.5 \
-			and manager.happiness(plant) >= 0.85 and randf() < dt / BLOOM_SECONDS:
+			and manager.happiness(plant) >= 0.85 and randf() < dt / BLOOM_SECONDS * (2.0 if str(state.get("substrate", "")) == "fairy" else 1.0):
 		state.rare_bloom = true
 		show_bloom(manager, plant, true)
 		Sfx.play("chime", -8.0, 1.2)

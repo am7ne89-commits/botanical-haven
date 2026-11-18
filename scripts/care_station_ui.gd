@@ -70,7 +70,21 @@ func _refresh_workshop() -> void:
 		child.queue_free()
 	var state := RoomState.plant(_plant)
 	var gifts := Regulars.gifts(get_tree().get_first_node_in_group("counter_customers"))
-	_workshop.add_child(_heading(tr("Atelier des pots") + "  ·  " + tr("valeur") + " +%d %%" % roundi(PotWorkshop.bonus(state) * 100.0)))
+	# Custom soil mixes (SoilMixes): the right one earns the expert badge.
+	var item := Catalog.by_scene(_plant.scene_file_path)
+	var badge := "  ·  ✦ " + tr("Soin Expert") if bool(state.get("expert", false)) else ""
+	_workshop.add_child(_heading(tr("Substrat de rempotage") + badge))
+	var mixes := HFlowContainer.new()
+	for id in SoilMixes.MIXES:
+		var text := "%s · %d $" % [SoilMixes.label(id), int(SoilMixes.MIXES[id].price)]
+		mixes.add_child(_choice(text, str(state.get("substrate", "")) == id, _set_mix.bind(id)))
+	_workshop.add_child(mixes)
+	var hint := Label.new()
+	hint.text = tr("Idéal pour cette plante : %s") % SoilMixes.label(SoilMixes.ideal(item))
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", Color(0.5, 0.42, 0.34))
+	_workshop.add_child(hint)
+	_workshop.add_child(_heading(tr("Atelier des pots") + "  ·  " + tr("valeur") + " +%d %%" % roundi((PotWorkshop.bonus(state) + SoilMixes.value(state)) * 100.0)))
 	var pots := HFlowContainer.new()
 	for id in PotWorkshop.available(PotWorkshop.POTS, gifts):
 		var spec: Dictionary = PotWorkshop.POTS[id]
@@ -103,6 +117,18 @@ func _choice(text: String, chosen: bool, action: Callable) -> Button:
 	return button
 
 
+func _set_mix(id: String) -> void:
+	var price := int(SoilMixes.MIXES[id].price)
+	if not is_instance_valid(_plant) or (economy and not economy.spend(price, tr("Pas assez d'argent pour ce substrat"))):
+		return
+	var right := SoilMixes.repot(_plant, id)
+	if right:
+		Sfx.play("chime", -8.0, 1.3)
+		_customised(tr("Rempotée en %s : badge « Soin Expert » !") % SoilMixes.label(id))
+	else:
+		_customised(tr("Rempotée en %s (pas idéal pour cette plante)") % SoilMixes.label(id))
+
+
 func _set_pot(id: String) -> void:
 	var price := int(PotWorkshop.POTS[id].price)
 	if not is_instance_valid(_plant) or (price > 0 and economy and not economy.spend(price, tr("Pas assez d'argent pour ce pot"))):
@@ -127,7 +153,8 @@ func _customised(what: String) -> void:
 	var pop := _plant.create_tween().set_trans(Tween.TRANS_BACK)
 	pop.tween_property(_plant, "scale", Vector3.ONE * 1.1 * base, 0.12)
 	pop.tween_property(_plant, "scale", Vector3.ONE * base, 0.2)
-	economy_ui.show_message("%s · %s +%d %%" % [what, tr("valeur"), roundi(PotWorkshop.bonus(RoomState.plant(_plant)) * 100.0)])
+	var stats := RoomState.plant(_plant)
+	economy_ui.show_message("%s · %s +%d %%" % [what, tr("valeur"), roundi((PotWorkshop.bonus(stats) + SoilMixes.value(stats)) * 100.0)])
 	EventBus.plant_cared.emit(_plant, "repot")
 	if controller:
 		controller.layout_changed.emit()

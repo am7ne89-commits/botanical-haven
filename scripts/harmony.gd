@@ -107,7 +107,7 @@ func level_name() -> String:
 func _show_chip() -> void:
 	if _layer == null:
 		_layer = CanvasLayer.new()
-		_layer.layer = 5
+		_layer.layer = 0
 		add_child(_layer)
 		_chip = Button.new()
 		_chip.focus_mode = Control.FOCUS_NONE
