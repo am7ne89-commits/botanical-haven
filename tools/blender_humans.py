@@ -46,8 +46,8 @@ import blender_characters as bc  # noqa: E402
 K.DECIMATE = 0.028
 K.HARD_DECIMATE = 0.22
 ## The face keeps more of its detail than the body.
-FACE_DECIMATE = 0.075
-hc.BUCKLE_DECIMATE = 0.02
+FACE_DECIMATE = 0.062
+hc.BUCKLE_DECIMATE = 0.012
 
 OUT = os.path.join(os.getcwd(), "assets", "models")
 SCALE = 0.6           # kit units -> metres (head radius 0.2 kit = 0.12 m)
@@ -123,14 +123,14 @@ def build_head(c, m, hair_mat, hair2_mat, style):
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.y < -0.05 and v.co.z < front_cut) or v.co.z < keep_low], context="VERTS")
     bm.to_mesh(cap.data)
     bm.free()
-    K.finish(cap, hair_mat, "Head", solid=0.014, uv=0.15, decimate=0.06)
+    K.finish(cap, hair_mat, "Head", solid=0.014, uv=0.15, decimate=0.045)
 
     def strand(points, width, mat, flat=0.28):
         n = len(points)
         widths = [width * (1 - 0.75 * (k / (n - 1)) ** 1.5) + 0.008 for k in range(n)]
         thick = [w * flat + 0.004 for w in widths]
         outward = (points[0] - hc.HEAD_C).normalized()
-        K.finish(K.tube("Lock", points, widths, thick, sides=6, up=tuple(outward)), mat, "Head", uv=0.12, decimate=0.05)
+        K.finish(K.tube("Lock", points, widths, thick, sides=6, up=tuple(outward)), mat, "Head", uv=0.12, decimate=0.035)
 
     def path(az, els, out, sweep=0.0, drop=0.0):
         pts = []
