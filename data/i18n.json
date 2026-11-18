@@ -1646,7 +1646,15 @@
 		"Épinglée": "Pinned",
 		"Épingler au liège": "Pin to the cork board",
 		"Aucune photo : clique sur l'appareil photo du comptoir (ou P) pour en prendre.": "No photos yet: click the camera on the counter (or P) to take some.",
-		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "Photo mode · click or Enter: photo · right-drag: turn · wheel: zoom · WASD: glide · F: warm filter · Esc: leave"
+		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "Photo mode · click or Enter: photo · right-drag: turn · wheel: zoom · WASD: glide · F: warm filter · Esc: leave",
+		"Sachet commun": "Common packet",
+		"Sachet rare": "Rare packet",
+		"Sachet mystère": "Mystery packet",
+		"Colis de graines du matin": "Morning seed parcel",
+		"Clique sur un sachet pour l'ouvrir : la graine va dans l'inventaire, prête à planter en pépinière.": "Click a packet to open it: the seed goes to the inventory, ready to plant in the nursery.",
+		"dans l'inventaire": "in the inventory",
+		"Le coursier botanique a déposé un colis de graines devant la porte !": "The botanical courier left a seed parcel by the door!",
+		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "The courier also brings a town hall order: %d × %s (van)."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2582,7 +2590,15 @@
 		"Épinglée": "Fijada",
 		"Épingler au liège": "Fijar en el corcho",
 		"Aucune photo : clique sur l'appareil photo du comptoir (ou P) pour en prendre.": "Aún no hay fotos: haz clic en la cámara del mostrador (o P) para hacer algunas.",
-		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "Modo foto · clic o Intro: foto · clic derecho: girar · rueda: zoom · WASD: desplazar · F: filtro cálido · Esc: salir"
+		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "Modo foto · clic o Intro: foto · clic derecho: girar · rueda: zoom · WASD: desplazar · F: filtro cálido · Esc: salir",
+		"Sachet commun": "Sobre común",
+		"Sachet rare": "Sobre raro",
+		"Sachet mystère": "Sobre misterioso",
+		"Colis de graines du matin": "Paquete de semillas de la mañana",
+		"Clique sur un sachet pour l'ouvrir : la graine va dans l'inventaire, prête à planter en pépinière.": "Haz clic en un sobre para abrirlo: la semilla va al inventario, lista para plantar en el vivero.",
+		"dans l'inventaire": "en el inventario",
+		"Le coursier botanique a déposé un colis de graines devant la porte !": "¡El mensajero botánico dejó un paquete de semillas en la puerta!",
+		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "El mensajero trae también un pedido del ayuntamiento: %d × %s (furgoneta)."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4231,6 +4247,14 @@
 		"Épinglée": "مثبّتة",
 		"Épingler au liège": "ثبّتها على الفلّين",
 		"Aucune photo : clique sur l'appareil photo du comptoir (ou P) pour en prendre.": "لا توجد صور: انقر على الكاميرا فوق المنضدة (أو P) لالتقاط بعضها.",
-		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "وضع التصوير · نقرة أو Enter: صورة · زر يمين: تدوير · العجلة: تكبير · WASD: انزلاق · F: مرشّح دافئ · Esc: خروج"
+		"Mode photo · clic ou Entrée : photo · clic droit : tourner · molette : zoom · ZQSD : glisser · F : filtre chaud · Échap : quitter": "وضع التصوير · نقرة أو Enter: صورة · زر يمين: تدوير · العجلة: تكبير · WASD: انزلاق · F: مرشّح دافئ · Esc: خروج",
+		"Sachet commun": "كيس عادي",
+		"Sachet rare": "كيس نادر",
+		"Sachet mystère": "كيس غامض",
+		"Colis de graines du matin": "طرد بذور الصباح",
+		"Clique sur un sachet pour l'ouvrir : la graine va dans l'inventaire, prête à planter en pépinière.": "انقر على كيس لفتحه: تذهب البذرة إلى المخزون، جاهزة للزرع في المشتل.",
+		"dans l'inventaire": "في المخزون",
+		"Le coursier botanique a déposé un colis de graines devant la porte !": "ترك الساعي النباتي طرد بذور عند الباب!",
+		"Le coursier apporte aussi une commande de la mairie : %d × %s (camionnette).": "يجلب الساعي أيضًا طلبًا من البلدية: %d × %s (الشاحنة)."
 	}
 }
