@@ -1701,6 +1701,118 @@ def build_crystal_tree_2(m):
     return [join(parts, "CrystalTree"), join(foliage, "Foliage"), join(blooms, "Blooms")]
 
 
+# ------------------------------------------------ giant living terrarium ---
+
+def build_giant_terrarium(m):
+    """A great blown-glass cloche on a carved walnut plinth, a miniature
+    world inside: mossy relief, a mossy stone arch, a shimmering pool and
+    glowing mushrooms. Nodes: "Glass", "Glow" (mushroom caps), "Water",
+    "Slot_0/1/2" (empty soil patches for micro-plants). Origin at the
+    bottom centre. 0.95 m across, 1.05 m tall."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
+    brass = m["brass"]
+    plinth = [polish(lathe("Plinth", [(0.47, 0.0), (0.48, 0.02), (0.46, 0.035), (0.44, 0.05), (0.45, 0.09), (0.43, 0.13), (0.44, 0.16), (0.42, 0.18),
+                                     (0.0, 0.18)], walnut, segs=32, bottom=True), bevel=0.003)]
+    # Carved flutes round the plinth.
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        plinth.append(box("Flute", (0.01, 0.012, 0.05), (math.cos(a) * 0.447, math.sin(a) * 0.447, 0.11), walnut_dark, rot=(0, 0, a)))
+    plinth.append(polish(lathe("BrassRing", [(0.425, 0.175), (0.432, 0.182), (0.425, 0.19)], brass, segs=48, bottom=False), subdiv=0))
+    base = join(plinth, "Plinth")
+    # The miniature world.
+    moss = mat("DeepMoss", "#4f7a34", 0.95)
+    moss_light = mat("LightMoss", "#7fa856", 0.95)
+    soil_m = m["soil"]
+    ground = polish(lathe("Ground", [(0.4, 0.18), (0.38, 0.22), (0.3, 0.25), (0.15, 0.27), (0.0, 0.275)], moss, segs=36, bottom=False,
+                          wobble=lambda a, k: 1.0 + 0.05 * math.sin(a * 5 + k) + 0.03 * math.sin(a * 11)), subdiv=0)
+    world = [ground]
+    random.seed(400)
+    for k in range(10):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.1, 0.33)
+        world.append(polish(blob("MossTuft", (math.cos(a) * r, math.sin(a) * r, 0.25), (0.05, 0.05, 0.025), moss_light if k % 2 else moss, 8, 5), subdiv=0))
+    stone = mat("MossyStone", "#8a8a7e", 0.85)
+    arch = [(-0.16, 0.1, 0.24), (-0.15, 0.1, 0.34), (-0.08, 0.1, 0.43), (0.0, 0.1, 0.46), (0.08, 0.1, 0.43), (0.15, 0.1, 0.34), (0.16, 0.1, 0.24)]
+    world.append(polish(tube("Arch", arch, 0.035, 0.035, stone, sides=8), bevel=0.004))
+    world.append(polish(tube("ArchMoss", [(x, y, z + 0.025) for x, y, z in arch[1:-1]], 0.022, 0.022, moss_light, sides=6), subdiv=0))
+    for x in (-0.16, 0.16):
+        world.append(polish(box("ArchFoot", (0.09, 0.09, 0.05), (x, 0.1, 0.24), stone), bevel=0.008))
+    # The pool: a dark basin, shimmering water and a ring of pebbles.
+    world.append(lathe("Basin", [(0.12, 0.255), (0.1, 0.235), (0.0, 0.232)], mat("Basin", "#2b3a33", 0.6), segs=24, bottom=False, at=(0.12, -0.12, 0)))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        world.append(polish(blob("Pebble", (0.12 + math.cos(a) * 0.12, -0.12 + math.sin(a) * 0.12, 0.258), (0.026, 0.02, 0.012), stone, 6, 4), subdiv=0))
+    # Micro-plant slots: three patches of fresh soil.
+    slots = []
+    for i, (x, y) in enumerate(((-0.22, -0.12), (-0.04, -0.24), (0.24, 0.12))):
+        slots.append((i, join([lathe("Patch", [(0.06, 0.26), (0.055, 0.268), (0.0, 0.27)], soil_m, segs=16, bottom=False, at=(x, y, 0))], "Slot_%d" % i)))
+    inner = join(world, "World")
+    water = lathe("Water", [(0.105, 0.245), (0.0, 0.246)], mat("PoolWater", "#6fb7c4", 0.03, metal=0.3, alpha=0.75), segs=24, bottom=False, at=(0.12, -0.12, 0))
+    water.name = "Water"
+    shroom_stem = mat("ShroomStem", "#f1ead8", 0.6)
+    cap = mat("GlowCapBlue", "#9fe8ff", 0.3, emit="#6fd8ff", strength=2.2)
+    cap2 = mat("GlowCapViolet", "#d9b5ff", 0.3, emit="#b98aff", strength=2.0)
+    shrooms_stem = []
+    caps = []
+    for k, (x, y, h, c) in enumerate(((0.28, -0.05, 0.08, cap), (0.31, -0.01, 0.055, cap2), (0.25, 0.0, 0.045, cap), (-0.28, 0.08, 0.07, cap2),
+                                       (-0.24, 0.13, 0.05, cap), (0.02, 0.2, 0.06, cap2))):
+        shrooms_stem.append(polish(tube("Stem", [(x, y, 0.25), (x, y, 0.25 + h)], 0.008, 0.006, shroom_stem, sides=6), subdiv=0))
+        caps.append(polish(lathe("Cap", [(0.03 - k * 0.002, 0.25 + h - 0.006), (0.024, 0.25 + h + 0.008), (0.0, 0.25 + h + 0.016)], c, segs=14,
+                                 bottom=True, at=(x, y, 0)), subdiv=0))
+    stems = join(shrooms_stem, "Stems")
+    glow = join(caps, "Glow")
+    # The cloche: a thick blown-glass dome with a knob and a rim.
+    glass_m = mat("CloheGlass", "#e6f6f4", 0.02, alpha=0.18)
+    dome = [(0.415, 0.18), (0.42, 0.25), (0.41, 0.45), (0.37, 0.65), (0.29, 0.82), (0.17, 0.93), (0.05, 0.98), (0.0, 0.985)]
+    glass = polish(lathe("Glass", dome, glass_m, segs=40, bottom=False), solid=0.008, subdiv=0)
+    knob = [polish(lathe("Knob", [(0.03, 0.975), (0.045, 1.0), (0.04, 1.03), (0.0, 1.045)], brass, segs=16, bottom=False), subdiv=0)]
+    knob.append(polish(lathe("Rim", [(0.42, 0.178), (0.428, 0.185), (0.42, 0.195)], glass_m, segs=40, bottom=False), subdiv=0))
+    knobs = join(knob, "Knob")
+    return [base, inner, water, stems, glow, glass, knobs] + [s for _, s in slots]
+
+
+def build_micro_plants(m):
+    """Micro-plants for the giant terrarium's soil patches (origin at their
+    base): "Micro_Fern" (a tiny fern), "Micro_Moss" (a starry moss cushion),
+    "Micro_Bloom" (a firefly flower with glowing bells)."""
+    objs = []
+    fern = []
+    for i in range(7):
+        fern_frond(fern, Vector((0, 0, 0)), i * 2 * math.pi / 7, 0.08, m, m["leaf_light"], pitch=1.2, droop=1.7)
+    objs.append(join(fern, "Micro_Fern"))
+    star = mat("StarMoss", "#9cc76a", 0.9)
+    tip = mat("StarMossTip", "#e8ffb0", 0.6, emit="#c8ff7a", strength=0.8)
+    moss = [polish(blob("Cushion", (0, 0, 0.015), (0.04, 0.04, 0.022), star, 12, 8), subdiv=1)]
+    random.seed(410)
+    for k in range(14):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.0, 0.035)
+        moss.append(blob("Star", (math.cos(a) * r, math.sin(a) * r, 0.03), (0.004, 0.004, 0.004), tip, 5, 3))
+    objs.append(join(moss, "Micro_Moss"))
+    bell = mat("FireflyBell", "#fff0b0", 0.35, emit="#ffd25a", strength=2.4)
+    flower = [tube("Stem", bezier((0, 0, 0), (0.005, 0, 0.05), (0.02, 0, 0.08), 6), 0.002, 0.0015, m["stem"], sides=4)]
+    for k in range(3):
+        a = k * 2.1
+        p = Vector((0.02 + math.cos(a) * 0.012, math.sin(a) * 0.012, 0.075 - k * 0.006))
+        flower.append(polish(lathe("Bell", [(0.0, 0.012), (0.007, 0.008), (0.009, 0.0), (0.008, -0.002)], bell, segs=10, bottom=False, at=tuple(p)), subdiv=0))
+    flower.append(heart_leaf("Leaf", (0, 0, 0.015), 0.5, 0.03, m, 0.5, 0.7))
+    objs.append(join(flower, "Micro_Bloom"))
+    return objs
+
+
+def build_firefly_spirit(m):
+    """A tiny firefly spirit (Godot flies it round the mushrooms): a glowing
+    body and two translucent wings. ~0.03 m."""
+    body = mat("SpiritGlow", "#f6ffb8", 0.3, emit="#d8ff6a", strength=4.0)
+    wing = mat("SpiritWing", "#e8f8ff", 0.1, emit="#cfefff", strength=0.6, alpha=0.5)
+    parts = [polish(blob("Body", (0, 0, 0), (0.006, 0.006, 0.009), body, 10, 6), subdiv=0)]
+    for side in (-1, 1):
+        parts.append(polish(leaf("Wing", (0, 0, 0.004), side * math.pi / 2, 0.014, 0.007, lambda u: max(0.05, math.sin(math.pi * u)), [wing],
+                                 pitch=0.3, droop=0.0, fold=0.1, nu=3, nv=2), solid=0.0006))
+    return [join(parts, "Spirit")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1749,6 +1861,9 @@ BUILDERS = {
     "crystal_tree_0": ("plants/stages", build_crystal_tree_0),
     "crystal_tree_1": ("plants/stages", build_crystal_tree_1),
     "crystal_tree_2": ("plants/stages", build_crystal_tree_2),
+    "giant_terrarium": ("furniture", build_giant_terrarium),
+    "micro_plants": ("props", build_micro_plants),
+    "firefly_spirit": ("props", build_firefly_spirit),
 }
 
 

@@ -1028,6 +1028,16 @@
 			"category": "decor"
 		},
 		{
+			"id": "giant_terrarium",
+			"name": "Terrarium vivant géant",
+			"scene": "res://scenes/decor/giant_terrarium.tscn",
+			"icon": "res://assets/icons/giant_terrarium.png",
+			"price": 420,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
 			"id": "potion_emerald_healing",
 			"name": "Flacon de soin d'émeraude",
 			"scene": "res://scenes/decor/potion_emerald_healing.tscn",

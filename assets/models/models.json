@@ -872,5 +872,8 @@
 	},
 	"hand_chime": {
 		"fit": false
+	},
+	"giant_terrarium": {
+		"fit": false
 	}
 }
