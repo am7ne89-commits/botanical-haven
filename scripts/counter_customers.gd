@@ -1235,6 +1235,10 @@ func _tick() -> void:
 		if _comfort_skip:
 			return
 	current.left = int(current.left) - 1
+	# Kept waiting too long: the customer frowns (once).
+	if int(current.left) < PATIENCE * 0.3 and not current.get("_frowned", false) and is_instance_valid(_npc):
+		current["_frowned"] = true
+		_npc.set_expression("impatient")
 	if int(current.left) <= 0:
 		_regular_done(false)
 		_leave(false, tr("%s n'a pas pu attendre plus longtemps.") % tr(_who()))

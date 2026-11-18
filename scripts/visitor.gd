@@ -202,7 +202,10 @@ func _process(delta: float) -> void:
 	_marker.position.y = 1.95 + sin(_time * 3.0) * 0.04
 	_blink -= delta
 	if _blink <= 0.0:
-		_blink = randf_range(2.5, 5.0)
+		_blink = randf_range(3.0, 5.0)
+		# A Blender face blinks with its eyelids (the Blink shape).
+		if _has_model:
+			CharacterLook.blink(self)
 		var tween := create_tween()
 		for eye in _eyes:
 			tween.parallel().tween_property(eye, "scale:y", 0.1, 0.06)

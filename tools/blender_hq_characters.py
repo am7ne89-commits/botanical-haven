@@ -36,6 +36,8 @@ OUT = os.path.join(os.getcwd(), "assets", "models")
 HEAD_C = Vector((0.0, 0.0, 1.02))
 RX, RY, RZ = 0.215, 0.2, 0.2
 FEAT = {}
+## Game resolution of the small metal pieces (buckles and their prongs).
+BUCKLE_DECIMATE = 0.25
 
 
 # =================================================================== head ====
@@ -163,7 +165,7 @@ def build_face(c, mats):
                  mats["lips"], "Head", groups=(group,), uv=0.25)
 
 
-LID_ANGLE = {"Happy": 0.5, "Surprised": -0.15, "Concerned": 0.42}
+LID_ANGLE = {"Happy": 0.5, "Surprised": -0.15, "Concerned": 0.42, "Blink": 1.5, "Frown": 0.35}
 
 
 def expression(key, group, co, c, ax, az, sx, sz):
@@ -203,6 +205,26 @@ def expression(key, group, co, c, ax, az, sx, sz):
             dw = 0.006
         elif kind == "Eye":
             du, dw = u * 0.08, w * 0.1
+    elif key == "Blink":
+        if kind == "Lid":
+            dw = -0.004
+        elif kind == "Eye":
+            # The eye narrows to a line under the closing lid.
+            dw = -w * 0.85
+    elif key == "Frown":
+        # Impatience: brows pulled down and in, mouth corners down, lips pressed.
+        if kind == "LipU":
+            du, dw = -u * 0.12, -sx * 0.3 * t * t
+        elif kind == "LipL":
+            du, dw = -u * 0.12, -sx * 0.32 * t * t + 0.002
+        elif kind == "MouthIn":
+            du, dw = -u * 0.2, -w * 0.6 - sx * 0.2 * t * t
+        elif kind == "Brow":
+            inner = t * (-1.0 if c.x >= 0 else 1.0)
+            dw = -0.004 - 0.012 * inner
+            du = -u * 0.1
+        elif kind == "Blush":
+            dw = -w * 0.3
     elif key == "Concerned":
         if kind == "LipU":
             du, dw = -u * 0.08, -sx * 0.18 * t * t
@@ -222,7 +244,7 @@ def expression(key, group, co, c, ax, az, sx, sz):
     return co + ax * du + az * dw
 
 
-def add_shape_keys(obj):
+def add_shape_keys(obj, keys=("Happy", "Surprised", "Concerned")):
     names = {g.index: g.name for g in obj.vertex_groups}
     members = {}
     for v in obj.data.vertices:
@@ -232,7 +254,7 @@ def add_shape_keys(obj):
                 members.setdefault(name, []).append(v.index)
     obj.shape_key_add(name="Basis", from_mix=False)
     obj.shape_key_add(name="Neutral", from_mix=False)
-    for key in ("Happy", "Surprised", "Concerned"):
+    for key in keys:
         block = obj.shape_key_add(name=key, from_mix=False)
         for group, indices in members.items():
             c, ax, az, sx, sz = FEAT[group]
@@ -308,8 +330,8 @@ def buckle(mat, center, size, axes, bone):
     obj = bpy.context.active_object
     obj.name = "Buckle"
     obj.matrix_world = Matrix.Translation(Vector(center)) @ Matrix(axes).transposed().to_4x4() @ Matrix.Diagonal((size, size, size, 1.0)) @ obj.matrix_world
-    K.finish(obj, mat, bone, style="hard", bevel=0.002, uv=0.1, planar=False, decimate=0.25)
-    K.finish(K.block("Prong", center, (size * 0.18, size * 0.18, size * 1.2)), mat, bone, style="hard", bevel=0.001, uv=0.1, planar=False, decimate=0.25)
+    K.finish(obj, mat, bone, style="hard", bevel=0.002, uv=0.1, planar=False, decimate=BUCKLE_DECIMATE)
+    K.finish(K.block("Prong", center, (size * 0.18, size * 0.18, size * 1.2)), mat, bone, style="hard", bevel=0.001, uv=0.1, planar=False, decimate=BUCKLE_DECIMATE)
 
 
 def satchel(mats, strap_from, strap_to, bag_center, bone="Spine"):

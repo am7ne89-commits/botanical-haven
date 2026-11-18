@@ -43,8 +43,11 @@ import blender_hq_characters as hc  # noqa: E402
 import blender_characters as bc  # noqa: E402
 
 # Game resolution for an Intel UHD: about 20k triangles a character.
-K.DECIMATE = 0.11
-K.HARD_DECIMATE = 0.45
+K.DECIMATE = 0.028
+K.HARD_DECIMATE = 0.22
+## The face keeps more of its detail than the body.
+FACE_DECIMATE = 0.075
+hc.BUCKLE_DECIMATE = 0.02
 
 OUT = os.path.join(os.getcwd(), "assets", "models")
 SCALE = 0.6           # kit units -> metres (head radius 0.2 kit = 0.12 m)
@@ -62,6 +65,7 @@ def set_head(center, rx, ry, rz):
 def face_mats(skin, skin2, iris, iris2, brow):
     return {
         "skin": K.pbr("Skin", "skin", c1=skin, c2=skin2, sss=0.3),
+        "skin_shade": K.pbr("SkinShade", "skin", c1=tuple(x * 0.72 for x in skin), c2=tuple(x * 0.68 for x in skin2), sss=0.2, tex=256),
         "blush": K.pbr("Blush", "skin", c1=(0.96, 0.6, 0.56), c2=(0.92, 0.52, 0.5), sss=0.3, tex=256),
         "lips": K.pbr("Lips", "skin", c1=(0.8, 0.45, 0.43), c2=(0.7, 0.38, 0.37), sss=0.3, tex=256),
         "mouth_in": K.pbr("MouthInside", "smooth", c1=(0.42, 0.12, 0.15), c2=(0.3, 0.08, 0.1), rough=0.5, tex=256),
@@ -80,10 +84,12 @@ def build_head(c, m, hair_mat, hair2_mat, style):
     """An adult stylized head: a taller oval, sculpted jaw, cheekbones, brow
     ridge, nose bridge and eye sockets; the characters' face kit; hair."""
     set_head((0, 0.0, HEAD), 0.17, 0.19, 0.215)
+    saved = K.DECIMATE
+    K.DECIMATE = FACE_DECIMATE
     head = K.finish(K.blob("Head", hc.HEAD_C, (hc.RX, hc.RY, hc.RZ), 14, 9), m["skin"], "Head", uv=0.25)
     strokes = []
     for side in (-1, 1):
-        strokes.append((hc.head_point(side * 0.062, 0.0)[0], 0.05, -0.014))     # eye sockets
+        strokes.append((hc.head_point(side * 0.062, 0.0)[0], 0.05, -0.019))     # eye sockets (eyes set in)
         strokes.append((hc.head_point(side * 0.064, 0.055)[0], 0.045, 0.007))   # brow ridge
         strokes.append((hc.head_point(side * 0.1, -0.06)[0], 0.06, 0.008))      # cheekbones
         strokes.append((hc.head_point(side * 0.11, -0.13)[0], 0.07, -0.012))    # jaw taper
@@ -92,12 +98,19 @@ def build_head(c, m, hair_mat, hair2_mat, style):
     strokes.append((hc.head_point(0, -0.07)[0], 0.03, 0.016))                  # nose tip
     strokes.append((hc.head_point(0, -0.185)[0], 0.06, 0.012))                 # chin
     K.sculpt(head, strokes)
+    shade = m.get("skin_shade", m["skin"])
     for side in (-1, 1):
-        K.finish(K.blob("Ear", (side * 0.17, 0.02, HEAD - 0.01), (0.026, 0.02, 0.045), 8, 6), m["skin"], "Head", uv=0.25)
-    K.finish(K.blob("NoseTip", hc.head_point(0, -0.072, 0.004)[0], (0.02, 0.018, 0.017), 8, 6), m["skin"], "Head", uv=0.25)
+        # A clean ear: the rim, and a shaded hollow inside it.
+        K.finish(K.blob("Ear", (side * 0.17, 0.02, HEAD - 0.01), (0.022, 0.02, 0.045), 8, 6), m["skin"], "Head", uv=0.25)
+        K.finish(K.blob("EarHollow", (side * 0.177, 0.012, HEAD - 0.008), (0.01, 0.012, 0.028), 6, 4), shade, "Head", uv=0.25)
+        # Nose wings and nostrils.
+        K.finish(K.blob("NoseWing", hc.head_point(side * 0.016, -0.078, 0.002)[0], (0.011, 0.01, 0.009), 6, 4), m["skin"], "Head", uv=0.25)
+        K.finish(K.blob("Nostril", hc.head_point(side * 0.009, -0.086, 0.004)[0], (0.005, 0.004, 0.003), 6, 4), shade, "Head", uv=0.25)
+    K.finish(K.blob("NoseTip", hc.head_point(0, -0.072, 0.004)[0], (0.019, 0.018, 0.016), 8, 6), m["skin"], "Head", uv=0.25)
     K.finish(K.lathe("Neck", [(0.07, NECK - 0.08), (0.068, NECK + 0.06), (0.075, HEAD - 0.12)], 10, caps=False), m["skin"], "Neck", uv=0.25)
     # The face kit, positioned for an adult head (smaller eyes, a lower mouth).
     hc.build_face(c, m)
+    K.DECIMATE = saved
     # Hair: a cap and layered locks, by style.
     bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=1.0, location=(0, 0.015, HEAD + 0.02))
     cap = bpy.context.active_object
@@ -110,14 +123,14 @@ def build_head(c, m, hair_mat, hair2_mat, style):
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.y < -0.05 and v.co.z < front_cut) or v.co.z < keep_low], context="VERTS")
     bm.to_mesh(cap.data)
     bm.free()
-    K.finish(cap, hair_mat, "Head", solid=0.014, uv=0.15)
+    K.finish(cap, hair_mat, "Head", solid=0.014, uv=0.15, decimate=0.06)
 
     def strand(points, width, mat, flat=0.28):
         n = len(points)
         widths = [width * (1 - 0.75 * (k / (n - 1)) ** 1.5) + 0.008 for k in range(n)]
         thick = [w * flat + 0.004 for w in widths]
         outward = (points[0] - hc.HEAD_C).normalized()
-        K.finish(K.tube("Lock", points, widths, thick, sides=6, up=tuple(outward)), mat, "Head", uv=0.12, decimate=0.22)
+        K.finish(K.tube("Lock", points, widths, thick, sides=6, up=tuple(outward)), mat, "Head", uv=0.12, decimate=0.05)
 
     def path(az, els, out, sweep=0.0, drop=0.0):
         pts = []
@@ -540,7 +553,7 @@ def export(file_name, build, rename=None, upright=False):
     hc.FEAT.clear()
     build()
     body = K.join(K.PARTS, "Body")
-    hc.add_shape_keys(body)
+    hc.add_shape_keys(body, ("Happy", "Surprised", "Concerned", "Blink", "Frown"))
     for old, new in (rename or {}).items():
         key = body.data.shape_keys.key_blocks.get(old)
         if key:

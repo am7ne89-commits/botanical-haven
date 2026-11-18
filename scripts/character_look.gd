@@ -21,7 +21,7 @@ const SHADER := preload("res://shaders/stylized_pbr.gdshader")
 const OUTLINE := preload("res://shaders/stylized_outline.gdshader")
 ## Characters: Happy, Surprised, Sad_Sick. Creature patients: Sick,
 ## Healed_Happy.
-const SHAPES := ["Happy", "Happy_Smile", "Surprised", "Sad_Sick", "Concerned", "Sick", "Healed_Happy"]
+const SHAPES := ["Happy", "Happy_Smile", "Surprised", "Sad_Sick", "Concerned", "Sick", "Healed_Happy", "Frown"]
 const EXPRESSIONS := {
 	"smile": {"Happy": 1.0, "Happy_Smile": 1.0, "Healed_Happy": 1.0},
 	"happy": {"Happy": 1.0, "Happy_Smile": 1.0, "Healed_Happy": 1.0},
@@ -29,6 +29,8 @@ const EXPRESSIONS := {
 	"sad": {"Sad_Sick": 1.0, "Concerned": 1.0, "Sick": 1.0},
 	"sick": {"Sad_Sick": 1.0, "Concerned": 1.0, "Sick": 1.0},
 	"thinking": {"Sad_Sick": 0.25, "Concerned": 0.4, "Surprised": 0.15},
+	# Impatience (a customer kept waiting): the Frown shape.
+	"impatient": {"Frown": 1.0, "Concerned": 0.2},
 }
 const BLEND_TIME := 0.25
 
@@ -160,6 +162,20 @@ static func set_expression(node: Node, expression: String) -> void:
 			var target := float(weights.get(shape, 0.0))
 			var face: MeshInstance3D = mesh
 			tween.tween_method(func(weight: float): face.set_blend_shape_value(index, weight), face.get_blend_shape_value(index), target, BLEND_TIME)
+
+
+## A blink: the "Blink" shape closes the eyelids and opens them again
+## (on its own, so it never fights the expression).
+static func blink(node: Node) -> void:
+	for mesh in _faces(node):
+		var index: int = mesh.find_blend_shape_by_name("Blink")
+		if index < 0:
+			continue
+		var face: MeshInstance3D = mesh
+		var tween := face.create_tween()
+		tween.tween_method(func(w: float): face.set_blend_shape_value(index, w), 0.0, 1.0, 0.07)
+		tween.tween_interval(0.04)
+		tween.tween_method(func(w: float): face.set_blend_shape_value(index, w), 1.0, 0.0, 0.1)
 
 
 ## Every expressive character shows `expression` for `seconds`, then relaxes.
