@@ -2,7 +2,8 @@ extends Node
 ## UrbanLife (autoload): the living Urban Jungle shop.
 ##   - Pousse, the leaf spirit mascot (LeafSpirit), lives in every room of
 ##     the shop, beside the cat.
-##   - the synergy halo under a pot while it is carried (SynergyHalo).
+##   - the synergy halo under a pot while it is carried (SynergyHalo), and
+##     the Sunlight Grid on the floor while placing (SunlightMap).
 ##   - the Golden Hour: night bloomers open (NightBloom), and a word when
 ##     it begins (night collectors come to the counter).
 ## Checks the room once a second; nothing per frame.
@@ -14,6 +15,8 @@ var _spirit: Node3D
 var _controller: Node
 var _halo: Node3D
 var _golden := false
+var _light_map: MeshInstance3D
+var _map_told := false
 var _tick := 0.0
 
 
@@ -38,6 +41,7 @@ func _on_weather(mode: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_light_map()
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -78,6 +82,18 @@ func _say(text: String) -> void:
 		ui.show_message(text)
 
 
+## The light map shows only while something is being placed.
+func _update_light_map() -> void:
+	if not is_instance_valid(_light_map) or not is_instance_valid(_controller):
+		return
+	var placing: bool = _controller.get("_held") != null or bool(_controller.get("decorate_mode"))
+	if placing != _light_map.visible:
+		_light_map.visible = placing
+		if placing and not _map_told:
+			_map_told = true
+			_say(tr("Carte de lumière : doré = plein soleil, vert = mi-ombre, lavande = ombre. Chaque plante pousse mieux dans son exposition idéale."))
+
+
 func _hook_controller() -> void:
 	var controller := get_tree().get_first_node_in_group("drag_controller")
 	if controller == _controller:
@@ -114,6 +130,12 @@ func _hide_halo() -> void:
 func _on_room() -> void:
 	if _builder == null or not is_instance_valid(_builder):
 		return
+	if not is_instance_valid(_light_map):
+		_light_map = MeshInstance3D.new()
+		_light_map.set_script(preload("res://scripts/sunlight_map.gd"))
+		_light_map.name = "SunlightMap"
+		get_tree().current_scene.add_child(_light_map)
+	_light_map.fit(_builder)
 	if not is_instance_valid(_spirit):
 		_spirit = StaticBody3D.new()
 		_spirit.set_script(SPIRIT_SCRIPT)

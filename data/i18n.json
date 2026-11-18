@@ -1536,7 +1536,13 @@
 		"Fougère Étoilée": "Star fern",
 		"Collectionneur nocturne": "Night collector",
 		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "Golden Hour: the night flowers open, and collectors come looking for luminous plants!",
-		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Good evening… They say your plants awaken at the Golden Hour. I'll pay top price for a luminous %s."
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Good evening… They say your plants awaken at the Golden Hour. I'll pay top price for a luminous %s.",
+		"Plein soleil": "Full sun",
+		"Mi-ombre": "Half shade",
+		"Ombre douce": "Soft shade",
+		"Exposition idéale": "Ideal exposure",
+		"préfère": "prefers",
+		"Carte de lumière : doré = plein soleil, vert = mi-ombre, lavande = ombre. Chaque plante pousse mieux dans son exposition idéale.": "Light map: gold = full sun, green = half shade, lavender = shade. Each plant grows best in its ideal exposure."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2360,7 +2366,13 @@
 		"Fougère Étoilée": "Helecho estrellado",
 		"Collectionneur nocturne": "Coleccionista nocturno",
 		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "Hora Dorada: las flores nocturnas se abren y llegan coleccionistas buscando plantas luminosas.",
-		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Buenas noches… Dicen que sus plantas despiertan en la Hora Dorada. Pago bien por un(a) %s luminoso(a)."
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "Buenas noches… Dicen que sus plantas despiertan en la Hora Dorada. Pago bien por un(a) %s luminoso(a).",
+		"Plein soleil": "Pleno sol",
+		"Mi-ombre": "Semisombra",
+		"Ombre douce": "Sombra suave",
+		"Exposition idéale": "Exposición ideal",
+		"préfère": "prefiere",
+		"Carte de lumière : doré = plein soleil, vert = mi-ombre, lavande = ombre. Chaque plante pousse mieux dans son exposition idéale.": "Mapa de luz: dorado = pleno sol, verde = semisombra, lavanda = sombra. Cada planta crece mejor en su exposición ideal."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3899,6 +3911,12 @@
 		"Fougère Étoilée": "السرخس النجمي",
 		"Collectionneur nocturne": "جامع ليلي",
 		"Heure Dorée : les fleurs nocturnes s'ouvrent, et des collectionneurs viennent chercher des plantes lumineuses !": "الساعة الذهبية: تتفتح الأزهار الليلية، ويأتي جامعون بحثًا عن نباتات مضيئة!",
-		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "مساء الخير… يقال إن نباتاتك تستيقظ في الساعة الذهبية. سأدفع ثمنًا مرتفعًا مقابل %s مضيئة."
+		"Bonsoir… On dit que vos plantes s'éveillent à l'Heure Dorée. Je paie le prix fort pour un(e) %s lumineux(se).": "مساء الخير… يقال إن نباتاتك تستيقظ في الساعة الذهبية. سأدفع ثمنًا مرتفعًا مقابل %s مضيئة.",
+		"Plein soleil": "شمس كاملة",
+		"Mi-ombre": "ظل جزئي",
+		"Ombre douce": "ظل لطيف",
+		"Exposition idéale": "تعرّض مثالي",
+		"préfère": "تفضّل",
+		"Carte de lumière : doré = plein soleil, vert = mi-ombre, lavande = ombre. Chaque plante pousse mieux dans son exposition idéale.": "خريطة الضوء: ذهبي = شمس كاملة، أخضر = ظل جزئي، خزامي = ظل. كل نبتة تنمو أفضل في تعرّضها المثالي."
 	}
 }

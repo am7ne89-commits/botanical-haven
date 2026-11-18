@@ -57,10 +57,18 @@ func follow(plant: Node3D, plants: Array) -> void:
 	global_position = Vector3(at.x, 0.0, at.z)
 	var links := Synergy.bonuses(plant, at, plants)
 	var names := []
+	# Sunlight Grid: the exposure here, and whether the species likes it.
+	var item := Catalog.by_scene(plant.scene_file_path)
+	var here := Exposure.zone(Exposure.light_at(plant.get_tree(), at))
+	var wanted := str(item.get("needs", {}).get("light", "half"))
+	if here == wanted:
+		names.append("☀ " + TranslationServer.translate("Exposition idéale") + " : " + Exposure.label(here))
+	else:
+		names.append(Exposure.label(here) + " (" + TranslationServer.translate("préfère") + " " + Exposure.label(wanted) + ")")
 	var color := Color(0.85, 0.85, 0.85, 0.55)
 	for id in links:
 		names.append("✦ " + Synergy.label(id))
-		if names.size() == 1:
+		if names.size() == 2:
 			color = Synergy.RULES[id].color
 			color.a = 1.0
 	_material.set_shader_parameter("tint", color)
