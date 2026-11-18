@@ -869,5 +869,8 @@
 	"cork_board": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"hand_chime": {
+		"fit": false
 	}
 }

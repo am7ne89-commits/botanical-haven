@@ -1004,6 +1004,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "hand_chime",
+			"name": "Carillon botanique",
+			"scene": "res://scenes/decor/hand_chime.tscn",
+			"icon": "res://assets/icons/hand_chime.png",
+			"price": 55,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "potion_emerald_healing",
 			"name": "Flacon de soin d'émeraude",
 			"scene": "res://scenes/decor/potion_emerald_healing.tscn",

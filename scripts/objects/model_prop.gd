@@ -13,6 +13,7 @@ extends StaticBody3D
 ##              come out better (CounterCustomers.prep_herbs)
 ##   purr       the sleeping witch-cat: purrs, hearts
 ##   propagate  the potting table: cuttings and magic variants (Propagation)
+##   sing       the botanical hand chime: the plants around sing (PlantSong)
 ##   corkboard  the cork board: the Polaroid album, pinned photos (PhotoStudio)
 ##   gramophone the vintage gramophone: changes the shop's music (Soundscape)
 ##   chime      the wind chime: its tubes sway, ring when someone walks by
@@ -182,6 +183,8 @@ func interact() -> void:
 			_hop()
 		"corkboard":
 			PhotoStudio.open_album()
+		"sing":
+			_sing()
 		"candles":
 			_cycle_candles()
 		"board":
@@ -203,6 +206,24 @@ func interact() -> void:
 			Sfx.play("purr", -4.0)
 			Emotes.heart(self)
 			_hop()
+
+
+## The hand chime rings: the plants within reach sway and grow faster today.
+func _sing() -> void:
+	var chime := get_node_or_null("Model")
+	if chime:
+		chime = chime.find_child("Chime", true, false)
+	if chime is Node3D:
+		var tween := create_tween()
+		for i in 5:
+			tween.tween_property(chime, "rotation:x", 0.25, 0.14).set_trans(Tween.TRANS_SINE)
+			tween.tween_property(chime, "rotation:x", -0.2, 0.14).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(chime, "rotation:x", 0.0, 0.2)
+	var listened := PlantSong.play(self)
+	var ui := get_tree().current_scene.find_child("EconomyUI", true, false) if get_tree().current_scene else null
+	if ui and ui.has_method("show_message"):
+		ui.show_message(tr("Le carillon chante : %d plante(s) ondulent et poussent plus vite aujourd'hui.") % listened if listened > 0 else
+			tr("Rapproche le carillon des plantes pour qu'elles l'entendent."))
 
 
 ## A happy little hop of the model.
