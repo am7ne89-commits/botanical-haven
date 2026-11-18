@@ -880,6 +880,58 @@ def build_leaf_spirit(m):
     return objs
 
 
+# ------------------------------------------------- charms & night bloom ---
+
+def build_pot_charms(m):
+    """Little charms hung on a pot's rim (origin at the hook): Bell (brass
+    bell), Quartz (a quartz point), Ribbon (a runic ribbon). Godot shows one."""
+    brass = m["brass"]
+    cord = mat("CharmCord", "#7a4b2a", 0.8)
+    bell = [tube("Cord", [(0, 0, 0), (0, 0, -0.03)], 0.0015, 0.0015, cord, sides=4)]
+    bell.append(lathe("Bell", [(0.004, -0.03), (0.012, -0.034), (0.016, -0.045), (0.02, -0.058), (0.022, -0.062)], brass, segs=14, bottom=False))
+    bell.append(blob("Clapper", (0, 0, -0.063), (0.005, 0.005, 0.005), brass, 6, 4))
+    quartz_mat = mat("Quartz", "#f2ecff", 0.05, emit="#d9ccff", strength=0.8, alpha=0.85)
+    quartz = [tube("Cord", [(0, 0, 0), (0, 0, -0.025)], 0.0015, 0.0015, cord, sides=4)]
+    quartz.append(lathe("Cap", [(0.006, -0.025), (0.008, -0.03)], brass, segs=8, bottom=False, top=True))
+    quartz.append(tube("Point", [(0, 0, -0.03), (0, 0, -0.06), (0, 0, -0.075)], 0.009, 0.001, quartz_mat, sides=6, cap=True))
+    ribbon_mat = mat("RuneRibbon", "#5d3f8a", 0.7)
+    rune = mat("Rune", "#f3d58a", 0.4, emit="#ffd56a", strength=1.2)
+    ribbon = [tube("Knot", [(0, 0, 0), (0, 0, -0.012)], 0.004, 0.004, ribbon_mat, sides=5)]
+    for side in (-1, 1):
+        tail = [(0, 0, -0.01), (side * 0.01, 0.002, -0.04), (side * 0.006, 0.0, -0.075)]
+        ribbon.append(leaf("Tail", (0, 0, -0.01), 0.0, 0.07, 0.008, lambda u: 1.0, [ribbon_mat], pitch=-math.pi / 2 + side * 0.25, droop=0.0, fold=0.0, nu=4, nv=1))
+        for k in range(2):
+            ribbon.append(box("Rune", (0.006, 0.002, 0.006), (side * (0.004 + 0.006 * k), -0.002, -0.03 - 0.018 * k), rune))
+    return [join(bell, "Bell"), join(quartz, "Quartz"), join(ribbon, "Ribbon")]
+
+
+def build_star_fern(m):
+    """Fougère Étoilée, a night bloomer: silver-blue fronds in a dark glazed
+    pot, with star-shaped flowers ("Blooms", opened by Godot at dusk)."""
+    glaze = mat("NightGlaze", "#2c3550", 0.25)
+    parts, soil = pot_ceramic(m, glaze, r=0.15, h=0.24)
+    frond_mat = mat("StarFrond", "#6f93a6", 0.5)
+    random.seed(121)
+    for i in range(10):
+        yaw = i * 2 * math.pi / 10 + random.uniform(-0.2, 0.2)
+        d = Vector((math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0))
+        fern_frond(parts, Vector((0, 0, soil + 0.02)) + d * 0.03, yaw, random.uniform(0.3, 0.42), m, frond_mat,
+                   pitch=random.uniform(0.9, 1.3), droop=random.uniform(1.4, 2.0))
+    star_mat = mat("StarBloom", "#e8f2ff", 0.3, emit="#9fd2ff", strength=2.5)
+    heart = mat("StarHeart", "#fff3b0", 0.3, emit="#ffe08a", strength=3.0)
+    blooms = []
+    for i in range(5):
+        a = i * 2 * math.pi / 5 + 0.3
+        c = Vector((math.cos(a) * 0.12, math.sin(a) * 0.12, soil + 0.32 + 0.05 * (i % 2)))
+        blooms.append(tube("Stalk", [Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, soil)), c], 0.003, 0.002, m["stem"], sides=4))
+        for k in range(5):
+            pa = k * 2 * math.pi / 5
+            blooms.append(leaf("Petal", c, pa - math.pi / 2, 0.035, 0.012, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6), [star_mat],
+                               pitch=0.35, droop=0.3, fold=0.1, nu=4, nv=2))
+        blooms.append(blob("Heart", c + Vector((0, 0, 0.004)), (0.008, 0.008, 0.006), heart, 6, 4))
+    return [join(parts, "StarFern"), join(blooms, "Blooms")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -897,6 +949,8 @@ BUILDERS = {
     "glass_lantern": ("furniture", build_glass_lantern),
     "propagation_vase": ("props", build_propagation_vase),
     "leaf_spirit": ("creatures", build_leaf_spirit),
+    "pot_charms": ("props", build_pot_charms),
+    "star_fern": ("plants", build_star_fern),
 }
 
 

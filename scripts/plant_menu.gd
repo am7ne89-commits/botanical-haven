@@ -480,7 +480,8 @@ func _sell_selected() -> void:
 	var refund := int(round(int(item.get("price", 0)) * SELL_SHARE))
 	# A cared-for or rare plant (repotted, a Variegata...) sells for more.
 	if Catalog.is_plant(object):
-		refund = int(round(refund * (1.0 + float(RoomState.plant(object).get("value_bonus", 0.0)))))
+		var stats := RoomState.plant(object)
+		refund = int(round(refund * (1.0 + float(stats.get("value_bonus", 0.0)) + PotWorkshop.bonus(stats))))
 	controller.remove_object(object)
 	if economy.stock_of(item.id) > 0:
 		economy.stock[item.id] = economy.stock_of(item.id) - 1

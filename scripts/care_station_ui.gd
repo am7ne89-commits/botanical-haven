@@ -4,6 +4,9 @@ extends Control
 ##   Rempoter   a new glazed pot (next finish in the line), +25 % value,
 ##              health back up; costs REPOT_PRICE.
 ##   Tailler    dead leaves and dust off, a little health, +10 % value.
+## And the pot workshop (PotWorkshop): a new pot (raw terracotta, hand-painted
+## ceramic, woven rattan, enchanted floating glass, and the regulars' gifts)
+## and a hanging charm (brass bell, quartz, runic ribbon), each worth more.
 ## Value is capped at MAX_BONUS and saved in the plant's stats ("value_bonus").
 
 const REPOT_PRICE := 25
@@ -21,6 +24,7 @@ var _panel: PanelContainer
 var _info: Label
 var _repot: Button
 var _prune: Button
+var _workshop: VBoxContainer
 
 
 func _ready() -> void:
@@ -57,6 +61,77 @@ func _refresh() -> void:
 	_prune.disabled = full
 	_repot.text = tr("Rempoter (pot neuf) · %d $") % REPOT_PRICE
 	_prune.text = tr("Tailler et nettoyer · gratuit")
+	_refresh_workshop()
+
+
+## The pot workshop: one button per pot style and per charm.
+func _refresh_workshop() -> void:
+	for child in _workshop.get_children():
+		child.queue_free()
+	var state := RoomState.plant(_plant)
+	var gifts := Regulars.gifts(get_tree().get_first_node_in_group("counter_customers"))
+	_workshop.add_child(_heading(tr("Atelier des pots") + "  ·  " + tr("valeur") + " +%d %%" % roundi(PotWorkshop.bonus(state) * 100.0)))
+	var pots := HFlowContainer.new()
+	for id in PotWorkshop.available(PotWorkshop.POTS, gifts):
+		var spec: Dictionary = PotWorkshop.POTS[id]
+		var text := PotWorkshop.label(PotWorkshop.POTS, id) + (" · %d $" % int(spec.price) if int(spec.price) > 0 else " ★")
+		pots.add_child(_choice(text, str(state.get("pot_style", "")) == id, _set_pot.bind(id)))
+	_workshop.add_child(pots)
+	_workshop.add_child(_heading(tr("Charme suspendu")))
+	var charms := HFlowContainer.new()
+	for id in PotWorkshop.available(PotWorkshop.CHARMS, gifts):
+		var spec: Dictionary = PotWorkshop.CHARMS[id]
+		var text := PotWorkshop.label(PotWorkshop.CHARMS, id) + (" · %d $" % int(spec.price) if int(spec.price) > 0 else " ★")
+		charms.add_child(_choice(text, str(state.get("charm", "")) == id, _set_charm.bind(id)))
+	_workshop.add_child(charms)
+
+
+func _heading(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color(0.3, 0.42, 0.28))
+	return label
+
+
+func _choice(text: String, chosen: bool, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = ("✓ " if chosen else "") + text
+	button.disabled = chosen
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	return button
+
+
+func _set_pot(id: String) -> void:
+	var price := int(PotWorkshop.POTS[id].price)
+	if not is_instance_valid(_plant) or (price > 0 and economy and not economy.spend(price, tr("Pas assez d'argent pour ce pot"))):
+		return
+	RoomState.plant(_plant).pot_style = id
+	PotWorkshop.apply(_plant)
+	_customised(tr("Nouveau pot : %s") % PotWorkshop.label(PotWorkshop.POTS, id))
+
+
+func _set_charm(id: String) -> void:
+	var price := int(PotWorkshop.CHARMS[id].price)
+	if not is_instance_valid(_plant) or (price > 0 and economy and not economy.spend(price, tr("Pas assez d'argent pour ce charme"))):
+		return
+	RoomState.plant(_plant).charm = id
+	PotWorkshop.apply(_plant)
+	_customised(tr("Charme accroché : %s") % PotWorkshop.label(PotWorkshop.CHARMS, id))
+
+
+func _customised(what: String) -> void:
+	Sfx.play("sparkle", -6.0, 1.2)
+	var base := float(_plant.get_meta("growth_scale", 1.0))
+	var pop := _plant.create_tween().set_trans(Tween.TRANS_BACK)
+	pop.tween_property(_plant, "scale", Vector3.ONE * 1.1 * base, 0.12)
+	pop.tween_property(_plant, "scale", Vector3.ONE * base, 0.2)
+	economy_ui.show_message("%s · %s +%d %%" % [what, tr("valeur"), roundi(PotWorkshop.bonus(RoomState.plant(_plant)) * 100.0)])
+	EventBus.plant_cared.emit(_plant, "repot")
+	if controller:
+		controller.layout_changed.emit()
+	_refresh()
 
 
 func _repot_plant() -> void:
@@ -104,7 +179,7 @@ func _raise(amount: float, what: String) -> void:
 func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.visible = false
-	_panel.custom_minimum_size = Vector2(380, 0)
+	_panel.custom_minimum_size = Vector2(520, 0)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -138,3 +213,7 @@ func _build() -> void:
 	_prune.custom_minimum_size = Vector2(0, 36)
 	_prune.pressed.connect(_prune_plant)
 	column.add_child(_prune)
+	column.add_child(HSeparator.new())
+	_workshop = VBoxContainer.new()
+	_workshop.add_theme_constant_override("separation", 6)
+	column.add_child(_workshop)

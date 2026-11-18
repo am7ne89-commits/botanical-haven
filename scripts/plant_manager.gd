@@ -380,6 +380,8 @@ func income_of(plant: Node3D) -> int:
 	# Repotted and pruned at the care station: worth more for good.
 	boost *= 1.0 + float(state.get("value_bonus", 0.0))
 	boost *= Synergy.factor(plant, "income")
+	# Its pot and charm from the pot workshop (PotWorkshop).
+	boost *= 1.0 + PotWorkshop.bonus(state)
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
 
 

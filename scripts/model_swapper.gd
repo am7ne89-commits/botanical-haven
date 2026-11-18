@@ -30,3 +30,5 @@ func _swap(node: Node) -> void:
 	ModelLibrary.apply(node, id, footprint)
 	# A rare variant grown from a cutting (PlantVariants).
 	PlantVariants.apply(node)
+	# Its pot and charm from the pot workshop.
+	PotWorkshop.apply(node)
