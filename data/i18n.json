@@ -1603,7 +1603,15 @@
 		"Variété": "Variety",
 		"Propreté": "Tidiness",
 		"Magie": "Magic",
-		"Pourboires": "Tips"
+		"Pourboires": "Tips",
+		"Miroir soleil en laiton": "Brass sunburst mirror",
+		"Guirlande de lierre lumineuse": "Ivy string lights",
+		"Plante du jour": "Plant of the day",
+		"d'or et de réputation": "gold and reputation",
+		"Objectif du jour": "Today's goal",
+		"clients ravis": "delighted customers",
+		"Objectif atteint !": "Goal reached!",
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "Today's goal reached: %d delighted customers! +%d $"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2496,7 +2504,15 @@
 		"Variété": "Variedad",
 		"Propreté": "Limpieza",
 		"Magie": "Magia",
-		"Pourboires": "Propinas"
+		"Pourboires": "Propinas",
+		"Miroir soleil en laiton": "Espejo sol de latón",
+		"Guirlande de lierre lumineuse": "Guirnalda de hiedra luminosa",
+		"Plante du jour": "Planta del día",
+		"d'or et de réputation": "de oro y reputación",
+		"Objectif du jour": "Objetivo del día",
+		"clients ravis": "clientes encantados",
+		"Objectif atteint !": "¡Objetivo cumplido!",
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "¡Objetivo del día cumplido: %d clientes encantados! +%d $"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4102,6 +4118,14 @@
 		"Variété": "التنوع",
 		"Propreté": "النظافة",
 		"Magie": "السحر",
-		"Pourboires": "البقشيش"
+		"Pourboires": "البقشيش",
+		"Miroir soleil en laiton": "مرآة شمسية نحاسية",
+		"Guirlande de lierre lumineuse": "إكليل لبلاب مضيء",
+		"Plante du jour": "نبتة اليوم",
+		"d'or et de réputation": "ذهب وسمعة",
+		"Objectif du jour": "هدف اليوم",
+		"clients ravis": "زبائن سعداء",
+		"Objectif atteint !": "تحقق الهدف!",
+		"Objectif du jour atteint : %d clients ravis ! +%d $": "تحقق هدف اليوم: %d زبائن سعداء! +%d $"
 	}
 }

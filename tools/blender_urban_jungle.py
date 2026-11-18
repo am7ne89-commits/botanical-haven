@@ -1036,6 +1036,130 @@ def build_terrarium_kit(m):
     return objs
 
 
+# ------------------------------------- signage, music, soils, wall art ---
+
+def build_chalkboard(m):
+    """An A-frame chalkboard for the pavement-cafe look, 0.62 x 0.4 x 1.05 m.
+    Godot writes on it (Label3D); the slate faces +Y-front (Godot +Z)."""
+    wood = m["oak"]
+    slate = mat("Slate", "#2b302d", 0.85)
+    chalk = mat("Chalk", "#efeee6", 0.9)
+    parts = []
+    lean = 0.2
+    for side in (-1, 1):
+        # Two legs per panel, the panels leaning together at the top.
+        for x in (-0.29, 0.29):
+            parts.append(tube("Leg", [(x, side * 0.2, 0.0), (x, side * 0.02, 1.02)], 0.018, 0.016, wood, sides=6))
+    for side in (-1, 1):
+        panel = box("Slate", (0.52, 0.015, 0.72), (0, side * 0.12, 0.6), slate, rot=(side * -lean, 0, 0))
+        parts.append(panel)
+        parts.append(box("FrameTop", (0.56, 0.02, 0.03), (0, side * 0.055, 0.97), wood, rot=(side * -lean, 0, 0)))
+        parts.append(box("FrameBottom", (0.56, 0.02, 0.03), (0, side * 0.185, 0.25), wood, rot=(side * -lean, 0, 0)))
+    parts.append(box("ChalkTray", (0.5, 0.04, 0.015), (0, -0.2, 0.235), wood))
+    parts.append(box("ChalkStick", (0.07, 0.012, 0.012), (0.12, -0.2, 0.25), chalk))
+    # Little chalk doodles: a leaf in each top corner.
+    for x in (-0.2, 0.2):
+        parts.append(leaf("Doodle", (x, -0.135, 0.86), 0.0, 0.06, 0.02, lambda u: max(0.05, math.sin(math.pi * u)), [chalk],
+                          pitch=0.3 if x < 0 else 2.8, droop=0.0, fold=0.0, nu=4, nv=2, roll=-lean))
+    return [join(parts, "Chalkboard")]
+
+
+def build_record_player(m):
+    """A vintage gramophone: a wooden case with a turntable, a vinyl record
+    ("Record", turned by Godot), a tonearm and a brass horn. 0.42 m wide."""
+    wood = mat("Walnut", "#6b4429", 0.55)
+    brass = m["brass"]
+    parts = [box("Case", (0.36, 0.36, 0.14), (0, 0, 0.07), wood)]
+    parts.append(box("Plinth", (0.38, 0.38, 0.02), (0, 0, 0.01), mat("WalnutDark", "#4a2e1c", 0.6)))
+    parts.append(lathe("Platter", [(0.15, 0.14), (0.152, 0.148), (0.0, 0.15)], m["black_metal"], segs=28, bottom=False, top=False))
+    parts.append(tube("Crank", [(0.18, 0.05, 0.08), (0.24, 0.05, 0.08), (0.24, 0.05, 0.06)], 0.006, 0.006, brass, sides=5))
+    parts.append(blob("CrankKnob", (0.24, 0.05, 0.05), (0.012, 0.012, 0.016), wood, 6, 4))
+    # Tonearm and the horn rising behind.
+    parts.append(lathe("ArmBase", [(0.02, 0.14), (0.018, 0.17)], brass, segs=10, top=True, at=(0.13, 0.12, 0)))
+    parts.append(tube("Arm", [(0.13, 0.12, 0.17), (0.06, 0.06, 0.175), (0.02, 0.0, 0.16)], 0.006, 0.005, brass, sides=6))
+    horn = [(0.025, 0.0), (0.03, 0.08), (0.045, 0.16), (0.08, 0.24), (0.15, 0.3), (0.2, 0.32)]
+    h = lathe("Horn", horn, brass, segs=24, bottom=False)
+    h.rotation_euler = (math.radians(-55), 0, math.radians(30))
+    h.location = (-0.06, 0.1, 0.2)
+    parts.append(h)
+    parts.append(tube("HornNeck", [(0.13, 0.12, 0.16), (0.02, 0.14, 0.22), (-0.04, 0.1, 0.22)], 0.014, 0.022, brass, sides=8))
+    body = join(parts, "Gramophone")
+    vinyl = mat("Vinyl", "#151517", 0.25)
+    label = mat("RecordLabel", "#c9a34e", 0.5)
+    record = [lathe("Record", [(0.135, 0.15), (0.0, 0.152)], vinyl, segs=28, bottom=True, top=False)]
+    record.append(lathe("Label", [(0.04, 0.1525), (0.0, 0.153)], label, segs=16, bottom=True, top=False))
+    return [body, join(record, "Record")]
+
+
+def build_soil_bags(m):
+    """Three bags of special potting mixes for the workbench, labelled by
+    colour: Tropical (green), Mineral sand (ochre), Fairy humus (violet,
+    with glowing specks). 0.6 m wide."""
+    parts = []
+    specs = [("Tropical", "#5f8a4a", "#e8f0dc", -0.2), ("Mineral", "#c9a46a", "#f4ead2", 0.0), ("Fairy", "#5a3f7a", "#ecdff7", 0.2)]
+    for name, bag_color, label_color, x in specs:
+        sack = mat("Bag" + name, bag_color, 0.9)
+        parts.append(blob("Bag", (x, 0, 0.14), (0.085, 0.06, 0.14), sack, 12, 8))
+        parts.append(lathe("Fold", [(0.07, 0.25), (0.05, 0.3), (0.03, 0.31)], sack, segs=12, bottom=False, top=True, at=(x, 0, 0)))
+        parts.append(box("Label", (0.1, 0.004, 0.08), (x, -0.062, 0.15), mat("BagLabel" + name, label_color, 0.9)))
+        parts.append(box("Stripe", (0.1, 0.0045, 0.014), (x, -0.063, 0.12), sack))
+    spill = mat("FairyHumus", "#3b2a4a", 0.95)
+    parts.append(blob("Spill", (0.25, -0.08, 0.008), (0.06, 0.04, 0.01), spill, 10, 4))
+    glow = mat("FairySpeck", "#e9d2ff", 0.3, emit="#c79bff", strength=3.0)
+    random.seed(150)
+    for k in range(9):
+        parts.append(blob("Speck", (0.2 + random.uniform(-0.06, 0.08), -0.065 + random.uniform(-0.02, 0.02), 0.18 + random.uniform(-0.05, 0.08)),
+                          (0.005, 0.005, 0.005), glow, 5, 3))
+    return [join(parts, "SoilBags")]
+
+
+def build_brass_mirror(m):
+    """A round mirror in a brass sunburst frame, on the wall (origin at the
+    bottom of the frame, on the wall plane, facing +Y-front). 0.55 m."""
+    brass = m["brass"]
+    glass = mat("Mirror", "#dfe8ea", 0.02, metal=1.0)
+    c = (0, -0.03, 0.3)
+    parts = []
+    disc = lathe("Mirror", [(0.0, 0.0), (0.19, 0.0)], glass, segs=32, bottom=False)
+    disc.rotation_euler = (math.radians(90), 0, 0)
+    disc.location = (0, -0.035, 0.3)
+    parts.append(disc)
+    ring = tube("Rim", [(math.cos(a) * 0.2, -0.03, 0.3 + math.sin(a) * 0.2) for a in (2 * math.pi * i / 32 for i in range(33))], 0.014, 0.014, brass, sides=8)
+    parts.append(ring)
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        r0, r1 = 0.22, 0.27 if i % 2 else 0.25
+        parts.append(tube("Ray", [(math.cos(a) * r0, -0.02, 0.3 + math.sin(a) * r0), (math.cos(a) * r1, -0.02, 0.3 + math.sin(a) * r1)], 0.006, 0.003, brass, sides=4, cap=True))
+    parts.append(box("Hanger", (0.04, 0.02, 0.04), (0, -0.01, 0.6), brass))
+    return [join(parts, "BrassMirror")]
+
+
+def build_ivy_garland(m):
+    """An ivy swag with warm string lights, hung on a wall (origin at its
+    middle top, on the wall plane). 1.4 m wide. Bulbs: "Glow"."""
+    L, sag = 1.4, 0.22
+    pts = [(L * (t - 0.5), -0.04, 0.4 - sag * 4 * t * (1 - t)) for t in (i / 16 for i in range(17))]
+    parts = [tube("Vine", pts, 0.006, 0.006, m["stem"], sides=4)]
+    random.seed(160)
+    for k in range(26):
+        t = (k + 0.5) / 26
+        x, y, z = L * (t - 0.5), -0.05, 0.4 - sag * 4 * t * (1 - t)
+        parts.append(heart_leaf("Leaf", (x + random.uniform(-0.02, 0.02), y, z + random.uniform(-0.02, 0.02)), random.uniform(0, 6.28),
+                                random.uniform(0.045, 0.065), m, random.uniform(-0.5, 0.6), 0.5, mats=[m["leaf"], m["leaf_mid"]]))
+    for side in (-1, 1):
+        parts.append(tube("Tail", [(side * L * 0.5, -0.05, 0.4), (side * L * 0.52, -0.06, 0.2), (side * L * 0.5, -0.06, 0.05)], 0.004, 0.003, m["stem"], sides=3))
+        for k in range(4):
+            parts.append(heart_leaf("Leaf", (side * L * 0.51, -0.06, 0.32 - k * 0.07), side * 1.2 + k, 0.05, m, 0.2, 0.6))
+    holder = join(parts, "IvyGarland")
+    bulb = mat("Bulb", "#fff0c4", 0.3, emit="#ffc46b", strength=4.0)
+    bulbs = []
+    for i in range(1, 10):
+        t = i / 10
+        x, z = L * (t - 0.5), 0.4 - sag * 4 * t * (1 - t)
+        bulbs.append(blob("Bulb", (x, -0.07, z - 0.04), (0.012, 0.012, 0.018), bulb, 8, 5))
+    return [holder, join(bulbs, "Glow")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1057,13 +1181,18 @@ BUILDERS = {
     "star_fern": ("plants", build_star_fern),
     "infusion_station": ("props", build_infusion_station),
     "terrarium_kit": ("props", build_terrarium_kit),
+    "chalkboard": ("props", build_chalkboard),
+    "record_player": ("furniture", build_record_player),
+    "soil_bags": ("props", build_soil_bags),
+    "brass_mirror": ("furniture", build_brass_mirror),
+    "ivy_garland": ("furniture", build_ivy_garland),
 }
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["all"]
     wanted = list(BUILDERS) if "all" in args else args
-    for asset_id in wanted:
+    for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
         new_scene()
         builder(M())

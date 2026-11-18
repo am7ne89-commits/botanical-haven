@@ -407,6 +407,24 @@
 			"category": "decor"
 		},
 		{
+			"id": "brass_mirror",
+			"name": "Miroir soleil en laiton",
+			"scene": "res://scenes/decor/brass_mirror.tscn",
+			"icon": "res://assets/icons/brass_mirror.png",
+			"price": 95,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "ivy_garland",
+			"name": "Guirlande de lierre lumineuse",
+			"scene": "res://scenes/decor/ivy_garland.tscn",
+			"icon": "res://assets/icons/ivy_garland.png",
+			"price": 65,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "stone_lantern",
 			"name": "Lanterne en pierre",
 			"scene": "res://scenes/decor/stone_lantern.tscn",

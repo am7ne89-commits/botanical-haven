@@ -67,9 +67,9 @@ func _ready() -> void:
 		light.shadow_enabled = false
 		light.position.y = spec[3]
 		add_child(light)
-	if action in ["garland", "candle_lantern"]:
+	if action in ["garland", "candle_lantern", "wall_garland"]:
 		_evening_lights()
-	if action in ["chime", "garland", "candle_lantern"]:
+	if action in ["chime", "garland", "candle_lantern", "wall_garland"]:
 		set_process(true)
 	else:
 		set_process(false)
@@ -95,6 +95,8 @@ var _chime: Node3D
 ## Small warm lights without shadows: one for a lantern, three along a garland.
 func _evening_lights() -> void:
 	var spots: Array = [Vector3(0, 0.17, 0)] if action == "candle_lantern" else [Vector3(-0.8, -0.3, 0), Vector3(0, -0.4, 0), Vector3(0.8, -0.3, 0)]
+	if action == "wall_garland":
+		spots = [Vector3(-0.4, 0.25, 0.15), Vector3(0.4, 0.25, 0.15)]
 	for spot in spots:
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.76, 0.45)

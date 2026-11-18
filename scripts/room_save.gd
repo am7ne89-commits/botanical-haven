@@ -184,6 +184,7 @@ func save_layout() -> void:
 		"familiar": get_tree().get_first_node_in_group("familiar").get_state() if get_tree().get_first_node_in_group("familiar") else {},
 		"propagation": Propagation.get_state(),
 		"brewing": Brewing.get_state(),
+		"signage": Signage.get_state(),
 		# Volumes and display, also kept in user://settings.cfg for the menu.
 		"settings": {
 			"music_volume": GameSettings.music_volume(),
@@ -265,6 +266,8 @@ func load_layout() -> void:
 		Propagation.set_state(data.propagation)
 	if data.get("brewing") is Dictionary:
 		Brewing.set_state(data.brewing)
+	if data.get("signage") is Dictionary:
+		Signage.set_state(data.signage)
 	if shop_layout and data.get("shop_layout") is Dictionary:
 		shop_layout.set_state(data.shop_layout)
 	if counter_customers and data.get("counter_customers") is Dictionary:

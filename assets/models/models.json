@@ -842,5 +842,13 @@
 	},
 	"star_fern": {
 		"fit": false
+	},
+	"brass_mirror": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"ivy_garland": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

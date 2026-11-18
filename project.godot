@@ -25,6 +25,7 @@ UrbanLife="*res://scripts/urban_life.gd"
 Brewing="*res://scripts/brewing.gd"
 Terrarium="*res://scripts/terrarium.gd"
 Harmony="*res://scripts/harmony.gd"
+Signage="*res://scripts/signage.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

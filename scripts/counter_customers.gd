@@ -368,6 +368,9 @@ func _try_arrival() -> void:
 		elif _rainy() and randf() < 0.5:
 			current.item = COMFORT_ELIXIRS[randi() % COMFORT_ELIXIRS.size()]
 			current["rainy"] = true
+		# The plant of the day on the chalkboard draws customers (Signage).
+		elif randf() < 0.3 and Signage.plant_of_day != "":
+			current.item = Signage.plant_of_day
 		# Now and then, a custom terrarium on a theme (Terrarium).
 		elif randf() < 0.25:
 			current.item = "terrarium"
@@ -1405,6 +1408,9 @@ func _classic_price() -> int:
 		return Terrarium.BASE_PRICE
 	# Night collectors pay a high price for luminous specimens.
 	var factor := GoldenHour.PRICE_FACTOR if current.get("night", false) else 1.25
+	# The plant of the day sells for 30 % more (Signage).
+	if str(current.item) == Signage.plant_of_day:
+		factor *= Signage.BONUS
 	return roundi(float(Catalog.get_item(current.item).get("price", 20)) * factor)
 
 
@@ -1616,7 +1622,7 @@ func _sell_classic() -> void:
 			return
 		economy.stock[current.item] = economy.stock_of(current.item) - 1
 		economy.stock_changed.emit()
-	_pay(price, 0)
+	_pay(price, 1 if str(current.item) == Signage.plant_of_day else 0)
 	_regular_done(true)
 	_leave(true, tr("Vendu à %s : +%d $") % [tr(_who()), price])
 
@@ -1738,6 +1744,9 @@ func _pay(amount: int, reputation: int) -> void:
 func _leave(happy: bool, message: String) -> void:
 	if message != "" and economy_ui:
 		economy_ui.show_message(message)
+	# The day's goal on the chalkboard: happy customers (Signage).
+	if happy and not current.is_empty():
+		Signage.customer_served()
 	current = {}
 	_patience.stop()
 	_panel.visible = false
