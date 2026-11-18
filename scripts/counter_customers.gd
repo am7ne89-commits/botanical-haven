@@ -367,6 +367,10 @@ func _try_arrival() -> void:
 		elif _rainy() and randf() < 0.5:
 			current.item = COMFORT_ELIXIRS[randi() % COMFORT_ELIXIRS.size()]
 			current["rainy"] = true
+		# Now and then, a custom terrarium on a theme (Terrarium).
+		elif randf() < 0.25:
+			current.item = "terrarium"
+			current["theme"] = Terrarium.random_theme()
 	else:
 		# The magical characters and those with an odd object come more often.
 		# Two in five come from the hand-written cast, the others from the
@@ -1203,6 +1207,8 @@ func _splendid(item: String) -> bool:
 
 
 func _classic_line() -> String:
+	if current.item == "terrarium":
+		return tr("Bonjour ! J'aimerais un terrarium en verre sur le thème « %s ». Vous pouvez le composer ?") % Terrarium.theme_name(str(current.get("theme", "")))
 	if current.has("regular"):
 		return Regulars.line(self, str(current.regular), tr(str(Catalog.get_item(current.item).get("name", current.item))))
 	if current.get("night", false):
@@ -1259,11 +1265,16 @@ func _refresh() -> void:
 	_portrait.texture = load(classic_portrait) if ResourceLoader.exists(classic_portrait) else null
 	if current.kind == "classic":
 		var item_name := tr("Pot en céramique") if current.item == "pot" else tr(str(Catalog.get_item(current.item).get("name", current.item)))
+		if current.item == "terrarium":
+			item_name = tr("Terrarium « %s »") % Terrarium.theme_name(str(current.get("theme", "")))
 		var price := _classic_price()
 		var have: int = 1 if current.item == "pot" else (economy.stock_of(current.item) if economy else 0)
 		_text.text = "%s\n\n%s : %s · %d $\n%s : %s\n%s : %s" % [_classic_line(), tr("Demande"), item_name, price,
 			tr("En stock"), tr("illimité") if current.item == "pot" else str(have), tr("Patience"), clock]
-		_add_button(tr("Vendre · +%d $") % price, _sell_classic, have <= 0)
+		if current.item == "terrarium":
+			_add_button(tr("Composer le terrarium sur l'établi"), _compose_terrarium, false)
+		else:
+			_add_button(tr("Vendre · +%d $") % price, _sell_classic, have <= 0)
 	else:
 		var profile: Dictionary = _strange()[int(current.index)]
 		var lines := ["« %s »" % tr(profile.say), ""]
@@ -1380,6 +1391,8 @@ func recipe_name(id: String) -> String:
 func _classic_price() -> int:
 	if current.item == "pot":
 		return POT_PRICE
+	if current.item == "terrarium":
+		return Terrarium.BASE_PRICE
 	# Night collectors pay a high price for luminous specimens.
 	var factor := GoldenHour.PRICE_FACTOR if current.get("night", false) else 1.25
 	return roundi(float(Catalog.get_item(current.item).get("price", 20)) * factor)
@@ -1564,6 +1577,26 @@ func _sign() -> void:
 		_npc.set_expression("smile")
 		_npc.say(tr("Marché conclu ! J'attends ma fiole."), 2.5)
 	_save()
+
+
+## Custom terrarium: the workbench panel, then the customer pays the base
+## price and a tip for the harmony with their theme.
+func _compose_terrarium() -> void:
+	_panel.visible = false
+	Terrarium.open(str(current.get("theme", "")), _deliver_terrarium)
+
+
+func _deliver_terrarium(harmony: float) -> void:
+	if current.is_empty() or current.item != "terrarium":
+		return
+	var tip := roundi(harmony * Terrarium.MAX_TIP)
+	var stars := roundi(harmony * 5.0)
+	_pay(Terrarium.BASE_PRICE + tip, 1 if stars >= 4 else 0)
+	if is_instance_valid(_npc):
+		_npc.set_expression("smile" if stars >= 3 else "neutral")
+		if stars >= 4:
+			Emotes.heart(_npc)
+	_leave(true, tr("Terrarium livré à %s (%s) : +%d $ dont %d $ de pourboire") % [tr(_who()), "★".repeat(stars) + "☆".repeat(5 - stars), Terrarium.BASE_PRICE + tip, tip])
 
 
 func _sell_classic() -> void:
