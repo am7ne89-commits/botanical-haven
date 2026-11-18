@@ -215,7 +215,11 @@ func _process(delta: float) -> void:
 		if day_cycle:
 			# The clock decides day and night; the weather only brings showers.
 			if not is_night_time():
-				set_mode(Mode.RAIN if mode == Mode.DAY and randf() < 0.45 else Mode.DAY)
+				# Early mornings are often misty; later on, soft showers.
+				if clock < 9.0 and mode == Mode.DAY and randf() < 0.5:
+					set_mode(Mode.MIST)
+				else:
+					set_mode(Mode.RAIN if mode == Mode.DAY and randf() < 0.45 else Mode.DAY)
 			return
 		# Sun is the most common, then rain showers, then night.
 		var roll := randf()

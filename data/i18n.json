@@ -1465,7 +1465,11 @@
 		"Variegata lunaire": "Moon Variegata",
 		"Oh, qu'il est mignon !": "Oh, how cute!",
 		"Pousse brille de joie et brumise %d plantes autour de lui.": "Sprout glows with joy and mists %d plants around it.",
-		"Pousse brille de joie !": "Sprout glows with joy!"
+		"Pousse brille de joie !": "Sprout glows with joy!",
+		"Quel temps ! Vous auriez un(e) %s pour me réchauffer ?": "What weather! Would you have a %s to warm me up?",
+		"Pluie douce : les plantes tropicales poussent plus vite, et des clients cherchent des élixirs réconfortants.": "Soft rain: tropical plants grow faster, and customers come looking for comforting elixirs.",
+		"Brume matinale : l'air humide fait du bien aux fougères et aux Calathéas.": "Morning mist: the moist air does ferns and Calatheas good.",
+		"Soleil doré : les boutures s'enracinent plus vite sur le rebord de la fenêtre.": "Golden sun: cuttings root faster on the windowsill."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2218,7 +2222,11 @@
 		"Variegata lunaire": "Variegata lunar",
 		"Oh, qu'il est mignon !": "¡Oh, qué mono!",
 		"Pousse brille de joie et brumise %d plantes autour de lui.": "Brote brilla de alegría y rocía %d plantas a su alrededor.",
-		"Pousse brille de joie !": "¡Brote brilla de alegría!"
+		"Pousse brille de joie !": "¡Brote brilla de alegría!",
+		"Quel temps ! Vous auriez un(e) %s pour me réchauffer ?": "¡Qué tiempo! ¿Tendría un(a) %s para entrar en calor?",
+		"Pluie douce : les plantes tropicales poussent plus vite, et des clients cherchent des élixirs réconfortants.": "Lluvia suave: las plantas tropicales crecen más rápido y llegan clientes buscando elixires reconfortantes.",
+		"Brume matinale : l'air humide fait du bien aux fougères et aux Calathéas.": "Bruma matinal: el aire húmedo sienta bien a helechos y Calatheas.",
+		"Soleil doré : les boutures s'enracinent plus vite sur le rebord de la fenêtre.": "Sol dorado: los esquejes enraízan más rápido en el alféizar."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3686,6 +3694,10 @@
 		"Variegata lunaire": "مُبرقشة قمرية",
 		"Oh, qu'il est mignon !": "آه، كم هو لطيف!",
 		"Pousse brille de joie et brumise %d plantes autour de lui.": "يتوهج برعم فرحًا ويرش %d نباتات حوله.",
-		"Pousse brille de joie !": "يتوهج برعم فرحًا!"
+		"Pousse brille de joie !": "يتوهج برعم فرحًا!",
+		"Quel temps ! Vous auriez un(e) %s pour me réchauffer ?": "يا له من طقس! هل لديك %s لتدفئتي؟",
+		"Pluie douce : les plantes tropicales poussent plus vite, et des clients cherchent des élixirs réconfortants.": "مطر خفيف: النباتات الاستوائية تنمو أسرع، ويأتي زبائن يبحثون عن إكسيرات مريحة.",
+		"Brume matinale : l'air humide fait du bien aux fougères et aux Calathéas.": "ضباب الصباح: الهواء الرطب مفيد للسراخس والكالاثيا.",
+		"Soleil doré : les boutures s'enracinent plus vite sur le rebord de la fenêtre.": "شمس ذهبية: العُقَل تُخرج جذورها أسرع على حافة النافذة."
 	}
 }

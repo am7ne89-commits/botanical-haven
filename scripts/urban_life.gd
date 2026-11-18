@@ -11,6 +11,26 @@ var _spirit: Node3D
 var _tick := 0.0
 
 
+func _ready() -> void:
+	EventBus.weather_changed.connect(_on_weather)
+
+
+## A word on what the weather changes in the shop.
+func _on_weather(mode: int) -> void:
+	var text := ""
+	match mode:
+		1:
+			text = tr("Pluie douce : les plantes tropicales poussent plus vite, et des clients cherchent des élixirs réconfortants.")
+		3:
+			text = tr("Brume matinale : l'air humide fait du bien aux fougères et aux Calathéas.")
+		0:
+			text = tr("Soleil doré : les boutures s'enracinent plus vite sur le rebord de la fenêtre.")
+	var scene := get_tree().current_scene
+	var ui := scene.find_child("EconomyUI", true, false) if scene else null
+	if text != "" and ui and ui.has_method("show_message"):
+		ui.show_message(text)
+
+
 func _process(delta: float) -> void:
 	_tick -= delta
 	if _tick > 0.0:

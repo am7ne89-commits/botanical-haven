@@ -133,6 +133,8 @@ const CLASSIC_PEOPLE := [
 	{"who": "Marc", "skin": Color(0.96, 0.85, 0.78), "shirt": Color(0.5, 0.6, 0.45), "hair_style": "short"},
 ]
 const CLASSIC_PLANTS := ["bush", "cactus", "mini_cactus", "fern", "pothos", "ivy", "bamboo"]
+## Asked for on rainy days (sold from stock like a plant).
+const COMFORT_ELIXIRS := ["potion_calm", "potion_infusion"]
 const POT_PRICE := 25
 ## Remedies that also exist as a 3D flask to put on display.
 const DISPLAY := {"energy": "potion_energy", "fluo": "potion_fluo", "calm": "potion_infusion", "light": "potion_spark"}
@@ -330,7 +332,8 @@ func _try_arrival() -> void:
 	# Master Alchemist Challenge: customers come twice as often; the Wizard
 	# Tournament sends them back-to-back.
 	var pace := (0.5 if GameState.is_challenge() else 1.0) * (0.35 if bool(_event().get("rush", false)) else 1.0)
-	_arrivals.start(randf_range(DELAY.x, DELAY.y) * pace)
+	# Rain drives people indoors: they come in a little more often.
+	_arrivals.start(randf_range(DELAY.x, DELAY.y) * pace * (0.75 if _rainy() else 1.0))
 	var staff := get_tree().get_first_node_in_group("staff")
 	if not _in_shop() or _find("/desk.tscn") == null or room_builder.door.is_empty() \
 			or (staff and not staff.seller_on_duty):
@@ -347,6 +350,10 @@ func _try_arrival() -> void:
 		var wants_pot := randf() < 0.3
 		current = {"kind": "classic", "index": randi() % CLASSIC_PEOPLE.size(),
 			"item": "pot" if wants_pot else CLASSIC_PLANTS[randi() % CLASSIC_PLANTS.size()], "left": int(PATIENCE)}
+		# Grey, rainy days: half the walk-ins want a comforting elixir.
+		if _rainy() and randf() < 0.5:
+			current.item = COMFORT_ELIXIRS[randi() % COMFORT_ELIXIRS.size()]
+			current["rainy"] = true
 	else:
 		# The magical characters and those with an odd object come more often.
 		# Two in five come from the hand-written cast, the others from the
@@ -1138,7 +1145,15 @@ func _flat(color: Color) -> StandardMaterial3D:
 	return mat
 
 
+## Soft rain or mist outside the windows.
+func _rainy() -> bool:
+	var weather := get_tree().get_first_node_in_group("weather")
+	return weather != null and (int(weather.mode) == 1 or int(weather.mode) == 3)
+
+
 func _classic_line() -> String:
+	if current.get("rainy", false):
+		return tr("Quel temps ! Vous auriez un(e) %s pour me réchauffer ?") % tr(str(Catalog.get_item(current.item).get("name", current.item)))
 	if current.item == "pot":
 		return tr("Bonjour ! Vous auriez un joli pot en céramique ?")
 	return tr("Bonjour ! Je cherche un(e) %s pour mon salon.") % tr(str(Catalog.get_item(current.item).get("name", current.item)))

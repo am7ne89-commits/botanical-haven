@@ -412,7 +412,7 @@ func _weather_prefs() -> Dictionary:
 		"weather": int(weather.mode), "weather_name": weather.mode_name(),
 		"garland_on": weather.garland_on,
 		"auto_weather": weather.auto_weather,
-		"day_cycle": weather.day_cycle, "clock": weather.clock, "living_day": true,
+		"day_cycle": weather.day_cycle, "clock": weather.clock, "living_day": true, "living_weather": true,
 		"garland_color": weather.garland_color, "garland_color_name": weather.garland_color_name(),
 	}
 
@@ -432,7 +432,9 @@ func _apply_weather_prefs(prefs) -> void:
 	if prefs.has("garland_on"):
 		weather.set_garland(bool(prefs.garland_on), false)
 	weather.set_garland_color(int(prefs.get("garland_color", 0)))
-	weather.set_auto(bool(prefs.get("auto_weather", false)))
+	# Living weather (sun, soft rain, morning mist) is on once for older
+	# saves; after that, the player's choice is kept.
+	weather.set_auto(bool(prefs.get("auto_weather", false)) or not prefs.has("living_weather"))
 	weather.set_clock(float(prefs.get("clock", 9.0)))
 	# The living day (golden morning, sunny afternoon, magical evening) is on
 	# by default; saves from before it existed switch it on once.

@@ -464,7 +464,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant)
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1
@@ -630,6 +630,20 @@ func _shine(plant: Node3D) -> void:
 	glints.emitting = true
 	get_tree().create_timer(2.0).timeout.connect(glints.queue_free)
 	_say(plant, "✨ Éclat : +15 % de pièces")
+
+
+## Soft rain and morning mist fill the air with moisture: plants that like
+## humid air (Calathéa, ferns, Monstera...) grow faster (x1.5 in the rain,
+## x1.25 in the mist); the others don't mind.
+func _weather_growth(plant: Node3D) -> float:
+	if weather == null:
+		return 1.0
+	var mode := int(weather.mode)
+	if mode != 1 and mode != 3:
+		return 1.0
+	if not bool(Catalog.by_scene(plant.scene_file_path).get("needs", {}).get("humid", false)):
+		return 1.0
+	return 1.5 if mode == 1 else 1.25
 
 
 ## When it rains, plants out in the open (balcony, patio) and those right
