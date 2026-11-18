@@ -312,6 +312,10 @@ func build() -> void:
 			for node in get_children():
 				if node.name.begins_with("Beam"):
 					JungleDecor.fade_near_camera(node)
+	# Urban Jungle evening charm: string lights over the windows, glass
+	# lanterns on the sills (their lights wake up with the evening).
+	if zone_type == "loft" or blender_room != "":
+		_dress_windows()
 	# Lived-in detail for the room (RoomDressing), unless it comes from Blender.
 	if blender_room == "":
 		RoomDressing.dress(self, room_role)
@@ -339,10 +343,56 @@ func _tag(node: Node3D, walls: Array, low := false) -> void:
 	_cut_parts.append([node, walls, low])
 
 
+const GARLAND_SCENE := "res://scenes/decor/fairy_lights.tscn"
+const LANTERN_SCENE := "res://scenes/decor/glass_lantern.tscn"
+
+
+## String lights hung just above the windows of the sunny (left) wall and
+## of the back wall, a glass lantern on every other sill. Fixtures, not
+## furniture: out of the catalogue, never saved or moved, hidden with their
+## wall in the cutaway view.
+func _dress_windows() -> void:
+	if not ResourceLoader.exists(GARLAND_SCENE):
+		return
+	var garlands := 0
+	var lanterns := 0
+	for window in windows:
+		var wall := int(window.wall)
+		if window.get("panel", false) or garlands >= 6:
+			continue
+		var inward: Vector3 = window.basis.z
+		var top: Vector3 = Vector3(window.center.x, WINDOW_TOP - 0.05, window.center.z) + inward * 0.16
+		_fixture(GARLAND_SCENE, "fairy_lights", Transform3D(window.basis, top), wall)
+		garlands += 1
+		if garlands % 2 == 1 and lanterns < 3:
+			var sill: Vector3 = Vector3(window.center.x, WINDOW_BOTTOM, window.center.z) + inward * 0.14 + window.basis.x * 0.7
+			_fixture(LANTERN_SCENE, "glass_lantern", Transform3D(window.basis, sill), wall)
+			lanterns += 1
+
+
+func _fixture(path: String, id: String, where: Transform3D, wall: int) -> void:
+	var node := (load(path) as PackedScene).instantiate() as Node3D
+	for group in ["draggable", "furniture"]:
+		if node.is_in_group(group):
+			node.remove_from_group(group)
+	node.name = "Ambience_" + id
+	add_child(node)
+	node.transform = where
+	ModelLibrary.apply(node, id, node.get_meta("footprint", Vector2.ZERO))
+	_tag(node, [wall])
+
+
 ## Evening (0 day .. 1 night): the stained glass and the conservatory glass
-## glow warmer, like lamplight behind them (AmbienceDirector).
+## glow warmer, like lamplight behind them (AmbienceDirector); the sunbeams
+## and their golden dust fade as the sun goes down.
 func set_evening(amount: float) -> void:
 	_evening = amount
+	if shaft_material is ShaderMaterial:
+		if not shaft_material.has_meta("_day_intensity"):
+			shaft_material.set_meta("_day_intensity", shaft_material.get_shader_parameter("intensity") if shaft_material.get_shader_parameter("intensity") != null else 0.22)
+		shaft_material.set_shader_parameter("intensity", float(shaft_material.get_meta("_day_intensity")) * (1.0 - 0.9 * amount))
+	for dust in get_tree().get_nodes_in_group("dust_motes"):
+		dust.emitting = amount < 0.6
 	if _stained_material:
 		_stained_material.set_shader_parameter("glow", 0.95 * (1.0 + 0.6 * amount))
 	for material in _frosted_materials:
