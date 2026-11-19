@@ -40,6 +40,8 @@ signal pet_interacted(pet: Node3D, action: String)
 signal visitor_arrived(person: Dictionary)
 ## outcome: {"money", "reputation", "stars", "text", "accuracy"}.
 signal order_settled(person: Dictionary, outcome: Dictionary)
+## Money came in from a sale (counter or delivery), for the staff to react.
+signal sale_made(amount: int)
 ## Office consultations: a client presents a contract, you sign it,
 ## then deliver the decorated room. contract: see OrderManager.make_contract.
 signal contract_offered(contract: Dictionary)

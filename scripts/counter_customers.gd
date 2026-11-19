@@ -1792,6 +1792,7 @@ func _pay(amount: int, reputation: int) -> void:
 	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor())
 	if economy:
 		economy.add_money(amount)
+		EventBus.sale_made.emit(amount)
 		if reputation > 0:
 			# Challenge: higher stakes, twice the reputation.
 			economy.add_reputation(reputation * (2 if GameState.is_challenge() else 1))

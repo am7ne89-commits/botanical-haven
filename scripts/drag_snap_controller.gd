@@ -42,7 +42,7 @@ const CLICK_TIME := 0.3
 ## waiting sofa, the big workbenches and the cauldrons. They still react to
 ## a click; only potted plants, hanging plants and small decorations move.
 const LOCKED_SCENES := ["/desk.tscn", "/manager_desk.tscn", "/lounge.tscn", "/botanist_table.tscn", "/care_station.tscn",
-	"/wizard_station.tscn", "/potting_table.tscn", "/cauldron.tscn", "/hero_copper_cauldron.tscn", "/herb_mortar_station.tscn"]
+	"/wizard_station.tscn", "/potting_table.tscn", "/cauldron.tscn", "/hero_copper_cauldron.tscn", "/herb_mortar_station.tscn", "/director_office.tscn"]
 
 
 static func is_locked(object: Node) -> bool:

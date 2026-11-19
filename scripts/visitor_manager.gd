@@ -477,6 +477,7 @@ func deliver(contract: Dictionary) -> Dictionary:
 	outcome.money = roundi(float(outcome.money) * (1.0 + bonus))
 	if economy:
 		economy.add_money(int(outcome.money))
+		EventBus.sale_made.emit(int(outcome.money))
 		economy.add_reputation(int(outcome.reputation))
 	if coin_sound:
 		_play(coin_sound)

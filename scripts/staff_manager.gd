@@ -23,6 +23,10 @@ const OWNER := {"model": "char_shopkeeper", "name": "Apothicaire", "role": "Apot
 	"hair": Color(0.46, 0.18, 0.12), "skin": Color(0.97, 0.82, 0.72), "static": true}
 const OWNER_SPOT := Vector3(-0.55, 0, 0.78)
 const MANAGER_DESK := "res://scenes/furniture/manager_desk.tscn"
+## The director's glazed office against the back wall (replaces the lone desk).
+const DIRECTOR_OFFICE := "res://scenes/furniture/director_office.tscn"
+## A sale this big brings Bernard out to congratulate the sellers.
+const BIG_SALE := 150
 ## Inès's stool on the counter's working side (+Z), facing the till.
 const INES_SEAT := Vector3(0.3, 0, 0.62)
 ## A seated person's root sits this far below the seat (legs 0.7 m long).
@@ -84,6 +88,11 @@ var outfits_owned := {"seller": [0], "manager": [0]}
 var _duty_timer := 0.0
 ## The manager's desk has been given in this save (placed or in the inventory).
 var manager_desk_given := false
+## The glazed office has been built in this save (the lone desk removed).
+var office_given := false
+## Bernard's routine: seconds to the next outing, and whether he is out.
+var _routine := 50.0
+var _director_out := false
 
 var _seller: Node3D
 var _manager: Node3D
@@ -114,6 +123,7 @@ func _ready() -> void:
 	if room_save:
 		room_save.zone_changed.connect(func(_z): _overview.visible = false)
 	EventBus.interaction.connect(_on_desk_action)
+	EventBus.sale_made.connect(_on_sale)
 	_ding = AudioStreamPlayer.new()
 	_ding.stream = register_sound
 	add_child(_ding)
@@ -132,6 +142,7 @@ func _ready() -> void:
 ## Every 10 seconds: Inès calms a waiting VIP (level 2+) and waters a
 ## thirsty plant of the room (level 3+, twice as often at 5).
 func _process(delta: float) -> void:
+	_director_routine(delta)
 	_duty_timer -= delta
 	if _duty_timer > 0.0:
 		return
@@ -231,7 +242,7 @@ func _dress(who: String) -> void:
 
 
 func get_state() -> Dictionary:
-	return {"seller_on_duty": seller_on_duty, "wages": wages.duplicate(), "morale": morale.duplicate(), "skills": skills.keys(), "manager_desk_given": manager_desk_given,
+	return {"seller_on_duty": seller_on_duty, "wages": wages.duplicate(), "morale": morale.duplicate(), "skills": skills.keys(), "manager_desk_given": manager_desk_given, "office_given": office_given,
 		"levels": levels.duplicate(), "outfit": outfit.duplicate(), "outfits_owned": outfits_owned.duplicate(true)}
 
 
@@ -243,6 +254,7 @@ func set_state(state: Dictionary) -> void:
 		if state.get("morale") is Dictionary and state.morale.has(who):
 			morale[who] = clampf(float(state.morale[who]), 0.0, 100.0)
 	manager_desk_given = bool(state.get("manager_desk_given", false))
+	office_given = bool(state.get("office_given", false))
 	skills.clear()
 	for id in state.get("skills", []):
 		skills[str(id)] = true
@@ -298,8 +310,8 @@ func _place_staff() -> void:
 	else:
 		_owner = _remove(_owner)
 	if office:
-		_ensure_manager_desk()
-	var manager_desk := _find("manager_desk.tscn") if office else null
+		_ensure_office()
+	var manager_desk := _desk_or_office() if office else null
 	# The manager: in his armchair at his desk, working...
 	if manager_desk and room_builder:
 		if is_instance_valid(_manager) and not _manager.has_meta("_at_desk"):
@@ -325,6 +337,61 @@ func _place_staff() -> void:
 		_manager.rotation.y = PI * 0.25
 	else:
 		_manager = _remove(_manager)
+
+
+## Bernard's workplace: the glazed office, else the old lone desk.
+func _desk_or_office() -> Node3D:
+	var office := _find("/director_office.tscn")
+	return office if office else _find("manager_desk.tscn")
+
+
+## The glazed office is built once against the back wall of the office
+## room; the old lone desk in the middle of the room goes. Without room
+## along the back wall, it waits in the inventory.
+func _ensure_office() -> void:
+	if office_given or controller == null or room_builder == null:
+		return
+	office_given = true
+	manager_desk_given = true
+	var old := _find("manager_desk.tscn")
+	if old:
+		old.remove_from_group("draggable")
+		old.queue_free()
+	if _find("/director_office.tscn") or (economy and economy.stock_of("director_office") > 0):
+		return
+	var room: Node3D = load(DIRECTOR_OFFICE).instantiate()
+	room.set_meta("turns", 0)
+	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	parent.add_child(room)
+	var door: Vector3 = room_builder.door.get("inside", Vector3(INF, 0, INF))
+	var counter := _find("/desk.tscn")
+	var none: Array[Node3D] = []
+	if old:
+		none.append(old)
+	var best := Vector3.INF
+	var best_score := INF
+	var depth := 2.6
+	var x: float = room_builder.x_min + 1.7
+	while x <= room_builder.x_max() - 1.7:
+		var spot: Vector3 = controller._snap_floor_object(room, Vector3(x, 0, room_builder.z_min + depth * 0.5 + 0.02))
+		var far_door := Vector2(spot.x - door.x, spot.z - door.z).length() > 2.4
+		var far_counter := counter == null or Vector2(spot.x - counter.global_position.x, spot.z - counter.global_position.z).length() > 2.6
+		if far_door and far_counter and controller._is_free(room, spot, none):
+			# Towards a back corner, away from the middle of the shop.
+			var score := -absf(spot.x - (room_builder.x_min + room_builder.x_max()) * 0.5)
+			if score < best_score:
+				best_score = score
+				best = spot
+		x += 0.5
+	if best == Vector3.INF:
+		room.queue_free()
+		if economy:
+			economy.stock["director_office"] = economy.stock_of("director_office") + 1
+			economy.stock_changed.emit()
+		return
+	room.global_position = best
+	controller.layout_changed.emit()
+	EventBus.object_placed.emit(room)
 
 
 ## The manager's desk arrives once in the office, on a free spot near the
@@ -626,7 +693,7 @@ func _prop_box(parent: Node3D, size: Vector3, at: Vector3, material: Material) -
 func _on_object_clicked(object: Node) -> void:
 	if not object is Node3D:
 		return
-	if object.scene_file_path.ends_with("manager_desk.tscn"):
+	if object.scene_file_path.ends_with("manager_desk.tscn") or object.scene_file_path.ends_with("/director_office.tscn"):
 		_focus("manager", object)
 	elif object.scene_file_path.ends_with("/desk.tscn"):
 		_focus("sales", object)
@@ -648,7 +715,7 @@ func _focus(spot: String, furniture: Node3D) -> void:
 		return
 	var point := furniture.global_position + Vector3(0, 0.75, 0)
 	if spot == "manager":
-		if not furniture.lamp_on:
+		if furniture.get("lamp_on") == false and furniture.has_method("interact_lamp"):
 			furniture.interact_lamp()
 		_warm_light(furniture.global_position + furniture.global_basis.z * 0.9 + Vector3(0, 1.6, 0))
 		camera.focus_on(spot, point, 3.4)
@@ -801,7 +868,7 @@ func _on_staff_clicked(npc: Node3D) -> void:
 		_owner.set_expression("smile")
 		_owner.wave()
 	elif npc == _manager:
-		var desk := _find("manager_desk.tscn")
+		var desk := _desk_or_office()
 		if desk:
 			_focus("manager", desk)
 		_manager.set_expression("smile")
@@ -1180,3 +1247,122 @@ func _build_board() -> void:
 	hr.custom_minimum_size = Vector2(0, 34)
 	hr.pressed.connect(open_hr)
 	parts[1].add_child(hr)
+
+
+# ---------------------------------------------------- the director's day ----
+
+## Bernard's day in his glazed office: he keeps his ledgers at the desk;
+## now and then he walks out to look closely at a rare plant, and after a
+## big sale he comes to congratulate the sellers, then goes back to work.
+func _director_routine(delta: float) -> void:
+	if _director_out or _consulting or not is_instance_valid(_manager) or not _manager.has_meta("_at_desk"):
+		return
+	if _find("/director_office.tscn") == null:
+		return
+	_routine -= delta
+	if _routine > 0.0:
+		return
+	_routine = randf_range(55.0, 95.0)
+	var plant := _rare_plant()
+	if plant:
+		var from_office := (_find("/director_office.tscn").global_position - plant.global_position)
+		from_office.y = 0
+		var spot: Vector3 = plant.global_position + from_office.normalized() * 0.8
+		spot.y = 0
+		_outing(spot, plant.global_position, tr("Quel spécimen remarquable…"), "thinking", null)
+
+
+func _on_sale(amount: int) -> void:
+	if amount < BIG_SALE or _director_out or _consulting or not is_instance_valid(_manager) or not is_instance_valid(_seller):
+		return
+	if _find("/director_office.tscn") == null:
+		return
+	var spot: Vector3 = _seller.global_position + _seller.global_basis.z * 0.9 + _seller.global_basis.x * 0.4
+	spot.y = 0
+	_outing(spot, _seller.global_position, tr("Bravo Inès, superbe vente !"), "smile", _seller)
+
+
+## A rare plant of the room, at random (rare, exotic or magic).
+func _rare_plant() -> Node3D:
+	var rare := []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and Catalog.is_plant(node) and node.is_inside_tree():
+			var item := Catalog.by_scene(node.scene_file_path)
+			if str(item.get("rarity", "")) in ["Rare", "Exotique", "Légendaire"] or Synergy.is_magic(item):
+				rare.append(node)
+	return rare[randi() % rare.size()] if not rare.is_empty() else null
+
+
+## Out of the office (through its door) to `spot`, a look at `look_at`, a
+## few words, then back to the chair.
+func _outing(spot: Vector3, look_at: Vector3, line: String, mood: String, cheer: Node3D) -> void:
+	var office := _find("/director_office.tscn")
+	if office == null or not is_instance_valid(_manager):
+		return
+	_director_out = true
+	var seat: Transform3D = office.seat_transform()
+	var beside: Vector3 = seat.origin + seat.basis.x * 0.55
+	beside.y = 0
+	var doors: Array = office.door_points()
+	# Up from the chair, beside it.
+	_manager.remove_meta("seat_anchor")
+	_manager.global_position = beside
+	_manager.set("_stay", false)
+	var out: Array = doors.duplicate()
+	out.append(spot)
+	_walk_route(_manager, out, func():
+		var to := look_at - _manager.global_position
+		_manager.rotation.y = atan2(to.x, to.z)
+		_manager.set_expression(mood)
+		_manager.say(line, 3.0)
+		if cheer and is_instance_valid(cheer):
+			Emotes.heart(cheer)
+			cheer.set_expression("smile")
+		get_tree().create_timer(4.5).timeout.connect(func():
+			if not is_instance_valid(_manager):
+				_director_out = false
+				return
+			var back: Array = doors.duplicate()
+			back.reverse()
+			back.append(beside)
+			_walk_route(_manager, back, func():
+				_manager.place_on_seat(Transform3D(seat.basis, seat.origin + Vector3(0, 0.5, 0)), Transform3D(seat.basis, seat.origin + Vector3(0, SEAT_DROP, 0)))
+				_sit(_manager)
+				_manager.set_expression("smile")
+				_director_out = false)))
+
+
+## Walks a staff member along points (the visitor's own walk), then calls
+## `done` once at the last one (or after a generous time limit).
+func _walk_route(npc: Node3D, points: Array, done: Callable) -> void:
+	if points.is_empty() or not is_instance_valid(npc):
+		done.call()
+		return
+	var route: Array[Vector3] = []
+	for p in points.slice(1):
+		route.append(p)
+	npc.set("_seat", null)
+	npc.set("_route", route)
+	npc.set("_target", points[0])
+	npc.state = npc.State.WALK
+	var total := 0.0
+	var last: Vector3 = npc.global_position
+	for p in points:
+		total += last.distance_to(p)
+		last = p
+	_wait_arrival(npc, points[-1], Time.get_ticks_msec() + int((total / float(npc.walk_speed) + 6.0) * 1000.0), done)
+
+
+func _wait_arrival(npc: Node3D, goal: Vector3, give_up_ms: int, done: Callable) -> void:
+	if not is_instance_valid(npc):
+		done.call()
+		return
+	var flat := Vector3(npc.global_position.x, 0, npc.global_position.z)
+	if (flat.distance_to(Vector3(goal.x, 0, goal.z)) < 0.12 and npc.state != npc.State.WALK) or npc.state in [npc.State.ADMIRE, npc.State.WAIT] \
+			or Time.get_ticks_msec() > give_up_ms:
+		# Stay put (no wandering off): the routine says what comes next.
+		npc.state = npc.State.WAIT
+		npc.set("_timer", INF)
+		done.call()
+		return
+	get_tree().create_timer(0.2).timeout.connect(_wait_arrival.bind(npc, goal, give_up_ms, done))

@@ -93,7 +93,7 @@ func _refresh() -> void:
 			vials += int(customers.prepared[id])
 	_row(tr("Établi"), (tr("Fioles prêtes : %d") % vials) if bench else tr("À poser (Structures)"), bench, bench == null)
 	_row(tr("Comptoir d'Inès"), tr("Ventes et clients ordinaires"), _find("/desk.tscn"))
-	_row(tr("Bureau de Bernard"), tr("Tableau de bord et ressources humaines"), _find("manager_desk.tscn"))
+	_row(tr("Bureau de Bernard"), tr("Tableau de bord et ressources humaines"), (_find("director_office.tscn") if _find("director_office.tscn") else _find("manager_desk.tscn")))
 	_row(tr("Coin salon"), tr("Les clients y attendent leur tour"), _find("lounge.tscn"))
 
 

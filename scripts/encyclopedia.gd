@@ -122,7 +122,7 @@ func _find(scene_suffix: String) -> Node3D:
 
 func _place_props() -> void:
 	# On the manager's desk, or on the counter when there is none.
-	var desk := _find("manager_desk.tscn")
+	var desk := (_find("director_office.tscn") if _find("director_office.tscn") else _find("manager_desk.tscn"))
 	var offset := Transform3D(Basis(Vector3.UP, -0.25), Vector3(-0.58, 0.76, 0.1))
 	if desk == null:
 		desk = _find("/desk.tscn")

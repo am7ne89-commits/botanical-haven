@@ -1743,7 +1743,10 @@
 		"Chantiers clients": "Client job sites",
 		"Livrer et installer les plantes chez les clients": "Deliver and set up plants at clients' homes",
 		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "Supplier: +%d rare extract(s) every morning",
-		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "This piece is fixed: only plants and small decorations can be moved."
+		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "This piece is fixed: only plants and small decorations can be moved.",
+		"Bureau vitré du directeur": "Director's glazed office",
+		"Quel spécimen remarquable…": "What a remarkable specimen…",
+		"Bravo Inès, superbe vente !": "Well done Inès, great sale!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2777,7 +2780,10 @@
 		"Chantiers clients": "Obras de clientes",
 		"Livrer et installer les plantes chez les clients": "Entregar e instalar las plantas en casa de los clientes",
 		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "Proveedor: +%d extracto(s) raro(s) cada mañana",
-		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "Este mueble está fijo: solo se mueven las plantas y las pequeñas decoraciones."
+		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "Este mueble está fijo: solo se mueven las plantas y las pequeñas decoraciones.",
+		"Bureau vitré du directeur": "Despacho acristalado del director",
+		"Quel spécimen remarquable…": "Qué ejemplar tan notable…",
+		"Bravo Inès, superbe vente !": "¡Bravo Inès, gran venta!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4523,6 +4529,9 @@
 		"Chantiers clients": "مواقع العملاء",
 		"Livrer et installer les plantes chez les clients": "توصيل النباتات وتركيبها لدى العملاء",
 		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "المورّد: +%d مستخلص نادر كل صباح",
-		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "هذه القطعة مثبتة: لا يمكن نقل سوى النباتات والزينة الصغيرة."
+		"Ce meuble est fixé : seules les plantes et les petites décorations se déplacent.": "هذه القطعة مثبتة: لا يمكن نقل سوى النباتات والزينة الصغيرة.",
+		"Bureau vitré du directeur": "مكتب المدير الزجاجي",
+		"Quel spécimen remarquable…": "يا لها من عيّنة رائعة…",
+		"Bravo Inès, superbe vente !": "أحسنتِ إيناس، بيعة رائعة!"
 	}
 }

@@ -2526,6 +2526,178 @@ def build_dandelion_seeds(m):
     clock = join(puff, "Puff")
     return [one, clock]
 
+# ------------------------------------------------ director's glazed office ---
+
+def _marker(name, at):
+    o = bpy.data.objects.new(name, None)
+    o.empty_display_size = 0.1
+    o.location = at
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def build_director_office(m):
+    """The director's glazed office: an atelier-style glass room against the
+    back wall of the shop (origin at the floor on the back wall's line, the
+    room opening towards -Y = Godot +Z). Warm oak frames and clear glass on
+    three sides with an open door, no roof (the camera looks in from above),
+    an oak plank floor, a walnut desk with a laptop where the director's
+    hands rest, a leather chair, ledgers, a brass desk lamp, a botanical
+    bookcase and indoor plants. 3.2 x 2.6 m, 2.5 m tall.
+    Nodes: "Office" (all), "LampGlow"; markers "SeatPos" (the floor under
+    the chair's seat, facing the desk), "InsideDoor" and "OutsideDoor"."""
+    W, D, H = 3.2, 2.6, 2.5
+    oak = m["oak"]
+    oak_dark = mat("OakFrame", "#8a5a36", 0.45)
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    glass = mat("OfficeGlass", "#e8f4f2", 0.03, alpha=0.16)
+    brass = m["brass"]
+    leather = mat("ChairLeather", "#6b3f2a", 0.55)
+    steel = mat("BlackenedSteel", "#2b2d30", 0.35, 0.85)
+    paper = mat("LedgerPaper", "#efe6d0", 0.8)
+    covers = [mat("LedgerGreen", "#3f6b4a", 0.6), mat("LedgerRed", "#7a3b32", 0.6), mat("LedgerBlue", "#34506e", 0.6), mat("LedgerOchre", "#b0843a", 0.6)]
+    screen = mat("LaptopScreen", "#cfe9e2", 0.2, emit="#bfe8dc", strength=1.2)
+    alu = mat("Aluminium", "#c8cbcf", 0.3, 0.9)
+    parts = []
+    # Floor: oak planks on a low platform.
+    for i in range(8):
+        parts.append(polish(box("Plank", (W / 8 - 0.006, D, 0.03), (-W / 2 + (i + 0.5) * W / 8, -D / 2, 0.015), oak if i % 2 else oak_dark), bevel=0.003))
+
+    def frame_wall(x0, y0, x1, y1, door=None):
+        """Posts, rails, a wood panel below 0.9 m and glass above, from
+        (x0, y0) to (x1, y1); `door` = (a, b) fractions left open."""
+        p0, p1 = Vector((x0, y0, 0)), Vector((x1, y1, 0))
+        d = p1 - p0
+        length = d.length
+        u = d.normalized()
+        yaw = math.atan2(u.y, u.x)
+        n = max(2, round(length / 0.7))
+        for k in range(n + 1):
+            t = k / n
+            if door and door[0] < t < door[1]:
+                continue
+            c = p0 + d * t
+            parts.append(polish(box("Post", (0.07, 0.07, H), (c.x, c.y, H / 2), oak_dark, rot=(0, 0, yaw)), bevel=0.008))
+        spans = [(0.0, 1.0)] if not door else [(0.0, door[0]), (door[1], 1.0)]
+        for a, b in spans:
+            ca = p0 + d * (a + b) / 2
+            seg = length * (b - a)
+            for z in (0.06, 0.9, H - 0.04):
+                parts.append(polish(box("Rail", (seg, 0.06, 0.06), (ca.x, ca.y, z), oak_dark, rot=(0, 0, yaw)), bevel=0.006))
+            parts.append(polish(box("Panel", (seg, 0.025, 0.8), (ca.x, ca.y, 0.48), oak, rot=(0, 0, yaw)), bevel=0.004))
+            parts.append(box("Glass", (seg, 0.008, H - 1.0), (ca.x, ca.y, 0.9 + (H - 1.0) / 2), glass, rot=(0, 0, yaw)))
+            # Muntins: the atelier grid.
+            for zz in (1.45, 2.0):
+                parts.append(box("Muntin", (seg, 0.03, 0.025), (ca.x, ca.y, zz), oak_dark, rot=(0, 0, yaw)))
+        if door:
+            # The lintel over the doorway.
+            ca = p0 + d * (door[0] + door[1]) / 2
+            parts.append(polish(box("Lintel", (length * (door[1] - door[0]) + 0.07, 0.07, 0.1), (ca.x, ca.y, 2.1), oak_dark, rot=(0, 0, yaw)), bevel=0.006))
+            parts.append(box("Transom", (length * (door[1] - door[0]), 0.008, H - 2.15), (ca.x, ca.y, 2.15 + (H - 2.15) / 2), glass, rot=(0, 0, yaw)))
+
+    frame_wall(-W / 2, 0.0, -W / 2, -D)
+    frame_wall(W / 2, 0.0, W / 2, -D)
+    door = (0.62, 0.9)
+    frame_wall(-W / 2, -D, W / 2, -D, door)
+    # The door, open inwards against the right wall: an oak frame with glass.
+    hinge = Vector((-W / 2 + W * door[1], -D, 0))
+    leaf_w = W * (door[1] - door[0]) - 0.03
+    leaf_c = hinge + Vector((0, leaf_w / 2, 0)) + Vector((-0.04, 0, 0))
+    parts.append(polish(box("DoorFrame", (0.04, leaf_w, 2.05), (leaf_c.x, leaf_c.y, 1.04), oak_dark), bevel=0.005))
+    parts.append(box("DoorGlass", (0.012, leaf_w - 0.14, 1.7), (leaf_c.x, leaf_c.y, 1.1), glass))
+    parts.append(polish(tube("Handle", [(leaf_c.x - 0.03, leaf_c.y + leaf_w * 0.38, 1.0), (leaf_c.x - 0.07, leaf_c.y + leaf_w * 0.38, 1.0)], 0.012, 0.012, brass,
+                             sides=8), subdiv=0))
+    # A rug under the desk.
+    parts.append(polish(box("Rug", (1.9, 1.5, 0.012), (-0.3, -1.15, 0.036), mat("OfficeRug", "#6d7f5a", 0.95)), bevel=0.003))
+    for k in range(6):
+        parts.append(box("RugStripe", (1.9, 0.04, 0.003), (-0.3, -0.5 - k * 0.26, 0.043), mat("OfficeRugStripe", "#c9b98a", 0.9)))
+    # The walnut desk: top at 0.79 m, a drawer pedestal and steel legs.
+    seat = Vector((-0.3, -0.72, 0.0))
+    desk_c = Vector((-0.3, -1.38, 0.0))
+    parts.append(polish(box("DeskTop", (1.5, 0.75, 0.045), (desk_c.x, desk_c.y, 0.77), walnut), bevel=0.01))
+    parts.append(polish(box("Pedestal", (0.42, 0.62, 0.72), (desk_c.x + 0.48, desk_c.y, 0.39), walnut), bevel=0.008))
+    for k in range(3):
+        parts.append(polish(box("Drawer", (0.38, 0.01, 0.2), (desk_c.x + 0.48, desk_c.y + 0.315, 0.16 + k * 0.23), mat("WalnutGroove", "#3e2617", 0.65)), bevel=0.003))
+        parts.append(polish(tube("Pull", [(desk_c.x + 0.42, desk_c.y + 0.33, 0.2 + k * 0.23), (desk_c.x + 0.54, desk_c.y + 0.33, 0.2 + k * 0.23)], 0.006, 0.006,
+                                 brass, sides=6), subdiv=0))
+    for sx in (-0.7,):
+        for sy in (-0.33, 0.33):
+            parts.append(polish(box("Leg", (0.04, 0.04, 0.75), (desk_c.x + sx, desk_c.y + sy, 0.375), steel), bevel=0.004))
+    parts.append(polish(box("Modesty", (1.0, 0.02, 0.45), (desk_c.x - 0.2, desk_c.y - 0.33, 0.5), walnut), bevel=0.004))
+    # The laptop: its keyboard where the seated director's hands land.
+    lap = Vector((seat.x, seat.y - 0.58, 0.79))
+    parts.append(polish(box("LaptopBase", (0.4, 0.26, 0.016), (lap.x, lap.y, lap.z + 0.008), alu), bevel=0.003))
+    parts.append(box("Keys", (0.34, 0.12, 0.003), (lap.x, lap.y + 0.02, lap.z + 0.017), steel))
+    hinge_y = lap.y - 0.13
+    lid = polish(box("LaptopLid", (0.4, 0.012, 0.26), (lap.x, hinge_y - 0.03, lap.z + 0.13), alu, rot=(math.radians(-15), 0, 0)), bevel=0.003)
+    parts.append(lid)
+    parts.append(box("Screen", (0.36, 0.003, 0.22), (lap.x, hinge_y - 0.022, lap.z + 0.135), screen, rot=(math.radians(-15), 0, 0)))
+    # Ledgers: a stack and one open.
+    for k in range(4):
+        parts.append(polish(box("Ledger", (0.26, 0.34, 0.045), (desk_c.x - 0.52, desk_c.y - 0.12, 0.815 + k * 0.046), covers[k], rot=(0, 0, 0.08 * (k % 2))), bevel=0.004))
+    for s in (-1, 1):
+        parts.append(polish(box("OpenPage", (0.2, 0.28, 0.012), (seat.x + 0.42 + s * 0.1, desk_c.y + 0.12, 0.8), paper, rot=(0, s * 0.06, 0.15)), bevel=0.002))
+    # The brass desk lamp.
+    lamp_at = Vector((desk_c.x + 0.55, desk_c.y - 0.2, 0.79))
+    parts.append(polish(lathe("LampBase", [(0.08, 0.0), (0.085, 0.01), (0.06, 0.025), (0.0, 0.03)], brass, segs=20, bottom=True, at=tuple(lamp_at)), subdiv=0))
+    arm = bezier(lamp_at + Vector((0, 0, 0.03)), lamp_at + Vector((0.02, 0.05, 0.3)), lamp_at + Vector((-0.08, 0.14, 0.42)), 8)
+    parts.append(polish(tube("LampArm", arm, 0.008, 0.008, brass, sides=6), subdiv=0))
+    shade_at = Vector(arm[-1])
+    parts.append(polish(lathe("Shade", [(0.02, 0.0), (0.06, -0.05), (0.09, -0.11), (0.085, -0.115)], mat("ShadeGreen", "#2f5d45", 0.4, 0.3), segs=20,
+                              bottom=False, at=tuple(shade_at)), solid=0.003))
+    glow = blob("LampGlow", tuple(shade_at + Vector((0, 0, -0.08))), (0.035, 0.035, 0.03), mat("Bulb", "#fff3cf", 0.2, emit="#ffd98a", strength=4.0), 10, 6)
+    # The leather swivel chair (seat 0.5 m).
+    parts.append(polish(box("ChairSeat", (0.52, 0.5, 0.09), (seat.x, seat.y, 0.47), leather), bevel=0.03))
+    parts.append(polish(box("ChairBack", (0.5, 0.09, 0.62), (seat.x, seat.y + 0.26, 0.86), leather, rot=(math.radians(-8), 0, 0)), bevel=0.03))
+    for s in (-1, 1):
+        parts.append(polish(box("ChairArm", (0.06, 0.38, 0.05), (seat.x + s * 0.29, seat.y + 0.02, 0.66), leather), bevel=0.015))
+        parts.append(polish(tube("ArmPost", [(seat.x + s * 0.29, seat.y + 0.1, 0.5), (seat.x + s * 0.29, seat.y + 0.1, 0.64)], 0.012, 0.012, steel, sides=6), subdiv=0))
+    parts.append(polish(tube("Column", [(seat.x, seat.y, 0.08), (seat.x, seat.y, 0.43)], 0.025, 0.025, steel, sides=10), subdiv=0))
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        parts.append(polish(tube("Spoke", [(seat.x, seat.y, 0.08), (seat.x + math.cos(a) * 0.3, seat.y + math.sin(a) * 0.3, 0.05)], 0.018, 0.014, steel,
+                                 sides=6), subdiv=0))
+        parts.append(blob("Caster", (seat.x + math.cos(a) * 0.3, seat.y + math.sin(a) * 0.3, 0.03), (0.025, 0.025, 0.025), steel, 8, 5))
+    # The botanical bookcase along the left wall.
+    bx = -W / 2 + 0.2
+    for z in (0.04, 0.5, 0.95, 1.4, 1.85):
+        parts.append(polish(box("Shelf", (0.3, 1.3, 0.03), (bx, -1.0, z), oak), bevel=0.004))
+    for y in (-0.35, -1.65):
+        parts.append(polish(box("Side", (0.3, 0.03, 1.9), (bx, y, 0.95), oak_dark), bevel=0.004))
+    random.seed(88)
+    for z in (0.055, 0.515, 0.965, 1.415):
+        y = -1.6
+        while y < -0.45:
+            w = random.uniform(0.035, 0.06)
+            h = random.uniform(0.22, 0.32)
+            if random.random() < 0.18:
+                small_pot(parts, m, (bx, y + 0.06, z), r=0.045, leaf_count=4, seed=int(y * 100))
+                y += 0.16
+                continue
+            parts.append(box("Book", (0.2, w, h), (bx, y, z + h / 2), covers[random.randrange(4)], rot=(0, 0, 0)))
+            y += w + 0.005
+    # A trailing pothos on top of the bookcase.
+    small_pot(parts, m, (bx, -0.7, 1.865), r=0.06, leaf_count=6, seed=7)
+    vine(parts, m, Vector((bx + 0.05, -0.7, 1.95)), Vector((0.2, -0.3, -1)), 0.8, 0.6, 41, leaves=7)
+    # Indoor plants: a big monstera in the back right corner, a small one
+    # on the desk.
+    pot_parts, soil = pot_ceramic(m, mat("PotCream", "#e9e0cc", 0.4), r=0.2, h=0.34)
+    for o in pot_parts:
+        o.location = (W / 2 - 0.4, -0.4, 0.03)
+    parts += pot_parts
+    for i in range(7):
+        a = i * 2 * math.pi / 7
+        base = (W / 2 - 0.4, -0.4, 0.03 + soil)
+        parts.append(tube("Petiole", bezier(base, (base[0] + math.cos(a) * 0.15, base[1] + math.sin(a) * 0.15, base[2] + 0.5),
+                                            (base[0] + math.cos(a) * 0.32, base[1] + math.sin(a) * 0.32, base[2] + 0.7 + 0.1 * (i % 2)), 6),
+                          0.008, 0.006, m["stem"], sides=5))
+        parts.append(monstera_leaf("Leaf", (base[0] + math.cos(a) * 0.32, base[1] + math.sin(a) * 0.32, base[2] + 0.7 + 0.1 * (i % 2)), a, 0.32, m, 0.3, 0.9))
+    small_pot(parts, m, (desk_c.x - 0.6, desk_c.y + 0.25, 0.79), r=0.05, leaf_count=5, seed=3)
+    office = join(parts, "Office")
+    markers = [_marker("SeatPos", tuple(seat)), _marker("InsideDoor", (-W / 2 + W * (door[0] + door[1]) / 2, -D + 0.5, 0)),
+               _marker("OutsideDoor", (-W / 2 + W * (door[0] + door[1]) / 2, -D - 0.6, 0))]
+    return [office, glow] + markers
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2590,6 +2762,7 @@ BUILDERS = {
     "butterfly_lantern": ("furniture", build_butterfly_lantern),
     "moon_moths": ("props", build_moon_moths),
     "dandelion_seeds": ("props", build_dandelion_seeds),
+    "director_office": ("furniture", build_director_office),
 }
 
 

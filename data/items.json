@@ -797,7 +797,18 @@
 			"icon": "res://assets/icons/desk.svg",
 			"price": 450,
 			"rarity": "Mobilier",
-			"category": "decor"
+			"category": "decor",
+			"hidden": true
+		},
+		{
+			"id": "director_office",
+			"name": "Bureau vitré du directeur",
+			"scene": "res://scenes/furniture/director_office.tscn",
+			"icon": "res://assets/icons/director_office.png",
+			"price": 900,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"hidden": true
 		},
 		{
 			"id": "care_station",

@@ -906,5 +906,8 @@
 	"butterfly_lantern": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"director_office": {
+		"fit": false
 	}
 }

@@ -357,7 +357,7 @@ func _place_station() -> void:
 	for node in get_tree().get_nodes_in_group("draggable"):
 		if node.scene_file_path.ends_with("wizard_station.tscn"):
 			return
-		if node.scene_file_path.ends_with("manager_desk.tscn"):
+		if node.scene_file_path.ends_with("manager_desk.tscn") or node.scene_file_path.ends_with("director_office.tscn"):
 			near = node.global_position
 		if node.scene_file_path.ends_with("/desk.tscn"):
 			counter = node
