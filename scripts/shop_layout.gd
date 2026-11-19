@@ -761,6 +761,10 @@ func _jungle_centre() -> void:
 			plant.queue_free()
 			continue
 		RoomState.mark_new(plant)
+		# Grown specimens, not seedlings: the centre piece of the shop.
+		var state := RoomState.plant(plant)
+		state.stage = 2
+		state.health = 1.0
 		EventBus.object_placed.emit.call_deferred(plant)
 	# A light oak and metal shelf against the nearest free wall.
 	_floor_prop("urban_shelf", centre + Vector3(0, 0, -3.0))
