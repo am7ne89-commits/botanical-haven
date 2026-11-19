@@ -29,6 +29,7 @@ Signage="*res://scripts/signage.gd"
 Soundscape="*res://scripts/soundscape.gd"
 PhotoStudio="*res://scripts/photo_studio.gd"
 Courier="*res://scripts/courier.gd"
+LunarCycle="*res://scripts/lunar_cycle.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://lpg58krw1tpw"
-path="res://.godot/imported/moon_dial.glb-37c7de3b2c959f4d3c6aeef42a283ccd.scn"
+uid="uid://bky2yjnuoks1d"
+path="res://.godot/imported/moon_dial.glb-eb4101e1bdbb114da523a317e4fc6210.scn"
 
 [deps]
 
-source_file="res://assets/models/decor/moon_dial.glb"
-dest_files=["res://.godot/imported/moon_dial.glb-37c7de3b2c959f4d3c6aeef42a283ccd.scn"]
+source_file="res://assets/models/furniture/moon_dial.glb"
+dest_files=["res://.godot/imported/moon_dial.glb-eb4101e1bdbb114da523a317e4fc6210.scn"]
 
 [params]
 

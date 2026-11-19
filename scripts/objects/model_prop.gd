@@ -183,6 +183,8 @@ func interact() -> void:
 			_hop()
 		"corkboard":
 			PhotoStudio.open_album()
+		"lunar":
+			LunarCycle.open_panel()
 		"sing":
 			_sing()
 		"candles":

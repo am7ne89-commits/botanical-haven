@@ -1038,6 +1038,26 @@
 			"min_stars": 2
 		},
 		{
+			"id": "astrolabe",
+			"name": "Astrolabe botanique",
+			"scene": "res://scenes/decor/astrolabe.tscn",
+			"icon": "res://assets/icons/astrolabe.png",
+			"price": 260,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
+			"id": "moon_dial",
+			"name": "Cadran lunaire mural",
+			"scene": "res://scenes/decor/moon_dial.tscn",
+			"icon": "res://assets/icons/moon_dial.png",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
 			"id": "potion_emerald_healing",
 			"name": "Flacon de soin d'émeraude",
 			"scene": "res://scenes/decor/potion_emerald_healing.tscn",

@@ -1673,7 +1673,21 @@
 		"Pas assez d'argent pour la magie": "Not enough money for magic",
 		"Pas assez d'argent pour cette micro-plante": "Not enough money for this micro-plant",
 		"En équilibre : les esprits-lucioles dansent, les micro-plantes poussent deux fois plus vite.": "In balance: the firefly spirits dance and the micro-plants grow twice as fast.",
-		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "Keep humidity and magic in balance to wake the firefly spirits."
+		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "Keep humidity and magic in balance to wake the firefly spirits.",
+		"Cadran lunaire mural": "Wall moon dial",
+		"Astrolabe botanique": "Botanical astrolabe",
+		"Serre céleste": "Celestial greenhouse",
+		"Nouvelle Lune": "New Moon",
+		"Croissant de lune": "Waxing Crescent",
+		"Pleine Lune": "Full Moon",
+		"Lune décroissante": "Waning Moon",
+		"Prochaine pleine lune dans %d jours.": "Next full moon in %d days.",
+		"Cette nuit, les plantes enchantées lévitent et les graines astrales sont en vente.": "Tonight the enchanted plants float and astral seeds are on sale.",
+		"Pleine Lune ce soir : reviens à la nuit tombée pour les graines astrales.": "Full Moon tonight: come back at nightfall for the astral seeds.",
+		"Acheter une graine astrale · %d $ (%d restantes)": "Buy an astral seed · $%d (%d left)",
+		"Pas assez d'argent pour une graine astrale": "Not enough money for an astral seed",
+		"Graine astrale : %s, dans l'inventaire": "Astral seed: %s, in the inventory",
+		"Pleine Lune : un halo d'argent sur la boutique, et des graines astrales en vente à l'astrolabe.": "Full Moon: a silver halo over the shop, and astral seeds on sale at the astrolabe."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2636,7 +2650,21 @@
 		"Pas assez d'argent pour la magie": "No hay dinero suficiente para la magia",
 		"Pas assez d'argent pour cette micro-plante": "No hay dinero suficiente para esta microplanta",
 		"En équilibre : les esprits-lucioles dansent, les micro-plantes poussent deux fois plus vite.": "En equilibrio: los espíritus luciérnaga bailan y las microplantas crecen el doble de rápido.",
-		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "Mantén la humedad y la magia en equilibrio para despertar a los espíritus luciérnaga."
+		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "Mantén la humedad y la magia en equilibrio para despertar a los espíritus luciérnaga.",
+		"Cadran lunaire mural": "Reloj lunar de pared",
+		"Astrolabe botanique": "Astrolabio botánico",
+		"Serre céleste": "Invernadero celeste",
+		"Nouvelle Lune": "Luna nueva",
+		"Croissant de lune": "Luna creciente",
+		"Pleine Lune": "Luna llena",
+		"Lune décroissante": "Luna menguante",
+		"Prochaine pleine lune dans %d jours.": "Próxima luna llena en %d días.",
+		"Cette nuit, les plantes enchantées lévitent et les graines astrales sont en vente.": "Esta noche las plantas encantadas levitan y las semillas astrales están a la venta.",
+		"Pleine Lune ce soir : reviens à la nuit tombée pour les graines astrales.": "Luna llena esta noche: vuelve al anochecer por las semillas astrales.",
+		"Acheter une graine astrale · %d $ (%d restantes)": "Comprar una semilla astral · %d $ (quedan %d)",
+		"Pas assez d'argent pour une graine astrale": "No hay dinero suficiente para una semilla astral",
+		"Graine astrale : %s, dans l'inventaire": "Semilla astral: %s, en el inventario",
+		"Pleine Lune : un halo d'argent sur la boutique, et des graines astrales en vente à l'astrolabe.": "Luna llena: un halo plateado sobre la tienda y semillas astrales a la venta en el astrolabio."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4312,6 +4340,20 @@
 		"Pas assez d'argent pour la magie": "لا يكفي المال للسحر",
 		"Pas assez d'argent pour cette micro-plante": "لا يكفي المال لهذه النبتة الصغيرة",
 		"En équilibre : les esprits-lucioles dansent, les micro-plantes poussent deux fois plus vite.": "في توازن: أرواح اليراعات ترقص والنباتات الصغيرة تنمو بسرعة مضاعفة.",
-		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "حافظ على توازن الرطوبة والسحر لإيقاظ أرواح اليراعات."
+		"Garde l'humidité et la magie entre les deux repères pour réveiller les esprits-lucioles.": "حافظ على توازن الرطوبة والسحر لإيقاظ أرواح اليراعات.",
+		"Cadran lunaire mural": "ساعة القمر الجدارية",
+		"Astrolabe botanique": "الأسطرلاب النباتي",
+		"Serre céleste": "الدفيئة السماوية",
+		"Nouvelle Lune": "المحاق",
+		"Croissant de lune": "الهلال المتزايد",
+		"Pleine Lune": "البدر",
+		"Lune décroissante": "القمر المتناقص",
+		"Prochaine pleine lune dans %d jours.": "البدر القادم بعد %d أيام.",
+		"Cette nuit, les plantes enchantées lévitent et les graines astrales sont en vente.": "الليلة تطفو النباتات المسحورة والبذور النجمية معروضة للبيع.",
+		"Pleine Lune ce soir : reviens à la nuit tombée pour les graines astrales.": "بدر الليلة: عد عند حلول الظلام لشراء البذور النجمية.",
+		"Acheter une graine astrale · %d $ (%d restantes)": "اشترِ بذرة نجمية · %d $ (متبقٍ %d)",
+		"Pas assez d'argent pour une graine astrale": "لا يكفي المال لبذرة نجمية",
+		"Graine astrale : %s, dans l'inventaire": "بذرة نجمية: %s، في المخزون",
+		"Pleine Lune : un halo d'argent sur la boutique, et des graines astrales en vente à l'astrolabe.": "البدر: هالة فضية فوق المتجر، وبذور نجمية للبيع عند الأسطرلاب."
 	}
 }

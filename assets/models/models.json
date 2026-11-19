@@ -875,5 +875,12 @@
 	},
 	"giant_terrarium": {
 		"fit": false
+	},
+	"astrolabe": {
+		"fit": false
+	},
+	"moon_dial": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

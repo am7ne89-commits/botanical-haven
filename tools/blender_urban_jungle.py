@@ -2028,7 +2028,7 @@ BUILDERS = {
     "micro_plants": ("props", build_micro_plants),
     "firefly_spirit": ("props", build_firefly_spirit),
     "astrolabe": ("furniture", build_astrolabe),
-    "moon_dial": ("decor", build_moon_dial),
+    "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),
 }
 

@@ -189,6 +189,7 @@ func save_layout() -> void:
 		"urban_life": UrbanLife.get_state(),
 		"photos": PhotoStudio.get_state(),
 		"courier": Courier.get_state(),
+		"lunar": LunarCycle.get_state(),
 		# Volumes and display, also kept in user://settings.cfg for the menu.
 		"settings": {
 			"music_volume": GameSettings.music_volume(),
@@ -280,6 +281,8 @@ func load_layout() -> void:
 		PhotoStudio.set_state(data.photos)
 	if data.get("courier") is Dictionary:
 		Courier.set_state(data.courier)
+	if data.get("lunar") is Dictionary:
+		LunarCycle.set_state(data.lunar)
 	if shop_layout and data.get("shop_layout") is Dictionary:
 		shop_layout.set_state(data.shop_layout)
 	if counter_customers and data.get("counter_customers") is Dictionary:

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/wall_prop.gd" id="1_s"]
+
+[node name="MoonDial" type="StaticBody3D" groups=["draggable", "wall_mounted", "lunar_instrument"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_s")
+height = 0.62
+action = "lunar"
+metadata/footprint = Vector2(0.6, 0.62)
