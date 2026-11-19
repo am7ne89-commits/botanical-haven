@@ -19,6 +19,8 @@ signal object_rotated(object: Node3D)
 signal object_removed(object: Node3D)
 ## The held object moved to a new grid cell.
 signal target_moved(object: Node3D)
+## A fixed piece of furniture was grabbed in decorate mode (it doesn't move).
+signal locked_touched(object: Node3D)
 signal object_interacted(object: Node)
 signal plant_watered(plant: Node3D)
 signal watering_mode_changed(active: bool)
@@ -35,6 +37,41 @@ const QUARTER_TURN := PI / 2.0
 const ON_TOP_EPSILON := 0.05
 ## A press shorter than this, without moving, counts as a click.
 const CLICK_TIME := 0.3
+## The structural furniture is fixed in place (stable navigation, a
+## realistic room): the reception counter, the director's desk, the
+## waiting sofa, the big workbenches and the cauldrons. They still react to
+## a click; only potted plants, hanging plants and small decorations move.
+const LOCKED_SCENES := ["/desk.tscn", "/manager_desk.tscn", "/lounge.tscn", "/botanist_table.tscn", "/care_station.tscn",
+	"/wizard_station.tscn", "/potting_table.tscn", "/cauldron.tscn", "/hero_copper_cauldron.tscn", "/herb_mortar_station.tscn"]
+
+
+static func is_locked(object: Node) -> bool:
+	if object == null:
+		return false
+	if object.has_meta("locked"):
+		return bool(object.get_meta("locked"))
+	var path: String = object.scene_file_path
+	for suffix in LOCKED_SCENES:
+		if path.ends_with(suffix):
+			return true
+	return false
+
+
+## A fixed piece answers a click (as a quick click on a movable one does).
+func _click_locked(object: Node3D) -> void:
+	if decorate_mode:
+		_wiggle(object)
+		locked_touched.emit(object)
+		var ui := get_tree().current_scene.find_child("EconomyUI", true, false) if get_tree().current_scene else null
+		if ui and ui.has_method("show_message"):
+			ui.show_message(tr("Ce meuble est fixé : seules les plantes et les petites décorations se déplacent."))
+		return
+	if object.has_method("interact"):
+		object.interact()
+		object_interacted.emit(object)
+	elif Interactable.of(object):
+		Interactable.of(object).interact()
+		object_interacted.emit(object)
 const BACK_WALL := 0
 const LEFT_WALL := 1
 
@@ -118,6 +155,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			var object := _object_under(event.position)
+			if object and is_locked(object):
+				_click_locked(object)
+				get_viewport().set_input_as_handled()
+				return
 			_select(object)
 			if object:
 				_begin_hold(object, false)
@@ -153,7 +194,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_turn_fine(object, 1, 45.0)
 				get_viewport().set_input_as_handled()
 			KEY_DELETE, KEY_BACKSPACE:
-				remove_object(object)
+				if is_locked(object):
+					_wiggle(object)
+					locked_touched.emit(object)
+				else:
+					remove_object(object)
 				get_viewport().set_input_as_handled()
 
 
@@ -209,6 +254,10 @@ func start_spawn_drag(scene: PackedScene) -> Node3D:
 func rotate_object(object: Node3D, fine := false) -> void:
 	# One quarter turn at a time, so rapid presses can't lose carried plants.
 	if not is_instance_valid(object) or object.has_meta("_turning"):
+		return
+	if is_locked(object):
+		_wiggle(object)
+		locked_touched.emit(object)
 		return
 	var kind := _kind(object)
 	if kind == Kind.WALL:
@@ -553,6 +602,25 @@ func _footprint(object: Node3D) -> Vector2:
 	if _kind(object) != Kind.WALL and posmod(int(object.get_meta("turns", 0)), 2) == 1:
 		return Vector2(size.y, size.x)
 	return size
+
+
+## Small objects (potted plants, small decorations) sit exactly on what is
+## under them: on a table, a shelf or the floor, never floating above it or
+## sunk into it. Called when a room is (re)built.
+func settle_small_objects() -> void:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not (node is Node3D) or not node.is_inside_tree() or node == _held or is_locked(node):
+			continue
+		if _kind(node) != Kind.PLANT:
+			continue
+		var at: Vector3 = node.global_position
+		var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, at.y + 0.06, at.z), Vector3(at.x, -1.0, at.z), surface_mask)
+		if node is CollisionObject3D:
+			query.exclude = [node.get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		var ground: float = 0.0 if hit.is_empty() else float(hit.position.y)
+		if absf(at.y - ground) > 0.03:
+			node.global_position = Vector3(at.x, ground, at.z)
 
 
 func _wiggle(object: Node3D) -> void:

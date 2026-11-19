@@ -103,6 +103,10 @@ func _role() -> String:
 func rebuild() -> void:
 	for child in get_children():
 		child.queue_free()
+	# Nothing small floats or sinks: plants and small decor sit on what is
+	# under them (after the physics has the room's new collisions).
+	if controller and controller.has_method("settle_small_objects"):
+		get_tree().create_timer(0.5).timeout.connect(controller.settle_small_objects)
 	for node in get_tree().get_nodes_in_group("draggable"):
 		if node is Node3D and _is_rare(node):
 			MagicSparkles.decorate_plant(node)
