@@ -1113,6 +1113,16 @@
 			"min_stars": 1
 		},
 		{
+			"id": "bonsai_studio",
+			"name": "Atelier de bonsaï",
+			"scene": "res://scenes/decor/bonsai_studio.tscn",
+			"icon": "res://assets/icons/bonsai_studio.png",
+			"price": 300,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
 			"id": "moon_dial",
 			"name": "Cadran lunaire mural",
 			"scene": "res://scenes/decor/moon_dial.tscn",

@@ -2278,6 +2278,114 @@ def build_harp_flower(m):
         parts.append(heart_leaf("Leaf", (0, 0, soil + 0.005), k * 2 * math.pi / 5 + 0.4, 0.09, m, 0.6, 1.1))
     return [join(parts, "Foliage"), join(strings, "Voice")]
 
+# ------------------------------------------------- bonsai master's studio ---
+
+def _origin_at(obj, point):
+    """Moves an object's origin to `point` without moving its geometry."""
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    p = Vector(point)
+    for v in obj.data.vertices:
+        v.co -= p
+    obj.location = p
+    return obj
+
+
+def build_bonsai_studio(m):
+    """A bonsai master's turntable on a cedar stand, blackened steel shears,
+    and an Ethereal Bonsai made to be shaped: a gnarled textured trunk with
+    six articulated branches, each ending in a removable, orientable foliage
+    pad. Origin at the floor centre; the turntable's top at 0.6 m.
+    Nodes: "Stand", "Shears" (fixed), "Turntable" (origin at its centre),
+    "Pot", "Trunk", "Branch_0..5" (origin at the joint on the trunk; each
+    carries its pad). ~1.15 m tall."""
+    cedar = mat("Cedar", "#a8643f", 0.55)
+    cedar_dark = mat("CedarDark", "#7a4529", 0.6)
+    steel = mat("BlackenedSteel", "#2b2d30", 0.35, 0.85)
+    bark = mat("BonsaiBark", "#5a4636", 0.85)
+    bark_light = mat("BonsaiBarkLight", "#8a735e", 0.8)
+    glaze = mat("BonsaiPot", "#2e4a5a", 0.3)
+    pad_m = mat("EtherealLeaf", "#6fc49a", 0.55, emit="#8fffd0", strength=0.35)
+    pad_m2 = mat("EtherealLeafLight", "#9fe0b8", 0.5, emit="#b8ffe0", strength=0.45)
+    top = 0.55
+    stand = [polish(box("Top", (0.62, 0.62, 0.05), (0, 0, top - 0.025), cedar), bevel=0.008)]
+    for x in (-0.26, 0.26):
+        for y in (-0.26, 0.26):
+            stand.append(polish(box("Leg", (0.06, 0.06, top - 0.05), (x, y, (top - 0.05) / 2), cedar_dark), bevel=0.006))
+    for z in (0.12,):
+        for s in (-1, 1):
+            stand.append(polish(box("Stretcher", (0.5, 0.035, 0.035), (0, s * 0.26, z), cedar_dark), bevel=0.004))
+            stand.append(polish(box("Stretcher", (0.035, 0.5, 0.035), (s * 0.26, 0, z), cedar_dark), bevel=0.004))
+    stand.append(polish(lathe("Bearing", [(0.09, top), (0.1, top + 0.01), (0.0, top + 0.01)], steel, segs=24, bottom=False), subdiv=0))
+    stand_obj = join(stand, "Stand")
+    turntable = polish(lathe("Turntable", [(0.24, top + 0.01), (0.25, top + 0.02), (0.25, top + 0.04), (0.24, top + 0.05), (0.0, top + 0.05)], cedar, segs=32,
+                             bottom=True), subdiv=0)
+    turntable = _origin_at(join([turntable], "Turntable"), (0, 0, top + 0.05))
+    # The shears, lying open on the corner of the stand.
+    shears = []
+    for s in (-1, 1):
+        shears.append(box("Blade", (0.12, 0.012, 0.004), (0.2 + 0.05, -0.2 + s * 0.012, top + 0.003), steel, rot=(0, 0, 0.6 + s * 0.15)))
+        shears.append(polish(ring_tube("Handle", 0.025, 0.005, steel, axis="z", centre=(0.15 + s * 0.02, -0.25 + s * 0.03, top + 0.005), segs=12, sides=4), subdiv=0))
+    shears.append(blob("Pivot", (0.2, -0.21, top + 0.006), (0.007, 0.007, 0.004), m["brass"], 8, 4))
+    shears_obj = join(shears, "Shears")
+    # The pot: a shallow glazed rectangle on little feet.
+    base = top + 0.05
+    pot = [polish(box("PotBody", (0.32, 0.22, 0.07), (0, 0, base + 0.045), glaze), bevel=0.01)]
+    for x in (-0.12, 0.12):
+        for y in (-0.08, 0.08):
+            pot.append(polish(box("PotFoot", (0.03, 0.03, 0.012), (x, y, base + 0.006), glaze), bevel=0.003))
+    pot.append(box("Soil", (0.29, 0.19, 0.01), (0, 0, base + 0.078), m["soil"]))
+    random.seed(77)
+    for k in range(5):
+        pot.append(blob("Moss", (random.uniform(-0.12, 0.12), random.uniform(-0.07, 0.07), base + 0.083), (0.02, 0.02, 0.006), m["leaf_light"], 6, 3))
+    pot_obj = join(pot, "Pot")
+    # The trunk: a twisting S with a flared, rooted base (nebari).
+    soil = base + 0.083
+    spine = [(0.0, 0.0, soil), (0.03, 0.01, soil + 0.08), (-0.02, 0.0, soil + 0.16), (-0.05, -0.01, soil + 0.24), (0.0, 0.01, soil + 0.32),
+             (0.04, 0.0, soil + 0.39), (0.02, 0.0, soil + 0.45)]
+    pts = []
+    for i in range(len(spine) - 1):
+        a, b = Vector(spine[i]), Vector(spine[i + 1])
+        for t in range(4):
+            pts.append(a.lerp(b, t / 4))
+    pts.append(Vector(spine[-1]))
+    trunk = [polish(tube("Trunk", pts, 0.042, 0.012, bark, sides=10), subdiv=0)]
+    # Bark ridges twisting up the trunk.
+    for k in range(2):
+        ridge = []
+        for i, p in enumerate(pts[:-3]):
+            a = k * 2 * math.pi / 5 + i * 0.25
+            r = 0.042 + (0.012 - 0.042) * i / (len(pts) - 1)
+            ridge.append(p + Vector((math.cos(a) * r, math.sin(a) * r, 0)))
+        trunk.append(tube("Ridge", ridge, 0.005, 0.002, bark_light, sides=4))
+    for k in range(5):
+        a = k * 2 * math.pi / 5 + 0.3
+        trunk.append(polish(tube("Root", bezier((0, 0, soil + 0.02), (math.cos(a) * 0.05, math.sin(a) * 0.05, soil + 0.005), (math.cos(a) * 0.1, math.sin(a) * 0.09, soil - 0.004), 5),
+                                 0.02, 0.006, bark, sides=6), subdiv=0))
+    trunk_obj = join(trunk, "Trunk")
+    # Six branches, each from a joint on the trunk to a cloud-like pad.
+    branches = []
+    joints = [(4, 0.3, 0.16), (8, 2.4, 0.15), (11, 4.3, 0.14), (15, 1.2, 0.13), (18, 3.4, 0.11), (22, 5.4, 0.09)]
+    for i, (pi, yaw, length) in enumerate(joints):
+        j = pts[pi]
+        d = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+        path = bezier((0, 0, 0), d * length * 0.5 + Vector((0, 0, 0.05)), d * length + Vector((0, 0, 0.02 + 0.01 * (i % 3))), 6)
+        parts = [polish(tube("Branch", path, 0.012, 0.005, bark, sides=7), subdiv=0)]
+        tip = Vector(path[-1])
+        for k in range(3):
+            off = Vector((math.cos(k * 2.1) * 0.03, math.sin(k * 2.1) * 0.03, 0.012 * (k % 2)))
+            parts.append(polish(blob("Pad", tuple(tip + d * 0.02 + off), (0.055, 0.05, 0.024), pad_m if k % 2 else pad_m2, 10, 5), subdiv=0))
+        b = join(parts, "Branch_%d" % i)
+        b.location = j
+        branches.append(b)
+    # The apex pad on the crown.
+    crown = [polish(blob("Pad", tuple(Vector(spine[-1]) + Vector((math.cos(k * 2.1) * 0.03, math.sin(k * 2.1) * 0.03, 0.02))), (0.055, 0.05, 0.026),
+                         pad_m2, 10, 6), subdiv=0) for k in range(3)]
+    trunk_obj = join([trunk_obj] + crown, "Trunk")
+    return [stand_obj, shears_obj, turntable, pot_obj, trunk_obj] + branches
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2338,6 +2446,7 @@ BUILDERS = {
     "crystal_bellflower": ("plants", build_crystal_bellflower),
     "flute_bamboo": ("plants", build_flute_bamboo),
     "harp_flower": ("plants", build_harp_flower),
+    "bonsai_studio": ("furniture", build_bonsai_studio),
 }
 
 
