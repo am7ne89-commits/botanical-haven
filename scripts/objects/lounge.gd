@@ -14,6 +14,7 @@ const SEAT_HEIGHT := 0.46
 
 
 func _ready() -> void:
+	_add_seat_markers()
 	var velvet := StandardMaterial3D.new()
 	velvet.albedo_color = Color(0.608, 0.686, 0.569)
 	velvet.roughness = 0.95
@@ -113,8 +114,27 @@ func _ready() -> void:
 	_shape(Vector3(0.64, 0.42, 0.64), Vector3(0.1, 0.21, 0.42))
 
 
-## A seat in world space, facing the way the sitter faces.
+## One Marker3D per seat ("Seat_0".."Seat_3"), on the cushion at hip
+## height and facing the way the sitter faces: where the customers sit.
+func _add_seat_markers() -> void:
+	for i in SEATS.size():
+		var marker := Marker3D.new()
+		marker.name = "Seat_%d" % i
+		marker.transform = Transform3D(Basis(Vector3.UP, SEAT_YAWS[i]), SEATS[i] + Vector3(0, SEAT_HEIGHT, 0))
+		add_child(marker)
+
+
+## The marker of a seat (on the cushion), or null.
+func seat_marker(index: int) -> Marker3D:
+	return get_node_or_null("Seat_%d" % clampi(index, 0, SEATS.size() - 1)) as Marker3D
+
+
+## A seat in world space at floor level, facing the way the sitter faces.
 func seat_transform(index: int) -> Transform3D:
+	var marker := seat_marker(index)
+	if marker:
+		var t := marker.global_transform.orthonormalized()
+		return Transform3D(t.basis, t.origin - Vector3(0, SEAT_HEIGHT, 0))
 	var i := clampi(index, 0, SEATS.size() - 1)
 	return global_transform * Transform3D(Basis(Vector3.UP, SEAT_YAWS[i]), SEATS[i])
 

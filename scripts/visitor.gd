@@ -383,12 +383,22 @@ func _sit_down() -> void:
 	set_meta("seat", "chair")
 	_timer = randf_range(14.0, 24.0)
 	_seat.set_meta("_occupied", true)
-	# The armchair's cushion: 0.48 m high, a little forward of its centre.
+	# Collision off while seated (back on when standing up).
+	if not has_meta("_layer"):
+		set_meta("_layer", collision_layer)
+	collision_layer = 0
+	# The armchair's cushion: 0.48 m high, a little forward of its centre;
+	# the customer glides onto it facing forward.
+	var start := global_transform
 	var basis := Basis(Vector3.UP, _seat.global_rotation.y)
 	place_on_seat(Transform3D(basis, _seat.global_position + Vector3(0, 0.48, 0) + _seat.global_basis.z * 0.06),
 		Transform3D(basis, _seat.global_position + Vector3(0, 0.3, 0) + _seat.global_basis.z * 0.05))
+	var goal := global_transform
+	global_transform = start
+	var glide := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_property(self, "global_transform", goal, 0.6)
 	for leg in _legs:
-		leg.rotation.x = -1.4
+		glide.tween_property(leg, "rotation:x", -1.4, 0.5)
 	for arm in _arms:
 		arm.rotation.x = -0.3
 	set_expression("smile")
@@ -400,6 +410,9 @@ func _sit_down() -> void:
 
 
 func _set_standing() -> void:
+	if has_meta("_layer"):
+		collision_layer = int(get_meta("_layer"))
+		remove_meta("_layer")
 	if state == State.SIT:
 		var seat_pos := global_position
 		global_position = Vector3(seat_pos.x, 0, seat_pos.z) + global_basis.z * 0.7

@@ -584,24 +584,62 @@ func _seat_guest(guest: Dictionary, seated_now: bool) -> void:
 	npc.set("_route", [front] as Array[Vector3])
 	npc.state = npc.State.WALK
 	var distance: float = door.outside.distance_to(door.inside) + door.inside.distance_to(front)
-	get_tree().create_timer(distance / float(npc.walk_speed) + 0.3).timeout.connect(func():
-		if is_instance_valid(npc):
-			_sit_npc(npc, seat))
+	_sit_when_arrived(npc, seat, front, Time.get_ticks_msec() + int((distance / float(npc.walk_speed) + 4.0) * 1000.0))
 
 
-func _sit_npc(npc: Node3D, seat: Transform3D) -> void:
+## Waits until the customer really stands in front of the seat (or its
+## walk is over), then sits them down smoothly.
+func _sit_when_arrived(npc: Node3D, seat: Transform3D, front: Vector3, give_up_ms: int) -> void:
+	if not is_instance_valid(npc):
+		return
+	var flat := Vector3(npc.global_position.x, 0, npc.global_position.z)
+	if flat.distance_to(front) < 0.3 or npc.state != npc.State.WALK or Time.get_ticks_msec() > give_up_ms:
+		_sit_npc(npc, seat, true)
+		return
+	get_tree().create_timer(0.15).timeout.connect(_sit_when_arrived.bind(npc, seat, front, give_up_ms))
+
+
+## Sits a customer on a lounge seat: their collision is switched off (so
+## they can sink into the sofa without pushing anything), and they glide
+## onto the seat's marker facing forward (`animate`), or are put there at
+## once (a reloaded shop).
+func _sit_npc(npc: Node3D, seat: Transform3D, animate := false) -> void:
 	npc.set_meta("seat", "sofa")
 	npc.state = npc.State.SIT
 	npc.set("_stay", true)
 	npc.set("_timer", INF)
-	for leg in npc.get("_legs"):
-		leg.rotation.x = -1.45
+	set_npc_collision(npc, false)
+	var start: Transform3D = npc.global_transform
 	# The lounge's cushions are 0.46 m high (Lounge.SEAT_HEIGHT).
 	if npc.has_method("place_on_seat"):
 		npc.place_on_seat(Transform3D(seat.basis, seat.origin + Vector3(0, 0.46, 0)), Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0)))
 	else:
 		npc.global_transform = Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0))
 	npc.set_expression("smile")
+	var legs: Array = npc.get("_legs")
+	if not animate:
+		for leg in legs:
+			leg.rotation.x = -1.45
+		return
+	var goal: Transform3D = npc.global_transform
+	npc.global_transform = start
+	var tween := npc.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(npc, "global_transform", goal, 0.6)
+	for leg in legs:
+		tween.tween_property(leg, "rotation:x", -1.45, 0.5)
+
+
+## Switches a customer's collision off while seated, and back on.
+func set_npc_collision(npc: Node, on: bool) -> void:
+	if not (npc is CollisionObject3D):
+		return
+	if not on:
+		if not npc.has_meta("_layer"):
+			npc.set_meta("_layer", npc.collision_layer)
+		npc.collision_layer = 0
+	elif npc.has_meta("_layer"):
+		npc.collision_layer = int(npc.get_meta("_layer"))
+		npc.remove_meta("_layer")
 
 
 func _respawn_waiting() -> void:
@@ -647,6 +685,7 @@ func _promote() -> void:
 		_save()
 		return
 	_npc = npc
+	set_npc_collision(npc, true)
 	for leg in npc.get("_legs"):
 		leg.rotation.x = 0.0
 	npc.global_position = Vector3(npc.global_position.x, 0, npc.global_position.z) + npc.global_basis.z * 0.5
