@@ -17,7 +17,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODELS = os.path.join(ROOT, "assets", "models")
@@ -1813,6 +1813,169 @@ def build_firefly_spirit(m):
     return [join(parts, "Spirit")]
 
 
+
+# --------------------------------------------- astral greenhouse (moon) ---
+
+def ring_tube(name, radius, thick, material, axis="z", centre=(0, 0, 0), sides=8, segs=48, tilt=0.0):
+    """A closed ring (torus-like tube) of the given radius round an axis,
+    tilted about X by `tilt` radians."""
+    pts = []
+    for i in range(segs + 1):
+        a = 2 * math.pi * i / segs
+        if axis == "z":
+            v = Vector((math.cos(a) * radius, math.sin(a) * radius, 0))
+        elif axis == "y":
+            v = Vector((math.cos(a) * radius, 0, math.sin(a) * radius))
+        else:
+            v = Vector((0, math.cos(a) * radius, math.sin(a) * radius))
+        if tilt:
+            v.rotate(Euler((tilt, 0, 0)))
+        pts.append(Vector(centre) + v)
+    return tube(name, pts, thick, thick, material, sides=sides)
+
+
+def build_astrolabe(m):
+    """A botanical astrolabe in chased brass on a walnut pedestal: a tripod
+    with leaf-scrolled feet, a meridian ring, an equatorial ring engraved
+    with leaves and a tilted ecliptic ring set with moonstones, round a
+    glowing moonstone orb. Nodes: "Stand" (fixed), "Rings" (Godot turns
+    it slowly; origin at the orb), "Orb". Origin at the floor, 1.1 m."""
+    brass = m["brass"]
+    brass_dark = mat("ChasedBrass", "#9c7a32", 0.45, 0.9)
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    moonstone = mat("Moonstone", "#e6f2ff", 0.15, emit="#bcd8ff", strength=1.4)
+    c = Vector((0, 0, 0.78))
+    stand = [polish(lathe("Pedestal", [(0.2, 0.0), (0.21, 0.02), (0.19, 0.04), (0.16, 0.06), (0.0, 0.06)], walnut, segs=36, bottom=True), bevel=0.003)]
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        foot = bezier((math.cos(a) * 0.17, math.sin(a) * 0.17, 0.06), (math.cos(a) * 0.05, math.sin(a) * 0.05, 0.16), (0.0, 0.0, 0.42), 8)
+        stand.append(polish(tube("Leg", foot, 0.014, 0.01, brass, sides=8), subdiv=0))
+        # A curled leaf scroll on each leg.
+        stand.append(polish(leaf("LegLeaf", (math.cos(a) * 0.075, math.sin(a) * 0.075, 0.17), a, 0.09, 0.035, lambda u: max(0.05, math.sin(math.pi * u)),
+                                 [brass_dark], pitch=0.9, droop=1.2, fold=0.3, nu=6, nv=3), solid=0.003))
+    stand.append(polish(lathe("Column", [(0.025, 0.4), (0.032, 0.415), (0.02, 0.43), (0.024, 0.445), (0.018, 0.47), (0.0, 0.47)], brass, segs=16, bottom=True), subdiv=0))
+    # The meridian ring stands fixed in its fork.
+    # A cradle cupping the foot of the meridian ring.
+    stand.append(polish(lathe("Cradle", [(0.018, 0.46), (0.045, 0.47), (0.05, 0.49), (0.0, 0.475)], brass, segs=16, bottom=False), subdiv=0))
+    stand.append(polish(ring_tube("Meridian", 0.3, 0.011, brass, axis="y", centre=tuple(c), sides=8, segs=56), subdiv=0))
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        stand.append(box("Tick", (0.004, 0.03, 0.012), (math.cos(a) * 0.3, 0, c.z + math.sin(a) * 0.3), brass_dark, rot=(0, -a, 0)))
+    base = join(stand, "Stand")
+    rings = [polish(ring_tube("Equator", 0.25, 0.01, brass, axis="z", centre=(0, 0, 0), segs=48), subdiv=0)]
+    rings.append(polish(ring_tube("Ecliptic", 0.22, 0.009, brass_dark, axis="z", centre=(0, 0, 0), segs=48, tilt=math.radians(23.4)), subdiv=0))
+    rings.append(polish(ring_tube("Colure", 0.25, 0.007, brass, axis="x", centre=(0, 0, 0), segs=40), subdiv=0))
+    # Engraved leaves along the equator, moonstones on the ecliptic.
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        rings.append(polish(leaf("RingLeaf", (math.cos(a) * 0.25, math.sin(a) * 0.25, 0.004), a + math.pi / 2, 0.04, 0.014,
+                                 lambda u: max(0.05, math.sin(math.pi * u)), [brass_dark], pitch=0.05, droop=0.0, fold=0.1, nu=4, nv=2), solid=0.002))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        v = Vector((math.cos(a) * 0.22, math.sin(a) * 0.22, 0))
+        v.rotate(Euler((math.radians(23.4), 0, 0)))
+        rings.append(polish(blob("Moonstone", tuple(v), (0.014, 0.014, 0.014), moonstone, 10, 6), subdiv=0))
+    # A little star pointer on the axis.
+    rings.append(polish(tube("Axis", [(0, 0, -0.27), (0, 0, 0.3)], 0.005, 0.004, brass, sides=6), subdiv=0))
+    rings.append(polish(lathe("Star", [(0.0, 0.3), (0.022, 0.315), (0.0, 0.33)], brass, segs=5, bottom=False), subdiv=0))
+    ring_obj = join(rings, "Rings")
+    ring_obj.location = c
+    orb = polish(blob("Orb", tuple(c), (0.07, 0.07, 0.07), mat("OrbMoon", "#dfeaff", 0.2, emit="#a8c8ff", strength=2.2), 20, 12), subdiv=1)
+    orb.name = "Orb"
+    return [base, ring_obj, orb]
+
+
+def build_moon_dial(m):
+    """A wall moon dial: a carved walnut disc, a midnight-blue enamel face
+    with brass stars, eight inlaid moonstones for the phases, a turning
+    phase window and two moving brass hands. Faces +Y-front (Godot +Z),
+    origin at the bottom on the wall plane. Nodes: "Dial" (fixed),
+    "PhaseDisc" (turns with the moon), "HandHour", "HandMinute" (origins
+    at the centre of the face). 0.6 m."""
+    brass = m["brass"]
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    enamel = mat("MidnightEnamel", "#1d2a4a", 0.35, 0.2)
+    moonstone = mat("Moonstone", "#e6f2ff", 0.15, emit="#bcd8ff", strength=1.4)
+    star = mat("StarGilt", "#e8c86a", 0.3, 0.9, emit="#c9a34e", strength=0.4)
+    cz = 0.3
+    dial = []
+    back = polish(lathe("Back", [(0.0, 0.0), (0.29, 0.0), (0.3, 0.01), (0.295, 0.03), (0.28, 0.04), (0.0, 0.04)], walnut, segs=48, bottom=False), bevel=0.002)
+    back.rotation_euler = (math.radians(90), 0, 0)
+    back.location = (0, 0, cz)
+    dial.append(back)
+    face = lathe("Face", [(0.0, 0.0), (0.24, 0.0)], enamel, segs=48, bottom=False)
+    face.rotation_euler = (math.radians(90), 0, 0)
+    face.location = (0, -0.0405, cz)
+    dial.append(face)
+    dial.append(polish(ring_tube("Bezel", 0.245, 0.01, brass, axis="y", centre=(0, -0.042, cz), segs=56), subdiv=0))
+    # Carved notches round the walnut rim.
+    for k in range(32):
+        a = 2 * math.pi * k / 32
+        dial.append(box("Notch", (0.008, 0.012, 0.02), (math.cos(a) * 0.272, -0.04, cz + math.sin(a) * 0.272), mat("WalnutGroove", "#3e2617", 0.65), rot=(0, -a, 0)))
+    # Eight moonstones for the phases, each a little more lit.
+    for k in range(8):
+        a = math.pi / 2 - 2 * math.pi * k / 8
+        p = (math.cos(a) * 0.2, -0.045, cz + math.sin(a) * 0.2)
+        dial.append(polish(blob("Phase", p, (0.018, 0.008, 0.018), moonstone, 12, 6), subdiv=0))
+        dial.append(polish(ring_tube("Setting", 0.02, 0.003, brass, axis="y", centre=(p[0], -0.043, p[2]), segs=16, sides=5), subdiv=0))
+    random.seed(77)
+    for k in range(16):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.06, 0.16)
+        s = random.uniform(0.006, 0.011)
+        dial.append(lathe("Star", [(s, 0.0), (0.0, 0.002)], star, segs=5, bottom=False, at=(0, 0, 0)))
+        o = dial[-1]
+        o.rotation_euler = (math.radians(90), 0, 0)
+        o.location = (math.cos(a) * r, -0.042, cz + math.sin(a) * r)
+    dial.append(box("Hanger", (0.05, 0.02, 0.03), (0, -0.01, 0.6), brass))
+    base = join(dial, "Dial")
+    # The phase disc: a pale moon and a dark moon on one disc, behind a
+    # window at the top of the face; Godot turns it.
+    pale = mat("MoonPale", "#f1f0e2", 0.4, emit="#e8ecff", strength=0.8)
+    disc = [lathe("PhaseBack", [(0.0, 0.0), (0.09, 0.0)], enamel, segs=32, bottom=False)]
+    disc[0].rotation_euler = (math.radians(90), 0, 0)
+    for k, mm in enumerate((pale, mat("MoonDark", "#3a4258", 0.6))):
+        a = math.pi / 2 + k * math.pi
+        o = blob("Moon", (math.cos(a) * 0.055, -0.003, math.sin(a) * 0.055), (0.03, 0.006, 0.03), mm, 14, 6)
+        disc.append(o)
+    phase = join(disc, "PhaseDisc")
+    for o in [phase]:
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    phase.location = (0, -0.046, cz + 0.07)
+    hands = []
+    for name, length, width in (("HandHour", 0.12, 0.012), ("HandMinute", 0.18, 0.008)):
+        parts = [polish(leaf(name, (0, 0, 0), 0.0, length, width, lambda u: max(0.08, math.sin(math.pi * min(1.0, u * 1.3))), [brass],
+                             pitch=math.pi / 2, droop=0.0, fold=0.0, nu=6, nv=2), solid=0.003)]
+        # A crescent tip on each hand.
+        parts.append(polish(ring_tube("Tip", 0.012, 0.0025, brass, axis="y", centre=(0, 0, length), segs=12, sides=4), subdiv=0))
+        parts.append(polish(blob("Hub", (0, 0, 0), (0.012, 0.006, 0.012), brass, 10, 5), subdiv=0))
+        h = join(parts, name)
+        h.location = (0, -0.05 - 0.004 * len(hands), cz)
+        hands.append(h)
+    return [base, phase] + hands
+
+def build_moon_orb(m):
+    """The moon seen through the glass roof: a pale sphere with soft
+    craters (Godot lights its phase with a shader). Radius 1, centred."""
+    rock = mat("MoonRock", "#e9e6d8", 0.9)
+    parts = [polish(blob("Moon", (0, 0, 0), (1.0, 1.0, 1.0), rock, 40, 24), subdiv=0)]
+    random.seed(29)
+    for k in range(14):
+        z = random.uniform(-0.9, 0.9)
+        a = random.uniform(0, 2 * math.pi)
+        r = math.sqrt(1 - z * z)
+        n = Vector((math.cos(a) * r, math.sin(a) * r, z))
+        size = random.uniform(0.08, 0.2)
+        crater = lathe("Crater", [(size, 0.0), (size * 0.85, -0.012), (0.0, -0.02)], mat("MoonCrater", "#c9c5b4", 0.95), segs=14, bottom=False)
+        crater.rotation_euler = n.to_track_quat("Z", "Y").to_euler()
+        crater.location = n * 1.004
+        parts.append(crater)
+    return [join(parts, "Moon")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -1864,6 +2027,9 @@ BUILDERS = {
     "giant_terrarium": ("furniture", build_giant_terrarium),
     "micro_plants": ("props", build_micro_plants),
     "firefly_spirit": ("props", build_firefly_spirit),
+    "astrolabe": ("furniture", build_astrolabe),
+    "moon_dial": ("decor", build_moon_dial),
+    "moon_orb": ("props", build_moon_orb),
 }
 
 
