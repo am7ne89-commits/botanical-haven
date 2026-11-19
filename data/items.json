@@ -258,6 +258,51 @@
 			"min_stars": 3
 		},
 		{
+			"id": "crystal_bellflower",
+			"name": "Campanule de Cristal",
+			"scene": "res://scenes/plants/crystal_bellflower.tscn",
+			"icon": "res://assets/icons/crystal_bellflower.png",
+			"price": 230,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 18,
+			"needs": {
+				"light": "half",
+				"humid": true
+			},
+			"min_stars": 2
+		},
+		{
+			"id": "flute_bamboo",
+			"name": "Bambou Flûtiste",
+			"scene": "res://scenes/plants/flute_bamboo.tscn",
+			"icon": "res://assets/icons/flute_bamboo.png",
+			"price": 200,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 16,
+			"needs": {
+				"light": "half",
+				"humid": false
+			},
+			"min_stars": 2
+		},
+		{
+			"id": "harp_flower",
+			"name": "Fleur-Harpe",
+			"scene": "res://scenes/plants/harp_flower.tscn",
+			"icon": "res://assets/icons/harp_flower.png",
+			"price": 260,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 20,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 2
+		},
+		{
 			"id": "dwarf_olive",
 			"name": "Olivier nain",
 			"scene": "res://scenes/plants/dwarf_olive.tscn",

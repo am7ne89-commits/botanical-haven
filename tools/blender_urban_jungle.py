@@ -2173,6 +2173,111 @@ def build_water_cascade(m):
     flows = [join(parts, "Flow_%d" % i) for i, parts in enumerate(stages)]
     return [frame_obj, basin_obj, basin_water, wheel_obj] + cups + flows
 
+# ----------------------------------------------------------- singing flora ---
+
+def build_crystal_bellflower(m):
+    """Campanule de Cristal: arching stems from a celadon pot, each hung with
+    translucent crystal bells with a glowing clapper. Nodes: "Foliage" (pot,
+    leaves, stems), "Voice" (the bells, which ring and shiver). ~0.7 m."""
+    celadon = mat("Celadon", "#9fc4b0", 0.35)
+    parts, soil = pot_ceramic(m, celadon, r=0.13, h=0.22)
+    stem_m = m["stem"]
+    crystal = mat("CrystalBell", "#dff4ff", 0.03, emit="#a8dcff", strength=0.7, alpha=0.5)
+    clapper = mat("BellClapper", "#fff1b8", 0.3, emit="#ffd76a", strength=2.0)
+    bells = []
+    random.seed(510)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        h = 0.36 + 0.08 * (k % 3)
+        reach = 0.14 + 0.04 * (k % 2)
+        tip = (math.cos(a) * reach, math.sin(a) * reach, soil + h - 0.04)
+        path = bezier((0, 0, soil), (math.cos(a) * 0.04, math.sin(a) * 0.04, soil + h + 0.08), tip, 10)
+        parts.append(polish(tube("Stem", path, 0.006, 0.003, stem_m, sides=6), subdiv=0))
+        # Three bells along the arch, hanging from short pedicels.
+        for j, t in enumerate((0.55, 0.78, 1.0)):
+            p = Vector(path[int(t * (len(path) - 1))])
+            top = p + Vector((0, 0, -0.012))
+            parts.append(tube("Pedicel", [p, top], 0.0025, 0.002, stem_m, sides=4))
+            s = 0.75 + 0.15 * j
+            bells.append(polish(lathe("Bell", [(0.004 * s, 0.0), (0.016 * s, -0.008 * s), (0.022 * s, -0.03 * s), (0.032 * s, -0.048 * s), (0.036 * s, -0.052 * s)],
+                                      crystal, segs=16, bottom=False, at=tuple(top)), solid=0.0015))
+            bells.append(blob("Clapper", tuple(top + Vector((0, 0, -0.04 * s))), (0.006, 0.006, 0.006), clapper, 6, 4))
+    for k in range(7):
+        parts.append(heart_leaf("Leaf", (0, 0, soil + 0.005), k * 2 * math.pi / 7, 0.11, m, 0.6, 1.2))
+    return [join(parts, "Foliage"), join(bells, "Voice")]
+
+
+def build_flute_bamboo(m):
+    """Bambou Flûtiste: five hollow bamboo culms with bevelled open tops and
+    finger holes, in a dark stone pot. Nodes: "Foliage" (pot, leaves),
+    "Voice" (the culms, which sing and sway). ~0.95 m."""
+    stone = mat("SlatePot", "#4a4f55", 0.75)
+    parts, soil = pot_ceramic(m, stone, r=0.15, h=0.2, shape="cylinder")
+    cane = mat("FluteCane", "#b9b062", 0.45)
+    node_m = mat("FluteNode", "#8a7f3e", 0.55)
+    hole = mat("FluteHole", "#2a2416", 0.9)
+    pipes = []
+    for k, (x, y, h) in enumerate(((0.0, 0.0, 0.75), (0.06, 0.04, 0.62), (-0.06, 0.03, 0.55), (0.03, -0.06, 0.48), (-0.04, -0.05, 0.4))):
+        r = 0.018 - k * 0.0015
+        lean = (x * 0.4, y * 0.4)
+        top = (x + lean[0], y + lean[1], soil + h)
+        culm = polish(lathe("Culm", [(r, 0.0), (r, h - 0.03), (r * 0.98, h)], cane, segs=14, bottom=False, top=False, at=(x, y, soil)), solid=0.003)
+        # The bevelled cut: tilt the top ring by pulling it down on one side.
+        for v in culm.data.vertices:
+            if v.co.z > soil + h - 0.001:
+                v.co.z -= 0.03 * (1 + math.cos(math.atan2(v.co.y - y, v.co.x - x))) * 0.5
+        pipes.append(culm)
+        for z in (0.15, 0.32, 0.5, 0.66):
+            if z < h - 0.05:
+                pipes.append(lathe("Node", [(r * 1.08, soil + z - 0.006), (r * 1.12, soil + z), (r * 1.08, soil + z + 0.006)], node_m, segs=14, bottom=False, at=(x, y, 0)))
+        for j in range(3):
+            z = soil + h * (0.55 + 0.1 * j)
+            hl = blob("Hole", (x, y - r - 0.0005, z), (0.004, 0.002, 0.005), hole, 6, 3)
+            pipes.append(hl)
+        # A spray of narrow leaves at a node.
+        for s in (-1, 1):
+            pipes.append(leaf("CaneLeaf", (x, y, soil + h * 0.6), s * 1.2 + k, 0.12, 0.012, lambda u: max(0.05, math.sin(math.pi * u ** 0.7)),
+                              [m["leaf_light"]], pitch=0.5, droop=1.4, fold=0.2, nu=6, nv=2))
+    for k in range(6):
+        parts.append(leaf("Grass", (0, 0, soil), k * 1.05, 0.12, 0.01, lambda u: max(0.05, 1 - u), [m["leaf_light"]], pitch=1.0, droop=1.6, fold=0.15, nu=5, nv=2))
+    return [join(parts, "Foliage"), join(pipes, "Voice")]
+
+
+def build_harp_flower(m):
+    """Fleur-Harpe: two great arched leaves rising from a brass-banded pot
+    form a lyre, strung with glowing golden filaments, a pale flower at the
+    top. Nodes: "Foliage" (pot, arches, flower), "Voice" (the filaments,
+    which vibrate). ~0.8 m."""
+    cream = mat("CreamGlaze", "#efe6cf", 0.4)
+    parts, soil = pot_ceramic(m, cream, r=0.14, h=0.22)
+    parts.append(polish(ring_tube("PotBand", 0.135, 0.005, m["brass"], axis="z", centre=(0, 0, 0.16), segs=28, sides=5), subdiv=0))
+    arch_m = mat("HarpLeaf", "#3f7a4a", 0.55)
+    gold = mat("HarpString", "#ffe29a", 0.2, 0.6, emit="#ffc94a", strength=2.4)
+    arcs = []
+    for s in (-1, 1):
+        arc = bezier((s * 0.02, 0, soil), (s * 0.32, 0, soil + 0.35), (s * 0.04, 0, soil + 0.6), 14)
+        arcs.append(arc)
+        parts.append(polish(tube("Arch", arc, 0.016, 0.008, arch_m, sides=8), subdiv=0))
+        # Leaf blades along the outside of each arch.
+        for j in (4, 7, 10):
+            p = arc[j]
+            parts.append(leaf("ArchLeaf", tuple(p), (0 if s > 0 else math.pi) - math.pi / 2, 0.1, 0.035, lambda u: max(0.05, math.sin(math.pi * u)),
+                              [arch_m], pitch=0.3, droop=0.8, fold=0.2, nu=6, nv=3))
+    strings = []
+    for j in range(2, 13):
+        a, b = Vector(arcs[0][j]), Vector(arcs[1][j])
+        strings.append(tube("String", [a, (a + b) / 2, b], 0.0018, 0.0018, gold, sides=4))
+    # The flower crowning the lyre.
+    top = Vector((0, 0, soil + 0.6))
+    petal = mat("HarpPetal", "#fff4f8", 0.4, emit="#ffd8ec", strength=0.6)
+    for k in range(6):
+        parts.append(leaf("Petal", tuple(top), k * math.pi / 3, 0.06, 0.025, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6), [petal],
+                          pitch=0.8, droop=0.9, fold=0.25, nu=5, nv=3))
+    parts.append(blob("Heart", tuple(top + Vector((0, 0, 0.01))), (0.012, 0.012, 0.01), gold, 8, 5))
+    for k in range(5):
+        parts.append(heart_leaf("Leaf", (0, 0, soil + 0.005), k * 2 * math.pi / 5 + 0.4, 0.09, m, 0.6, 1.1))
+    return [join(parts, "Foliage"), join(strings, "Voice")]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2230,6 +2335,9 @@ BUILDERS = {
     "moon_orb": ("props", build_moon_orb),
     "copper_alembic": ("furniture", build_copper_alembic),
     "water_cascade": ("furniture", build_water_cascade),
+    "crystal_bellflower": ("plants", build_crystal_bellflower),
+    "flute_bamboo": ("plants", build_flute_bamboo),
+    "harp_flower": ("plants", build_harp_flower),
 }
 
 

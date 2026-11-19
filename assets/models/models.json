@@ -890,5 +890,14 @@
 	"water_cascade": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"crystal_bellflower": {
+		"fit": false
+	},
+	"flute_bamboo": {
+		"fit": false
+	},
+	"harp_flower": {
+		"fit": false
 	}
 }
