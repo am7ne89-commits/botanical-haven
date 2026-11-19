@@ -2386,6 +2386,146 @@ def build_bonsai_studio(m):
     trunk_obj = join([trunk_obj] + crown, "Trunk")
     return [stand_obj, shears_obj, turntable, pot_obj, trunk_obj] + branches
 
+# ------------------------------------------------ moon moths & pollination ---
+
+def build_butterfly_lantern(m):
+    """A moth-house lantern in brass and frosted glass, hung from a wall
+    bracket near the window (origin at the bottom on the wall plane, facing
+    +Y-front = Godot +Z): a hexagonal frosted-glass lantern with a round
+    doorway, a perch, a pierced brass roof with a leaf finial, and a soft
+    inner glow. Nodes: "Lantern" (fixed), "Glow". ~0.7 m tall."""
+    brass = m["brass"]
+    frosted = mat("FrostedGlass", "#eef3ee", 0.5, alpha=0.55)
+    dark = mat("LanternDark", "#2a2620", 0.8)
+    cy = -0.2       # the lantern's axis, out from the wall
+    parts = []
+    # The wall bracket: a plate, a scrolled arm, a hook.
+    parts.append(polish(box("Plate", (0.08, 0.012, 0.16), (0, -0.006, 0.6), brass), bevel=0.003))
+    arm = bezier((0, -0.01, 0.62), (0, -0.12, 0.72), (0, cy, 0.66), 10)
+    parts.append(polish(tube("Arm", arm, 0.008, 0.006, brass, sides=8), subdiv=0))
+    parts.append(polish(tube("Scroll", bezier((0, -0.01, 0.54), (0, -0.09, 0.56), (0, -0.11, 0.66), 8), 0.005, 0.004, brass, sides=6), subdiv=0))
+    parts.append(polish(tube("Chain", [(0, cy, 0.66), (0, cy, 0.6)], 0.004, 0.004, brass, sides=6), subdiv=0))
+    # The hexagonal body: brass posts, frosted panes, a base and a roof.
+    base_z, top_z, r = 0.22, 0.48, 0.1
+    for k in range(6):
+        a = k * math.pi / 3
+        x, y = math.cos(a) * r, cy + math.sin(a) * r
+        parts.append(polish(tube("Post", [(x, y, base_z), (x, y, top_z)], 0.005, 0.005, brass, sides=6), subdiv=0))
+    panes = lathe("Panes", [(r * 0.97, base_z + 0.01), (r * 0.97, top_z - 0.01)], frosted, segs=6, bottom=False, at=(0, cy, 0))
+    panes.rotation_euler = (0, 0, 0)
+    parts.append(polish(panes, solid=0.003))
+    # The doorway: a dark round hole with a brass ring, and a perch below it.
+    door_y = cy - r * 0.97 - 0.002
+    parts.append(lathe("Door", [(0.0, 0.0), (0.022, 0.0)], dark, segs=16, bottom=False, at=(0, 0, 0)))
+    parts[-1].rotation_euler = (math.radians(90), 0, 0)
+    parts[-1].location = (0, door_y - 0.001, 0.38)
+    parts.append(polish(ring_tube("DoorRing", 0.024, 0.003, brass, axis="y", centre=(0, door_y - 0.002, 0.38), segs=16, sides=5), subdiv=0))
+    parts.append(polish(tube("Perch", [(0, door_y, 0.33), (0, door_y - 0.05, 0.33)], 0.004, 0.004, brass, sides=6), subdiv=0))
+    parts.append(polish(lathe("Base", [(0.0, base_z - 0.03), (0.06, base_z - 0.03), (0.11, base_z - 0.005), (0.115, base_z + 0.01), (0.0, base_z + 0.01)],
+                              brass, segs=6, bottom=False, at=(0, cy, 0)), bevel=0.002))
+    parts.append(polish(lathe("Drop", [(0.0, base_z - 0.09), (0.012, base_z - 0.07), (0.02, base_z - 0.04), (0.0, base_z - 0.03)], brass, segs=12, bottom=False,
+                              at=(0, cy, 0)), subdiv=0))
+    roof = polish(lathe("Roof", [(0.12, top_z), (0.125, top_z + 0.01), (0.09, top_z + 0.06), (0.03, top_z + 0.1), (0.012, top_z + 0.11)], brass, segs=6,
+                        bottom=True, at=(0, cy, 0)), solid=0.002)
+    parts.append(roof)
+    # Pierced stars in the roof, and a brass leaf finial.
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        parts.append(blob("Pierce", (math.cos(a) * 0.08, cy + math.sin(a) * 0.08, top_z + 0.04), (0.008, 0.008, 0.004), mat("PierceGlow", "#fff1c2", 0.3,
+                                                                                                                        emit="#ffd77a", strength=2.0), 5, 3))
+    parts.append(polish(leaf("Finial", (0, cy, top_z + 0.11), 0.0, 0.06, 0.02, lambda u: max(0.05, math.sin(math.pi * u)), [brass], pitch=1.4, droop=0.6,
+                             fold=0.3, nu=5, nv=2), solid=0.002))
+    glow = blob("Glow", (0, cy, 0.35), (0.05, 0.05, 0.07), mat("LanternGlow", "#fff4d0", 0.3, emit="#ffd98a", strength=3.0), 12, 8)
+    glow.name = "Glow"
+    return [join(parts, "Lantern"), glow]
+
+
+def _moth(species, m, base_mat, pattern_mat, glow_mat, body_mat, size, pick):
+    """One moth, built at the origin facing +Y: a furry body and four wings
+    (fore and hind on each side) with patterned faces. Returns the body and
+    the two wing groups ("WingL_x", "WingR_x"), origins at the body."""
+    body = [polish(blob("Thorax", (0, 0.0, 0), (0.006 * size, 0.009 * size, 0.006 * size), body_mat, 10, 6), subdiv=0)]
+    body.append(polish(blob("Abdomen", (0, -0.016 * size, 0), (0.005 * size, 0.012 * size, 0.005 * size), body_mat, 10, 6), subdiv=0))
+    for s in (-1, 1):
+        body.append(tube("Antenna", bezier((s * 0.002, 0.008 * size, 0.003), (s * 0.008 * size, 0.018 * size, 0.008 * size), (s * 0.014 * size, 0.024 * size, 0.006 * size), 5),
+                         0.0009, 0.0006, body_mat, sides=4))
+    body_obj = join(body, "Body_%s" % species)
+    wings = []
+    for side, name in ((1, "WingR_%s" % species), (-1, "WingL_%s" % species)):
+        yaw = -side * math.pi / 2
+        fore = leaf("Fore", (side * 0.004, 0.002, 0.0), yaw + side * 0.35, 0.04 * size, 0.018 * size,
+                    lambda u: max(0.08, math.sin(math.pi * min(1.0, u * 0.85 + 0.15)) ** 0.7), [base_mat, pattern_mat, glow_mat],
+                    pitch=0.08, droop=0.1, fold=0.05, nu=14, nv=8, pick=pick)
+        hind = leaf("Hind", (side * 0.004, -0.006 * size, 0.0), yaw - side * 0.45, 0.03 * size, 0.016 * size,
+                    lambda u: max(0.08, math.sin(math.pi * min(1.0, u * 0.9 + 0.1))), [base_mat, pattern_mat, glow_mat],
+                    pitch=0.05, droop=0.15, fold=0.05, nu=10, nv=8, pick=pick)
+        w = join([polish(fore, solid=0.0005), polish(hind, solid=0.0005)], name)
+        wings.append(w)
+    return [body_obj] + wings
+
+
+def _celestial_pattern(u, v):
+    """Glowing rim, and a scatter of little silver stars."""
+    if u > 0.9 or abs(v) > 0.88:
+        return 2
+    h = math.sin(int(u * 14) * 12.9898 + int((v + 1) * 4) * 78.233) * 43758.5453
+    return 1 if (h - math.floor(h)) > 0.8 and u > 0.2 else 0
+
+
+def _golden_pattern(u, v):
+    """Gilded rim and a round amber eyespot with a pale centre."""
+    if u > 0.9:
+        return 2
+    d = math.hypot((u - 0.6) * 1.6, v * 0.9)
+    if d < 0.14:
+        return 2
+    return 1 if d < 0.32 else 0
+
+
+def build_moon_moths(m):
+    """Two luminous moon moths (origins at their bodies, facing +Y): the
+    "Celestial" one, midnight blue with silver star spots and glowing rims,
+    and the "Golden" one, cream and gold with amber eyespots. Nodes:
+    "Body_Celestial", "WingL_Celestial", "WingR_Celestial", and the same for
+    "Golden". ~8 cm across."""
+    celestial = _moth("Celestial", m, mat("MothNight", "#24306a", 0.5, emit="#2a3c8a", strength=0.4),
+                      mat("MothStar", "#e8f0ff", 0.3, emit="#cfe0ff", strength=1.8), mat("MothRimBlue", "#9fd8ff", 0.3, emit="#7fd0ff", strength=2.5),
+                      mat("MothFurBlue", "#c8d0e8", 0.9), 1.0, _celestial_pattern)
+    golden = _moth("Golden", m, mat("MothCream", "#f2e2b8", 0.5, emit="#c9a860", strength=0.25),
+                   mat("MothEye", "#d98a2b", 0.35, 0.3, emit="#ffb340", strength=1.4), mat("MothRimGold", "#ffe08a", 0.3, 0.6, emit="#ffd060", strength=2.2),
+                   mat("MothFurGold", "#efe0c0", 0.9), 1.15, _golden_pattern)
+    for o in golden:
+        o.location.x += 0.12
+    return celestial + golden
+
+
+def build_dandelion_seeds(m):
+    """Magic dandelion seeds: "Seed" (one floating seed with its glowing
+    pappus, origin at the seed) and "Puff" (a whole seed clock, the ripe
+    hybrid seed waiting to be gathered, origin at its stalk's foot)."""
+    fluff = mat("Pappus", "#fffbe8", 0.4, emit="#fff2c0", strength=1.6, alpha=0.8)
+    seed_m = mat("DandelionSeed", "#8a6a3e", 0.7)
+    gold = mat("PollenGold", "#ffd76a", 0.3, 0.4, emit="#ffc94a", strength=2.5)
+    seed = [blob("Achene", (0, 0, 0), (0.0015, 0.0015, 0.005), seed_m, 6, 4),
+            tube("Beak", [(0, 0, 0.004), (0, 0, 0.02)], 0.0005, 0.0004, fluff, sides=3)]
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        seed.append(tube("Hair", [(0, 0, 0.02), (math.cos(a) * 0.012, math.sin(a) * 0.012, 0.026)], 0.0004, 0.0003, fluff, sides=3))
+    one = join(seed, "Seed")
+    puff = [polish(tube("Stalk", bezier((0.1, 0, 0), (0.1, 0, 0.06), (0.105, 0, 0.12), 6), 0.003, 0.002, m["stem"], sides=5), subdiv=0)]
+    puff.append(blob("Receptacle", (0.105, 0, 0.12), (0.006, 0.006, 0.005), gold, 8, 5))
+    for k in range(26):
+        z = 1 - 2 * (k + 0.5) / 26
+        a = k * 2.399
+        rr = math.sqrt(max(0.0, 1 - z * z))
+        d = Vector((math.cos(a) * rr, math.sin(a) * rr, z))
+        p0 = Vector((0.105, 0, 0.12))
+        p1 = p0 + d * 0.03
+        puff.append(tube("Ray", [p0, p1], 0.0005, 0.0004, fluff, sides=3))
+        puff.append(blob("Tuft", tuple(p1), (0.004, 0.004, 0.004), fluff, 5, 3))
+    clock = join(puff, "Puff")
+    return [one, clock]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2447,6 +2587,9 @@ BUILDERS = {
     "flute_bamboo": ("plants", build_flute_bamboo),
     "harp_flower": ("plants", build_harp_flower),
     "bonsai_studio": ("furniture", build_bonsai_studio),
+    "butterfly_lantern": ("furniture", build_butterfly_lantern),
+    "moon_moths": ("props", build_moon_moths),
+    "dandelion_seeds": ("props", build_dandelion_seeds),
 }
 
 

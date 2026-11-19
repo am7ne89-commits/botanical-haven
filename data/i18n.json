@@ -1731,7 +1731,15 @@
 		"Note minimale pour les enchères : %d": "Minimum score for the auction: %d",
 		"Fermer l'atelier": "Close the studio",
 		"%s enchérit : %d $": "%s bids: $%d",
-		"Bonsaï adjugé à %s pour %d $ !": "Bonsai sold to %s for $%d!"
+		"Bonsaï adjugé à %s pour %d $ !": "Bonsai sold to %s for $%d!",
+		"Nichoir à papillons de lune": "Moon moth lantern",
+		"Pollinisation réussie : une graine hybride rare est prête (nichoir à papillons).": "Pollination done: a rare hybrid seed is ready (moth lantern).",
+		"%d graine(s) hybride(s) dans l'inventaire": "%d hybrid seed(s) in the inventory",
+		"Les papillons de lune pollinisent deux fleurs…": "The moon moths are pollinating two flowers…",
+		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "Put two flowering plants side by side: the moon moths will come and pollinate them.",
+		"Deux fleurs voisines attirent les papillons de lune.": "Two neighbouring flowers are drawing the moon moths.",
+		"Graines hybrides prêtes : %d": "Hybrid seeds ready: %d",
+		"Récolter les graines hybrides": "Gather the hybrid seeds"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2753,7 +2761,15 @@
 		"Note minimale pour les enchères : %d": "Nota mínima para la subasta: %d",
 		"Fermer l'atelier": "Cerrar el taller",
 		"%s enchérit : %d $": "%s puja: %d $",
-		"Bonsaï adjugé à %s pour %d $ !": "¡Bonsái adjudicado a %s por %d $!"
+		"Bonsaï adjugé à %s pour %d $ !": "¡Bonsái adjudicado a %s por %d $!",
+		"Nichoir à papillons de lune": "Farol de polillas lunares",
+		"Pollinisation réussie : une graine hybride rare est prête (nichoir à papillons).": "Polinización lograda: una semilla híbrida rara está lista (farol de polillas).",
+		"%d graine(s) hybride(s) dans l'inventaire": "%d semilla(s) híbrida(s) en el inventario",
+		"Les papillons de lune pollinisent deux fleurs…": "Las polillas lunares polinizan dos flores…",
+		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "Coloca dos plantas en flor una junto a otra: las polillas lunares vendrán a polinizarlas.",
+		"Deux fleurs voisines attirent les papillons de lune.": "Dos flores vecinas atraen a las polillas lunares.",
+		"Graines hybrides prêtes : %d": "Semillas híbridas listas: %d",
+		"Récolter les graines hybrides": "Recoger las semillas híbridas"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4487,6 +4503,14 @@
 		"Note minimale pour les enchères : %d": "الحد الأدنى للتقييم للمزاد: %d",
 		"Fermer l'atelier": "أغلق الورشة",
 		"%s enchérit : %d $": "%s يزايد: %d $",
-		"Bonsaï adjugé à %s pour %d $ !": "بيع البونساي إلى %s مقابل %d $!"
+		"Bonsaï adjugé à %s pour %d $ !": "بيع البونساي إلى %s مقابل %d $!",
+		"Nichoir à papillons de lune": "فانوس فراشات القمر",
+		"Pollinisation réussie : une graine hybride rare est prête (nichoir à papillons).": "نجح التلقيح: بذرة هجينة نادرة جاهزة (فانوس الفراشات).",
+		"%d graine(s) hybride(s) dans l'inventaire": "%d بذرة هجينة في المخزون",
+		"Les papillons de lune pollinisent deux fleurs…": "فراشات القمر تلقّح زهرتين…",
+		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "ضع نبتتين مزهرتين متجاورتين: ستأتي فراشات القمر لتلقيحهما.",
+		"Deux fleurs voisines attirent les papillons de lune.": "زهرتان متجاورتان تجذبان فراشات القمر.",
+		"Graines hybrides prêtes : %d": "بذور هجينة جاهزة: %d",
+		"Récolter les graines hybrides": "اجمع البذور الهجينة"
 	}
 }

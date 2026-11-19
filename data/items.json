@@ -1123,6 +1123,16 @@
 			"min_stars": 2
 		},
 		{
+			"id": "butterfly_lantern",
+			"name": "Nichoir à papillons de lune",
+			"scene": "res://scenes/decor/butterfly_lantern.tscn",
+			"icon": "res://assets/icons/butterfly_lantern.png",
+			"price": 210,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
 			"id": "moon_dial",
 			"name": "Cadran lunaire mural",
 			"scene": "res://scenes/decor/moon_dial.tscn",

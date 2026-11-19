@@ -902,5 +902,9 @@
 	},
 	"bonsai_studio": {
 		"fit": false
+	},
+	"butterfly_lantern": {
+		"fit": false,
+		"keep_origin": true
 	}
 }
