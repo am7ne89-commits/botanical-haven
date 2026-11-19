@@ -882,5 +882,9 @@
 	"moon_dial": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"copper_alembic": {
+		"fit": false,
+		"scale": 1.25
 	}
 }

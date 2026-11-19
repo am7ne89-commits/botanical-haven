@@ -1975,6 +1975,80 @@ def build_moon_orb(m):
         parts.append(crater)
     return [join(parts, "Moon")]
 
+# ------------------------------------------------ copper & glass alembic ---
+
+def build_copper_alembic(m):
+    """A modern apothecary alembic on a walnut board (0.9 x 0.4 m, 0.78 m
+    tall): a brass oil burner with a soft blue flame under a borosilicate
+    round flask, a hammered copper still-head and swan neck, a glass spiral
+    condenser and a receiving flask, all held by a brass stand.
+    Nodes: "Stand", "Burner", "Flame", "Glass" (flasks, coil, all glass),
+    "Copper", "FlaskLiquid", "CoilLiquid", "ReceiverLiquid" (Godot tints
+    the liquid), origin at the bottom centre."""
+    brass = m["brass"]
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    copper = mat("HammeredCopper", "#b8693e", 0.32, 0.95)
+    glass = mat("Borosilicate", "#eaf6f8", 0.03, alpha=0.22)
+    liquid = mat("AlembicLiquid", "#9fd8a8", 0.1, emit="#6fd08a", strength=0.6, alpha=0.85)
+    flame_m = mat("BurnerFlame", "#9fd2ff", 0.2, emit="#7fb8ff", strength=4.0)
+    fx, rx = -0.25, 0.3      # flask and receiver along X
+    stand = [polish(box("Board", (0.9, 0.4, 0.03), (0, 0, 0.015), walnut), bevel=0.006)]
+    for x in (-0.42, 0.42):
+        stand.append(polish(box("Foot", (0.05, 0.36, 0.02), (x, 0, 0.01), walnut), bevel=0.004))
+    # A brass ring support round the flask on three legs.
+    stand.append(polish(ring_tube("FlaskRing", 0.115, 0.007, brass, axis="z", centre=(fx, 0, 0.17), segs=32), subdiv=0))
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        stand.append(polish(tube("RingLeg", [(fx + math.cos(a) * 0.14, math.sin(a) * 0.14, 0.03), (fx + math.cos(a) * 0.115, math.sin(a) * 0.115, 0.17)], 0.006, 0.006, brass, sides=6), subdiv=0))
+    # The upright with clamps for the condenser.
+    stand.append(polish(tube("Rod", [(0.08, 0.14, 0.03), (0.08, 0.14, 0.74)], 0.009, 0.009, brass, sides=8), subdiv=0))
+    stand.append(polish(lathe("RodFoot", [(0.04, 0.03), (0.035, 0.045), (0.012, 0.06), (0.0, 0.06)], brass, segs=16, bottom=True, at=(0.08, 0.14, 0)), subdiv=0))
+    for z in (0.32, 0.6):
+        stand.append(polish(tube("Clamp", [(0.08, 0.14, z), (0.08, 0.02, z)], 0.006, 0.006, brass, sides=6), subdiv=0))
+        stand.append(polish(ring_tube("ClampRing", 0.05, 0.005, brass, axis="z", centre=(0.08, 0.0, z), segs=20, sides=5), subdiv=0))
+    # A cork stand for the receiver.
+    stand.append(polish(lathe("Cork", [(0.07, 0.03), (0.075, 0.045), (0.06, 0.055), (0.0, 0.055)], mat("Cork", "#b88a5a", 0.9), segs=24, bottom=False, at=(rx, 0, 0)), subdiv=0))
+    base = join(stand, "Stand")
+    burner = join([polish(lathe("Burner", [(0.05, 0.03), (0.055, 0.04), (0.05, 0.07), (0.03, 0.08), (0.012, 0.085), (0.012, 0.1), (0.0, 0.1)], brass, segs=24,
+                                bottom=True, at=(fx, 0, 0)), subdiv=0),
+                   polish(tube("Wick", [(fx, 0, 0.1), (fx, 0, 0.11)], 0.006, 0.005, mat("Wick", "#3b302a", 0.9), sides=6), subdiv=0)], "Burner")
+    flame = blob("Flame", (fx, 0, 0.13), (0.014, 0.014, 0.03), flame_m, 10, 6)
+    flame.name = "Flame"
+    # Glass: the round flask, the spiral condenser, the receiving flask.
+    glassware = [polish(lathe("Flask", [(0.03, 0.14), (0.07, 0.15), (0.1, 0.19), (0.11, 0.24), (0.1, 0.29), (0.065, 0.325), (0.03, 0.34), (0.026, 0.4)],
+                              glass, segs=32, bottom=True, at=(fx, 0, 0)), solid=0.003, subdiv=0)]
+    coil = []
+    turns, top, bottom, r = 4.5, 0.62, 0.3, 0.035
+    n = 72
+    for i in range(n + 1):
+        u = i / n
+        a = u * turns * 2 * math.pi
+        coil.append((0.08 + math.cos(a) * r, math.sin(a) * r, top - (top - bottom) * u))
+    glassware.append(polish(tube("Coil", coil, 0.009, 0.009, glass, sides=8), subdiv=0))
+    # The condenser's outer jacket.
+    glassware.append(polish(lathe("Jacket", [(0.055, 0.28), (0.058, 0.3), (0.058, 0.64), (0.055, 0.66)], glass, segs=28, bottom=False, at=(0.08, 0, 0)), solid=0.002, subdiv=0))
+    glassware.append(polish(tube("Outlet", bezier((0.08 + r, 0, 0.3), (0.2, 0, 0.26), (rx - 0.02, 0, 0.2), 8), 0.008, 0.008, glass, sides=8), subdiv=0))
+    glassware.append(polish(lathe("Receiver", [(0.03, 0.055), (0.06, 0.06), (0.075, 0.09), (0.07, 0.14), (0.04, 0.17), (0.022, 0.19), (0.022, 0.23)],
+                                  glass, segs=28, bottom=True, at=(rx, 0, 0)), solid=0.003, subdiv=0))
+    glass_obj = join(glassware, "Glass")
+    # Hammered copper: the onion still-head and the swan neck to the coil.
+    hammer = lambda a, k: 1.0 + 0.025 * math.sin(a * 13 + k * 2.1) * math.sin(a * 7 - k)
+    still = [polish(lathe("StillHead", [(0.03, 0.39), (0.05, 0.4), (0.085, 0.43), (0.09, 0.47), (0.07, 0.52), (0.03, 0.55), (0.012, 0.57), (0.0, 0.575)],
+                          copper, segs=36, bottom=False, wobble=hammer, at=(fx, 0, 0)), solid=0.002, subdiv=0)]
+    neck = bezier((fx + 0.02, 0, 0.55), (fx + 0.05, 0, 0.72), (0.08, 0, 0.64), 12)
+    still.append(polish(tube("SwanNeck", neck, 0.016, 0.01, copper, sides=10), subdiv=0))
+    for z in (0.43, 0.52):
+        still.append(polish(ring_tube("Band", 0.088 if z < 0.5 else 0.07, 0.004, brass, axis="z", centre=(fx, 0, z), segs=36, sides=5), subdiv=0))
+    copper_obj = join(still, "Copper")
+    # The liquids (Godot recolours them as the distillation runs).
+    flask_liquid = lathe("FlaskLiquid", [(0.03, 0.143), (0.07, 0.153), (0.095, 0.19), (0.1, 0.225), (0.0, 0.226)], liquid, segs=28, bottom=True, at=(fx, 0, 0))
+    flask_liquid.name = "FlaskLiquid"
+    coil_liquid = tube("CoilLiquid", coil, 0.005, 0.005, liquid, sides=6)
+    coil_liquid.name = "CoilLiquid"
+    receiver_liquid = lathe("ReceiverLiquid", [(0.03, 0.058), (0.058, 0.063), (0.07, 0.09), (0.069, 0.1), (0.0, 0.101)], liquid, segs=24, bottom=True, at=(rx, 0, 0))
+    receiver_liquid.name = "ReceiverLiquid"
+    return [base, burner, flame, glass_obj, copper_obj, flask_liquid, coil_liquid, receiver_liquid]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2030,6 +2104,7 @@ BUILDERS = {
     "astrolabe": ("furniture", build_astrolabe),
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),
+    "copper_alembic": ("furniture", build_copper_alembic),
 }
 
 

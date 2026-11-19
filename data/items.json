@@ -1048,6 +1048,16 @@
 			"min_stars": 2
 		},
 		{
+			"id": "copper_alembic",
+			"name": "Alambic en cuivre et verre",
+			"scene": "res://scenes/decor/copper_alembic.tscn",
+			"icon": "res://assets/icons/copper_alembic.png",
+			"price": 320,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 2
+		},
+		{
 			"id": "moon_dial",
 			"name": "Cadran lunaire mural",
 			"scene": "res://scenes/decor/moon_dial.tscn",
