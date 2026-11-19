@@ -5,9 +5,9 @@ project root:
     blender --background --factory-startup --python tools/blender_hq_characters.py
 
   char_shopkeeper      the apothecary: sculpted face, layered auburn
-                       hair in a loose top bun with a botanical leaf clip, plum robe
-                       with folds, ruffled collar, linen apron with a pocket
-                       of herbs, leather satchel and belt
+                       hair in a loose top bun with a botanical leaf clip, oatmeal knit
+                       jumper, sage chinos, trainers, linen botanist's apron
+                       with pruning shears and plant labels
   char_customer_mage   an old travelling mage: long layered white beard,
                        bushy brows, round brass spectacles, star-woven blue
                        robe and wide hat, satchel with scrolls and a vial
@@ -361,16 +361,17 @@ def build_shopkeeper():
         "hair": K.pbr("Hair", "hair", c1=(0.62, 0.27, 0.15), c2=(0.36, 0.13, 0.07)),
         "hair2": K.pbr("Hair2", "hair", c1=(0.72, 0.34, 0.18), c2=(0.45, 0.18, 0.1)),
         "brass": K.pbr("Brass", "metal", c1=(0.95, 0.75, 0.4), c2=(0.72, 0.52, 0.26), rough=0.25),
-        "outfit": K.pbr("Outfit", "cloth", c1=(0.5, 0.3, 0.55), c2=(0.36, 0.2, 0.42)),
-        "lace": K.pbr("Lace", "cloth", c1=(0.97, 0.94, 0.86), c2=(0.88, 0.84, 0.76), weave=120),
+        "outfit": K.pbr("Outfit", "cloth", c1=(0.93, 0.89, 0.8), c2=(0.84, 0.78, 0.68), weave=140),
+        "chino": K.pbr("Chino", "cloth", c1=(0.33, 0.37, 0.3), c2=(0.24, 0.28, 0.22), weave=90),
         "apron": K.pbr("Apron", "cloth", c1=(0.9, 0.84, 0.7), c2=(0.78, 0.7, 0.56), weave=70),
         "apron2": K.pbr("Apron2", "cloth", c1=(0.52, 0.62, 0.45), c2=(0.4, 0.5, 0.34), weave=70),
         "leather": K.pbr("Leather", "leather", c1=(0.5, 0.31, 0.18), c2=(0.34, 0.2, 0.11)),
         "leather_dark": K.pbr("LeatherDark", "leather", c1=(0.38, 0.22, 0.13), c2=(0.24, 0.13, 0.08)),
         "herb": K.pbr("Herb", "leaf", c1=(0.4, 0.66, 0.32), c2=(0.25, 0.45, 0.2), sss=0.25),
         "lavender": K.pbr("Lavender", "leaf", c1=(0.68, 0.54, 0.9), c2=(0.5, 0.38, 0.72), sss=0.25),
-        "stocking": K.pbr("Stocking", "cloth", c1=(0.34, 0.27, 0.36), c2=(0.24, 0.19, 0.26), weave=110),
-        "boots": K.pbr("Boots", "leather", c1=(0.36, 0.22, 0.14), c2=(0.22, 0.13, 0.08)),
+        "boots": K.pbr("Boots", "leather", c1=(0.62, 0.45, 0.3), c2=(0.46, 0.32, 0.2)),
+        "steel": K.pbr("Steel", "metal", c1=(0.72, 0.74, 0.76), c2=(0.5, 0.52, 0.55), rough=0.3),
+        "tag": K.pbr("Tag", "cloth", c1=(0.95, 0.92, 0.82), c2=(0.86, 0.82, 0.7), weave=60),
     }
     c = {"eye_w": 0.031, "eye_h": 0.042, "brow_w": 0.012, "mouth_w": 0.03}
     build_head(c, mats)
@@ -409,37 +410,45 @@ def build_shopkeeper():
         top = base + cz * (0.07 + 0.012 * k) + cx * (0.015 * (k - 1)) + clip_n * 0.012
         K.finish(K.tube("Sprig", K.curve(base, (base + top) * 0.5 + clip_n * 0.006, top, 5), [0.012, 0.015, 0.013, 0.01, 0.005],
                         sides=5), mats["lavender"], "Head", uv=0.1)
-    # Robe with folds, ruffled collar, petticoat.
-    robe_p = [(0.03, 0.81), (0.095, 0.8), (0.124, 0.765), (0.134, 0.68), (0.124, 0.57), (0.13, 0.5), (0.17, 0.4), (0.214, 0.28),
-              (0.244, 0.17), (0.252, 0.125), (0.2, 0.118)]
-    K.finish(K.lathe("Robe", robe_p, 11, folds=9, fold_depth=0.11), mats["outfit"], "Spine", uv=0.3)
-    K.finish(K.lathe("Petticoat", [(0.25, 0.15), (0.268, 0.1), (0.262, 0.086), (0.2, 0.09)], 12, folds=12, fold_depth=0.08), mats["lace"],
-             "Spine", uv=0.3)
-    K.finish(K.lathe("Ruff", [(0.07, 0.8), (0.12, 0.79), (0.13, 0.775), (0.075, 0.77)], 12, folds=12, fold_depth=0.25, closed=True), mats["lace"],
-             "Spine", uv=0.2)
-    # Layered apron: linen skirt panel, sage over-apron, pocket with herbs, bib.
-    radius = bc.profile_radius(robe_p)
-    for name, z0, z1, half, gap, mat in (("Apron", 0.15, 0.52, 56, 0.01, "apron"), ("OverApron", 0.3, 0.52, 42, 0.02, "apron2"),
-                                         ("Bib", 0.52, 0.72, 30, 0.01, "apron")):
-        panel = bc.panel(name, z0, z1, -math.pi / 2, math.radians(half), lambda z, g=gap: radius(z) + g, 4, 6)
-        K.finish(panel, mats[mat], "Spine", style="hard", solid=0.006, bevel=0.002, uv=0.3, planar=False)
-    pocket = bc.panel("Pocket", 0.33, 0.42, -math.pi / 2 + 0.24, math.radians(14), lambda z: radius(z) + 0.028, 3, 4)
-    K.finish(pocket, mats["apron"], "Spine", style="hard", solid=0.006, bevel=0.002, uv=0.3, planar=False)
-    po = Vector((radius(0.4) * math.cos(-math.pi / 2 + 0.24), radius(0.4) * math.sin(-math.pi / 2 + 0.24) - 0.03, 0.41))
-    for k in range(4):
-        a = (k - 1.5) * 0.35
-        top = po + Vector((math.sin(a) * 0.04, -0.01, 0.08 + 0.01 * k))
-        K.finish(K.tube("HerbStem", K.curve(po, (po + top) * 0.5 + Vector((0.01, 0, 0)), top, 5), [0.02, 0.026, 0.024, 0.016, 0.006], sides=5),
-                 mats["lavender" if k == 3 else "herb"], "Spine", uv=0.1)
-    # Belt with a buckle, satchel across the body.
-    K.finish(K.lathe("Belt", [(0.137, 0.5), (0.14, 0.515), (0.137, 0.53)], 16, caps=False), mats["leather"], "Spine", solid=0.008, uv=0.2)
-    buckle(mats["brass"], (0, -0.145, 0.515), 0.022, ((1, 0, 0), (0, 0, 1), (0, -1, 0)), "Spine")
-    satchel(mats, (-0.1, -0.05, 0.79), (0.18, 0.02, 0.42), (0.2, -0.02, 0.4))
-    sleeves(mats, mats["outfit"], mats["lace"], [(0.044, 0.0), (0.05, -0.08), (0.062, -0.19), (0.074, -0.245), (0.052, -0.25)])
+    # A fine oatmeal knit jumper (ribbed hem, crew neck), slim sage chinos and
+    # leather trainers: an everyday Urban Jungle look, nothing fantastical.
+    knit_p = [(0.03, 0.81), (0.095, 0.8), (0.124, 0.765), (0.134, 0.68), (0.126, 0.57), (0.13, 0.5), (0.138, 0.45), (0.134, 0.41), (0.09, 0.4)]
+    K.finish(K.lathe("Jumper", knit_p, 12, folds=18, fold_depth=0.03), mats["outfit"], "Spine", uv=0.3)
+    K.finish(K.lathe("Hem", [(0.136, 0.4), (0.142, 0.415), (0.142, 0.44), (0.136, 0.452)], 16, folds=24, fold_depth=0.04, caps=False), mats["outfit"],
+             "Spine", solid=0.006, uv=0.3)
+    K.finish(K.lathe("CrewNeck", [(0.07, 0.8), (0.085, 0.808), (0.088, 0.79), (0.078, 0.782)], 14, folds=20, fold_depth=0.05, closed=True),
+             mats["outfit"], "Spine", uv=0.2)
+    K.finish(K.lathe("Seat", [(0.0, 0.36), (0.12, 0.37), (0.135, 0.41), (0.128, 0.43), (0.0, 0.43)], 12), mats["chino"], "Hips", uv=0.3)
     for side, tag in ((1, "L"), (-1, "R")):
-        K.finish(K.lathe("Stocking" + tag, [(0.04, 0.42), (0.036, 0.12), (0.034, 0.08)], 8, center=(side * 0.07, 0, 0)), mats["stocking"],
-                 "Leg." + tag, uv=0.2)
-        K.finish(K.blob("Boot" + tag, (side * 0.07, -0.03, 0.046), (0.05, 0.08, 0.046), 10, 6), mats["boots"], "Leg." + tag, uv=0.2)
+        K.finish(K.lathe("Trouser" + tag, [(0.062, 0.42), (0.058, 0.3), (0.05, 0.16), (0.05, 0.1), (0.053, 0.088)], 10, folds=3, fold_depth=0.05,
+                         center=(side * 0.07, 0, 0)), mats["chino"], "Leg." + tag, uv=0.2)
+        K.finish(K.blob("Shoe" + tag, (side * 0.07, -0.03, 0.044), (0.05, 0.082, 0.042), 10, 6), mats["boots"], "Leg." + tag, uv=0.2)
+        K.finish(K.blob("Sole" + tag, (side * 0.07, -0.03, 0.012), (0.052, 0.084, 0.014), 10, 4), mats["tag"], "Leg." + tag, uv=0.2)
+    # An elegant botanist's apron in beige linen with a sage over-panel, on
+    # leather ties, with a pocket holding pruning shears and plant labels.
+    radius = bc.profile_radius(knit_p)
+    apron_r = lambda z, g: max(radius(z), 0.142) + g
+    for name, z0, z1, half, gap, mat in (("Apron", 0.18, 0.5, 58, 0.012, "apron"), ("OverApron", 0.24, 0.5, 40, 0.022, "apron2"),
+                                         ("Bib", 0.5, 0.72, 30, 0.012, "apron")):
+        panel = bc.panel(name, z0, z1, -math.pi / 2, math.radians(half), lambda z, g=gap: apron_r(z, g), 4, 6)
+        K.finish(panel, mats[mat], "Spine", style="hard", solid=0.006, bevel=0.002, uv=0.3, planar=False)
+    for side in (-1, 1):
+        K.finish(K.tube("Strap", [Vector((side * 0.055, -0.13, 0.72)), Vector((side * 0.075, -0.06, 0.8)), Vector((side * 0.05, 0.05, 0.8))],
+                        [0.012] * 3, [0.004] * 3, sides=4), mats["leather"], "Spine", uv=0.1)
+    K.finish(K.lathe("Ties", [(0.146, 0.49), (0.149, 0.5), (0.146, 0.51)], 16, caps=False), mats["leather"], "Spine", solid=0.005, uv=0.2)
+    pocket = bc.panel("Pocket", 0.3, 0.4, -math.pi / 2 + 0.26, math.radians(15), lambda z: apron_r(z, 0.03), 3, 4)
+    K.finish(pocket, mats["apron"], "Spine", style="hard", solid=0.006, bevel=0.002, uv=0.3, planar=False)
+    po = Vector((apron_r(0.4, 0.04) * math.cos(-math.pi / 2 + 0.26), apron_r(0.4, 0.04) * math.sin(-math.pi / 2 + 0.26), 0.39))
+    # Pruning shears: two steel blades and leather-wrapped handles.
+    for k in (-1, 1):
+        K.finish(K.tube("ShearBlade", [po + Vector((k * 0.006, 0, 0.0)), po + Vector((k * 0.012, -0.004, 0.07))], [0.008, 0.003], [0.003, 0.002], sides=4),
+                 mats["steel"], "Spine", uv=0.1)
+    K.finish(K.blob("ShearPivot", po + Vector((0, -0.006, 0.0)), (0.007, 0.004, 0.007), 6, 4), mats["brass"], "Spine", uv=0.1)
+    # Plant labels peeking out of the pocket.
+    for k in range(3):
+        at = po + Vector((-0.035 + k * 0.012, 0.002, 0.05 + 0.008 * k))
+        K.finish(K.blob("Label", at, (0.008, 0.002, 0.022), 6, 3), mats["tag"], "Spine", uv=0.1)
+    sleeves(mats, mats["outfit"], mats["outfit"], [(0.044, 0.0), (0.048, -0.08), (0.05, -0.17), (0.047, -0.2), (0.044, -0.205)])
     return {"shoulder": 0.13, "leg_x": 0.07}
 
 

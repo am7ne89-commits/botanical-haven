@@ -299,7 +299,8 @@ def build_seller(variant="ines"):
         hair2 = K.pbr("Hair2", "hair", c1=(0.5, 0.29, 0.17), c2=(0.3, 0.16, 0.09), strands=120)
         shirt = K.pbr("Shirt", "cloth", c1=(0.95, 0.92, 0.84), c2=(0.85, 0.8, 0.7), weave=110)
         canvas = K.pbr("Outfit", "cloth", c1=(0.5, 0.58, 0.42), c2=(0.38, 0.45, 0.3), weave=50)
-        trousers = K.pbr("Trousers", "cloth", c1=(0.36, 0.3, 0.24), c2=(0.26, 0.21, 0.16), weave=80)
+        # Clean dark indigo jeans under the sage botanist's apron.
+        trousers = K.pbr("Trousers", "cloth", c1=(0.24, 0.3, 0.42), c2=(0.16, 0.2, 0.3), weave=80)
         c = {"eye_w": 0.025, "eye_h": 0.03, "brow_w": 0.01, "mouth_w": 0.026, "ex": 0.062, "ez": 0.0, "smile": 0.004}
         style = "bun"
     else:

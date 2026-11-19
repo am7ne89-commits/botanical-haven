@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do60njsog0dxl"
-path="res://.godot/imported/char_shopkeeper_Lace_nrm.png-0079ed2c7b704cb377194dad6c800c55.ctex"
+uid="uid://0qtnmtwfpk7a"
+path="res://.godot/imported/char_shopkeeper_Steel_nrm.png-b706a986b72407bb9a9fa1f2b3dc26ca.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b98c54fad2ee32eec1b0af8deb5a0715"
+"md5": "b11972ae6a02ec2632c9eb9bf27faeff"
 }
 
 [deps]
 
-source_file="res://assets/models/char_shopkeeper_Lace_nrm.png"
-dest_files=["res://.godot/imported/char_shopkeeper_Lace_nrm.png-0079ed2c7b704cb377194dad6c800c55.ctex"]
+source_file="res://assets/models/char_shopkeeper_Steel_nrm.png"
+dest_files=["res://.godot/imported/char_shopkeeper_Steel_nrm.png-b706a986b72407bb9a9fa1f2b3dc26ca.ctex"]
 
 [params]
 

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfc6acigwlrlg"
-path="res://.godot/imported/char_shopkeeper_Stocking_rgh.png-57acae55ca34d4c038f165dbd4ac7225.ctex"
+uid="uid://lkg1pwe75b5l"
+path="res://.godot/imported/char_shopkeeper_Tag_rgh.png-dfdd0d99fc0271066798f709b46a6a6f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "dd805cee5c6ff7ebbe262cd037bc8403"
+"md5": "3ed241b46341b1ee0f1e21d8fe200996"
 }
 
 [deps]
 
-source_file="res://assets/models/char_shopkeeper_Stocking_rgh.png"
-dest_files=["res://.godot/imported/char_shopkeeper_Stocking_rgh.png-57acae55ca34d4c038f165dbd4ac7225.ctex"]
+source_file="res://assets/models/char_shopkeeper_Tag_rgh.png"
+dest_files=["res://.godot/imported/char_shopkeeper_Tag_rgh.png-dfdd0d99fc0271066798f709b46a6a6f.ctex"]
 
 [params]
 

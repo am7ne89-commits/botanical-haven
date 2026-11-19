@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ic6hdn61s7e3"
-path="res://.godot/imported/char_shopkeeper_Lace_rgh.png-f21b2fd4e481d11aa17add8dbc8295b5.ctex"
+uid="uid://qmjq8w0srt81"
+path="res://.godot/imported/char_shopkeeper_Chino_nrm.png-1d7cd7cbab874eaf6f2dfe713a422c0f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "3dcb79074b03c88f50ec3ce0c9eaf673"
+"md5": "8a487f1993bd2256a89f1052e74211e6"
 }
 
 [deps]
 
-source_file="res://assets/models/char_shopkeeper_Lace_rgh.png"
-dest_files=["res://.godot/imported/char_shopkeeper_Lace_rgh.png-f21b2fd4e481d11aa17add8dbc8295b5.ctex"]
+source_file="res://assets/models/char_shopkeeper_Chino_nrm.png"
+dest_files=["res://.godot/imported/char_shopkeeper_Chino_nrm.png-1d7cd7cbab874eaf6f2dfe713a422c0f.ctex"]
 
 [params]
 
