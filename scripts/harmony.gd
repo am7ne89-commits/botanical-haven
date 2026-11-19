@@ -31,15 +31,13 @@ func _process(delta: float) -> void:
 	_tick = 2.0
 	var scene := get_tree().current_scene
 	if scene == null or scene.find_child("RoomBuilder", true, false) == null:
-		if _layer:
-			_layer.visible = false
+		_hide_chip()
 		return
 	_compute()
 	# Never in a photo (PhotoStudio).
 	var studio := get_node_or_null("/root/PhotoStudio")
 	if studio and studio.active:
-		if _layer:
-			_layer.visible = false
+		_hide_chip()
 		return
 	_show_chip()
 	_update_fireflies()
@@ -113,23 +111,30 @@ func level_name() -> String:
 
 # ------------------------------------------------------------------ chip --
 
+func _hide_chip() -> void:
+	if _chip and is_instance_valid(_chip):
+		_chip.visible = false
+
+
+## The chip lives in the HUD's top column (HudLayout's "HudTopStack"), so
+## it never overlaps the clock, the VIP timer or the event banner.
 func _show_chip() -> void:
-	if _layer == null:
-		_layer = CanvasLayer.new()
-		_layer.layer = 0
-		add_child(_layer)
+	if _chip == null or not is_instance_valid(_chip):
 		_chip = Button.new()
 		_chip.focus_mode = Control.FOCUS_NONE
-		_chip.anchor_left = 0.5
-		_chip.anchor_right = 0.5
-		_chip.offset_left = -110
-		_chip.offset_right = 110
-		_chip.offset_top = 118
-		_chip.offset_bottom = 150
 		_chip.add_theme_font_size_override("font_size", 14)
 		_chip.pressed.connect(_explain)
-		_layer.add_child(_chip)
-	_layer.visible = true
+		_chip.add_to_group("hud_top_stack")
+		_chip.set_meta("hud_order", 5)
+		var stack := get_tree().get_first_node_in_group("hud_top_container")
+		if stack:
+			stack.add_child(_chip)
+		else:
+			if _layer == null:
+				_layer = CanvasLayer.new()
+				add_child(_layer)
+			_layer.add_child(_chip)
+	_chip.visible = true
 	_chip.text = "✦ %s : %d · %s" % [tr("Harmonie & Charme"), score, level_name()]
 	var color := Color(0.95, 0.75, 0.35) if score >= 70 else (Color(0.55, 0.8, 0.5) if score >= 45 else Color(0.8, 0.6, 0.55))
 	_chip.add_theme_color_override("font_color", color)

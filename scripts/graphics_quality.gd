@@ -120,11 +120,12 @@ func apply() -> void:
 		env.adjustment_enabled = true
 		env.adjustment_saturation = 1.22
 		env.adjustment_contrast = 1.04
-		# Glow only on what really shines (magic plants, lanterns, bulbs).
-		env.glow_intensity = 0.45
-		env.glow_strength = 1.0
+		# Glow only on what really shines (magic plants, lanterns, bulbs),
+		# kept low so no luminous haze veils the windows.
+		env.glow_intensity = 0.2
+		env.glow_strength = 0.85
 		env.glow_bloom = 0.0
-		env.glow_hdr_threshold = 1.1
+		env.glow_hdr_threshold = 1.5
 		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 		# No SSIL or volumetric fog: the sunbeams are light shaft meshes
 		# through the windows (Weather), far cheaper.

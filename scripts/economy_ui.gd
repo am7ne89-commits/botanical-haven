@@ -307,6 +307,7 @@ func _build_toast() -> void:
 	_toast.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
 	_toast.add_to_group("hud_top_stack")
 	_toast.set_meta("hud_order", 40)
+	_toast.set_meta("hud_fade", true)
 	add_child(_toast)
 
 

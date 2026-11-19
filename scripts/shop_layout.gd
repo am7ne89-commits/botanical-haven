@@ -48,6 +48,13 @@ var hero_props := false
 ## The big Urban Jungle loft (12 x 14 m), grown once per save.
 var big_loft := false
 const LOFT_SIZE := Vector2(12.0, 14.0)
+## The Urban Jungle centre (once per save): the wizard potions and
+## crystals leave the display table for the inventory, real plants
+## (Monstera, Ficus lyrata) stand round it on a woven rug, and a light oak
+## shelf joins the nearest wall.
+var jungle_centre := false
+const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
+const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
 
 
 func _ready() -> void:
@@ -63,7 +70,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre}
 
 
 func set_state(state: Dictionary) -> void:
@@ -76,6 +83,7 @@ func set_state(state: Dictionary) -> void:
 	lounge_given = bool(state.get("lounge_given", false))
 	station_given = bool(state.get("station_given", false))
 	big_loft = bool(state.get("big_loft", false))
+	jungle_centre = bool(state.get("jungle_centre", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
 	props_office = bool(state.get("props_office", false))
@@ -154,6 +162,9 @@ func rebuild() -> void:
 	if not hero_props:
 		hero_props = true
 		_set_out_hero_props.call_deferred()
+	if not jungle_centre:
+		jungle_centre = true
+		_jungle_centre.call_deferred()
 	if not apothecary and style:
 		apothecary = true
 		style.set_floor(FLOOR_OAK)
@@ -691,6 +702,68 @@ func _set_out_props_office() -> void:
 	_floor_prop("lectern", Vector3(room_builder.x_max() - 0.8, 0, room_builder.z_min + room_builder.depth * 0.45), 3)
 	var door: Vector3 = room_builder.door.get("inside", Vector3(room_builder.x_min + 1.0, 0, room_builder.z_max() - 1.0))
 	_hang_prop(door + Vector3(1.5, 0, -1.0))
+	controller.layout_changed.emit()
+
+
+func _display_table() -> Node3D:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("display_table.tscn"):
+			return node
+	return null
+
+
+## Urban Jungle centre: potions and crystals off the display table (to the
+## inventory), Monstera and Ficus round it on a woven rug, an oak shelf.
+func _jungle_centre() -> void:
+	if controller == null or room_builder == null:
+		return
+	var table := _display_table()
+	var centre: Vector3 = table.global_position if table else Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
+	# The wizarding trinkets on (or right round) the table go back to the stock.
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not (node is Node3D) or node == table:
+			continue
+		var path: String = node.scene_file_path
+		if not WIZARD_DECOR.any(func(k): return path.contains(k)):
+			continue
+		if Vector2(node.global_position.x - centre.x, node.global_position.z - centre.z).length() > 1.3:
+			continue
+		var id := str(Catalog.by_scene(path).get("id", ""))
+		if economy and id != "":
+			economy.stock[id] = economy.stock_of(id) + 1
+		node.queue_free()
+	# A woven rug under the table, unless one is already there.
+	var has_rug := false
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/rug.tscn") and node.global_position.distance_to(centre) < 1.8:
+			has_rug = true
+	if not has_rug:
+		var rug := _new_prop("rug")
+		rug.global_position = Vector3(centre.x, 0.0, centre.z)
+	# Real Urban Jungle plants round the table (free floor spots).
+	var none: Array[Node3D] = []
+	var offsets := [Vector3(-1.5, 0, -0.9), Vector3(1.5, 0, -0.9), Vector3(-1.5, 0, 1.0), Vector3(1.5, 0, 1.0)]
+	for i in CENTRE_PLANTS.size():
+		var item := Catalog.get_item(CENTRE_PLANTS[i])
+		if item.is_empty():
+			continue
+		var plant := (load(str(item.scene)) as PackedScene).instantiate() as Node3D
+		var parent: Node = controller.plant_parent if controller.plant_parent else controller
+		parent.add_child(plant)
+		var placed := false
+		for step in [0.0, 0.4, 0.8]:
+			var spot: Vector3 = controller._snap_floor_object(plant, centre + offsets[i] * (1.0 + step))
+			if controller._is_free(plant, spot, none) and PlantLayout._clear_of_fixtures(room_builder, spot):
+				plant.global_position = spot
+				placed = true
+				break
+		if not placed:
+			plant.queue_free()
+			continue
+		RoomState.mark_new(plant)
+		EventBus.object_placed.emit.call_deferred(plant)
+	# A light oak and metal shelf against the nearest free wall.
+	_floor_prop("urban_shelf", centre + Vector3(0, 0, -3.0))
 	controller.layout_changed.emit()
 
 

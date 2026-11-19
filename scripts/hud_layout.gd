@@ -6,8 +6,10 @@ extends Node
 ##   - the "hud_top_band" controls (top bar, zone buttons, gear, camera)
 ##     form the band; what sits under it moves down with it: the
 ##     "hud_left_stack" controls on the left ("You are here", status) and
-##     the "hud_top_stack" ones in the middle (challenge, VIP, event,
-##     messages), stacked in their "hud_order" without overlapping;
+##     the "hud_top_stack" ones in the middle (Harmony & Charm, challenge,
+##     VIP, event): they live in one centred VBoxContainer ("HudTopStack",
+##     in their "hud_order"), so they can never overlap; the passing
+##     messages ("hud_fade", faded in and out) sit just under it;
 ##   - floating 3D labels (Label3D drawn on top of everything or turned to
 ##     the camera: markers, signs, "?" emotes) are made compact and hidden;
 ##     each one shows only while the mouse is over the thing it belongs to
@@ -19,6 +21,7 @@ const LABEL_MAX_PIXEL := 0.0032
 const LABEL_MAX_FONT := 52
 
 var top_bar: Control
+var _stack: VBoxContainer
 var _timer := 0.0
 var _labels: Array = []
 var _label_scan := 0.0
@@ -74,13 +77,39 @@ func _stack_left(band: float) -> void:
 		drawer.set_top(minf(maxf(y + 4.0, 120.0), limit))
 
 
-## The middle column: one under the other, under the band.
+## The middle column: a VBoxContainer centred under the band holds the
+## status chips; the passing messages go just under it.
 func _stack_middle(band: float) -> void:
 	var viewport := get_viewport().get_visible_rect().size
-	var y := band + GAP
+	if _stack == null or not is_instance_valid(_stack):
+		_stack = VBoxContainer.new()
+		_stack.name = "HudTopStack"
+		_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stack.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_stack.add_theme_constant_override("separation", int(GAP) - 2)
+		_stack.add_to_group("hud_top_container")
+		get_parent().add_child(_stack)
+	var members := []
+	for node in get_tree().get_nodes_in_group("hud_top_stack"):
+		if node is Control and not node.has_meta("hud_fade"):
+			members.append(node)
+	members.sort_custom(func(a, b): return int(a.get_meta("hud_order", 0)) < int(b.get_meta("hud_order", 0)))
+	for i in members.size():
+		var control: Control = members[i]
+		if control.get_parent() != _stack:
+			control.reparent(_stack, false)
+			control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if control.get_index() != i:
+			_stack.move_child(control, i)
+	var wanted := _stack.get_combined_minimum_size()
+	_stack.size = wanted
+	_stack.global_position = Vector2((viewport.x - wanted.x) * 0.5, band + GAP)
+	var y := band + GAP + (wanted.y + GAP if wanted.y > 1.0 else 0.0)
 	for control in _ordered("hud_top_stack"):
-		control.global_position = Vector2((viewport.x - control.size.x) * 0.5, y)
-		y += control.size.y + GAP
+		if control.has_meta("hud_fade"):
+			control.global_position = Vector2((viewport.x - control.size.x) * 0.5, y)
+			y += control.size.y + GAP
 
 
 func _ordered(group: String) -> Array:
@@ -160,6 +189,11 @@ func _guard_labels(band: float) -> void:
 			continue
 		var hidden := true
 		var bubble: bool = label.outline_size >= 20
+		# A long speech line is a small icon; in full under the mouse.
+		if bubble and label.has_meta("full_text"):
+			var wanted := str(label.get_meta("full_text")) if _owner_hovered(label) else str(label.get_meta("icon_text", label.text))
+			if label.text != wanted:
+				label.text = wanted
 		if not camera.is_position_behind(label.global_position):
 			var at := camera.unproject_position(label.global_position)
 			hidden = at.y < limit or (not bubble and not _owner_hovered(label))

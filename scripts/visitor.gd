@@ -96,9 +96,27 @@ func set_marker(text: String) -> void:
 	_marker.visible = not text.is_empty()
 
 
-## A stylised speech bubble above the head for a few seconds.
+## Longest line shown in full above a head; longer ones become an icon.
+const BUBBLE_MAX := 30
+
+
+## A small contextual icon for a long line ("?" a question, "!" an
+## exclamation, "…" anything else).
+static func bubble_icon(text: String) -> String:
+	if text.contains("?"):
+		return "?"
+	if text.contains("!"):
+		return "!"
+	return "…"
+
+
+## A stylised speech bubble above the head for a few seconds. A long line
+## shows as a discreet icon; the whole line appears when the mouse is over
+## the person (HudLayout).
 func say(text: String, seconds := 3.0) -> void:
-	_bubble.text = text
+	_bubble.set_meta("full_text", text)
+	_bubble.set_meta("icon_text", text if text.length() <= BUBBLE_MAX else bubble_icon(text))
+	_bubble.text = str(_bubble.get_meta("icon_text"))
 	_bubble.visible = true
 	_bubble.modulate.a = 0.0
 	if _bubble_tween:
