@@ -1707,7 +1707,13 @@
 		"Distiller": "Distil",
 		"L'étagère est pleine : vends un élixir": "The shelf is full: sell an elixir",
 		"Vendre": "Sell",
-		"Élixir Signature distillé : %s": "Signature Elixir distilled: %s"
+		"Élixir Signature distillé : %s": "Signature Elixir distilled: %s",
+		"Cascade d'arrosage en bambou": "Bamboo watering cascade",
+		"Cascade d'arrosage": "Watering cascade",
+		"Remplir la vasque à l'arrosoir": "Fill the basin with the watering can",
+		"Verser de l'eau de pluie enchantée (%d)": "Pour enchanted rain water (%d)",
+		"L'eau descend de godet en roue et arrose toutes les plantes alignées en dessous.": "The water runs from cup to wheel and waters every plant lined up below.",
+		"Cascade : %d plantes arrosées": "Cascade: %d plants watered"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2705,7 +2711,13 @@
 		"Distiller": "Destilar",
 		"L'étagère est pleine : vends un élixir": "El estante está lleno: vende un elixir",
 		"Vendre": "Vender",
-		"Élixir Signature distillé : %s": "Elixir Firma destilado: %s"
+		"Élixir Signature distillé : %s": "Elixir Firma destilado: %s",
+		"Cascade d'arrosage en bambou": "Cascada de riego de bambú",
+		"Cascade d'arrosage": "Cascada de riego",
+		"Remplir la vasque à l'arrosoir": "Llenar la pila con la regadera",
+		"Verser de l'eau de pluie enchantée (%d)": "Verter agua de lluvia encantada (%d)",
+		"L'eau descend de godet en roue et arrose toutes les plantes alignées en dessous.": "El agua baja de cubeta en rueda y riega todas las plantas alineadas debajo.",
+		"Cascade : %d plantes arrosées": "Cascada: %d plantas regadas"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4415,6 +4427,12 @@
 		"Distiller": "قطّر",
 		"L'étagère est pleine : vends un élixir": "الرف ممتلئ: بِع إكسيرًا",
 		"Vendre": "بِع",
-		"Élixir Signature distillé : %s": "تم تقطير إكسير التوقيع: %s"
+		"Élixir Signature distillé : %s": "تم تقطير إكسير التوقيع: %s",
+		"Cascade d'arrosage en bambou": "شلال الري من الخيزران",
+		"Cascade d'arrosage": "شلال الري",
+		"Remplir la vasque à l'arrosoir": "املأ الحوض بالمرشّة",
+		"Verser de l'eau de pluie enchantée (%d)": "اسكب ماء المطر المسحور (%d)",
+		"L'eau descend de godet en roue et arrose toutes les plantes alignées en dessous.": "ينساب الماء من الكأس إلى العجلة ويسقي كل النباتات المصطفة تحته.",
+		"Cascade : %d plantes arrosées": "الشلال: تم سقي %d نباتات"
 	}
 }

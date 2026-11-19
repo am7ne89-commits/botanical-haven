@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/water_cascade.gd" id="1_s"]
+
+[node name="WaterCascade" type="StaticBody3D" groups=["draggable", "wall_mounted"]]
+collision_layer = 3
+collision_mask = 0
+script = ExtResource("1_s")
+height = 1.45
+metadata/footprint = Vector2(1.2, 1.45)

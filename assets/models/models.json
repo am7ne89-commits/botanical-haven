@@ -886,5 +886,9 @@
 	"copper_alembic": {
 		"fit": false,
 		"scale": 1.25
+	},
+	"water_cascade": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

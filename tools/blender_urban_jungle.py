@@ -2049,6 +2049,130 @@ def build_copper_alembic(m):
     receiver_liquid.name = "ReceiverLiquid"
     return [base, burner, flame, glass_obj, copper_obj, flask_liquid, coil_liquid, receiver_liquid]
 
+# ------------------------------------------ bamboo & copper water cascade ---
+
+def half_pipe(name, points, r, material, sides=8):
+    """An open channel (the lower half of a tube) through points: a split
+    bamboo chute. Solidify it for a real wall."""
+    pts = [Vector(p) for p in points]
+    verts, faces = [], []
+    up = Vector((0, 0, 1))
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        side = d.cross(up if abs(d.dot(up)) < 0.95 else Vector((1, 0, 0))).normalized()
+        other = d.cross(side).normalized()
+        if other.z > 0:
+            other = -other
+        for s in range(sides + 1):
+            a = math.pi * s / sides
+            verts.append(p + (side * math.cos(a) + other * math.sin(a)) * r)
+    for i in range(len(pts) - 1):
+        for s in range(sides):
+            a, b = i * (sides + 1) + s, i * (sides + 1) + s + 1
+            faces.append((a, b, b + sides + 1, a + sides + 1))
+    return mesh(name, verts, faces, [material])
+
+
+def build_water_cascade(m):
+    """A Living Water Circuit for the wall (origin at the bottom on the wall
+    plane, facing +Y-front = Godot +Z): an engraved copper basin at the top,
+    split-bamboo chutes zig-zagging down, two brass tipping cups and a copper
+    water wheel, on two bamboo poles with copper brackets and an oak shelf
+    lip. 1.2 m wide, 1.45 m tall.
+    Nodes: "Frame" (fixed), "Basin", "Wheel" (origin at its hub, turns about
+    Godot Z), "Cup_0", "Cup_1" (origins at their pivots, tip about Godot Z),
+    "BasinWater", "Flow_0..3" (the water of each stage, shown in turn by
+    Godot; Flow_3 falls from the last cup onto the plants below)."""
+    brass = m["brass"]
+    copper = mat("HammeredCopper", "#b8693e", 0.32, 0.95)
+    bamboo = mat("Bamboo", "#c9b26a", 0.55)
+    bamboo_node = mat("BambooNode", "#9c8445", 0.6)
+    oak = m["oak"]
+    water = mat("CascadeWater", "#8fd6f0", 0.05, emit="#5fc8ff", strength=1.2, alpha=0.7)
+    y = -0.09        # the chutes' line, out from the wall
+    frame = []
+    for x in (-0.56, 0.56):
+        frame.append(polish(tube("Pole", [(x, -0.03, 0.0), (x, -0.03, 1.45)], 0.022, 0.02, bamboo, sides=10), subdiv=0))
+        for z in (0.2, 0.55, 0.9, 1.25):
+            frame.append(polish(tube("PoleNode", [(x, -0.03, z - 0.008), (x, -0.03, z + 0.008)], 0.025, 0.025, bamboo_node, sides=10), subdiv=0))
+        for z in (0.35, 1.05):
+            frame.append(polish(box("Bracket", (0.06, 0.03, 0.02), (x, -0.015, z), copper), bevel=0.003))
+    # Cross rails tying the poles, and a low oak ledge between their feet.
+    for z in (0.05, 0.7, 1.36):
+        frame.append(polish(tube("Rail", [(-0.56, -0.035, z), (0.56, -0.035, z)], 0.01, 0.01, bamboo, sides=8), subdiv=0))
+    frame.append(polish(box("Ledge", (1.16, 0.05, 0.03), (0, -0.025, 0.015), oak), bevel=0.005))
+    # The chutes: split bamboo with node rings, each on copper pegs.
+    paths = [
+        bezier((-0.34, y, 1.18), (0.0, y, 1.13), (0.36, y, 1.02), 10),
+        bezier((0.3, y, 0.8), (0.05, y, 0.74), (-0.2, y, 0.64), 10),
+        bezier((-0.36, y, 0.3), (0.0, y, 0.25), (0.38, y, 0.16), 10),
+    ]
+    for path in paths:
+        frame.append(polish(half_pipe("Chute", path, 0.03, bamboo), solid=0.004))
+        for k in (2, 5, 8):
+            p = path[k]
+            q = path[k + 1]
+            d = (Vector(q) - Vector(p)).normalized() * 0.006
+            frame.append(polish(tube("Node", [Vector(p) - d, Vector(p) + d], 0.033, 0.033, bamboo_node, sides=10), subdiv=0))
+        for k in (1, 9):
+            p = path[k]
+            frame.append(polish(tube("Peg", [(p[0], -0.03, p[2] - 0.034), (p[0], y, p[2] - 0.034)], 0.005, 0.005, copper, sides=6), subdiv=0))
+    # Pivots for the cups and the wheel.
+    frame.append(polish(tube("WheelAxle", [(-0.34, -0.02, 0.46), (-0.34, y - 0.04, 0.46)], 0.006, 0.006, brass, sides=6), subdiv=0))
+    for x, z in ((0.44, 0.93), (0.46, 0.13)):
+        frame.append(polish(tube("CupPivot", [(x, -0.02, z), (x, y - 0.04, z)], 0.005, 0.005, brass, sides=6), subdiv=0))
+    frame_obj = join(frame, "Frame")
+    # The engraved copper basin on its bracket (vine engraving: a wobble).
+    engrave = lambda a, k: 1.0 + (0.03 * math.sin(a * 12) if k in (2, 3) else 0.0)
+    basin = [polish(lathe("Basin", [(0.03, 1.2), (0.08, 1.21), (0.12, 1.24), (0.135, 1.28), (0.13, 1.3), (0.12, 1.29)], copper, segs=36, bottom=True,
+                          wobble=engrave, at=(-0.42, y - 0.02, 0)), solid=0.004)]
+    basin.append(polish(ring_tube("BasinRim", 0.132, 0.006, brass, axis="z", centre=(-0.42, y - 0.02, 1.3), segs=36, sides=6), subdiv=0))
+    basin.append(polish(tube("BasinArm", [(-0.42, -0.02, 1.16), (-0.42, y - 0.02, 1.2)], 0.008, 0.008, brass, sides=6), subdiv=0))
+    basin.append(polish(lathe("Lip", [(0.02, 1.25), (0.025, 1.24)], copper, segs=10, bottom=False, at=(-0.31, y - 0.02, 0)), subdiv=0))
+    basin_obj = join(basin, "Basin")
+    basin_water = lathe("BasinWater", [(0.0, 1.27), (0.118, 1.27)], water, segs=28, bottom=False, at=(-0.42, y - 0.02, 0))
+    basin_water.name = "BasinWater"
+    # The water wheel: a copper rim, paddles and spokes round its hub
+    # (built at the origin, then moved to its axle so it turns in place).
+    wheel = [polish(ring_tube("WheelRim", 0.11, 0.006, copper, axis="y", centre=(0, 0, 0), segs=36, sides=6), subdiv=0)]
+    wheel.append(polish(ring_tube("WheelRim2", 0.11, 0.006, copper, axis="y", centre=(0, -0.05, 0), segs=36, sides=6), subdiv=0))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        cx, cz = math.cos(a), math.sin(a)
+        wheel.append(polish(tube("Spoke", [(0, -0.025, 0), (cx * 0.105, -0.025, cz * 0.105)], 0.004, 0.004, brass, sides=5), subdiv=0))
+        wheel.append(polish(box("Paddle", (0.05, 0.055, 0.004), (cx * 0.11, -0.025, cz * 0.11), copper, rot=(0, -a + math.pi / 2, 0)), bevel=0.001))
+    wheel.append(polish(lathe("Hub", [(0.0, -0.035), (0.018, -0.03), (0.018, 0.0), (0.0, 0.005)], brass, segs=12, bottom=False), subdiv=0))
+    wheel[-1].rotation_euler = (math.radians(90), 0, 0)
+    wheel_obj = join(wheel, "Wheel")
+    bpy.ops.object.select_all(action="DESELECT")
+    wheel_obj.select_set(True)
+    bpy.context.view_layer.objects.active = wheel_obj
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    wheel_obj.location = (-0.34, y + 0.005, 0.46)
+    # The brass tipping cups, each pivoting under the end of a chute.
+    cups = []
+    for i, (x, z) in enumerate(((0.44, 0.93), (0.46, 0.13))):
+        cup = [polish(lathe("Cup", [(0.015, -0.06), (0.035, -0.055), (0.045, -0.02), (0.05, 0.02), (0.046, 0.025)], brass, segs=20, bottom=True), solid=0.002)]
+        cup.append(polish(tube("CupYoke", [(-0.05, 0, 0.0), (0, 0, 0.0), (0.05, 0, 0.0)], 0.004, 0.004, brass, sides=5), subdiv=0))
+        c = join(cup, "Cup_%d" % i)
+        c.location = (x, y, z)
+        cups.append(c)
+    # The water itself, one stage after the other: basin -> chute -> cup,
+    # cup -> chute -> wheel, wheel -> chute -> cup, cup -> the plants below.
+    def stream(path):
+        return tube("Stream", [(p[0], p[1], p[2] - 0.018) for p in path], 0.012, 0.012, water, sides=5)
+
+    def fall(a, b):
+        return tube("Fall", [a, ((a[0] + b[0]) / 2, y, (a[2] + b[2]) / 2), b], 0.008, 0.012, water, sides=6)
+    stages = [
+        [fall((-0.31, y - 0.02, 1.24), (-0.34, y, 1.18)), stream(paths[0]), fall((0.36, y, 1.02), (0.43, y, 0.95))],
+        [fall((0.38, y, 0.9), (0.3, y, 0.8)), stream(paths[1]), fall((-0.2, y, 0.64), (-0.27, y, 0.57))],
+        [fall((-0.4, y, 0.37), (-0.36, y, 0.3)), stream(paths[2]), fall((0.38, y, 0.16), (0.44, y, 0.15))],
+        [fall((0.52, y, 0.1), (0.53, y, -0.35))],
+    ]
+    flows = [join(parts, "Flow_%d" % i) for i, parts in enumerate(stages)]
+    return [frame_obj, basin_obj, basin_water, wheel_obj] + cups + flows
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2105,6 +2229,7 @@ BUILDERS = {
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),
     "copper_alembic": ("furniture", build_copper_alembic),
+    "water_cascade": ("furniture", build_water_cascade),
 }
 
 

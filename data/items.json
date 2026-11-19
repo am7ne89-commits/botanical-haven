@@ -1058,6 +1058,16 @@
 			"min_stars": 2
 		},
 		{
+			"id": "water_cascade",
+			"name": "Cascade d'arrosage en bambou",
+			"scene": "res://scenes/decor/water_cascade.tscn",
+			"icon": "res://assets/icons/water_cascade.png",
+			"price": 240,
+			"rarity": "Mobilier",
+			"category": "decor",
+			"min_stars": 1
+		},
+		{
 			"id": "moon_dial",
 			"name": "Cadran lunaire mural",
 			"scene": "res://scenes/decor/moon_dial.tscn",
