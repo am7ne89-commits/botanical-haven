@@ -52,7 +52,6 @@ var _zone_table: Dictionary = GameData.rooms().get("zones", {})
 ## Customers at the counter, extracts and remedies.
 @export var counter_customers: Node
 ## The magical city map (places unlocked, today's gathering).
-@export var city_map: Node
 ## Changes are grouped: the file is written this long after the last one.
 @export var save_delay := 0.5
 
@@ -179,7 +178,6 @@ func save_layout() -> void:
 		"maintenance": maintenance.get_state() if maintenance else {},
 		"shop_layout": shop_layout.get_state() if shop_layout else {},
 		"counter_customers": counter_customers.get_state() if counter_customers else {},
-		"city_map": city_map.get_state() if city_map else {},
 		"owl_post": get_tree().get_first_node_in_group("owl_post").get_state() if get_tree().get_first_node_in_group("owl_post") else {},
 		"familiar": get_tree().get_first_node_in_group("familiar").get_state() if get_tree().get_first_node_in_group("familiar") else {},
 		"propagation": Propagation.get_state(),
@@ -287,8 +285,6 @@ func load_layout() -> void:
 		shop_layout.set_state(data.shop_layout)
 	if counter_customers and data.get("counter_customers") is Dictionary:
 		counter_customers.set_state(data.counter_customers)
-	if city_map and data.get("city_map") is Dictionary:
-		city_map.set_state(data.city_map)
 	# If the settings file was lost, take the volumes back from the save.
 	if data.get("settings") is Dictionary and not FileAccess.file_exists(GameSettings.PATH):
 		for key in ["music_volume", "effects_volume", "fullscreen", "diorama_effect", "language"]:

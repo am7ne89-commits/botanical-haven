@@ -44,9 +44,8 @@ func interact() -> void:
 				Sfx.play("bell", -6.0)
 				zones.go_role("nursery" if action == "Door_Nursery" else "office")
 		"MapBoard":
-			var city_map := tree.get_first_node_in_group("city_map")
-			if city_map:
-				city_map.open()
+			if ui and ui.has_method("_toggle_map"):
+				ui._toggle_map()
 		_:
 			if action.begins_with("Plant_Slot") and ui:
 				ui.show_message(tr("Un emplacement de culture : pose une plante magique ici depuis l'inventaire."))

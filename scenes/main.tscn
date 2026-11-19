@@ -100,7 +100,6 @@
 [ext_resource type="Script" path="res://scripts/store_maintenance.gd" id="193_upkeep"]
 [ext_resource type="Script" path="res://scripts/shop_layout.gd" id="194_layout"]
 [ext_resource type="Script" path="res://scripts/counter_customers.gd" id="195_customers"]
-[ext_resource type="Script" path="res://scripts/city_map.gd" id="196_map"]
 [ext_resource type="Script" path="res://scripts/elite_wizard.gd" id="197_wizard"]
 [ext_resource type="Script" path="res://scripts/zone_inspector.gd" id="198_inspector"]
 [ext_resource type="Script" path="res://scripts/model_swapper.gd" id="199_models"]
@@ -755,9 +754,8 @@ room_save = NodePath("../RoomSave")
 economy_ui = NodePath("../UI/EconomyUI")
 sound = ExtResource("92_chime")
 
-[node name="RoomSave" type="Node" parent="." node_paths=PackedStringArray("controller", "plant_parent", "furniture_parent", "style", "weather", "economy", "room_builder", "plant_care", "achievements", "visitors", "campaign", "event_manager", "online_shop", "staff", "challenges", "delivery_van", "encyclopedia", "vip_orders", "maintenance", "shop_layout", "counter_customers", "city_map")]
+[node name="RoomSave" type="Node" parent="." node_paths=PackedStringArray("controller", "plant_parent", "furniture_parent", "style", "weather", "economy", "room_builder", "plant_care", "achievements", "visitors", "campaign", "event_manager", "online_shop", "staff", "challenges", "delivery_van", "encyclopedia", "vip_orders", "maintenance", "shop_layout", "counter_customers")]
 challenges = NodePath("../UI/Challenges")
-city_map = NodePath("../UI/CityMap")
 counter_customers = NodePath("../UI/CounterCustomers")
 shop_layout = NodePath("../ShopLayout")
 vip_orders = NodePath("../UI/VipOrders")
@@ -1064,19 +1062,6 @@ economy_ui = NodePath("../EconomyUI")
 room_save = NodePath("../../RoomSave")
 room_builder = NodePath("../../RoomBuilder")
 coin_sound = ExtResource("86_coin")
-
-[node name="CityMap" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui")]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme = SubResource("Theme_menu")
-script = ExtResource("196_map")
-economy = NodePath("../../Economy")
-economy_ui = NodePath("../EconomyUI")
 
 [node name="EliteWizard" type="Control" parent="UI" node_paths=PackedStringArray("economy", "economy_ui", "room_save", "room_builder")]
 layout_mode = 3

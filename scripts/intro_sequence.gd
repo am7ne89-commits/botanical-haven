@@ -15,7 +15,7 @@ extends Node3D
 ## in. Built from simple meshes in code.
 
 const GAME_SCENE := "res://scenes/main.tscn"
-const MENU_SCENE := "res://scenes/main_map_menu.tscn"
+const MENU_SCENE := "res://scenes/entrance.tscn"
 const PARCHMENT := Color(0.96, 0.9, 0.74)
 const INK := Color(0.3, 0.18, 0.1)
 

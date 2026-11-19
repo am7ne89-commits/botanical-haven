@@ -13,7 +13,6 @@ extends Control
 ## Played while travelling between zones.
 @export var footsteps_sound: AudioStream
 
-const MAP3D_SCRIPT := preload("res://scripts/map3d.gd")
 const TABS := [
 	["Communes", Catalog.COMMON],
 	["Rares", Catalog.RARE],
@@ -37,7 +36,6 @@ var _shown_money := 0.0
 var _zone_label: Label
 var _map: PanelContainer
 var _map_cards: HBoxContainer
-var _map3d: SubViewportContainer
 var _fade: ColorRect
 var _mode_button: Button
 var _reputation_label: Label
@@ -482,14 +480,8 @@ func toggle_tools(anchor: Control) -> void:
 
 func _toggle_map() -> void:
 	_market.visible = false
-	# One map for the whole game: the clinic, the forest and the bazaar.
-	var city_map := get_tree().get_first_node_in_group("city_map")
-	if city_map and city_map.has_method("open"):
-		if city_map.get("_panel") and city_map._panel.visible:
-			city_map.close()
-		else:
-			city_map.open()
-		return
+	# One map: the shop complex (main room, nursery, sunny balcony) and the
+	# clients' homes for deliveries.
 	_map.visible = not _map.visible
 	if _map.visible:
 		Sfx.play("parchment")
@@ -537,10 +529,6 @@ func _build_map() -> void:
 	close.pressed.connect(func(): _map.visible = false)
 	header.add_child(close)
 	column.add_child(header)
-	_map3d = SubViewportContainer.new()
-	_map3d.set_script(MAP3D_SCRIPT)
-	_map3d.zone_clicked.connect(_on_map_zone_clicked)
-	column.add_child(_map3d)
 	var cards_scroll := ScrollContainer.new()
 	cards_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	cards_scroll.custom_minimum_size = Vector2(0, 190)
@@ -572,19 +560,17 @@ func _refresh_map() -> void:
 		return
 	_zone_label.text = tr("Tu es ici : %s") % tr(room_save.zone_name(room_save.current_zone))
 	_status_panel.position.y = 92
-	_map3d.set_current(room_save.current_zone)
 	for child in _map_cards.get_children():
 		child.queue_free()
-	# The three places: the clinic (its consultation office and greenhouse),
-	# the Whispering Grove and the Market Square.
+	# The shop complex: the main room, the nursery and the sunny balcony,
+	# and the clients' homes (open while a delivery contract runs).
 	for zone_id in room_save.zone_order:
 		if str(room_save.zone_info(zone_id).get("role", "")) in ["office", "nursery", "balcony"]:
 			_map_cards.add_child(_make_zone_card(zone_id))
-	_map_cards.add_child(_make_place_card("forest", tr("Bosquet Murmurant"), tr("Herbes médicinales fraîches")))
-	_map_cards.add_child(_make_place_card("market", tr("Bazar Nocturne"), tr("Extraits et améliorations")))
+	_map_cards.add_child(_make_place_card("sites", tr("Chantiers clients"), tr("Livrer et installer les plantes chez les clients")))
 
 
-## A card for the grove or the market (they have their own scenes).
+## A card for a place that is not a room of the shop (the job sites).
 func _make_place_card(place: String, title: String, text: String) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(150, 0)
@@ -670,7 +656,6 @@ func go_to_sanctum() -> void:
 
 ## A miniature of the 3D map was clicked: go there, or say why not.
 func _on_map_zone_clicked(zone_id: String) -> void:
-	var city_map := get_tree().get_first_node_in_group("city_map")
 	match zone_id:
 		"sites":
 			var zones := get_tree().current_scene.find_child("ZoneManager", true, false) if get_tree().current_scene else null
@@ -680,22 +665,6 @@ func _on_map_zone_clicked(zone_id: String) -> void:
 		"sanctum":
 			_map.visible = false
 			go_to_sanctum()
-		"caverns", "swamp", "observatory", "ridge":
-			_map.visible = false
-			if city_map and city_map.has_method("enter_region"):
-				city_map.enter_region(zone_id)
-		"market", "forest":
-			_map.visible = false
-			if city_map == null:
-				return
-			if zone_id == "market" and bool(city_map.get("market")):
-				city_map._enter_market()
-			elif zone_id == "forest" and bool(city_map.get("forest")):
-				city_map._enter_forest()
-			else:
-				# Opens the magic map there (unlock, gather...).
-				city_map._place = zone_id
-				city_map.open()
 		_:
 			if zone_id == room_save.current_zone:
 				show_message(tr("Tu es déjà ici : %s") % tr(room_save.zone_name(zone_id)))

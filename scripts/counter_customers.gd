@@ -325,9 +325,25 @@ func _on_zone() -> void:
 		_drop_patient()
 
 
-## Each morning the workbench gets one of each extract back (up to 5).
+const COMMON_EXTRACTS := ["mushroom", "neon", "herb", "dew"]
+
+
+## Each morning the workbench gets one of each common extract back (up to
+## 5), and the guild's supplier brings rare ones (crystal dust, bog moss,
+## starlight dew, ember scales): one at random, plus one per guild perk.
 func _restock() -> void:
-	for id in extracts:
+	for id in COMMON_EXTRACTS:
+		extracts[id] = mini(5, int(extracts.get(id, 0)) + 1)
+	var rare := extracts.keys().filter(func(id): return not COMMON_EXTRACTS.has(id))
+	var count := 1
+	var guild := get_tree().get_first_node_in_group("guild_rank")
+	if guild and guild.has_method("current"):
+		var ranks: Array = guild.RANKS
+		count += int(ranks[clampi(int(guild.current()), 0, ranks.size() - 1)].rare) / 2
+	for i in count:
+		if rare.is_empty():
+			break
+		var id: String = rare[randi() % rare.size()]
 		extracts[id] = mini(5, int(extracts[id]) + 1)
 
 
@@ -1809,11 +1825,11 @@ func best_tier(id: String) -> int:
 	return int(list[0]) if not list.is_empty() else 0
 
 
-## Herbs gathered in the grove today are fresh: they make better potions.
+## Fresh herbs make better potions: the nursery's own harvest (the
+## infusion corner's mint or petals in stock) counts as fresh.
 func _fresh_herbs() -> bool:
-	var city_map := get_tree().get_first_node_in_group("city_map")
-	var calendar := get_tree().get_first_node_in_group("calendar")
-	return city_map != null and calendar != null and int(city_map.get("gathered_day")) == int(calendar.day)
+	var brewing := get_node_or_null("/root/Brewing")
+	return brewing != null and (int(brewing.stock.get("moon_mint", 0)) > 0 or int(brewing.stock.get("golden_petal", 0)) > 0)
 
 
 ## Takes the best vial's tier (call before taking the vial).

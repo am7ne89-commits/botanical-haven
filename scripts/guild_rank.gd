@@ -4,7 +4,7 @@ extends Node
 ##   Apprenti -> Alchimiste -> Maître herboriste -> Grand Archimage
 ## Each rank gives a daily gold bonus every morning, opens the shop's
 ## higher tiers (at least as many catalogue stars as the rank) and, from
-## Alchimiste on, rare forage ingredients at the Night Bazaar's smuggler.
+## Alchimiste on, extra rare extracts delivered to the workbench each morning.
 ## A "Guilde" button in the top bar shows the ranks and the progress.
 ## Created by economy_ui; the rank follows the reputation (saved by the
 ## economy), nothing else to save.
@@ -143,7 +143,7 @@ func toggle() -> void:
 		var row := Label.new()
 		var perks := [tr("Bonus quotidien : %d $") % int(RANKS[i].daily), tr("Boutique : %d★") % (i + 1)]
 		if int(RANKS[i].rare) > 0:
-			perks.append(tr("Bazar : %d ingrédients rares") % int(RANKS[i].rare))
+			perks.append(tr("Fournisseur : +%d extrait(s) rare(s) chaque matin") % (int(RANKS[i].rare) / 2))
 		row.text = "%s %s (%d) · %s" % ["★" if i <= rank else "☆", rank_name(i), int(RANKS[i].reputation), " · ".join(perks)]
 		row.add_theme_color_override("font_color", Color(0.25, 0.45, 0.25) if i <= rank else Color(0.5, 0.42, 0.35))
 		box.add_child(row)

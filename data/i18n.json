@@ -1739,7 +1739,10 @@
 		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "Put two flowering plants side by side: the moon moths will come and pollinate them.",
 		"Deux fleurs voisines attirent les papillons de lune.": "Two neighbouring flowers are drawing the moon moths.",
 		"Graines hybrides prêtes : %d": "Hybrid seeds ready: %d",
-		"Récolter les graines hybrides": "Gather the hybrid seeds"
+		"Récolter les graines hybrides": "Gather the hybrid seeds",
+		"Chantiers clients": "Client job sites",
+		"Livrer et installer les plantes chez les clients": "Deliver and set up plants at clients' homes",
+		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "Supplier: +%d rare extract(s) every morning"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2769,7 +2772,10 @@
 		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "Coloca dos plantas en flor una junto a otra: las polillas lunares vendrán a polinizarlas.",
 		"Deux fleurs voisines attirent les papillons de lune.": "Dos flores vecinas atraen a las polillas lunares.",
 		"Graines hybrides prêtes : %d": "Semillas híbridas listas: %d",
-		"Récolter les graines hybrides": "Recoger las semillas híbridas"
+		"Récolter les graines hybrides": "Recoger las semillas híbridas",
+		"Chantiers clients": "Obras de clientes",
+		"Livrer et installer les plantes chez les clients": "Entregar e instalar las plantas en casa de los clientes",
+		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "Proveedor: +%d extracto(s) raro(s) cada mañana"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4511,6 +4517,9 @@
 		"Place deux plantes en fleur côte à côte : les papillons de lune viendront les polliniser.": "ضع نبتتين مزهرتين متجاورتين: ستأتي فراشات القمر لتلقيحهما.",
 		"Deux fleurs voisines attirent les papillons de lune.": "زهرتان متجاورتان تجذبان فراشات القمر.",
 		"Graines hybrides prêtes : %d": "بذور هجينة جاهزة: %d",
-		"Récolter les graines hybrides": "اجمع البذور الهجينة"
+		"Récolter les graines hybrides": "اجمع البذور الهجينة",
+		"Chantiers clients": "مواقع العملاء",
+		"Livrer et installer les plantes chez les clients": "توصيل النباتات وتركيبها لدى العملاء",
+		"Fournisseur : +%d extrait(s) rare(s) chaque matin": "المورّد: +%d مستخلص نادر كل صباح"
 	}
 }
