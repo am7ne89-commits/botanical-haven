@@ -4,8 +4,8 @@ project root:
 
     blender --background --factory-startup --python tools/blender_hq_characters.py
 
-  char_shopkeeper      the apothecary witch: sculpted face, layered auburn
-                       hair, crooked felt hat with a brass buckle, plum robe
+  char_shopkeeper      the apothecary: sculpted face, layered auburn
+                       hair in a loose top bun with a botanical leaf clip, plum robe
                        with folds, ruffled collar, linen apron with a pocket
                        of herbs, leather satchel and belt
   char_customer_mage   an old travelling mage: long layered white beard,
@@ -360,8 +360,6 @@ def build_shopkeeper():
         "brow": K.pbr("Brow", "hair", c1=(0.45, 0.18, 0.1), c2=(0.3, 0.1, 0.06)),
         "hair": K.pbr("Hair", "hair", c1=(0.62, 0.27, 0.15), c2=(0.36, 0.13, 0.07)),
         "hair2": K.pbr("Hair2", "hair", c1=(0.72, 0.34, 0.18), c2=(0.45, 0.18, 0.1)),
-        "hat": K.pbr("Hat", "cloth", c1=(0.36, 0.22, 0.44), c2=(0.26, 0.15, 0.33), weave=90),
-        "band": K.pbr("HatBand", "leather", c1=(0.56, 0.3, 0.2), c2=(0.38, 0.19, 0.12)),
         "brass": K.pbr("Brass", "metal", c1=(0.95, 0.75, 0.4), c2=(0.72, 0.52, 0.26), rough=0.25),
         "outfit": K.pbr("Outfit", "cloth", c1=(0.5, 0.3, 0.55), c2=(0.36, 0.2, 0.42)),
         "lace": K.pbr("Lace", "cloth", c1=(0.97, 0.94, 0.86), c2=(0.88, 0.84, 0.76), weave=120),
@@ -386,22 +384,30 @@ def build_shopkeeper():
             lock(mats["hair2" if k % 2 else "hair"], side * az, 60, -15, length_down=0.14 + 0.05 * k, width=0.15, out=0.014, curl=0.03)
     for i, az in enumerate(range(120, 245, 14)):
         lock(mats["hair" if i % 2 else "hair2"], az, 75, -20, length_down=0.32 + 0.04 * (i % 3), width=0.17, out=0.016, curl=0.04)
-    # The crooked felt hat.
-    hat_m = Matrix.Translation((0.0, 0.03, 1.19)) @ Matrix.Rotation(0.2, 4, "Y") @ Matrix.Rotation(0.14, 4, "X")
-    K.finish(K.lathe("Brim", [(0.19, 0.016), (0.29, 0.008), (0.345, 0.026), (0.352, 0.012), (0.29, -0.006), (0.19, 0.0)], 12, closed=True,
-                     matrix=hat_m), mats["hat"], "Head", uv=0.2)
-    spine = [hat_m @ Vector((0.05 * t ** 3, 0.13 * t ** 2.3, 0.46 * t - 0.12 * max(0.0, t - 0.62) ** 1.4)) for t in (k / 7 for k in range(8))]
-    radii = [(0.205 * (1 - t) ** 1.15 + 0.01) * 2 for t in (k / 7 for k in range(8))]
-    K.finish(K.tube("HatCone", spine, radii, sides=8, up=(0, 1, 0)), mats["hat"], "Head", uv=0.2)
-    K.finish(K.lathe("HatBand", [(0.207, 0.01), (0.212, 0.014), (0.192, 0.062), (0.186, 0.064)], 16, caps=False, matrix=hat_m),
-             mats["band"], "Head", solid=0.006, uv=0.2)
-    front = hat_m.to_3x3()
-    buckle(mats["brass"], hat_m @ Vector((0, -0.214, 0.037)), 0.032, (front @ Vector((1, 0, 0)), front @ Vector((0, 0, 1)), front @ Vector((0, -1, 0))),
-           "Head")
+    # A modern loose top bun (Urban Jungle, no pointed hat), wisps falling
+    # from it, and a botanical hair clip: two brass-veined leaves and a
+    # little lavender sprig tucked above the left ear.
+    bun_c = head_dir(180, 58, 0.05)[0]
+    for k in range(7):
+        a = k * math.tau / 7
+        K.finish(K.blob("Bun", bun_c + Vector((math.cos(a) * 0.055, math.sin(a) * 0.03, math.sin(a) * 0.04 + 0.01)), (0.05, 0.045, 0.042), 8, 6),
+                 mats["hair" if k % 2 else "hair2"], "Head", uv=0.1)
+    K.finish(K.blob("BunCore", bun_c + Vector((0, 0.01, 0.02)), (0.065, 0.055, 0.06), 8, 6), mats["hair2"], "Head", uv=0.1)
+    for side in (-1, 1):
+        lock(mats["hair2"], side * 150, 62, 20, width=0.06, out=0.02, curl=0.02)
+    clip_p, clip_n = head_dir(-68, 34, 0.012)
+    cx, cz = frame(clip_n, 0.5)
+    for k, (dx, dz, ang) in enumerate(((-0.018, 0.0, 0.9), (0.02, 0.008, -0.5))):
+        leaf_c = clip_p + cx * dx + cz * dz
+        axis = cx * math.cos(ang) + cz * math.sin(ang)
+        K.finish(K.blob("ClipLeaf", leaf_c + axis * 0.03, (0.034, 0.006, 0.014), 8, 4, (axis, clip_n, axis.cross(clip_n))), mats["herb"], "Head",
+                 uv=0.1)
+        K.finish(K.tube("ClipVein", [leaf_c, leaf_c + axis * 0.055], [0.003, 0.002], sides=4), mats["brass"], "Head", uv=0.1)
+    K.finish(K.blob("ClipBar", clip_p, (0.022, 0.006, 0.006), 6, 4, (cx, clip_n, cz)), mats["brass"], "Head", uv=0.1)
     for k in range(3):
-        base = hat_m @ Vector((0.16 + k * 0.012, -0.12 + k * 0.02, 0.06))
-        top = hat_m @ Vector((0.2 + k * 0.02, -0.1 + k * 0.03, 0.17 + k * 0.01))
-        K.finish(K.tube("Sprig", K.curve(base, (base + top) * 0.5 + Vector((0.01, 0, 0.01)), top, 5), [0.014, 0.018, 0.016, 0.012, 0.006],
+        base = clip_p + cz * 0.01 + cx * (0.004 * k)
+        top = base + cz * (0.07 + 0.012 * k) + cx * (0.015 * (k - 1)) + clip_n * 0.012
+        K.finish(K.tube("Sprig", K.curve(base, (base + top) * 0.5 + clip_n * 0.006, top, 5), [0.012, 0.015, 0.013, 0.01, 0.005],
                         sides=5), mats["lavender"], "Head", uv=0.1)
     # Robe with folds, ruffled collar, petticoat.
     robe_p = [(0.03, 0.81), (0.095, 0.8), (0.124, 0.765), (0.134, 0.68), (0.124, 0.57), (0.13, 0.5), (0.17, 0.4), (0.214, 0.28),

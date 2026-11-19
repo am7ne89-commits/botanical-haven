@@ -107,7 +107,13 @@ def build_head(c, m, hair_mat, hair2_mat, style):
         K.finish(K.blob("NoseWing", hc.head_point(side * 0.016, -0.078, 0.002)[0], (0.011, 0.01, 0.009), 6, 4), m["skin"], "Head", uv=0.25)
         K.finish(K.blob("Nostril", hc.head_point(side * 0.009, -0.086, 0.004)[0], (0.005, 0.004, 0.003), 6, 4), shade, "Head", uv=0.25)
     K.finish(K.blob("NoseTip", hc.head_point(0, -0.072, 0.004)[0], (0.019, 0.018, 0.016), 8, 6), m["skin"], "Head", uv=0.25)
-    K.finish(K.lathe("Neck", [(0.07, NECK - 0.08), (0.068, NECK + 0.06), (0.075, HEAD - 0.12)], 10, caps=False), m["skin"], "Neck", uv=0.25)
+    # The neck: a fuller column that flares into the shoulders and runs up
+    # inside the jaw, plus a soft throat-and-jaw underside so the face meets
+    # the neck without a seam or a thin stalk (the throat blob stays tucked
+    # under the jaw).
+    K.finish(K.lathe("Neck", [(0.1, NECK - 0.1), (0.086, NECK - 0.02), (0.08, NECK + 0.06), (0.084, HEAD - 0.14), (0.07, HEAD - 0.06)], 12,
+                     caps=False), m["skin"], "Neck", uv=0.25)
+    K.finish(K.blob("Throat", (0, 0.015, HEAD - 0.17), (0.092, 0.095, 0.055), 10, 6), m["skin"], "Head", uv=0.25)
     # The face kit, positioned for an adult head (smaller eyes, a lower mouth).
     hc.build_face(c, m)
     K.DECIMATE = saved
@@ -474,7 +480,7 @@ def build_rig(body):
     return rig
 
 
-def animate(rig, upright=False):
+def animate(rig, upright=False, desk=False):
     tau = 2 * math.pi
     # Thighs slope down a little from the seat to the knee, as on a real
     # chair (a seat is higher than the knee): the shins stay vertical.
@@ -509,10 +515,25 @@ def animate(rig, upright=False):
                 "UpperArm.L": ((-0.22, 0, 0.1), 0.0), "UpperArm.R": ((-0.22, 0, -0.1), 0.0),
                 "LowerArm.L": ((-1.05, 0, -0.12), 0.0), "LowerArm.R": ((-1.05, 0, 0.12), 0.0)}
 
+    def sit_desk(p):
+        # Seated at a desk (the director): back upright with a slight lean
+        # in, upper arms forward, forearms level so the hands rest flat on
+        # the desk top, either side of the laptop (arms opened a little,
+        # forearms angled in), never through it.
+        s = math.sin(tau * p)
+        pose = sit(p)
+        pose["Spine"] = ((0.1 + 0.01 * s, 0, 0), 0.0)
+        pose["Head"] = ((0.08, 0.03 * s, 0), 0.0)
+        pose["UpperArm.L"] = ((-0.95, 0, 0.3), 0.0)
+        pose["UpperArm.R"] = ((-0.95, 0, -0.3), 0.0)
+        pose["LowerArm.L"] = ((-0.62 - 0.02 * s, 0, -0.38), 0.0)
+        pose["LowerArm.R"] = ((-0.62 + 0.02 * s, 0, 0.38), 0.0)
+        return pose
+
     # In Sit the Root stays on the floor; the pelvis is shifted back by the
     # thigh's length so the feet land where they stood.
     def sit_root(p):
-        pose = sit(p)
+        pose = sit_desk(p) if desk else sit(p)
         pose["Root"] = ((0, 0, 0), 0.0)
         return pose
 
@@ -548,7 +569,7 @@ def action(rig, name, length, pose_at, back=0.0):
 
 # ================================================================= export ====
 
-def export(file_name, build, rename=None, upright=False):
+def export(file_name, build, rename=None, upright=False, desk=False):
     K.reset()
     hc.FEAT.clear()
     build()
@@ -565,7 +586,7 @@ def export(file_name, build, rename=None, upright=False):
     body.scale = (SCALE, SCALE, SCALE)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     rig = build_rig(body)
-    animate(rig, upright)
+    animate(rig, upright, desk)
     K.export(os.path.join(OUT, file_name))
     print("SHAPES", file_name, [k.name for k in body.data.shape_keys.key_blocks], len(body.data.materials), "materials")
 
@@ -577,7 +598,7 @@ if __name__ == "__main__":
     if "seller_b" in which:
         export("char_seller_b.glb", lambda: build_seller("b"), {"Happy": "Happy_Smile"})
     if "director" in which:
-        export("char_director.glb", build_director, {"Happy": "Happy_Smile"}, upright=True)
+        export("char_director.glb", build_director, {"Happy": "Happy_Smile"}, upright=True, desk=True)
     if "customer_a" in which:
         export("customer_person.glb", lambda: build_customer("a"))
     if "customer_b" in which:
