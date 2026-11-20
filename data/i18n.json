@@ -1799,7 +1799,21 @@
 		"Parfum magique": "Magic scent",
 		"Chat botanique": "Botanical cat",
 		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "A ginger cat with a brass collar and a golden leaf. It purrs in the sun and reassures customers.",
-		"Panier tressé du chat": "Cat's woven basket"
+		"Panier tressé du chat": "Cat's woven basket",
+		"Desserte de tisanerie": "Herbal tea trolley",
+		"Coin tisanerie": "Herbal tea corner",
+		"Menthe lunaire, camomille étoilée, verveine : une infusion pour les clients assis sur le canapé.": "Lunar mint, starry chamomile, verbena: an infusion for the customers on the sofa.",
+		"Personne n'attend sur le canapé pour l'instant.": "Nobody is waiting on the sofa right now.",
+		"déjà servi(e)": "already served",
+		"Offrir": "Offer",
+		"Servir · %d $": "Serve · $%d",
+		"Merci, c'est délicieux !": "Thank you, it's delicious!",
+		"Une confidence autour d'une tisane : réputation +1": "A confidence over tea: reputation +1",
+		"Commande bonus : un sachet de tisane pour la maison, +25 $": "Bonus order: a bag of tea for home, +$25",
+		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "You know… this shop reminds me of my grandmother's garden.",
+		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "Between us, I plan to give my whole family a plant this year.",
+		"Je vais parler de vous à mon club de lecture, promis.": "I'll tell my book club about you, promise.",
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "This starry chamomile… I'd love a bag for home!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2889,7 +2903,21 @@
 		"Parfum magique": "Perfume mágico",
 		"Chat botanique": "Gato botánico",
 		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "Un gato pelirrojo con collar de latón y hoja dorada. Ronronea al sol y tranquiliza a los clientes.",
-		"Panier tressé du chat": "Cesta tejida del gato"
+		"Panier tressé du chat": "Cesta tejida del gato",
+		"Desserte de tisanerie": "Carrito de infusiones",
+		"Coin tisanerie": "Rincón de infusiones",
+		"Menthe lunaire, camomille étoilée, verveine : une infusion pour les clients assis sur le canapé.": "Menta lunar, manzanilla estrellada, verbena: una infusión para los clientes del sofá.",
+		"Personne n'attend sur le canapé pour l'instant.": "Nadie espera en el sofá por ahora.",
+		"déjà servi(e)": "ya servido",
+		"Offrir": "Ofrecer",
+		"Servir · %d $": "Servir · %d $",
+		"Merci, c'est délicieux !": "¡Gracias, está delicioso!",
+		"Une confidence autour d'une tisane : réputation +1": "Una confidencia con la infusión: reputación +1",
+		"Commande bonus : un sachet de tisane pour la maison, +25 $": "Pedido extra: una bolsita de infusión para casa, +25 $",
+		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "¿Sabe? Esta tienda me recuerda al jardín de mi abuela.",
+		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "Entre nosotros, este año pienso regalar una planta a toda mi familia.",
+		"Je vais parler de vous à mon club de lecture, promis.": "Hablaré de ustedes en mi club de lectura, prometido.",
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "Esta manzanilla estrellada… ¡quiero una bolsita para casa!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4691,6 +4719,20 @@
 		"Parfum magique": "عطر سحري",
 		"Chat botanique": "القط النباتي",
 		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "قط أحمر بطوق نحاسي وورقة ذهبية. يخرخر في الشمس ويطمئن الزبائن.",
-		"Panier tressé du chat": "سلة القط المجدولة"
+		"Panier tressé du chat": "سلة القط المجدولة",
+		"Desserte de tisanerie": "عربة الشاي العشبي",
+		"Coin tisanerie": "ركن الشاي العشبي",
+		"Menthe lunaire, camomille étoilée, verveine : une infusion pour les clients assis sur le canapé.": "نعناع قمري وبابونج نجمي ولويزة: منقوع للزبائن الجالسين على الأريكة.",
+		"Personne n'attend sur le canapé pour l'instant.": "لا أحد ينتظر على الأريكة الآن.",
+		"déjà servi(e)": "تمت خدمته",
+		"Offrir": "قدّم مجانًا",
+		"Servir · %d $": "قدّم · %d $",
+		"Merci, c'est délicieux !": "شكرًا، إنه لذيذ!",
+		"Une confidence autour d'une tisane : réputation +1": "بوح على كوب شاي: السمعة +1",
+		"Commande bonus : un sachet de tisane pour la maison, +25 $": "طلب إضافي: كيس شاي للمنزل، +25 $",
+		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "أتعلم… هذا المتجر يذكرني بحديقة جدتي.",
+		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "بيننا، أنوي إهداء نبتة لكل عائلتي هذا العام.",
+		"Je vais parler de vous à mon club de lecture, promis.": "سأحدّث نادي القراءة عنكم، أعدك.",
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "هذا البابونج النجمي… أريد كيسًا منه للمنزل!"
 	}
 }

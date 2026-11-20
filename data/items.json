@@ -1161,6 +1161,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "tea_cart",
+			"name": "Desserte de tisanerie",
+			"scene": "res://scenes/decor/tea_cart.tscn",
+			"icon": "res://assets/icons/potion_infusion.svg",
+			"price": 140,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",

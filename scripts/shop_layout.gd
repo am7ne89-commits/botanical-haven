@@ -59,6 +59,7 @@ var bonsai_given := false
 var bar_given := false
 var greenhouse_given := false
 var basket_given := false
+var tea_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
 
@@ -76,7 +77,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -94,6 +95,7 @@ func set_state(state: Dictionary) -> void:
 	bar_given = bool(state.get("bar_given", false))
 	greenhouse_given = bool(state.get("greenhouse_given", false))
 	basket_given = bool(state.get("basket_given", false))
+	tea_given = bool(state.get("tea_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
 	props_office = bool(state.get("props_office", false))
@@ -185,6 +187,9 @@ func rebuild() -> void:
 	if not bar_given:
 		bar_given = true
 		_place_propagation_bar.call_deferred()
+	if not tea_given:
+		tea_given = true
+		_place_once.call_deferred("tea_cart", _near_lounge() + Vector3(0, 0, 1.0))
 	if not basket_given:
 		basket_given = true
 		_place_once.call_deferred("cat_basket", _near_lounge())

@@ -921,5 +921,8 @@
 	},
 	"botanical_cat": {
 		"fit": false
+	},
+	"tea_cart": {
+		"fit": false
 	}
 }

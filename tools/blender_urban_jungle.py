@@ -2894,6 +2894,79 @@ def build_cat_basket(m):
         parts.append(blob("Tuft", (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.115), (0.012, 0.012, 0.006), mat("CushionTuft", "#7f9470", 0.9), 6, 3))
     return [join(parts, "Basket")]
 
+def build_tea_cart(m):
+    """The Herbal Tea Corner: a little two-tier oak trolley on brass-capped
+    wheels, a glass teapot with flowers infusing in amber tea, handmade
+    ceramic cups on saucers, three jars of dried herbs (lunar mint, starry
+    chamomile, verbena) and a honey pot. Origin at the floor centre, facing
+    -Y (Godot +Z). 0.8 x 0.45 m, 0.95 m tall. Nodes: "Cart", "TeaSet", "HerbJars"; marker
+    "Steam" (the teapot's spout)."""
+    oak = m["oak"]
+    oak_dark = mat("OakFrame", "#8a5a36", 0.45)
+    brass = m["brass"]
+    glass = mat("TeaGlass", "#eef6f3", 0.03, alpha=0.25)
+    tea = mat("AmberTea", "#c9822c", 0.1, alpha=0.7)
+    petal = mat("TeaPetal", "#f2a6c0", 0.5)
+    chamomile = mat("Chamomile", "#f6e27a", 0.6)
+    glaze = [mat("GlazeSage", "#8fae8a", 0.3), mat("GlazeCream", "#efe4cf", 0.3), mat("GlazeTerracotta", "#c47a54", 0.35)]
+    parts = []
+    for z in (0.18, 0.78):
+        parts.append(polish(box("Tray", (0.8, 0.45, 0.025), (0, 0, z), oak), bevel=0.006))
+        for y in (-0.22, 0.22):
+            parts.append(polish(box("Gallery", (0.8, 0.012, 0.04), (0, y, z + 0.03), oak_dark), bevel=0.003))
+    for x in (-0.37, 0.37):
+        for y in (-0.2, 0.2):
+            parts.append(polish(box("Post", (0.035, 0.035, 0.82), (x, y, 0.47), oak_dark), bevel=0.004))
+            parts.append(polish(lathe("Wheel", [(0.0, -0.012), (0.045, -0.012), (0.05, 0.0), (0.045, 0.012), (0.0, 0.012)], m["black_metal"], segs=14,
+                                      bottom=False, at=(0, 0, 0)), subdiv=0))
+            parts[-1].rotation_euler = (0, math.radians(90), 0)
+            parts[-1].location = (x, y, 0.05)
+            parts.append(blob("Hub", (x + 0.014, y, 0.05), (0.008, 0.015, 0.015), brass, 6, 4))
+    parts.append(polish(tube("Handle", [(-0.42, -0.18, 0.8), (-0.46, -0.18, 0.86), (-0.46, 0.18, 0.86), (-0.42, 0.18, 0.8)], 0.009, 0.009, brass, sides=6),
+                        subdiv=0))
+    n_frame = len(parts)
+    # The glass teapot with flowers infusing.
+    pot = (0.08, 0.02, 0.79)
+    parts.append(polish(lathe("Teapot", [(0.045, 0.0), (0.075, 0.02), (0.085, 0.07), (0.07, 0.12), (0.04, 0.14), (0.045, 0.15)], glass, segs=20,
+                              bottom=True, at=pot), solid=0.002))
+    parts.append(lathe("Tea", [(0.06, 0.006), (0.075, 0.04), (0.07, 0.09), (0.0, 0.092)], tea, segs=18, bottom=True, at=pot))
+    random.seed(55)
+    for k in range(6):
+        a = random.uniform(0, 2 * math.pi)
+        parts.append(blob("Flower", (pot[0] + math.cos(a) * 0.035, pot[1] + math.sin(a) * 0.035, pot[2] + random.uniform(0.03, 0.08)), (0.012, 0.012, 0.006),
+                          petal if k % 2 else chamomile, 6, 3))
+    parts.append(polish(lathe("Lid", [(0.046, 0.15), (0.05, 0.155), (0.02, 0.17), (0.0, 0.172)], glass, segs=16, bottom=False, at=pot), subdiv=0))
+    parts.append(blob("LidKnob", (pot[0], pot[1], pot[2] + 0.178), (0.012, 0.012, 0.01), brass, 6, 4))
+    spout = bezier((pot[0] - 0.07, pot[1], pot[2] + 0.05), (pot[0] - 0.12, pot[1], pot[2] + 0.07), (pot[0] - 0.14, pot[1], pot[2] + 0.12), 6)
+    parts.append(polish(tube("Spout", spout, 0.014, 0.008, glass, sides=8), subdiv=0))
+    parts.append(polish(tube("PotHandle", bezier((pot[0] + 0.07, pot[1], pot[2] + 0.11), (pot[0] + 0.13, pot[1], pot[2] + 0.09), (pot[0] + 0.07, pot[1], pot[2] + 0.03), 6),
+                             0.008, 0.008, brass, sides=6), subdiv=0))
+    # Three cups on saucers.
+    for k, (x, y) in enumerate(((-0.22, -0.08), (-0.1, -0.12), (0.26, -0.1))):
+        g = glaze[k]
+        parts.append(polish(lathe("Saucer", [(0.0, 0.795), (0.05, 0.795), (0.055, 0.805), (0.0, 0.8)], g, segs=16, bottom=False, at=(x, y, 0)), subdiv=0))
+        parts.append(polish(lathe("Cup", [(0.025, 0.8), (0.035, 0.81), (0.038, 0.85), (0.036, 0.852)], g, segs=16, bottom=True, at=(x, y, 0)), solid=0.002))
+        parts.append(polish(tube("CupHandle", bezier((x + 0.036, y, 0.84), (x + 0.055, y, 0.83), (x + 0.036, y, 0.815), 4), 0.004, 0.004, g, sides=4), subdiv=0))
+    n_tea = len(parts)
+    # Herb jars on the lower tray: lunar mint, starry chamomile, verbena.
+    herbs = [mat("LunarMint", "#7fc7a0", 0.7, emit="#9fe0c0", strength=0.3), chamomile, mat("Verbena", "#a9c76a", 0.7)]
+    for k in range(3):
+        x = -0.25 + k * 0.2
+        parts.append(polish(lathe("Jar", [(0.04, 0.195), (0.045, 0.21), (0.045, 0.3), (0.035, 0.315), (0.035, 0.33)], glass, segs=16, bottom=True,
+                                  at=(x, 0.05, 0)), solid=0.002))
+        parts.append(lathe("Herbs", [(0.038, 0.2), (0.04, 0.27), (0.0, 0.28)], herbs[k], segs=14, bottom=True, at=(x, 0.05, 0)))
+        parts.append(polish(lathe("Cork", [(0.034, 0.33), (0.036, 0.35), (0.0, 0.352)], mat("Cork", "#b88a5a", 0.9), segs=12, bottom=False, at=(x, 0.05, 0)),
+                            subdiv=0))
+        parts.append(polish(box("JarLabel", (0.04, 0.003, 0.03), (x, 0.05 - 0.046, 0.25), mat("LabelPaper", "#f1e8d2", 0.8)), bevel=0.001))
+    parts.append(polish(lathe("HoneyPot", [(0.035, 0.195), (0.045, 0.22), (0.04, 0.27), (0.03, 0.28)], glaze[2], segs=16, bottom=True, at=(0.3, -0.08, 0)),
+                        subdiv=0))
+    parts.append(polish(tube("Dipper", [(0.3, -0.08, 0.25), (0.33, -0.1, 0.33)], 0.004, 0.004, oak, sides=5), subdiv=0))
+    cart = join(parts[:n_frame], "Cart")
+    tea_set = join(parts[n_frame:n_tea], "TeaSet")
+    jars = join(parts[n_tea:], "HerbJars")
+    steam = _marker("Steam", (spout[-1].x, spout[-1].y, spout[-1].z + 0.02))
+    return [cart, tea_set, jars, steam]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2964,6 +3037,7 @@ BUILDERS = {
     "hybrid_greenhouse": ("furniture", build_hybrid_greenhouse),
     "botanical_cat": ("creatures", build_botanical_cat),
     "cat_basket": ("furniture", build_cat_basket),
+    "tea_cart": ("furniture", build_tea_cart),
 }
 
 

@@ -1848,7 +1848,7 @@ func _give_plant() -> void:
 
 func _pay(amount: int, reputation: int) -> void:
 	# A cosy, charming shop earns bigger tips (Harmony).
-	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor())
+	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor() * float(current.get("tea", 1.0)))
 	if economy:
 		economy.add_money(amount)
 		EventBus.sale_made.emit(amount)
