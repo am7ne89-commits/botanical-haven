@@ -813,7 +813,8 @@ def build_glass_lantern(m):
 
 def build_propagation_vase(m):
     """A small glass bud vase of water for a cutting on the windowsill.
-    Nodes Godot drives: CuttingHeart / CuttingMonstera / CuttingBlade (one
+    Nodes Godot drives: CuttingHeart / CuttingMonstera / CuttingBlade /
+    CuttingFern (one
     shown, by species) and Roots (grows with rooting progress)."""
     glass = mat("VaseGlass", "#d9efe9", 0.05, alpha=0.35)
     water = mat("Water", "#bfe6ea", 0.05, alpha=0.45)
@@ -835,6 +836,10 @@ def build_propagation_vase(m):
     blade = [leaf("Blade", (0, 0, 0.03), 0.0, 0.2, 0.025, sword, [mat("SnakeBand", "#3d6b3f", 0.4), mat("SnakeEdge", "#d8c45a", 0.45)],
                   pitch=math.pi / 2 - 0.05, droop=0.1, fold=0.3, nu=8, nv=4, pick=lambda u, v: 1 if abs(v) > 0.8 else 0)]
     objs.append(join(blade, "CuttingBlade"))
+    fern = []
+    for i in range(3):
+        fern_frond(fern, Vector((0, 0, 0.03)), i * 2.1, 0.17, m, m["leaf_light"], pitch=1.25, droop=1.2)
+    objs.append(join(fern, "CuttingFern"))
     # Roots: white threads curling down in the water (scaled by progress).
     root = mat("Root", "#f3ead8", 0.7)
     roots = []
@@ -2718,6 +2723,39 @@ def build_director_office(m):
                _marker("OutsideDoor", (-W / 2 + W * (door[0] + door[1]) / 2, -D - 0.6, 0))]
     return [office, glow] + markers
 
+def build_propagation_bar(m):
+    """The Propagation Bar: a walnut console with a raised rack holding four
+    blown-glass rooting vases in brass rings (the vases themselves are
+    propagation_vase.glb, placed by Godot on the markers). Origin at the
+    floor centre, facing +Y-front (Godot +Z). 1.0 x 0.4 m, 1.05 m tall.
+    Nodes: "Bar"; markers "Slot_0..3" (the base of each vase)."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
+    brass = m["brass"]
+    parts = [polish(box("Top", (1.0, 0.4, 0.04), (0, 0, 0.8), walnut), bevel=0.008)]
+    for x in (-0.45, 0.45):
+        for y in (-0.15, 0.15):
+            parts.append(polish(box("Leg", (0.05, 0.05, 0.78), (x, y, 0.39), walnut_dark), bevel=0.006))
+    parts.append(polish(box("Shelf", (0.94, 0.34, 0.025), (0, 0, 0.18), walnut), bevel=0.005))
+    parts.append(polish(box("Apron", (0.9, 0.02, 0.08), (0, -0.19, 0.74), walnut_dark), bevel=0.004))
+    # The raised rack: a walnut rail on two brass uprights, four brass rings.
+    for x in (-0.44, 0.44):
+        parts.append(polish(tube("Upright", [(x, 0.08, 0.82), (x, 0.08, 1.02)], 0.009, 0.009, brass, sides=8), subdiv=0))
+    parts.append(polish(box("Rail", (0.92, 0.06, 0.025), (0, 0.08, 1.02), walnut), bevel=0.005))
+    slots = []
+    for i in range(4):
+        x = -0.33 + i * 0.22
+        parts.append(polish(lathe("Coaster", [(0.055, 0.82), (0.06, 0.826), (0.0, 0.828)], walnut_dark, segs=20, bottom=False), subdiv=0))
+        parts[-1].location = (x, -0.02, 0)
+        parts.append(polish(ring_tube("Ring", 0.05, 0.005, brass, axis="z", centre=(x, -0.02, 0.9), segs=20, sides=5), subdiv=0))
+        parts.append(polish(tube("Hanger", [(x, 0.08, 1.01), (x, 0.03, 0.96), (x, -0.02, 0.905)], 0.004, 0.004, brass, sides=5), subdiv=0))
+        slots.append(_marker("Slot_%d" % i, (x, -0.02, 0.828)))
+    # A tidy row of brass labels along the apron, and a little watering can.
+    for i in range(4):
+        parts.append(polish(box("Label", (0.07, 0.006, 0.03), (-0.33 + i * 0.22, -0.202, 0.75), brass), bevel=0.002))
+    watering_can(parts, (0.3, 0.05, 0.2), m)
+    return [join(parts, "Bar")] + slots
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2784,6 +2822,7 @@ BUILDERS = {
     "moon_moths": ("props", build_moon_moths),
     "dandelion_seeds": ("props", build_dandelion_seeds),
     "director_office": ("furniture", build_director_office),
+    "propagation_bar": ("furniture", build_propagation_bar),
 }
 
 
