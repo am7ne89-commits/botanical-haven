@@ -1796,7 +1796,10 @@
 		"Graine hybride récoltée : %s, dans l'inventaire.": "Hybrid seed gathered: %s, in the inventory.",
 		"Feuillage panaché bicolore": "Two-tone variegated leaves",
 		"Pétales bioluminescents": "Bioluminescent petals",
-		"Parfum magique": "Magic scent"
+		"Parfum magique": "Magic scent",
+		"Chat botanique": "Botanical cat",
+		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "A ginger cat with a brass collar and a golden leaf. It purrs in the sun and reassures customers.",
+		"Panier tressé du chat": "Cat's woven basket"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2883,7 +2886,10 @@
 		"Graine hybride récoltée : %s, dans l'inventaire.": "Semilla híbrida recogida: %s, en el inventario.",
 		"Feuillage panaché bicolore": "Follaje jaspeado bicolor",
 		"Pétales bioluminescents": "Pétalos bioluminiscentes",
-		"Parfum magique": "Perfume mágico"
+		"Parfum magique": "Perfume mágico",
+		"Chat botanique": "Gato botánico",
+		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "Un gato pelirrojo con collar de latón y hoja dorada. Ronronea al sol y tranquiliza a los clientes.",
+		"Panier tressé du chat": "Cesta tejida del gato"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4682,6 +4688,9 @@
 		"Graine hybride récoltée : %s, dans l'inventaire.": "جُمعت بذرة هجينة: %s، في المخزون.",
 		"Feuillage panaché bicolore": "أوراق مبرقشة بلونين",
 		"Pétales bioluminescents": "بتلات مضيئة حيويًا",
-		"Parfum magique": "عطر سحري"
+		"Parfum magique": "عطر سحري",
+		"Chat botanique": "القط النباتي",
+		"Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients.": "قط أحمر بطوق نحاسي وورقة ذهبية. يخرخر في الشمس ويطمئن الزبائن.",
+		"Panier tressé du chat": "سلة القط المجدولة"
 	}
 }

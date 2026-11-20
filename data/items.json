@@ -1152,6 +1152,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "cat_basket",
+			"name": "Panier tressé du chat",
+			"scene": "res://scenes/decor/cat_basket.tscn",
+			"icon": "res://assets/icons/rug.svg",
+			"price": 45,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",

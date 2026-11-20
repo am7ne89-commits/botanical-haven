@@ -2834,6 +2834,66 @@ def build_hybrid_greenhouse(m):
     markers.append(_marker("Seed", (0, 0, z0 + 0.03)))
     return [console_obj, frame_obj, glass_obj, bell, seed_glow] + markers
 
+def build_botanical_cat(m):
+    """The shop's botanical cat: a warm ginger tabby with a cream chest and
+    paws, green eyes, a brass collar with a little golden leaf pendant.
+    Sitting-standing pose, origin between the paws, facing -Y (Godot +Z).
+    ~0.32 m tall. Nodes: "Body", "Head", "Tail" (Godot sways the tail and
+    tilts the head)."""
+    fur = mat("CatGinger", "#d98a46", 0.85)
+    stripe = mat("CatStripe", "#a85a26", 0.85)
+    cream = mat("CatCream", "#f3e3c8", 0.85)
+    pink = mat("CatPink", "#e7a3a3", 0.6)
+    eye = mat("CatEye", "#7fbf5a", 0.2, emit="#5fa040", strength=0.4)
+    pupil = mat("CatPupil", "#1a1612", 0.3)
+    brass = m["brass"]
+    gold_leaf = mat("GoldLeaf", "#e8c15a", 0.25, 0.9, emit="#d6a73a", strength=0.4)
+    body = [polish(blob("Torso", (0, 0.02, 0.12), (0.075, 0.12, 0.09), fur, 14, 9), subdiv=0)]
+    body.append(polish(blob("Chest", (0, -0.07, 0.13), (0.055, 0.04, 0.07), cream, 12, 7), subdiv=0))
+    for x in (-0.04, 0.04):
+        body.append(polish(tube("FrontLeg", [(x, -0.07, 0.11), (x, -0.08, 0.02)], 0.022, 0.019, fur, sides=8), subdiv=0))
+        body.append(polish(blob("Paw", (x, -0.09, 0.012), (0.024, 0.03, 0.014), cream, 10, 5), subdiv=0))
+        body.append(polish(blob("Haunch", (x * 1.4, 0.08, 0.07), (0.04, 0.06, 0.055), fur, 10, 6), subdiv=0))
+        body.append(polish(blob("BackPaw", (x * 1.4, 0.04, 0.012), (0.024, 0.04, 0.013), cream, 10, 5), subdiv=0))
+    for k in range(4):
+        z = 0.08 + k * 0.03
+        body.append(polish(ring_tube("Stripe", 0.07, 0.006, stripe, axis="y", centre=(0, 0.06 + k * 0.012, z), segs=14, sides=4, tilt=0.0), subdiv=0))
+    # The brass collar and its golden leaf.
+    body.append(polish(ring_tube("Collar", 0.048, 0.006, brass, axis="z", centre=(0, -0.05, 0.2), segs=20, sides=6, tilt=0.35), subdiv=0))
+    body.append(polish(leaf("LeafPendant", (0, -0.1, 0.18), math.pi, 0.035, 0.014, lambda u: max(0.05, math.sin(math.pi * u)), [gold_leaf],
+                            pitch=-1.2, droop=0.2, fold=0.25, nu=5, nv=2), solid=0.002))
+    body_obj = join(body, "Body")
+    head = [polish(blob("Skull", (0, -0.06, 0.27), (0.062, 0.056, 0.052), fur, 14, 9), subdiv=0)]
+    head.append(polish(blob("Muzzle", (0, -0.11, 0.255), (0.028, 0.018, 0.02), cream, 10, 6), subdiv=0))
+    head.append(blob("Nose", (0, -0.126, 0.265), (0.008, 0.005, 0.006), pink, 6, 4))
+    for x in (-1, 1):
+        head.append(polish(lathe("Ear", [(0.022, 0.0), (0.012, 0.03), (0.0, 0.045)], fur, segs=6, bottom=True, at=(x * 0.034, -0.05, 0.31)), subdiv=0))
+        head.append(polish(lathe("EarIn", [(0.013, 0.004), (0.006, 0.026), (0.0, 0.036)], pink, segs=6, bottom=True, at=(x * 0.034, -0.056, 0.31)), subdiv=0))
+        head.append(blob("Eye", (x * 0.024, -0.108, 0.282), (0.012, 0.006, 0.013), eye, 10, 6))
+        head.append(blob("Pupil", (x * 0.024, -0.113, 0.282), (0.004, 0.003, 0.01), pupil, 6, 4))
+        for k in range(2):
+            head.append(tube("Whisker", [(x * 0.02, -0.12, 0.255 - k * 0.006), (x * 0.07, -0.13, 0.262 - k * 0.012)], 0.0012, 0.0008, cream, sides=3))
+    head_obj = join(head, "Head")
+    tail = tube("Tail", bezier((0, 0.13, 0.05), (0.09, 0.2, 0.02), (0.11, 0.12, 0.1), 10), 0.02, 0.012, fur, sides=8)
+    tail_obj = join([polish(tail, subdiv=0)], "Tail")
+    return [body_obj, head_obj, tail_obj]
+
+
+def build_cat_basket(m):
+    """The cat's woven basket near the sofa: a low round rattan basket with a
+    thick rim and a plush sage cushion. Origin at the floor centre. 0.5 m
+    across. Node: "Basket"."""
+    weave = lambda a, k: 1.0 + 0.03 * math.sin(a * 30 + (k % 2) * math.pi)
+    parts = [polish(lathe("Basket", [(0.2, 0.0), (0.22, 0.03), (0.24, 0.1), (0.245, 0.14), (0.23, 0.15), (0.21, 0.12), (0.19, 0.04), (0.0, 0.04)],
+                          m["rattan"], segs=32, bottom=True, wobble=weave), subdiv=0)]
+    parts.append(polish(tube("Rim", [(math.cos(a) * 0.243, math.sin(a) * 0.243, 0.145) for a in (2 * math.pi * i / 28 for i in range(29))], 0.018, 0.018,
+                             m["rattan_dark"], sides=6), subdiv=0))
+    parts.append(polish(blob("Cushion", (0, 0, 0.075), (0.19, 0.19, 0.045), mat("CushionSage", "#9bb08a", 0.95), 16, 7), subdiv=0))
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        parts.append(blob("Tuft", (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.115), (0.012, 0.012, 0.006), mat("CushionTuft", "#7f9470", 0.9), 6, 3))
+    return [join(parts, "Basket")]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2902,6 +2962,8 @@ BUILDERS = {
     "director_office": ("furniture", build_director_office),
     "propagation_bar": ("furniture", build_propagation_bar),
     "hybrid_greenhouse": ("furniture", build_hybrid_greenhouse),
+    "botanical_cat": ("creatures", build_botanical_cat),
+    "cat_basket": ("furniture", build_cat_basket),
 }
 
 

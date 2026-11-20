@@ -915,5 +915,11 @@
 	},
 	"hybrid_greenhouse": {
 		"fit": false
+	},
+	"cat_basket": {
+		"fit": false
+	},
+	"botanical_cat": {
+		"fit": false
 	}
 }

@@ -1349,6 +1349,10 @@ func _tick() -> void:
 	var calm := Soundscape.patience_skip()
 	if calm > 0 and _harmony_tick % calm == 0:
 		return
+	# The shop cat keeping them company: one second in three is free.
+	var cat := get_tree().get_first_node_in_group("familiar")
+	if cat and cat.has_method("soothes") and is_instance_valid(_npc) and cat.soothes(_npc.global_position) and _harmony_tick % 3 == 0:
+		return
 	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
 	if Time.get_ticks_msec() < comfort_until:
 		_comfort_skip = not _comfort_skip

@@ -11,11 +11,17 @@ extends StaticBody3D
 ## RoomSave writes get_state(); this node reads its part when it starts.
 
 enum State { SLEEP, SIT, WALK }
+## The shop's own cat (before or without a familiar): the Blender botanical
+## cat (brass collar, golden leaf).
+const SHOP_CAT_MODEL := "botanical_cat"
+## Waiting customers within this distance of an awake cat lose patience
+## more slowly (CounterCustomers).
+const SOOTHE_RANGE := 3.0
 
 const SAVE_PATH := "user://save_game.json"
 const FAMILIARS := {
-	"cat": {"name": "Chat-sorcière calico", "model": "", "patience": 1.15, "tips": 1.10,
-		"text": "Une chatte calico coiffée d'un chapeau de sorcière. Elle ronronne sur les tapis et rassure les clients."},
+	"cat": {"name": "Chat botanique", "model": "botanical_cat", "patience": 1.15, "tips": 1.10,
+		"text": "Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients."},
 	"dragon": {"name": "Gecko de braise de poche", "model": "creature_ember_gecko_hq", "patience": 1.05, "tips": 1.20,
 		"text": "Un petit gecko dont la queue porte une flamme dorée. Les clients, attendris, donnent plus."},
 	"owl": {"name": "Chouette effraie stellaire", "model": "creature_owl", "patience": 1.25, "tips": 1.05,
@@ -56,6 +62,8 @@ var _hopping := false
 var _hop_from := Vector3.ZERO
 var _hop_to := Vector3.ZERO
 var _hop_peak := 0.0
+## Where this walk ends in a nap: "" (no), "sun" or "basket".
+var _nap_goal := ""
 
 
 func _ready() -> void:
@@ -125,7 +133,7 @@ func _dress() -> void:
 	if is_instance_valid(_model):
 		_model.queue_free()
 	_model = null
-	var model_id := str(FAMILIARS.get(kind, {}).get("model", ""))
+	var model_id := str(FAMILIARS.get(kind, {}).get("model", SHOP_CAT_MODEL))
 	var drawn := model_id == "" or not ModelLibrary.has_model(model_id)
 	for part in [_body, _head, _tail]:
 		part.visible = drawn
@@ -180,7 +188,7 @@ func _dress() -> void:
 		var model := _model.get_node_or_null("Model") as Node3D
 		if model:
 			var box := ModelLibrary._bounds(_model)
-			var height := 0.34 if kind == "dragon" else 0.3
+			var height := 0.34 if kind == "dragon" else (0.32 if model_id == SHOP_CAT_MODEL else 0.3)
 			if box.size.y > 0.001:
 				model.scale *= height / box.size.y
 				# Feet on the floor.
@@ -189,7 +197,7 @@ func _dress() -> void:
 				if kind == "owl":
 					model.position.y += 0.12
 				model.set_meta("base_position", model.position)
-		if kind != "dragon":
+		if kind == "owl":
 			ModelLibrary.tint_model(_model, Color(0.85, 0.78, 0.95), 0.12, true)
 			# Starlight in its feathers.
 			var stars := MagicSparkles.make(Vector3(0.25, 0.3, 0.25), Vector3(0, 0.2, 0), 6)
@@ -227,6 +235,8 @@ func interact() -> void:
 		_player.volume_db = -4.0 + GameSettings.effects_db()
 		_player.play()
 	_hearts()
+	# A purr and a little burst of sparkles.
+	add_child(MagicSparkles.make(Vector3(0.25, 0.2, 0.25), Vector3(0, 0.25, 0), 10))
 	if plant_care and plant_care.has_method("add_boost"):
 		var fresh: bool = plant_care.add_boost(bonus, bonus_seconds)
 		if fresh and economy_ui and economy_ui.has_method("show_message"):
@@ -269,7 +279,12 @@ func _process(delta: float) -> void:
 				_hop(landing)
 				return
 			if to.length() < 0.05:
-				if _on_rug() and randf() < 0.7:
+				if _nap_goal != "":
+					# Curled up in a sunbeam or in its basket.
+					_nap_goal = ""
+					_set_state(State.SLEEP)
+					_timer = randf_range(18.0, 30.0)
+				elif _on_rug() and randf() < 0.7:
 					_set_state(State.SLEEP)
 					_timer = randf_range(12.0, 22.0)
 				else:
@@ -284,6 +299,12 @@ func _process(delta: float) -> void:
 				_body.position.y = 0.18 + absf(sin(_time * 10.0)) * 0.015
 				_tail.rotation.y = sin(_time * 3.0) * 0.3
 	if _model:
+		var tail := _model.find_child("Tail", true, false) as Node3D
+		if tail:
+			tail.rotation.z = sin(_time * (5.0 if _petted > 0.0 else 1.4)) * (0.05 if state == State.SLEEP else 0.25)
+		var head := _model.find_child("Head", true, false) as Node3D
+		if head:
+			head.rotation.x = 0.25 if state == State.SLEEP else sin(_time * 0.6) * 0.06
 		match state:
 			State.SLEEP:
 				_model.position.y = 0.0
@@ -318,7 +339,62 @@ func _choose_next() -> void:
 		_timer = randf_range(3.0, 6.0)
 
 
+## Awake and close to `pos`: a waiting customer there is soothed.
+func soothes(pos: Vector3) -> bool:
+	return state != State.SLEEP and Vector2(pos.x - global_position.x, pos.z - global_position.z).length() < SOOTHE_RANGE
+
+
+## A floor spot in a sunbeam (in front of a window) by day, or INF.
+func _sun_spot() -> Vector3:
+	var weather := get_tree().get_first_node_in_group("weather")
+	if room_builder == null or weather == null or int(weather.mode) != 0 or (weather.has_method("is_night_time") and weather.is_night_time()):
+		return Vector3.INF
+	var windows: Array = room_builder.get("windows").duplicate() if room_builder.get("windows") is Array else []
+	windows.shuffle()
+	for window in windows:
+		var spot: Vector3 = window.center + window.basis.z * 0.7
+		spot.y = 0.0
+		if _is_open(spot):
+			return spot
+	return Vector3.INF
+
+
+func _basket_spot() -> Vector3:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/cat_basket.tscn"):
+			return node.global_position + Vector3(0, 0.08, 0)
+	return Vector3.INF
+
+
+## Near the customer waiting at the counter (to keep them company).
+func _customer_spot() -> Vector3:
+	var counter := get_tree().get_first_node_in_group("counter_customers")
+	var npc = counter.get("_npc") if counter else null
+	if not is_instance_valid(npc):
+		return Vector3.INF
+	var spot: Vector3 = npc.global_position + npc.global_basis.z * 0.7 + npc.global_basis.x * 0.4
+	spot.y = 0.0
+	return spot if _is_open(spot) else Vector3.INF
+
+
 func _wander() -> void:
+	# A nap in a sunbeam, in its basket, or company for a waiting customer.
+	var roll := randf()
+	var special := Vector3.INF
+	if roll < 0.25:
+		special = _sun_spot()
+		_nap_goal = "sun" if special != Vector3.INF else ""
+	elif roll < 0.45:
+		special = _basket_spot()
+		_nap_goal = "basket" if special != Vector3.INF else ""
+	elif roll < 0.65:
+		special = _customer_spot()
+	if special != Vector3.INF:
+		_target = special
+		_set_state(State.WALK)
+		_timer = 20.0
+		return
+	_nap_goal = ""
 	# Naps on a rug now and then.
 	if randf() < 0.25:
 		var rug := _rug_spot()
