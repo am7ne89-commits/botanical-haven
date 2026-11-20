@@ -2293,14 +2293,15 @@ def _origin_at(obj, point):
     return obj
 
 
-def build_bonsai_studio(m):
+def build_bonsai_studio(m, bloom=False):
     """A bonsai master's turntable on a cedar stand, blackened steel shears,
     and an Ethereal Bonsai made to be shaped: a gnarled textured trunk with
-    six articulated branches, each ending in a removable, orientable foliage
+    four articulated branches, each ending in a removable, orientable foliage
     pad. Origin at the floor centre; the turntable's top at 0.6 m.
     Nodes: "Stand", "Shears" (fixed), "Turntable" (origin at its centre),
-    "Pot", "Trunk", "Branch_0..5" (origin at the joint on the trunk; each
-    carries its pad). ~1.15 m tall."""
+    "Pot", "Trunk", "Branch_0..3" (origin at the joint on the trunk; each
+    carries its pad). ~1.15 m tall. `bloom`: the flowering variant
+    (bonsai_studio_bloom), pink blossoms with golden hearts."""
     cedar = mat("Cedar", "#a8643f", 0.55)
     cedar_dark = mat("CedarDark", "#7a4529", 0.6)
     steel = mat("BlackenedSteel", "#2b2d30", 0.35, 0.85)
@@ -2365,24 +2366,43 @@ def build_bonsai_studio(m):
         trunk.append(polish(tube("Root", bezier((0, 0, soil + 0.02), (math.cos(a) * 0.05, math.sin(a) * 0.05, soil + 0.005), (math.cos(a) * 0.1, math.sin(a) * 0.09, soil - 0.004), 5),
                                  0.02, 0.006, bark, sides=6), subdiv=0))
     trunk_obj = join(trunk, "Trunk")
-    # Six branches, each from a joint on the trunk to a cloud-like pad.
+    # Four branches, each from a joint on the trunk to a removable,
+    # orientable cloud-like foliage pad (the bloom variant: pink blossoms
+    # with golden hearts scattered over the pads).
+    petal_m = mat("BlossomPink", "#f4a7c3", 0.45, emit="#ff9ac8", strength=0.5)
+    heart_m = mat("BlossomGold", "#f2c14e", 0.3, 0.6, emit="#ffd166", strength=1.2)
+
+    def blossoms(parts, centre, spread, count, seed):
+        random.seed(seed)
+        for k in range(count):
+            a = random.uniform(0, 2 * math.pi)
+            r = random.uniform(0.0, spread)
+            p = Vector(centre) + Vector((math.cos(a) * r, math.sin(a) * r, 0.022 + random.uniform(0.0, 0.012)))
+            parts.append(blob("Blossom", tuple(p), (0.016, 0.016, 0.006), petal_m, 8, 3))
+            parts.append(blob("Heart", tuple(p + Vector((0, 0, 0.005))), (0.006, 0.006, 0.004), heart_m, 6, 3))
+
     branches = []
-    joints = [(4, 0.3, 0.16), (8, 2.4, 0.15), (11, 4.3, 0.14), (15, 1.2, 0.13), (18, 3.4, 0.11), (22, 5.4, 0.09)]
+    joints = [(5, 0.4, 0.17), (10, 2.0, 0.16), (15, 3.6, 0.14), (20, 5.2, 0.12)]
     for i, (pi, yaw, length) in enumerate(joints):
         j = pts[pi]
         d = Vector((math.cos(yaw), math.sin(yaw), 0.0))
         path = bezier((0, 0, 0), d * length * 0.5 + Vector((0, 0, 0.05)), d * length + Vector((0, 0, 0.02 + 0.01 * (i % 3))), 6)
-        parts = [polish(tube("Branch", path, 0.012, 0.005, bark, sides=7), subdiv=0)]
+        parts = [polish(tube("Branch", path, 0.013, 0.006, bark, sides=7), subdiv=0)]
         tip = Vector(path[-1])
-        for k in range(3):
-            off = Vector((math.cos(k * 2.1) * 0.03, math.sin(k * 2.1) * 0.03, 0.012 * (k % 2)))
-            parts.append(polish(blob("Pad", tuple(tip + d * 0.02 + off), (0.055, 0.05, 0.024), pad_m if k % 2 else pad_m2, 10, 5), subdiv=0))
+        pad_c = tip + d * 0.02
+        for k in range(4):
+            off = Vector((math.cos(k * 1.6) * 0.034, math.sin(k * 1.6) * 0.034, 0.012 * (k % 2)))
+            parts.append(polish(blob("Pad", tuple(pad_c + off), (0.06, 0.055, 0.026), pad_m if k % 2 else pad_m2, 10, 5), subdiv=0))
+        if bloom:
+            blossoms(parts, pad_c, 0.06, 6, 300 + i)
         b = join(parts, "Branch_%d" % i)
         b.location = j
         branches.append(b)
     # The apex pad on the crown.
     crown = [polish(blob("Pad", tuple(Vector(spine[-1]) + Vector((math.cos(k * 2.1) * 0.03, math.sin(k * 2.1) * 0.03, 0.02))), (0.055, 0.05, 0.026),
                          pad_m2, 10, 6), subdiv=0) for k in range(3)]
+    if bloom:
+        blossoms(crown, Vector(spine[-1]) + Vector((0, 0, 0.02)), 0.05, 5, 399)
     trunk_obj = join([trunk_obj] + crown, "Trunk")
     return [stand_obj, shears_obj, turntable, pot_obj, trunk_obj] + branches
 
@@ -2759,6 +2779,7 @@ BUILDERS = {
     "flute_bamboo": ("plants", build_flute_bamboo),
     "harp_flower": ("plants", build_harp_flower),
     "bonsai_studio": ("furniture", build_bonsai_studio),
+    "bonsai_studio_bloom": ("furniture", lambda m: build_bonsai_studio(m, bloom=True)),
     "butterfly_lantern": ("furniture", build_butterfly_lantern),
     "moon_moths": ("props", build_moon_moths),
     "dandelion_seeds": ("props", build_dandelion_seeds),
@@ -2796,14 +2817,35 @@ def cap_triangles(limit):
         excess -= n - count(o)
 
 
+## The anti-freeze rule: no single object above this many triangles.
+MAX_OBJECT_TRIANGLES = 3000
+
+
+def cap_per_object(limit):
+    """Brings every mesh object under `limit` triangles (Collapse decimate)."""
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        n = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if n <= limit:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        d = o.modifiers.new("ObjectBudget", "DECIMATE")
+        d.decimate_type = "COLLAPSE"
+        d.ratio = limit / n
+        bpy.ops.object.modifier_apply(modifier=d.name)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["all"]
     wanted = list(BUILDERS) if "all" in args else args
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
+        total_cap = 9000 if asset_id.startswith("bonsai_studio") else MAX_TRIANGLES
         new_scene()
         builder(M())
-        cap_triangles(MAX_TRIANGLES)
+        cap_triangles(total_cap)
+        cap_per_object(MAX_OBJECT_TRIANGLES)
         export(asset_id, folder)
         if "--no-icon" not in args:
             icon(asset_id)
