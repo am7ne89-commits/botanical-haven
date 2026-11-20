@@ -1143,6 +1143,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "hybrid_greenhouse",
+			"name": "Serre d'hybridation",
+			"scene": "res://scenes/decor/hybrid_greenhouse.tscn",
+			"icon": "res://assets/icons/hybrid.svg",
+			"price": 380,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",

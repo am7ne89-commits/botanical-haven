@@ -912,5 +912,8 @@
 	},
 	"propagation_bar": {
 		"fit": false
+	},
+	"hybrid_greenhouse": {
+		"fit": false
 	}
 }

@@ -2756,6 +2756,84 @@ def build_propagation_bar(m):
     watering_can(parts, (0.3, 0.05, 0.2), m)
     return [join(parts, "Bar")] + slots
 
+def build_hybrid_greenhouse(m):
+    """The Cross-Breeding Greenhouse: a table-top glass house on a walnut
+    console, gilded brass frame with a pitched roof, two pollen pedestals
+    side by side and a glass bell in the middle where the hybrid seed
+    forms. Origin at the floor centre, facing +Y-front (Godot +Z).
+    1.1 x 0.55 m, 1.45 m tall. Nodes: "Console", "Frame" (brass), "Glass",
+    "Bell", "BellGlow" (the seed's light); markers "Pedestal_0", "Pedestal_1"
+    (where each parent plant stands) and "Seed" (under the bell)."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
+    gold = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    glass = mat("GreenhouseGlass", "#eef8f4", 0.03, alpha=0.18)
+    moss = mat("PedestalMoss", "#6f9a4a", 0.9)
+    pollen = mat("PollenGlow", "#ffe39a", 0.3, emit="#ffd36a", strength=1.6)
+    W, D, top = 1.1, 0.55, 0.78
+    console = [polish(box("Top", (W, D, 0.04), (0, 0, top - 0.02), walnut), bevel=0.008)]
+    for x in (-W / 2 + 0.05, W / 2 - 0.05):
+        for y in (-D / 2 + 0.05, D / 2 - 0.05):
+            console.append(polish(box("Leg", (0.045, 0.045, top - 0.04), (x, y, (top - 0.04) / 2), walnut_dark), bevel=0.005))
+    console.append(polish(box("Shelf", (W - 0.1, D - 0.1, 0.025), (0, 0, 0.16), walnut), bevel=0.004))
+    console_obj = join(console, "Console")
+    # The brass frame: a base sill, corner posts, eaves and a pitched roof.
+    gw, gd, wall_h, ridge = W - 0.08, D - 0.08, 0.42, 0.2
+    z0 = top
+    frame = []
+    for x in (-gw / 2, gw / 2):
+        frame.append(polish(tube("Sill", [(x, -gd / 2, z0 + 0.01), (x, gd / 2, z0 + 0.01)], 0.009, 0.009, gold, sides=6), subdiv=0))
+    for y in (-gd / 2, gd / 2):
+        frame.append(polish(tube("Sill", [(-gw / 2, y, z0 + 0.01), (gw / 2, y, z0 + 0.01)], 0.009, 0.009, gold, sides=6), subdiv=0))
+        frame.append(polish(tube("Eave", [(-gw / 2, y, z0 + wall_h), (gw / 2, y, z0 + wall_h)], 0.008, 0.008, gold, sides=6), subdiv=0))
+    for x in (-gw / 2, 0.0, gw / 2):
+        for y in (-gd / 2, gd / 2):
+            if x == 0.0:
+                continue
+            frame.append(polish(tube("Post", [(x, y, z0), (x, y, z0 + wall_h)], 0.008, 0.008, gold, sides=6), subdiv=0))
+        # Gable rafters up to the ridge.
+        frame.append(polish(tube("Rafter", [(x, -gd / 2, z0 + wall_h), (x, 0, z0 + wall_h + ridge), (x, gd / 2, z0 + wall_h)], 0.007, 0.007, gold, sides=6), subdiv=0))
+    frame.append(polish(tube("Ridge", [(-gw / 2 - 0.03, 0, z0 + wall_h + ridge), (gw / 2 + 0.03, 0, z0 + wall_h + ridge)], 0.01, 0.01, gold, sides=6), subdiv=0))
+    for x in (-gw / 2 - 0.03, gw / 2 + 0.03):
+        frame.append(blob("Finial", (x, 0, z0 + wall_h + ridge), (0.018, 0.018, 0.018), gold, 8, 5))
+    # Mullions on the long sides.
+    for k in (1, 2, 4, 5):
+        x = -gw / 2 + gw * k / 6
+        for y in (-gd / 2, gd / 2):
+            frame.append(tube("Mullion", [(x, y, z0), (x, y, z0 + wall_h)], 0.004, 0.004, gold, sides=4))
+    frame_obj = join(frame, "Frame")
+    panes = []
+    for y in (-gd / 2, gd / 2):
+        panes.append(box("Pane", (gw, 0.004, wall_h), (0, y, z0 + wall_h / 2), glass))
+        tilt = math.atan2(ridge, gd / 2)
+        length = math.hypot(ridge, gd / 2)
+        panes.append(box("Roof", (gw, length, 0.004), (0, y / 2, z0 + wall_h + ridge / 2), glass, rot=(tilt if y < 0 else -tilt, 0, 0)))
+    for x in (-gw / 2, gw / 2):
+        panes.append(box("Pane", (0.004, gd, wall_h), (x, 0, z0 + wall_h / 2), glass))
+    glass_obj = join(panes, "Glass")
+    # Two pollen pedestals: walnut drums topped with moss and golden pollen.
+    markers = []
+    for i, x in enumerate((-0.3, 0.3)):
+        ped = [polish(lathe("Pedestal", [(0.085, z0), (0.09, z0 + 0.01), (0.075, z0 + 0.05), (0.08, z0 + 0.06), (0.0, z0 + 0.06)], walnut, segs=20,
+                            bottom=False, at=(x, 0, 0)), bevel=0.002)]
+        ped.append(polish(blob("Moss", (x, 0, z0 + 0.065), (0.07, 0.07, 0.015), moss, 10, 5), subdiv=0))
+        random.seed(40 + i)
+        for k in range(6):
+            a = random.uniform(0, 2 * math.pi)
+            ped.append(blob("Pollen", (x + math.cos(a) * 0.05, math.sin(a) * 0.05, z0 + 0.08), (0.006, 0.006, 0.006), pollen, 5, 3))
+        frame_obj = join([frame_obj] + ped, "Frame")
+        markers.append(_marker("Pedestal_%d" % i, (x, 0, z0 + 0.075)))
+    # The central bell jar where the seed forms.
+    bell = polish(lathe("Bell", [(0.07, z0 + 0.005), (0.072, z0 + 0.08), (0.06, z0 + 0.15), (0.03, z0 + 0.19), (0.0, z0 + 0.2)], glass, segs=24, bottom=False),
+                  solid=0.003, subdiv=0)
+    bell.name = "Bell"
+    knob = polish(blob("Knob", (0, 0, z0 + 0.205), (0.014, 0.014, 0.012), gold, 8, 5), subdiv=0)
+    bell = join([bell, knob], "Bell")
+    seed_glow = blob("BellGlow", (0, 0, z0 + 0.04), (0.018, 0.018, 0.022), pollen, 10, 6)
+    seed_glow.name = "BellGlow"
+    markers.append(_marker("Seed", (0, 0, z0 + 0.03)))
+    return [console_obj, frame_obj, glass_obj, bell, seed_glow] + markers
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -2823,6 +2901,7 @@ BUILDERS = {
     "dandelion_seeds": ("props", build_dandelion_seeds),
     "director_office": ("furniture", build_director_office),
     "propagation_bar": ("furniture", build_propagation_bar),
+    "hybrid_greenhouse": ("furniture", build_hybrid_greenhouse),
 }
 
 

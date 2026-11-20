@@ -1783,7 +1783,20 @@
 		"Bouture de %s posée dans un vase du présentoir de bouturage.": "%s cutting set in a vase on the propagation bar.",
 		"Tous les vases sont occupés : %d au maximum.": "All vases are taken: %d at most.",
 		"Rempoter (gratuit)": "Pot it (free)",
-		"Bouture racinée vendue : +%d $": "Rooted cutting sold: +$%d"
+		"Bouture racinée vendue : +%d $": "Rooted cutting sold: +$%d",
+		"Serre d'hybridation": "Cross-breeding greenhouse",
+		"Pose deux plantes fleuries différentes sur les socles : la nuit, leurs pollens se mêlent sous la cloche.": "Set two different flowering plants on the pedestals: at night their pollen mingles under the bell.",
+		"Socle": "Pedestal",
+		"Il faut au moins deux espèces en fleur dans la boutique.": "You need at least two flowering species in the shop.",
+		"Graine prête : %s": "Seed ready: %s",
+		"Récolter la graine hybride": "Gather the hybrid seed",
+		"Les pollens se mêleront cette nuit.": "The pollen will mingle tonight.",
+		"Un croisement par nuit : reviens demain soir.": "One cross per night: come back tomorrow evening.",
+		"La nuit a mêlé les pollens : une graine hybride rare est prête dans la serre.": "The night mingled the pollen: a rare hybrid seed is ready in the greenhouse.",
+		"Graine hybride récoltée : %s, dans l'inventaire.": "Hybrid seed gathered: %s, in the inventory.",
+		"Feuillage panaché bicolore": "Two-tone variegated leaves",
+		"Pétales bioluminescents": "Bioluminescent petals",
+		"Parfum magique": "Magic scent"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2857,7 +2870,20 @@
 		"Bouture de %s posée dans un vase du présentoir de bouturage.": "Esqueje de %s puesto en un jarrón de la estación.",
 		"Tous les vases sont occupés : %d au maximum.": "Todos los jarrones están ocupados: %d como máximo.",
 		"Rempoter (gratuit)": "Trasplantar (gratis)",
-		"Bouture racinée vendue : +%d $": "Esqueje enraizado vendido: +%d $"
+		"Bouture racinée vendue : +%d $": "Esqueje enraizado vendido: +%d $",
+		"Serre d'hybridation": "Invernadero de hibridación",
+		"Pose deux plantes fleuries différentes sur les socles : la nuit, leurs pollens se mêlent sous la cloche.": "Pon dos plantas en flor distintas en los pedestales: de noche su polen se mezcla bajo la campana.",
+		"Socle": "Pedestal",
+		"Il faut au moins deux espèces en fleur dans la boutique.": "Hacen falta al menos dos especies en flor en la tienda.",
+		"Graine prête : %s": "Semilla lista: %s",
+		"Récolter la graine hybride": "Recoger la semilla híbrida",
+		"Les pollens se mêleront cette nuit.": "El polen se mezclará esta noche.",
+		"Un croisement par nuit : reviens demain soir.": "Un cruce por noche: vuelve mañana por la noche.",
+		"La nuit a mêlé les pollens : une graine hybride rare est prête dans la serre.": "La noche mezcló el polen: una semilla híbrida rara está lista en el invernadero.",
+		"Graine hybride récoltée : %s, dans l'inventaire.": "Semilla híbrida recogida: %s, en el inventario.",
+		"Feuillage panaché bicolore": "Follaje jaspeado bicolor",
+		"Pétales bioluminescents": "Pétalos bioluminiscentes",
+		"Parfum magique": "Perfume mágico"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4643,6 +4669,19 @@
 		"Bouture de %s posée dans un vase du présentoir de bouturage.": "وُضعت عقلة %s في مزهرية على منصة العُقل.",
 		"Tous les vases sont occupés : %d au maximum.": "كل المزهريات مشغولة: %d كحد أقصى.",
 		"Rempoter (gratuit)": "ازرعها في أصيص (مجانًا)",
-		"Bouture racinée vendue : +%d $": "بيعت عقلة متجذرة: +%d $"
+		"Bouture racinée vendue : +%d $": "بيعت عقلة متجذرة: +%d $",
+		"Serre d'hybridation": "دفيئة التهجين",
+		"Pose deux plantes fleuries différentes sur les socles : la nuit, leurs pollens se mêlent sous la cloche.": "ضع نبتتين مزهرتين مختلفتين على القاعدتين: في الليل يمتزج لقاحهما تحت الناقوس.",
+		"Socle": "قاعدة",
+		"Il faut au moins deux espèces en fleur dans la boutique.": "تحتاج إلى نوعين مزهرين على الأقل في المتجر.",
+		"Graine prête : %s": "البذرة جاهزة: %s",
+		"Récolter la graine hybride": "اجمع البذرة الهجينة",
+		"Les pollens se mêleront cette nuit.": "سيمتزج اللقاح هذه الليلة.",
+		"Un croisement par nuit : reviens demain soir.": "تهجين واحد في الليلة: عد مساء الغد.",
+		"La nuit a mêlé les pollens : une graine hybride rare est prête dans la serre.": "مزج الليل اللقاح: بذرة هجينة نادرة جاهزة في الدفيئة.",
+		"Graine hybride récoltée : %s, dans l'inventaire.": "جُمعت بذرة هجينة: %s، في المخزون.",
+		"Feuillage panaché bicolore": "أوراق مبرقشة بلونين",
+		"Pétales bioluminescents": "بتلات مضيئة حيويًا",
+		"Parfum magique": "عطر سحري"
 	}
 }

@@ -57,6 +57,7 @@ var jungle_centre := false
 var bonsai_given := false
 ## The Propagation Bar, set up once in the shop.
 var bar_given := false
+var greenhouse_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
 
@@ -74,7 +75,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -90,6 +91,7 @@ func set_state(state: Dictionary) -> void:
 	jungle_centre = bool(state.get("jungle_centre", false))
 	bonsai_given = bool(state.get("bonsai_given", false))
 	bar_given = bool(state.get("bar_given", false))
+	greenhouse_given = bool(state.get("greenhouse_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
 	props_office = bool(state.get("props_office", false))
@@ -181,6 +183,9 @@ func rebuild() -> void:
 	if not bar_given:
 		bar_given = true
 		_place_propagation_bar.call_deferred()
+	if not greenhouse_given:
+		greenhouse_given = true
+		_place_once.call_deferred("hybrid_greenhouse", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + room_builder.depth * 0.45))
 	if not apothecary and style:
 		apothecary = true
 		style.set_floor(FLOOR_OAK)
@@ -741,6 +746,18 @@ func _place_bonsai_studio() -> void:
 	var far := Vector3(room_builder.x_max() - 1.0 if door.x < room_builder.x_min + room_builder.width * 0.5 else room_builder.x_min + 1.0,
 		0, room_builder.z_min + room_builder.depth * 0.6)
 	_floor_prop("bonsai_studio", far)
+	controller.layout_changed.emit()
+
+
+## A feature's furniture, set up once along a wall near `near` (unless one
+## already stands in the shop); with no free spot it waits in the inventory.
+func _place_once(kind: String, near: Vector3) -> void:
+	if controller == null or room_builder == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/%s.tscn" % kind):
+			return
+	_floor_prop(kind, near)
 	controller.layout_changed.emit()
 
 
