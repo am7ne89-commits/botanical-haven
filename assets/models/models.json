@@ -924,5 +924,9 @@
 	},
 	"tea_cart": {
 		"fit": false
+	},
+	"vine_trellis": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

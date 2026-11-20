@@ -2967,6 +2967,68 @@ def build_tea_cart(m):
     steam = _marker("Steam", (spout[-1].x, spout[-1].y, spout[-1].z + 0.02))
     return [cart, tea_set, jars, steam]
 
+def build_vine_trellis(m):
+    """A Living Vine Trellis for the wall (origin at the bottom on the wall
+    plane, facing +Y-front = Godot +Z): a bamboo lattice with brass joints
+    and wall brackets, 1.0 m wide and 1.8 m tall, and three modular vines
+    that climb it (one shown at a time, scaled up from its foot as it
+    grows): "Vine_StarIvy" (starry ivy, pale star flowers), "Vine_NightJasmine"
+    (night jasmine, white glowing flowers) and "Vine_GoldenPothos" (golden
+    pothos). Nodes: "Trellis" and the three vines."""
+    bamboo = mat("Bamboo", "#c9b26a", 0.55)
+    bamboo_node = mat("BambooNode", "#9c8445", 0.6)
+    brass = m["brass"]
+    y = -0.05
+    W, H = 1.0, 1.8
+    parts = []
+    for x in (-W / 2, -W / 6, W / 6, W / 2):
+        parts.append(polish(tube("Upright", [(x, y, 0.02), (x, y, H)], 0.014, 0.012, bamboo, sides=8), subdiv=0))
+        for z in (0.45, 0.95, 1.45):
+            parts.append(tube("Node", [(x, y, z - 0.006), (x, y, z + 0.006)], 0.016, 0.016, bamboo_node, sides=8))
+    for z in (0.2, 0.6, 1.0, 1.4, 1.75):
+        parts.append(polish(tube("Rung", [(-W / 2 - 0.03, y - 0.015, z), (W / 2 + 0.03, y - 0.015, z)], 0.01, 0.01, bamboo, sides=6), subdiv=0))
+    # Brass joints where rungs cross uprights, and wall brackets.
+    for x in (-W / 2, -W / 6, W / 6, W / 2):
+        for z in (0.2, 1.0, 1.75):
+            parts.append(blob("Joint", (x, y - 0.012, z), (0.016, 0.012, 0.016), brass, 8, 4))
+    for z in (0.3, 1.6):
+        for x in (-W / 2, W / 2):
+            parts.append(polish(box("Bracket", (0.04, 0.05, 0.02), (x, -0.025, z), brass), bevel=0.004))
+    # A low copper trough at the foot for the climbing plant's roots.
+    parts.append(polish(box("Trough", (W * 0.9, 0.16, 0.12), (0, -0.1, 0.06), m["copper"]), bevel=0.01))
+    parts.append(box("TroughSoil", (W * 0.86, 0.13, 0.01), (0, -0.1, 0.115), m["soil"]))
+    trellis = join(parts, "Trellis")
+
+    def vine(name, leaf_mats, flower_mat, seed, leaf_size, heart=True, flowers=10):
+        random.seed(seed)
+        vparts = []
+        for strand in range(3):
+            x0 = -0.3 + strand * 0.3
+            pts = []
+            for k in range(9):
+                t = k / 8
+                pts.append((x0 + 0.12 * math.sin(t * 6 + strand), y - 0.03, 0.12 + t * (H - 0.2)))
+            vparts.append(tube("Stem", pts, 0.006, 0.003, m["stem"], sides=4))
+            for k in range(2, 9):
+                px, py, pz = pts[k]
+                for side in ((-1, 1) if not heart else ((1,) if (k + strand) % 2 else (-1,))):
+                    yaw = math.pi / 2 + side * random.uniform(0.5, 1.2)
+                    if heart:
+                        vparts.append(heart_leaf("Leaf", (px, py, pz), yaw, leaf_size, m, 0.2, 0.6, mats=leaf_mats))
+                    else:
+                        vparts.append(leaf("Leaf", (px, py, pz), yaw, leaf_size, leaf_size * 0.3, lambda u: max(0.05, math.sin(math.pi * u)), leaf_mats,
+                                           pitch=0.3, droop=0.6, fold=0.2, nu=4, nv=2))
+        for k in range(flowers):
+            fx = random.uniform(-0.4, 0.4)
+            fz = random.uniform(0.5, H - 0.1)
+            vparts.append(blob("Flower", (fx, y - 0.06, fz), (0.016, 0.008, 0.016), flower_mat, 6, 3))
+        return join(vparts, name)
+
+    ivy = vine("Vine_StarIvy", [m["leaf_mid"], m["leaf_light"]], mat("StarFlower", "#f6f2d8", 0.4, emit="#fff6c0", strength=0.6), 61, 0.07)
+    jasmine = vine("Vine_NightJasmine", [m["leaf_mid"]], mat("JasmineFlower", "#ffffff", 0.3, emit="#e8f0ff", strength=1.4), 62, 0.06, heart=False, flowers=16)
+    pothos = vine("Vine_GoldenPothos", [mat("PothosGold", "#a8b64a", 0.5), m["leaf_light"]], mat("PothosBud", "#d8c45a", 0.5), 63, 0.08, flowers=4)
+    return [trellis, ivy, jasmine, pothos]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -3038,6 +3100,7 @@ BUILDERS = {
     "botanical_cat": ("creatures", build_botanical_cat),
     "cat_basket": ("furniture", build_cat_basket),
     "tea_cart": ("furniture", build_tea_cart),
+    "vine_trellis": ("furniture", build_vine_trellis),
 }
 
 
@@ -3095,7 +3158,8 @@ def main():
     wanted = list(BUILDERS) if "all" in args else args
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
-        total_cap = 9000 if asset_id.startswith("bonsai_studio") else MAX_TRIANGLES
+        # Assets made of several objects, each under the per-object budget.
+        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id == "vine_trellis" else MAX_TRIANGLES
         new_scene()
         builder(M())
         cap_triangles(total_cap)

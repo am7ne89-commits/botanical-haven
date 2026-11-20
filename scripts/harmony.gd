@@ -82,7 +82,11 @@ func _compute() -> void:
 	# Souvenir photos pinned on the cork board add a personal touch.
 	var studio := get_node_or_null("/root/PhotoStudio")
 	parts.ambience = minf(parts.ambience + (minf(studio.pinned_count(), 5.0) if studio else 0.0), 25.0)
-	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic), 0, 100)
+	# Living vine trellises in full growth add their charm (up to +10).
+	var vines := 0.0
+	for trellis in get_tree().get_nodes_in_group("vine_trellis"):
+		vines += float(trellis.get("growth"))
+	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic + minf(vines * 4.0, 10.0)), 0, 100)
 
 
 ## Tips: up to +30 % in a very cosy shop.

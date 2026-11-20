@@ -1170,6 +1170,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "vine_trellis",
+			"name": "Treillis mural vivant",
+			"scene": "res://scenes/decor/vine_trellis.tscn",
+			"icon": "res://assets/icons/pothos.png",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",

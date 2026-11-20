@@ -1813,7 +1813,15 @@
 		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "You know… this shop reminds me of my grandmother's garden.",
 		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "Between us, I plan to give my whole family a plant this year.",
 		"Je vais parler de vous à mon club de lecture, promis.": "I'll tell my book club about you, promise.",
-		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "This starry chamomile… I'd love a bag for home!"
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "This starry chamomile… I'd love a bag for home!",
+		"Treillis mural vivant": "Living vine trellis",
+		"Pose une plante grimpante au pied du treillis : lierre, pothos, chaîne des cœurs…": "Set a climbing plant at the foot of the trellis: ivy, pothos, string of hearts…",
+		"%s grimpe : %d %% du treillis.": "%s is climbing: %d %% of the trellis.",
+		"Les fleurs repousseront demain.": "The flowers will grow back tomorrow.",
+		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "Flowers gathered up high: 2 golden petals and +$20",
+		"Lierre étoilé": "Starry ivy",
+		"Jasmin nocturne": "Night jasmine",
+		"Pothos doré": "Golden pothos"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2917,7 +2925,15 @@
 		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "¿Sabe? Esta tienda me recuerda al jardín de mi abuela.",
 		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "Entre nosotros, este año pienso regalar una planta a toda mi familia.",
 		"Je vais parler de vous à mon club de lecture, promis.": "Hablaré de ustedes en mi club de lectura, prometido.",
-		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "Esta manzanilla estrellada… ¡quiero una bolsita para casa!"
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "Esta manzanilla estrellada… ¡quiero una bolsita para casa!",
+		"Treillis mural vivant": "Celosía de enredaderas viva",
+		"Pose une plante grimpante au pied du treillis : lierre, pothos, chaîne des cœurs…": "Pon una planta trepadora al pie de la celosía: hiedra, pothos, collar de corazones…",
+		"%s grimpe : %d %% du treillis.": "%s trepa: %d %% de la celosía.",
+		"Les fleurs repousseront demain.": "Las flores volverán a salir mañana.",
+		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "Flores recogidas en lo alto: 2 pétalos dorados y +20 $",
+		"Lierre étoilé": "Hiedra estrellada",
+		"Jasmin nocturne": "Jazmín nocturno",
+		"Pothos doré": "Pothos dorado"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4733,6 +4749,14 @@
 		"Vous savez… cette boutique me rappelle le jardin de ma grand-mère.": "أتعلم… هذا المتجر يذكرني بحديقة جدتي.",
 		"Entre nous, je compte offrir une plante à toute ma famille cette année.": "بيننا، أنوي إهداء نبتة لكل عائلتي هذا العام.",
 		"Je vais parler de vous à mon club de lecture, promis.": "سأحدّث نادي القراءة عنكم، أعدك.",
-		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "هذا البابونج النجمي… أريد كيسًا منه للمنزل!"
+		"Cette camomille étoilée… j'en voudrais un sachet pour la maison !": "هذا البابونج النجمي… أريد كيسًا منه للمنزل!",
+		"Treillis mural vivant": "تعريشة جدارية حية",
+		"Pose une plante grimpante au pied du treillis : lierre, pothos, chaîne des cœurs…": "ضع نبتة متسلقة عند أسفل التعريشة: لبلاب، بوتس، سلسلة القلوب…",
+		"%s grimpe : %d %% du treillis.": "%s يتسلق: %d %% من التعريشة.",
+		"Les fleurs repousseront demain.": "ستنمو الأزهار من جديد غدًا.",
+		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "أزهار قُطفت من الأعلى: بتلتان ذهبيتان و+20 $",
+		"Lierre étoilé": "لبلاب نجمي",
+		"Jasmin nocturne": "ياسمين ليلي",
+		"Pothos doré": "بوتس ذهبي"
 	}
 }
