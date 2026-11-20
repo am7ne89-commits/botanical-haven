@@ -1776,7 +1776,9 @@
 		"Exactement ce que je voulais, merci !": "Exactly what I wanted, thank you!",
 		"Ce n'est pas tout à fait ce que je voulais…": "It's not quite what I wanted…",
 		"Commande emballée : +%d $ (pourboire %d $)": "Order wrapped: +$%d (tip $%d)",
-		"Commande imparfaite : +%d $, sans pourboire": "Imperfect order: +$%d, no tip"
+		"Commande imparfaite : +%d $, sans pourboire": "Imperfect order: +$%d, no tip",
+		"Variante fleurie : prix record aux enchères": "Flowering variant: record price at auction",
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "The next bonsai is in bloom: collectors will pay a record price."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2843,7 +2845,9 @@
 		"Exactement ce que je voulais, merci !": "¡Justo lo que quería, gracias!",
 		"Ce n'est pas tout à fait ce que je voulais…": "No es exactamente lo que quería…",
 		"Commande emballée : +%d $ (pourboire %d $)": "Pedido envuelto: +%d $ (propina %d $)",
-		"Commande imparfaite : +%d $, sans pourboire": "Pedido imperfecto: +%d $, sin propina"
+		"Commande imparfaite : +%d $, sans pourboire": "Pedido imperfecto: +%d $, sin propina",
+		"Variante fleurie : prix record aux enchères": "Variante en flor: precio récord en la subasta",
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "El próximo bonsái está en flor: los coleccionistas pagarán un precio récord."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4622,6 +4626,8 @@
 		"Exactement ce que je voulais, merci !": "هذا بالضبط ما أردته، شكرًا!",
 		"Ce n'est pas tout à fait ce que je voulais…": "ليس تمامًا ما أردته…",
 		"Commande emballée : +%d $ (pourboire %d $)": "تم تغليف الطلب: +%d $ (بقشيش %d $)",
-		"Commande imparfaite : +%d $, sans pourboire": "طلب غير مثالي: +%d $، بلا بقشيش"
+		"Commande imparfaite : +%d $, sans pourboire": "طلب غير مثالي: +%d $، بلا بقشيش",
+		"Variante fleurie : prix record aux enchères": "نسخة مزهرة: سعر قياسي في المزاد",
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "البونساي القادم مزهر: سيدفع الجامعون سعرًا قياسيًا."
 	}
 }

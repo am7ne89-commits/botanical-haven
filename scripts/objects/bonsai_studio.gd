@@ -2,7 +2,7 @@ extends "res://scripts/objects/model_prop.gd"
 ## Interactive Bonsai Shaping: a bonsai master's cedar turntable with
 ## blackened steel shears and an Ethereal Bonsai made to be shaped
 ## (assets/models/furniture/bonsai_studio.glb, Blender: "Turntable", "Pot",
-## "Trunk", and six articulated "Branch_0..5", each carrying its foliage
+## "Trunk", and four articulated "Branch_0..3", each carrying its foliage
 ## pad, with their origin at the joint on the trunk).
 ## Click it: the camera comes close, the player turns the tree on its
 ## turntable, trims branches and swings them round to shape the silhouette.
@@ -11,14 +11,22 @@ extends "res://scripts/objects/model_prop.gd"
 ## and can be shown at auction to VIP collectors once a day; then a new
 ## young tree takes its place. Saved with the object.
 
-const BRANCHES := 6
+const BRANCHES := 4
+## The flowering variant (pink blossoms, golden hearts): collectors pay
+## record prices for it.
+const BLOOM_MODEL := "res://assets/models/furniture/bonsai_studio_bloom.glb"
+const PLAIN_MODEL := "res://assets/models/furniture/bonsai_studio.glb"
+const BLOOM_CHANCE := 0.35
+const BLOOM_FACTOR := 1.6
 const SWING := 0.55
 const COLLECTORS := ["Madame Ishikawa", "le Comte de Vergy", "Maître Oduya", "Lady Penrose", "Don Alvaro"]
 const MIN_SCORE := 40
 
 ## Per branch: trimmed off, and its swing (-1, 0, 1).
-var trimmed: Array = [false, false, false, false, false, false]
-var swing: Array = [0, 0, 0, 0, 0, 0]
+var trimmed: Array = [false, false, false, false]
+var swing: Array = [0, 0, 0, 0]
+## The current tree is the flowering variant.
+var bloom := false
 var turn := 0
 var sold_day := -1
 
@@ -33,7 +41,7 @@ var _bidding := false
 
 
 func get_state() -> Dictionary:
-	return {"trimmed": trimmed.duplicate(), "swing": swing.duplicate(), "turn": turn, "sold_day": sold_day}
+	return {"trimmed": trimmed.duplicate(), "swing": swing.duplicate(), "turn": turn, "sold_day": sold_day, "bloom": bloom}
 
 
 func set_state(state: Dictionary) -> void:
@@ -43,6 +51,7 @@ func set_state(state: Dictionary) -> void:
 		swing = state.swing
 	turn = int(state.get("turn", 0))
 	sold_day = int(state.get("sold_day", -1))
+	bloom = bool(state.get("bloom", false))
 	_applied = false
 
 
@@ -55,6 +64,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if not _applied and has_node("Model"):
 		_applied = true
+		_match_variant()
 		_build_pivot()
 		_apply(false)
 
@@ -63,8 +73,29 @@ func _model() -> Node3D:
 	return get_node_or_null("Model") as Node3D
 
 
+## Shows the plain or the flowering tree (same nodes in both models).
+func _match_variant() -> void:
+	var model := _model()
+	var wanted := BLOOM_MODEL if bloom else PLAIN_MODEL
+	if model == null or str(model.get_meta("_variant", PLAIN_MODEL)) == wanted or not ResourceLoader.exists(wanted):
+		return
+	var fresh := (load(wanted) as PackedScene).instantiate() as Node3D
+	for key in model.get_meta_list():
+		fresh.set_meta(key, model.get_meta(key))
+	fresh.set_meta("_variant", wanted)
+	fresh.transform = model.transform
+	remove_child(model)
+	model.queue_free()
+	fresh.name = "Model"
+	add_child(fresh)
+	_pivot = null
+
+
 ## The turntable, pot and tree turn together round the turntable's centre.
 func _build_pivot() -> void:
+	# Already built on this model (a fresh model clears it).
+	if _pivot and is_instance_valid(_pivot) and _pivot.is_inside_tree():
+		return
 	var model := _model()
 	var table := model.find_child("Turntable", true, false) as Node3D
 	if table == null:
@@ -153,7 +184,7 @@ func balance() -> float:
 ## 0..1: an odd number of branches, neither bare nor overgrown.
 func harmony() -> float:
 	var n := trimmed.count(false)
-	return {0: 0.0, 1: 0.2, 2: 0.45, 3: 0.95, 4: 0.7, 5: 1.0, 6: 0.55}.get(n, 0.5)
+	return {0: 0.0, 1: 0.25, 2: 0.6, 3: 1.0, 4: 0.75}.get(n, 0.5)
 
 
 func score() -> int:
@@ -241,6 +272,8 @@ func auction() -> void:
 		return
 	_bidding = true
 	var value := 60 + score() * 4 + randi_range(0, 40)
+	if bloom:
+		value = roundi(value * BLOOM_FACTOR)
 	var names := COLLECTORS.duplicate()
 	names.shuffle()
 	var bids := [roundi(value * 0.6), roundi(value * 0.82), value]
@@ -255,10 +288,14 @@ func auction() -> void:
 		Sfx.play("chord", -4.0)
 		_toast(tr("Bonsaï adjugé à %s pour %d $ !") % [str(names[2]), value])
 		sold_day = _today()
-		trimmed = [false, false, false, false, false, false]
+		trimmed = [false, false, false, false]
 		swing = range(BRANCHES).map(func(_i): return randi_range(-1, 1))
 		_bidding = false
-		_apply(true)
+		# The next young tree: now and then a flowering one.
+		bloom = randf() < BLOOM_CHANCE
+		_applied = false
+		if bloom:
+			_toast(tr("Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record."))
 		_changed())
 	_refresh_buttons()
 
@@ -334,7 +371,8 @@ func _refresh() -> void:
 		return
 	var s := score()
 	var stars := roundi(s / 20.0)
-	_info.text = "%s : %d / 100  %s\n%s %d %%   ·   %s %d %%" % [tr("Note"), s, "★".repeat(stars) + "☆".repeat(5 - stars), tr("Équilibre"),
+	var header := (tr("Variante fleurie : prix record aux enchères") + "\n") if bloom else ""
+	_info.text = header + "%s : %d / 100  %s\n%s %d %%   ·   %s %d %%" % [tr("Note"), s, "★".repeat(stars) + "☆".repeat(5 - stars), tr("Équilibre"),
 		roundi(balance() * 100.0), tr("Harmonie"), roundi(harmony() * 100.0)]
 	_refresh_buttons()
 
