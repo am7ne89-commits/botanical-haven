@@ -90,11 +90,11 @@ func _show() -> void:
 	var model := get_node_or_null("Model")
 	if model == null:
 		return
-	for name in VINE_NAMES:
-		var node := model.find_child(name, true, false) as Node3D
+	for vine_id in VINE_NAMES:
+		var node := model.find_child(vine_id, true, false) as Node3D
 		if node == null:
 			continue
-		node.visible = name == vine and growth > 0.0
+		node.visible = vine_id == vine and growth > 0.0
 		if node.visible:
 			node.scale = Vector3(1.0, maxf(0.05, growth), 1.0)
 
