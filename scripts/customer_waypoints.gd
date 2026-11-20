@@ -263,7 +263,7 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 		var dir := Vector3(b.x - a.x, 0, b.z - a.z)
 		if dir.length() < 0.05:
 			return true
-		var side := Vector3.UP.cross(dir.normalized()) * lateral
+		var side: Vector3 = Vector3.UP.cross(dir.normalized()) * float(lateral)
 		var query := PhysicsRayQueryParameters3D.create(Vector3(a.x, 0.45, a.z) + side, Vector3(b.x, 0.45, b.z) + side, BLOCK_MASK)
 		var hit := space.intersect_ray(query)
 		if not hit.is_empty() and not (hit.collider and hit.collider.is_in_group("people")):
