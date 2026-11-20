@@ -456,6 +456,12 @@ func _try_arrival() -> void:
 		if _strange()[index].has("min_stars"):
 			_discovery(tr("Visite légendaire : %s") % tr(str(_strange()[index].who)))
 	_last_kind = current.kind
+	# A classic customer wanting a plant states a precise need on an
+	# illustrated ticket (OrderTicket): express (the plant) or custom (+ pot,
+	# elixir, charm).
+	if current.kind == "classic" and str(Catalog.get_item(str(current.get("item", ""))).get("category", "")) == "plant" \
+			and not current.has("regular") and not current.has("night"):
+		current["order"] = OrderTicket.make(str(current.item))
 	# Magical customers first settle in the lounge (and anyone does when the
 	# counter is busy); they come to the counter when Inès is free.
 	var lounge_ok: bool = current.kind != "strange" or not _strange()[int(current.index)].get("no_lounge", false)
@@ -569,7 +575,8 @@ func _seat_guest(guest: Dictionary, seated_now: bool) -> void:
 	if guest.get("kind", "") == "strange":
 		Emotes.question(npc)
 	_waiting_npcs[int(guest.seat)] = npc
-	npc.set_marker(tr("Demande magique") if guest.kind == "strange" else "$")
+	npc.set_marker("")
+	_set_badge(npc, guest)
 	if guest.kind == "strange":
 		_magic_bubble(npc)
 	var seat: Transform3D = lounge.seat_transform(int(guest.seat))
@@ -578,25 +585,19 @@ func _seat_guest(guest: Dictionary, seated_now: bool) -> void:
 		return
 	var front: Vector3 = seat.origin + seat.basis.z * 0.55
 	front.y = 0
+	# ENTERING through the door, then WAITING_SEATED: to the front of the
+	# seat (around the furniture), then a glide onto its marker.
 	var door: Dictionary = room_builder.door
 	npc.global_position = door.outside
-	npc.set("_target", door.inside)
-	npc.set("_route", [front] as Array[Vector3])
-	npc.state = npc.State.WALK
-	var distance: float = door.outside.distance_to(door.inside) + door.inside.distance_to(front)
-	_sit_when_arrived(npc, seat, front, Time.get_ticks_msec() + int((distance / float(npc.walk_speed) + 4.0) * 1000.0))
-
-
-## Waits until the customer really stands in front of the seat (or its
-## walk is over), then sits them down smoothly.
-func _sit_when_arrived(npc: Node3D, seat: Transform3D, front: Vector3, give_up_ms: int) -> void:
-	if not is_instance_valid(npc):
-		return
-	var flat := Vector3(npc.global_position.x, 0, npc.global_position.z)
-	if flat.distance_to(front) < 0.3 or npc.state != npc.State.WALK or Time.get_ticks_msec() > give_up_ms:
-		_sit_npc(npc, seat, true)
-		return
-	get_tree().create_timer(0.15).timeout.connect(_sit_when_arrived.bind(npc, seat, front, give_up_ms))
+	var fsm := CustomerFSM.attach(npc)
+	var net := CustomerWaypoints.of(get_tree())
+	fsm.walk(CustomerFSM.State.ENTERING, net.marker("DoorInside") if net else door.inside, func():
+		if not is_instance_valid(npc):
+			return
+		fsm.walk(CustomerFSM.State.WAITING_SEATED, front, func():
+			if is_instance_valid(npc):
+				fsm.face(front + seat.basis.z)
+				_sit_npc(npc, seat, true)))
 
 
 ## Sits a customer on a lounge seat: their collision is switched off (so
@@ -685,16 +686,16 @@ func _promote() -> void:
 		_save()
 		return
 	_npc = npc
+	# Up from the seat (collision back on), then QUEUING_AT_COUNTER to the
+	# service spot, around the furniture, and RECEIVING_ORDER there.
 	set_npc_collision(npc, true)
 	for leg in npc.get("_legs"):
 		leg.rotation.x = 0.0
+	npc.remove_meta("seat_anchor")
+	npc.state = npc.State.WAIT
 	npc.global_position = Vector3(npc.global_position.x, 0, npc.global_position.z) + npc.global_basis.z * 0.5
-	var spot := _service_spot()
-	npc.set("_target", spot)
-	npc.set("_route", [] as Array[Vector3])
-	npc.state = npc.State.WALK
 	npc.say(tr("C'est mon tour !"), 2.0)
-	get_tree().create_timer(npc.global_position.distance_to(spot) / float(npc.walk_speed) + 0.4).timeout.connect(_on_arrived.bind(counter))
+	_walk_to_counter(npc, counter)
 	if economy_ui:
 		economy_ui.show_message(tr("Un client attend au comptoir : %s") % tr(_who()))
 	_save()
@@ -713,7 +714,8 @@ func _spawn(at_counter: bool) -> void:
 	if not is_instance_valid(_npc):
 		_npc = _create_npc(current)
 	var spot := _service_spot()
-	_npc.set_marker(tr("Demande magique") if current.kind == "strange" else "$")
+	_npc.set_marker("")
+	_set_badge(_npc)
 	if current.kind == "strange":
 		_magic_bubble(_npc)
 	if at_counter:
@@ -725,11 +727,61 @@ func _spawn(at_counter: bool) -> void:
 		return
 	var door: Dictionary = room_builder.door
 	_npc.global_position = door.outside
-	_npc.set("_target", door.inside)
-	_npc.set("_route", [spot] as Array[Vector3])
-	_npc.state = _npc.State.WALK
-	var distance: float = door.outside.distance_to(door.inside) + door.inside.distance_to(spot)
-	get_tree().create_timer(distance / float(_npc.walk_speed) + 0.4).timeout.connect(_on_arrived.bind(counter))
+	var npc := _npc
+	var fsm := CustomerFSM.attach(npc)
+	var net := CustomerWaypoints.of(get_tree())
+	fsm.walk(CustomerFSM.State.ENTERING, net.marker("DoorInside") if net else door.inside, func():
+		if not is_instance_valid(npc) or npc != _npc:
+			return
+		# Some customers stroll past the plants first (a few classic ones
+		# fall for one and ask for it).
+		var browse: Array = net.browse_points() if net else []
+		var chance := 0.65 if current.get("kind", "") == "classic" else 0.25
+		if not browse.is_empty() and randf() < chance:
+			var spot_marker: Marker3D = browse[randi() % browse.size()]
+			_browse(npc, fsm, spot_marker, counter)
+		else:
+			_walk_to_counter(npc, counter))
+
+
+## BROWSING_PLANTS: to a plant on display, a long admiring look; a classic
+## customer may fall for it (a coup de cœur) and ask for that very plant.
+func _browse(npc: Node3D, fsm: CustomerFSM, spot_marker: Marker3D, counter: Node3D) -> void:
+	var plant = spot_marker.get_meta("plant") if spot_marker.has_meta("plant") else null
+	fsm.walk(CustomerFSM.State.BROWSING_PLANTS, spot_marker.global_position, func():
+		if not is_instance_valid(npc) or npc != _npc:
+			return
+		if is_instance_valid(plant):
+			fsm.face(plant.global_position)
+		npc.set_expression("smile")
+		var crush := current.get("kind", "") == "classic" and is_instance_valid(plant) and randf() < 0.45
+		if crush:
+			var id := str(Catalog.by_scene(plant.scene_file_path).get("id", ""))
+			if id != "" and Catalog.get_item(id).get("category", "") == "plant":
+				current["item"] = id
+				current["crush"] = true
+				current["order"] = OrderTicket.make(id, true)
+				Emotes.heart(npc)
+				npc.say(tr("Oh, celle-ci ! C'est un coup de cœur."), 2.8)
+				_set_badge(npc)
+		get_tree().create_timer(3.2 if crush else 2.4).timeout.connect(func():
+			if is_instance_valid(npc) and npc == _npc:
+				_walk_to_counter(npc, counter)))
+
+
+## QUEUING_AT_COUNTER: behind the line's first spot, then the service spot,
+## and RECEIVING_ORDER once there.
+func _walk_to_counter(npc: Node3D, counter: Node3D) -> void:
+	var fsm := CustomerFSM.attach(npc)
+	var net := CustomerWaypoints.of(get_tree())
+	var queue := net.marker("Queue_0") if net else Vector3.INF
+	var via: Array = [queue] if queue != Vector3.INF else []
+	var at_counter := func():
+		if not is_instance_valid(npc) or npc != _npc:
+			return
+		fsm.set_state(CustomerFSM.State.RECEIVING_ORDER)
+		_on_arrived(counter)
+	fsm.walk(CustomerFSM.State.QUEUING_AT_COUNTER, _service_spot(), at_counter, via)
 
 
 func _create_npc(customer: Dictionary) -> Node3D:
@@ -1319,6 +1371,9 @@ func _tick() -> void:
 func open() -> void:
 	if current.is_empty():
 		return
+	if current.has("order") and current.kind == "classic":
+		_open_ticket()
+		return
 	_hide_staff_panels()
 	_panel.visible = true
 	_bench.visible = false
@@ -1834,8 +1889,19 @@ func _leave(happy: bool, message: String) -> void:
 		else:
 			npc.set_expression("sad")
 		get_tree().create_timer(2.6).timeout.connect(func():
-			if is_instance_valid(npc):
-				npc.leave([room_builder.door.inside, room_builder.door.outside] if not room_builder.door.is_empty() else []))
+			if not is_instance_valid(npc):
+				return
+			# LEAVING: back to the door, out to the street, gone.
+			set_npc_collision(npc, true)
+			npc.remove_meta("seat_anchor")
+			var fsm := CustomerFSM.attach(npc)
+			if room_builder.door.is_empty():
+				npc.queue_free()
+				return
+			var gone := func():
+				if is_instance_valid(npc):
+					npc.queue_free()
+			fsm.walk(CustomerFSM.State.LEAVING, room_builder.door.outside, gone, [room_builder.door.inside]))
 	_save()
 
 
@@ -2489,3 +2555,123 @@ func _build_vials() -> void:
 		_vials.visible = false
 		open_bench())
 	parts[1].add_child(bench)
+
+
+# ------------------------------------------------- orders at the counter ----
+
+const BADGE_ICONS := {"plant": "res://assets/icons/badge_plant.png", "potion": "res://assets/icons/badge_potion.png",
+	"vip": "res://assets/icons/badge_vip.png"}
+var _ticket: OrderTicket
+
+
+## A small badge over the customer's head says what they want at a glance:
+## a leaf (a plant, express), a flask (a remedy or an elixir in the order),
+## a crown (a VIP). No long floating text.
+func _set_badge(npc: Node3D, customer: Dictionary = {}) -> void:
+	if not is_instance_valid(npc):
+		return
+	if customer.is_empty():
+		customer = current
+	var kind := "plant"
+	if customer.get("kind", "") == "strange":
+		var profile: Dictionary = _strange()[int(customer.index)]
+		kind = "vip" if bool(profile.get("vip", false)) else ("plant" if profile.has("wants_item") else "potion")
+	elif customer.get("order") is Dictionary and customer.order.extras.has("elixir"):
+		kind = "potion"
+	elif str(customer.get("item", "")).begins_with("potion"):
+		kind = "potion"
+	var badge := npc.get_node_or_null("OrderBadge") as Sprite3D
+	if badge == null:
+		badge = Sprite3D.new()
+		badge.name = "OrderBadge"
+		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		badge.no_depth_test = true
+		badge.pixel_size = 0.0028
+		badge.position = Vector3(0, 2.2, 0)
+		badge.render_priority = 2
+		npc.add_child(badge)
+		var bob := badge.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		bob.tween_property(badge, "position:y", 2.27, 0.9)
+		bob.tween_property(badge, "position:y", 2.2, 0.9)
+	badge.texture = load(BADGE_ICONS[kind])
+	badge.set_meta("kind", kind)
+
+
+func _open_ticket() -> void:
+	if _ticket == null:
+		_ticket = OrderTicket.new()
+		add_child(_ticket)
+		_ticket.wrapped.connect(_on_order_wrapped)
+	_hide_staff_panels()
+	_panel.visible = false
+	_ticket.open(current.order, tr(_who()), economy)
+
+
+## The order is assembled: the plant (and elixir) leave the stock, a kraft
+## parcel tied with string and a label appears on the counter, travels to
+## the customer, and they pay: the base price plus a tip that follows the
+## accuracy and the speed.
+func _on_order_wrapped(result: Dictionary) -> void:
+	if current.is_empty() or economy == null:
+		return
+	var plant := str(result.plant_id)
+	if economy.stock_of(plant) <= 0:
+		return
+	economy.stock[plant] = economy.stock_of(plant) - 1
+	for extra in result.extras_used:
+		var spec: Dictionary = OrderTicket.EXTRAS[extra]
+		for id in spec.get("stock", []):
+			if economy.stock_of(id) > 0:
+				economy.stock[id] = economy.stock_of(id) - 1
+				break
+	economy.stock_changed.emit()
+	var accuracy := float(result.accuracy)
+	var speed := float(result.speed)
+	var base := roundi(maxf(10.0, float(result.price)) * 1.15)
+	var tip := roundi(base * (0.05 + 0.35 * accuracy * accuracy + 0.2 * speed * accuracy))
+	var happy := accuracy >= 0.5
+	var total := base + tip if happy else roundi(base * 0.85)
+	var reputation := (2 if accuracy >= 0.99 and speed > 0.5 else 1) if happy else 0
+	var npc := _npc
+	_wrap_parcel(func():
+		if is_instance_valid(npc):
+			if accuracy >= 0.99:
+				npc.say(tr("Exactement ce que je voulais, merci !"), 2.5)
+			elif not happy:
+				npc.say(tr("Ce n'est pas tout à fait ce que je voulais…"), 2.5)
+		_pay(total, reputation)
+		_regular_done(happy)
+		var message := tr("Commande emballée : +%d $ (pourboire %d $)") % [total, tip] if happy else tr("Commande imparfaite : +%d $, sans pourboire") % total
+		_leave(happy, message))
+
+
+## The kraft parcel (seed_packets.glb, node "Parcel": kraft paper, string
+## and label) pops up on the counter, then goes to the customer.
+func _wrap_parcel(done: Callable) -> void:
+	var counter := _find("/desk.tscn")
+	var kit_path := "res://assets/models/props/seed_packets.glb"
+	if counter == null or not ResourceLoader.exists(kit_path):
+		done.call()
+		return
+	var kit := (load(kit_path) as PackedScene).instantiate() as Node3D
+	for child in kit.get_children():
+		child.visible = String(child.name) == "Parcel"
+	get_tree().current_scene.add_child(kit)
+	var service := _service_spot()
+	var on_counter := counter.global_position.lerp(service, 0.35)
+	var top := PlantLayout.surface_height(get_world_3d(), on_counter, counter)
+	kit.global_position = Vector3(on_counter.x, top if top > 0.3 else 0.95, on_counter.z)
+	kit.scale = Vector3.ONE * 0.05
+	Sfx.play("parchment", -4.0)
+	kit.add_child(MagicSparkles.make(Vector3(0.3, 0.3, 0.3), Vector3(0, 0.15, 0), 10))
+	var tween := kit.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(kit, "scale", Vector3.ONE * 0.9, 0.45)
+	tween.tween_property(kit, "rotation:y", TAU, 0.6).set_trans(Tween.TRANS_SINE)
+	tween.tween_interval(0.4)
+	var hand := (_npc.global_position + Vector3(0, 1.0, 0)) if is_instance_valid(_npc) else kit.global_position
+	tween.tween_property(kit, "global_position", hand, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(kit, "scale", Vector3.ONE * 0.5, 0.5)
+	tween.tween_callback(func():
+		kit.queue_free()
+		Sfx.play("coin", -4.0)
+		done.call())
