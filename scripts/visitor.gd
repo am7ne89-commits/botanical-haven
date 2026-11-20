@@ -22,6 +22,9 @@ const REACTIONS := [
 
 var info := {}
 var state := State.ARRIVE
+## While a CustomerFSM walks this person, the visitor's own state machine
+## (wandering, arriving, sitting) stands aside.
+var scripted := false
 ## A scripted gesture (a wave) owns the arms while true.
 var gesturing := false
 
@@ -231,6 +234,8 @@ func _process(delta: float) -> void:
 		for eye in _eyes:
 			tween.parallel().tween_property(eye, "scale:y", 1.0, 0.08)
 	_update_gestures()
+	if scripted:
+		return
 	match state:
 		State.ARRIVE, State.WALK, State.LEAVE:
 			_walk(delta)
