@@ -3174,6 +3174,63 @@ def build_delivery_crate(m):
     packed_obj = join(packed, "Packed")
     return [crate, straw_obj, packed_obj]
 
+def build_seasonal_decor(m):
+    """Light seasonal decorations hung across the top of a window (origin at
+    the window's top centre on the wall plane, facing -Y = Godot +Z, the
+    garland sagging below it), one set per season, Godot shows the current
+    one: "Autumn" (a swag of maple and oak leaves with acorns), "Spring"
+    (pastel paper lanterns and blossoms on a twine), "Winter" (crystal
+    snowflakes on fine silver threads). 1.3 m wide."""
+    y = -0.06
+    twine = mat("Twine", "#efe4cc", 0.8)
+
+    def sag(n=14, width=1.3, drop=0.22):
+        return [(-width / 2 + width * k / n, y, -drop * math.sin(math.pi * k / n)) for k in range(n + 1)]
+
+    out = []
+    # Autumn: leaves along a swag.
+    leaf_mats = [mat("MapleRed", "#c4462e", 0.6), mat("MapleOrange", "#e08a2e", 0.6), mat("OakAmber", "#c9952f", 0.6)]
+    autumn = [tube("Cord", sag(), 0.004, 0.004, twine, sides=4)]
+    random.seed(301)
+    for k, p in enumerate(sag(18)):
+        autumn.append(leaf("Leaf", (p[0], p[1] - 0.01, p[2] - 0.01), random.uniform(-0.5, 0.5) - math.pi / 2, random.uniform(0.07, 0.1), 0.045,
+                           lambda u: max(0.05, math.sin(math.pi * u) ** 0.7), [leaf_mats[k % 3]], pitch=-1.2, droop=0.4, fold=0.3, nu=5, nv=3))
+        if k % 4 == 2:
+            autumn.append(blob("Acorn", (p[0], p[1] - 0.02, p[2] - 0.06), (0.012, 0.012, 0.016), mat("Acorn", "#8a5a2a", 0.6), 6, 4))
+    out.append(join(autumn, "Autumn"))
+    # Spring: paper lanterns and blossoms.
+    paper = [mat("LanternPink", "#f4b6c8", 0.7, emit="#ffd0dc", strength=0.6), mat("LanternMint", "#bfe6cf", 0.7, emit="#d8ffe8", strength=0.6),
+             mat("LanternButter", "#f6e3a1", 0.7, emit="#fff0c0", strength=0.6)]
+    spring = [tube("Cord", sag(), 0.004, 0.004, twine, sides=4)]
+    for k, x in enumerate((-0.42, 0.0, 0.42)):
+        z = -0.22 * math.sin(math.pi * (x + 0.65) / 1.3)
+        spring.append(tube("Hang", [(x, y, z), (x, y, z - 0.08)], 0.002, 0.002, twine, sides=3))
+        spring.append(polish(lathe("Lantern", [(0.02, -0.0), (0.06, -0.03), (0.07, -0.08), (0.06, -0.13), (0.02, -0.16)], paper[k], segs=12, bottom=True,
+                                   top=True, at=(x, y, z - 0.08)), subdiv=0))
+    random.seed(302)
+    for p in sag(16)[1:-1]:
+        spring.append(blob("Blossom", (p[0], p[1] - 0.01, p[2] - 0.01), (0.014, 0.008, 0.014), mat("Blossom", "#ffd9e6", 0.5), 6, 3))
+    out.append(join(spring, "Spring"))
+    # Winter: crystal snowflakes on silver threads.
+    crystal = mat("SnowCrystal", "#dff2ff", 0.15, emit="#bfe4ff", strength=1.2, alpha=0.85)
+    silver = mat("Silver", "#d6d9de", 0.25, 0.9)
+    winter = [tube("Cord", sag(), 0.003, 0.003, silver, sides=4)]
+    for k, x in enumerate((-0.5, -0.25, 0.0, 0.25, 0.5)):
+        z = -0.22 * math.sin(math.pi * (x + 0.65) / 1.3)
+        length = 0.08 + 0.06 * (k % 2)
+        winter.append(tube("Thread", [(x, y, z), (x, y, z - length)], 0.0015, 0.0015, silver, sides=3))
+        c = Vector((x, y - 0.005, z - length - 0.05))
+        size = 0.045 + 0.01 * (k % 3)
+        for a in range(6):
+            ang = a * math.pi / 3
+            d = Vector((math.cos(ang), 0, math.sin(ang)))
+            winter.append(box("Arm", (size * 2, 0.004, 0.006), tuple(c + d * size * 0.5), crystal, rot=(0, -ang, 0)))
+            for side in (-1, 1):
+                b = c + d * size * 0.7
+                winter.append(box("Barb", (size * 0.5, 0.004, 0.005), tuple(b), crystal, rot=(0, -ang + side * 0.8, 0)))
+    out.append(join(winter, "Winter"))
+    return out
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -3249,6 +3306,7 @@ BUILDERS = {
     "moon_fountain": ("furniture", build_moon_fountain),
     "town_board": ("furniture", build_town_board),
     "delivery_crate": ("furniture", build_delivery_crate),
+    "seasonal_decor": ("props", build_seasonal_decor),
 }
 
 

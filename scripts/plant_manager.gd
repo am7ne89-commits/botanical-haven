@@ -360,7 +360,8 @@ func light_of(plant: Node3D) -> float:
 
 ## 0..1: how well the light suits this species (dust dims it).
 func light_score(plant: Node3D) -> float:
-	var light := light_of(plant) * (1.0 - float(RoomState.plant(plant).dust) * 0.5)
+	# The weather through the glass (Seasons): golden sun brighter, rain dimmer.
+	var light := light_of(plant) * (1.0 - float(RoomState.plant(plant).dust) * 0.5) * Seasons.light_factor()
 	match needs_of(plant).light:
 		"sun":
 			return clampf((light - 0.45) / 0.35, 0.0, 1.0)
@@ -471,7 +472,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	var raining: bool = weather != null and int(weather.mode) == 1
 	# Water and air.
 	# The anti-wilt dew (Brewing): plants drink half as fast.
-	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration * (0.5 if Brewing.active("anti_wilt") else 1.0))
+	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration * (0.5 if Brewing.active("anti_wilt") else 1.0) * Seasons.water_factor())
 	var neighbours := _neighbours(plant)
 	var misted := _misted(plant)
 	# Plant synergies (Synergy): worked out here, once a second.
