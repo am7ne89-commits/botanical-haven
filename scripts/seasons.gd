@@ -36,13 +36,20 @@ func _process(delta: float) -> void:
 	if _room == null:
 		return
 	var s := season()
-	if s != _shown_season or not _decor.all(func(d): return is_instance_valid(d)):
+	if s != _shown_season or not _all_valid(_decor):
 		_shown_season = s
 		_hang_decor(s)
 	var mode := _mode()
-	if mode != _shown_mode or not _drops.all(func(d): return is_instance_valid(d)):
+	if mode != _shown_mode or not _all_valid(_drops):
 		_shown_mode = mode
 		_window_weather(mode)
+
+
+func _all_valid(nodes: Array) -> bool:
+	for node in nodes:
+		if not is_instance_valid(node):
+			return false
+	return true
 
 
 func season() -> int:
