@@ -3029,6 +3029,64 @@ def build_vine_trellis(m):
     pothos = vine("Vine_GoldenPothos", [mat("PothosGold", "#a8b64a", 0.5), m["leaf_light"]], mat("PothosBud", "#d8c45a", 0.5), 63, 0.08, flowers=4)
     return [trellis, ivy, jasmine, pothos]
 
+def build_moon_fountain(m):
+    """The Misting Sanctuary: a wall fountain of mossy stone and hammered
+    copper (origin at the bottom on the wall plane, facing +Y-front = Godot
+    +Z): a stone backplate with moss cushions, a copper spout pouring into a
+    shimmering basin on a stone corbel, and a brass misting line running
+    along the wall with four nozzles. 1.2 m wide, 1.3 m tall.
+    Nodes: "Fountain", "Water" (the basin's surface), "Stream" (the falling
+    water), "Misters"; markers "Nozzle_0..3"."""
+    stone = mat("MossyStone", "#8a8a7e", 0.85)
+    stone_dark = mat("StoneDark", "#6c6c62", 0.9)
+    moss = mat("DeepMoss", "#4f7a34", 0.95)
+    moss_light = mat("LightMoss", "#7fa856", 0.95)
+    copper = mat("HammeredCopper", "#b8693e", 0.32, 0.95)
+    brass = m["brass"]
+    water = mat("PoolWater", "#6fb7c4", 0.03, metal=0.3, alpha=0.75)
+    stream_m = mat("StreamWater", "#bfe8f0", 0.02, emit="#9fe0ff", strength=0.5, alpha=0.6)
+    parts = []
+    # The stone backplate: a rounded slab with a few set stones.
+    parts.append(polish(box("Slab", (0.62, 0.06, 0.9), (0, -0.03, 0.55), stone), bevel=0.02))
+    random.seed(91)
+    for k in range(9):
+        x = random.uniform(-0.25, 0.25)
+        z = random.uniform(0.2, 0.95)
+        parts.append(polish(blob("Stone", (x, -0.065, z), (random.uniform(0.04, 0.07), 0.02, random.uniform(0.03, 0.05)), stone_dark, 8, 5), subdiv=0))
+    for k in range(7):
+        x = random.uniform(-0.28, 0.28)
+        z = random.choice([0.12, 0.98, random.uniform(0.3, 0.9)])
+        parts.append(polish(blob("Moss", (x, -0.07, z), (random.uniform(0.04, 0.08), 0.025, 0.03), moss if k % 2 else moss_light, 8, 5), subdiv=0))
+    # The arched top.
+    parts.append(polish(tube("Arch", [(-0.31, -0.03, 1.0), (-0.2, -0.03, 1.1), (0.0, -0.03, 1.14), (0.2, -0.03, 1.1), (0.31, -0.03, 1.0)], 0.04, 0.04, stone,
+                             sides=8), bevel=0.004))
+    # The copper spout (a leaf-shaped lip) and the corbel under the basin.
+    spout = bezier((0, -0.06, 0.85), (0, -0.14, 0.86), (0, -0.2, 0.8), 6)
+    parts.append(polish(tube("Spout", spout, 0.025, 0.02, copper, sides=10), subdiv=0))
+    parts.append(polish(leaf("SpoutLip", (0, -0.2, 0.8), -math.pi / 2, 0.06, 0.04, lambda u: max(0.1, math.sin(math.pi * min(1.0, u * 0.8 + 0.2))), [copper],
+                             pitch=-0.6, droop=0.2, fold=0.4, nu=5, nv=3), solid=0.003))
+    parts.append(polish(box("Corbel", (0.3, 0.2, 0.08), (0, -0.1, 0.32), stone_dark), bevel=0.012))
+    hammer = lambda a, k: 1.0 + 0.02 * math.sin(a * 11 + k) * math.sin(a * 5 - k * 2)
+    parts.append(polish(lathe("Basin", [(0.06, 0.36), (0.14, 0.37), (0.21, 0.41), (0.23, 0.46), (0.22, 0.47)], copper, segs=28, bottom=True, wobble=hammer,
+                              at=(0, -0.22, 0)), solid=0.004))
+    parts.append(polish(ring_tube("BasinRim", 0.225, 0.008, brass, axis="z", centre=(0, -0.22, 0.468), segs=28, sides=5), subdiv=0))
+    fountain = join(parts, "Fountain")
+    water_obj = lathe("Water", [(0.0, 0.455), (0.205, 0.455)], water, segs=24, bottom=False, at=(0, -0.22, 0))
+    water_obj.name = "Water"
+    stream = tube("Stream", [(0, -0.21, 0.79), (0, -0.215, 0.62), (0, -0.22, 0.46)], 0.012, 0.016, stream_m, sides=6)
+    stream.name = "Stream"
+    # The brass misting line along the wall, with four nozzles.
+    mist = [polish(tube("MistPipe", [(-1.1, -0.03, 1.22), (-0.3, -0.03, 1.22)], 0.007, 0.007, brass, sides=6), subdiv=0),
+            polish(tube("MistPipe", [(0.3, -0.03, 1.22), (1.1, -0.03, 1.22)], 0.007, 0.007, brass, sides=6), subdiv=0)]
+    markers = []
+    for i, x in enumerate((-0.95, -0.55, 0.55, 0.95)):
+        mist.append(polish(tube("Riser", [(x, -0.03, 1.22), (x, -0.07, 1.2)], 0.005, 0.005, brass, sides=6), subdiv=0))
+        mist.append(polish(lathe("Nozzle", [(0.012, 0.0), (0.009, -0.02), (0.004, -0.03)], brass, segs=10, bottom=False, at=(x, -0.075, 1.2)), subdiv=0))
+        mist.append(polish(box("Clip", (0.02, 0.03, 0.02), (x + 0.08, -0.015, 1.22), brass), bevel=0.003))
+        markers.append(_marker("Nozzle_%d" % i, (x, -0.075, 1.17)))
+    misters = join(mist, "Misters")
+    return [fountain, water_obj, stream, misters] + markers
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -3101,6 +3159,7 @@ BUILDERS = {
     "cat_basket": ("furniture", build_cat_basket),
     "tea_cart": ("furniture", build_tea_cart),
     "vine_trellis": ("furniture", build_vine_trellis),
+    "moon_fountain": ("furniture", build_moon_fountain),
 }
 
 

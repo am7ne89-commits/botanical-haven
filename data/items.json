@@ -1179,6 +1179,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "moon_fountain",
+			"name": "Fontaine d'eau lunaire",
+			"scene": "res://scenes/decor/moon_fountain.tscn",
+			"icon": "res://assets/icons/potion_calm.svg",
+			"price": 260,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",

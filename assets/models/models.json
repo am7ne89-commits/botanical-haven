@@ -928,5 +928,9 @@
 	"vine_trellis": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"moon_fountain": {
+		"fit": false,
+		"keep_origin": true
 	}
 }

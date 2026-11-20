@@ -1821,7 +1821,10 @@
 		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "Flowers gathered up high: 2 golden petals and +$20",
 		"Lierre étoilé": "Starry ivy",
 		"Jasmin nocturne": "Night jasmine",
-		"Pothos doré": "Golden pothos"
+		"Pothos doré": "Golden pothos",
+		"Fontaine d'eau lunaire": "Moonwater fountain",
+		"Brumisation en marche : air humide pour les plantes tropicales.": "Misting on: humid air for the tropical plants.",
+		"Brumisation à l'arrêt.": "Misting off."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2933,7 +2936,10 @@
 		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "Flores recogidas en lo alto: 2 pétalos dorados y +20 $",
 		"Lierre étoilé": "Hiedra estrellada",
 		"Jasmin nocturne": "Jazmín nocturno",
-		"Pothos doré": "Pothos dorado"
+		"Pothos doré": "Pothos dorado",
+		"Fontaine d'eau lunaire": "Fuente de agua lunar",
+		"Brumisation en marche : air humide pour les plantes tropicales.": "Nebulización en marcha: aire húmedo para las plantas tropicales.",
+		"Brumisation à l'arrêt.": "Nebulización detenida."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4757,6 +4763,9 @@
 		"Fleurs cueillies en hauteur : 2 pétales dorés et +20 $": "أزهار قُطفت من الأعلى: بتلتان ذهبيتان و+20 $",
 		"Lierre étoilé": "لبلاب نجمي",
 		"Jasmin nocturne": "ياسمين ليلي",
-		"Pothos doré": "بوتس ذهبي"
+		"Pothos doré": "بوتس ذهبي",
+		"Fontaine d'eau lunaire": "نافورة ماء القمر",
+		"Brumisation en marche : air humide pour les plantes tropicales.": "الرذاذ يعمل: هواء رطب للنباتات الاستوائية.",
+		"Brumisation à l'arrêt.": "الرذاذ متوقف."
 	}
 }
