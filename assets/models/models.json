@@ -909,5 +909,8 @@
 	},
 	"director_office": {
 		"fit": false
+	},
+	"propagation_bar": {
+		"fit": false
 	}
 }

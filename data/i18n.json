@@ -388,7 +388,7 @@
 		"Demande": "Request",
 		"illimité": "unlimited",
 		"Patience": "Patience",
-		"Vendre · +%d $": "Sell · +%d $",
+		"Vendre · +%d $": "Sell · +$%d",
 		"Symptômes": "Symptoms",
 		"Remède": "Remedy",
 		"Formule": "Formula",
@@ -1778,7 +1778,12 @@
 		"Commande emballée : +%d $ (pourboire %d $)": "Order wrapped: +$%d (tip $%d)",
 		"Commande imparfaite : +%d $, sans pourboire": "Imperfect order: +$%d, no tip",
 		"Variante fleurie : prix record aux enchères": "Flowering variant: record price at auction",
-		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "The next bonsai is in bloom: collectors will pay a record price."
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "The next bonsai is in bloom: collectors will pay a record price.",
+		"Présentoir de bouturage": "Propagation bar",
+		"Bouture de %s posée dans un vase du présentoir de bouturage.": "%s cutting set in a vase on the propagation bar.",
+		"Tous les vases sont occupés : %d au maximum.": "All vases are taken: %d at most.",
+		"Rempoter (gratuit)": "Pot it (free)",
+		"Bouture racinée vendue : +%d $": "Rooted cutting sold: +$%d"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2847,7 +2852,12 @@
 		"Commande emballée : +%d $ (pourboire %d $)": "Pedido envuelto: +%d $ (propina %d $)",
 		"Commande imparfaite : +%d $, sans pourboire": "Pedido imperfecto: +%d $, sin propina",
 		"Variante fleurie : prix record aux enchères": "Variante en flor: precio récord en la subasta",
-		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "El próximo bonsái está en flor: los coleccionistas pagarán un precio récord."
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "El próximo bonsái está en flor: los coleccionistas pagarán un precio récord.",
+		"Présentoir de bouturage": "Estación de esquejes",
+		"Bouture de %s posée dans un vase du présentoir de bouturage.": "Esqueje de %s puesto en un jarrón de la estación.",
+		"Tous les vases sont occupés : %d au maximum.": "Todos los jarrones están ocupados: %d como máximo.",
+		"Rempoter (gratuit)": "Trasplantar (gratis)",
+		"Bouture racinée vendue : +%d $": "Esqueje enraizado vendido: +%d $"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -3238,7 +3248,7 @@
 		"Demande": "الطلب",
 		"illimité": "غير محدود",
 		"Patience": "الصبر",
-		"Vendre · +%d $": "بيع · +%d $",
+		"Vendre · +%d $": "بِع · +%d $",
 		"Symptômes": "الأعراض",
 		"Remède": "العلاج",
 		"Formule": "الوصفة",
@@ -4628,6 +4638,11 @@
 		"Commande emballée : +%d $ (pourboire %d $)": "تم تغليف الطلب: +%d $ (بقشيش %d $)",
 		"Commande imparfaite : +%d $, sans pourboire": "طلب غير مثالي: +%d $، بلا بقشيش",
 		"Variante fleurie : prix record aux enchères": "نسخة مزهرة: سعر قياسي في المزاد",
-		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "البونساي القادم مزهر: سيدفع الجامعون سعرًا قياسيًا."
+		"Le prochain bonsaï est en fleurs : les collectionneurs paieront un prix record.": "البونساي القادم مزهر: سيدفع الجامعون سعرًا قياسيًا.",
+		"Présentoir de bouturage": "منصة العُقل",
+		"Bouture de %s posée dans un vase du présentoir de bouturage.": "وُضعت عقلة %s في مزهرية على منصة العُقل.",
+		"Tous les vases sont occupés : %d au maximum.": "كل المزهريات مشغولة: %d كحد أقصى.",
+		"Rempoter (gratuit)": "ازرعها في أصيص (مجانًا)",
+		"Bouture racinée vendue : +%d $": "بيعت عقلة متجذرة: +%d $"
 	}
 }

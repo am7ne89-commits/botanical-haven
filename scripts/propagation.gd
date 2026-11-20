@@ -18,12 +18,18 @@ extends Node
 const VASE_SCENE := "res://assets/models/props/propagation_vase.glb"
 ## Species that take a cutting -> the cutting in the vase.
 const CUTTABLE := {"monstera": "CuttingMonstera", "pothos": "CuttingHeart", "macrame": "CuttingHeart", "ficus_lyrata": "CuttingHeart",
-	"calathea": "CuttingHeart", "glow_calathea": "CuttingHeart", "sansevieria": "CuttingBlade"}
+	"calathea": "CuttingHeart", "glow_calathea": "CuttingHeart", "sansevieria": "CuttingBlade", "fern": "CuttingFern", "boston_fern": "CuttingFern"}
 ## A cutting from a hanging macramé pothos grows into a pothos.
 const GROWS_INTO := {"macrame": "pothos", "glow_calathea": "calathea"}
 const ROOT_SECONDS := 150.0
-const MAX_VASES := 3
-const POT_PRICE := 10
+const MAX_VASES := 4
+## Potting a rooted cutting is free: it multiplies the stock.
+const POT_PRICE := 0
+## The Propagation Bar (walnut console, four vase rings): when it stands in
+## the room, the vases sit on it instead of the window sill.
+const BAR_SCENE := "/propagation_bar.tscn"
+## A rooted cutting sells for this share of the grown plant's price.
+const CUTTING_SHARE := 0.35
 ## A mother plant rests this long before giving another cutting.
 const MOTHER_REST := 240.0
 const MOON_ELIXIR := "potion_moonflower_nectar"
@@ -124,7 +130,8 @@ func _take_cutting(plant: Node3D) -> void:
 	vases.append({"zone": _zone(), "species": id, "progress": 0.0, "moon": false, "crystal": false, "growth": false})
 	Sfx.play("sparkle", -10.0, 1.4)
 	_snip(plant)
-	_toast(tr("Bouture de %s posée dans un vase, sur le rebord de la fenêtre ensoleillée.") % _species_name(id))
+	var where := tr("Bouture de %s posée dans un vase du présentoir de bouturage.") if _bar() else tr("Bouture de %s posée dans un vase, sur le rebord de la fenêtre ensoleillée.")
+	_toast(where % _species_name(id))
 	_rebuild()
 	_refresh()
 	_save()
@@ -216,6 +223,32 @@ func _pot(vase: Dictionary) -> void:
 	_save()
 
 
+func _cutting_price(vase: Dictionary) -> int:
+	var species: String = GROWS_INTO.get(vase.species, vase.species)
+	var variant := PlantVariants.from_care(bool(vase.get("moon", false)), bool(vase.get("crystal", false)))
+	var price := float(Catalog.get_item(species).get("price", 30)) * CUTTING_SHARE
+	if variant != "":
+		price *= 1.0 + float(PlantVariants.VARIANTS[variant].value)
+	return maxi(5, roundi(price))
+
+
+## A rooted cutting sold as it is, in its little vase of water.
+func _sell_cutting(vase: Dictionary) -> void:
+	if float(vase.progress) < 1.0:
+		return
+	var price := _cutting_price(vase)
+	var economy := get_tree().get_first_node_in_group("economy")
+	if economy:
+		economy.add_money(price)
+	EventBus.sale_made.emit(price)
+	vases.erase(vase)
+	Sfx.play("coin", -4.0)
+	_toast(tr("Bouture racinée vendue : +%d $") % price)
+	_rebuild()
+	_refresh()
+	_save()
+
+
 func _plant_out(species: String, variant: String) -> Node3D:
 	var item := Catalog.get_item(species)
 	var controller := get_tree().get_first_node_in_group("drag_controller")
@@ -224,7 +257,8 @@ func _plant_out(species: String, variant: String) -> Node3D:
 	var plant := (load(str(item.scene)) as PackedScene).instantiate() as Node3D
 	var parent: Node = controller.plant_parent if controller.plant_parent else controller
 	parent.add_child(plant)
-	var centre: Vector3 = _table.global_position if is_instance_valid(_table) else Vector3.ZERO
+	var anchor: Node3D = _table if is_instance_valid(_table) else _bar()
+	var centre: Vector3 = anchor.global_position if anchor else Vector3.ZERO
 	var spot := Vector3.INF
 	for ring in [1.0, 1.4, 1.9, 2.5]:
 		for k in 12:
@@ -284,11 +318,34 @@ func _sunny() -> bool:
 	return weather != null and weather.mode == weather.Mode.DAY and not weather.is_night_time()
 
 
-## The vases on the sill of the sunny window (left wall first).
+func _bar() -> Node3D:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.is_inside_tree() and node.scene_file_path.ends_with(BAR_SCENE):
+			return node
+	return null
+
+
+## The vases in the brass rings of the Propagation Bar, else on the sill
+## of the sunny window (left wall first).
 func _rebuild() -> void:
 	if is_instance_valid(_holder):
 		_holder.queue_free()
 	_holder = null
+	var bar := _bar()
+	if bar and bar.has_node("Model"):
+		_holder = Node3D.new()
+		_holder.name = "PropagationVases"
+		bar.add_child(_holder)
+		var k := 0
+		for vase in _zone_vases():
+			var slot := bar.get_node("Model").find_child("Slot_%d" % k, true, false) as Node3D
+			var origin: Vector3 = slot.global_position if slot else bar.global_transform * Vector3(-0.33 + k * 0.22, 0.83, 0.02)
+			var node := _make_vase(vase, Transform3D())
+			node.global_transform = Transform3D(bar.global_basis.orthonormalized(), origin)
+			vase["_node"] = node
+			k += 1
+		_update_visuals()
+		return
 	if _builder == null or not is_instance_valid(_builder) or _builder.windows.is_empty():
 		return
 	var window: Dictionary = _builder.windows[0]
@@ -328,7 +385,7 @@ func _make_vase(vase: Dictionary, where: Transform3D) -> Node3D:
 		var model := (load(VASE_SCENE) as PackedScene).instantiate() as Node3D
 		model.name = "Model"
 		body.add_child(model)
-		for cutting in ["CuttingHeart", "CuttingMonstera", "CuttingBlade"]:
+		for cutting in ["CuttingHeart", "CuttingMonstera", "CuttingBlade", "CuttingFern"]:
 			var node := model.find_child(cutting, true, false) as Node3D
 			if node:
 				node.visible = cutting == CUTTABLE.get(vase.species, "CuttingHeart")
@@ -427,7 +484,7 @@ func _refresh() -> void:
 		var button := _button(tr("Prélever une bouture") if why == "" else why, _take_cutting.bind(plant), why != "" or full)
 		_row(text, [button])
 	if full:
-		_body.add_child(_label(tr("Le rebord est plein : 3 vases au maximum."), 13, Color(0.6, 0.4, 0.3)))
+		_body.add_child(_label(tr("Tous les vases sont occupés : %d au maximum.") % MAX_VASES, 13, Color(0.6, 0.4, 0.3)))
 	_body.add_child(_label(tr("Boutures sur le rebord de la fenêtre"), 17, Color(0.36, 0.25, 0.17)))
 	var list := _zone_vases()
 	if list.is_empty():
@@ -453,7 +510,8 @@ func _refresh() -> void:
 			_button(tr("Élixir lunaire (%d)") % stock.call(MOON_ELIXIR), _give.bind(vase, "moon"), vase.get("moon", false) or p >= 1.0),
 			_button(tr("Cristal (%d)") % stock.call(CRYSTAL) if not _crystal_near(vase) else tr("Cristal proche"), _give.bind(vase, "crystal"), vase.get("crystal", false) or p >= 1.0),
 			_button(tr("Pousse (%d)") % stock.call(GROWTH_ELIXIR), _give.bind(vase, "growth"), vase.get("growth", false) or p >= 1.0),
-			_button(tr("Mettre en pot · %d $") % POT_PRICE, _pot.bind(vase), p < 1.0),
+			_button(tr("Rempoter (gratuit)"), _pot.bind(vase), p < 1.0),
+			_button(tr("Vendre · +%d $") % _cutting_price(vase), _sell_cutting.bind(vase), p < 1.0),
 		]
 		_row(text, buttons)
 	_body.add_child(_label(tr("Recettes magiques"), 17, Color(0.36, 0.25, 0.17)))

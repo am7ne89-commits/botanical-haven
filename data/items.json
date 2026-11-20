@@ -1134,6 +1134,15 @@
 			"min_stars": 2
 		},
 		{
+			"id": "propagation_bar",
+			"name": "Présentoir de bouturage",
+			"scene": "res://scenes/decor/propagation_bar.tscn",
+			"icon": "res://assets/icons/pothos.png",
+			"price": 160,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "butterfly_lantern",
 			"name": "Nichoir à papillons de lune",
 			"scene": "res://scenes/decor/butterfly_lantern.tscn",
