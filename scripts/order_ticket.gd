@@ -259,12 +259,18 @@ func _refresh() -> void:
 				_picked_extras.append(e)
 			_refresh())
 		_extras.add_child(b)
-	var lines := []
-	lines.append("%s : %s" % [TranslationServer.translate("Sur le comptoir"),
-		(TranslationServer.translate(str(Catalog.get_item(_picked_plant).get("name", ""))) if _picked_plant != "" else "—")
-		+ ("" if _picked_extras.is_empty() else " + " + ", ".join(PackedStringArray(_picked_extras.map(func(x): return String(TranslationServer.translate(str(EXTRAS[x].name))))))))])
+	var on_counter := "—"
+	if _picked_plant != "":
+		on_counter = tr(str(Catalog.get_item(_picked_plant).get("name", "")))
+	var extra_names := PackedStringArray()
+	for x in _picked_extras:
+		extra_names.append(tr(str(EXTRAS[x].name)))
+	if not extra_names.is_empty():
+		on_counter += " + " + ", ".join(extra_names)
+	var lines := PackedStringArray()
+	lines.append("%s : %s" % [tr("Sur le comptoir"), on_counter])
 	var seconds := (Time.get_ticks_msec() - _opened_ms) / 1000.0
-	lines.append(TranslationServer.translate("Rapide = meilleur pourboire") + " · %d s" % int(seconds))
+	lines.append(tr("Rapide = meilleur pourboire") + " · %d s" % int(seconds))
 	_summary.text = "\n".join(lines)
 	_wrap.disabled = _picked_plant == ""
 

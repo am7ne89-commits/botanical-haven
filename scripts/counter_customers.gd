@@ -754,7 +754,7 @@ func _browse(npc: Node3D, fsm: CustomerFSM, spot_marker: Marker3D, counter: Node
 		if is_instance_valid(plant):
 			fsm.face(plant.global_position)
 		npc.set_expression("smile")
-		var crush := current.get("kind", "") == "classic" and is_instance_valid(plant) and randf() < 0.45
+		var crush: bool = current.get("kind", "") == "classic" and is_instance_valid(plant) and randf() < 0.45
 		if crush:
 			var id := str(Catalog.by_scene(plant.scene_file_path).get("id", ""))
 			if id != "" and Catalog.get_item(id).get("category", "") == "plant":
@@ -2659,7 +2659,7 @@ func _wrap_parcel(done: Callable) -> void:
 	get_tree().current_scene.add_child(kit)
 	var service := _service_spot()
 	var on_counter := counter.global_position.lerp(service, 0.35)
-	var top := PlantLayout.surface_height(get_world_3d(), on_counter, counter)
+	var top := PlantLayout.surface_height(counter.get_world_3d(), on_counter, counter)
 	kit.global_position = Vector3(on_counter.x, top if top > 0.3 else 0.95, on_counter.z)
 	kit.scale = Vector3.ONE * 0.05
 	Sfx.play("parchment", -4.0)
