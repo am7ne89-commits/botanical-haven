@@ -32,6 +32,8 @@ var best_stars := 1
 var fertilizer := 0
 ## Hybrids in the inventory, each with its own recipe (stock["hybrid"] counts them).
 var hybrid_queue: Array = []
+## Special town orders delivered (TownBoard): they unlock exclusive furniture.
+var town_orders_done := 0
 
 
 func _ready() -> void:
@@ -73,9 +75,30 @@ func points_to_next_star() -> int:
 	return 0 if current >= 5 else STAR_THRESHOLDS[current] - reputation
 
 
-## Exclusive items ("min_stars" in data/items.json) wait for the rating.
+## Exclusive items ("min_stars" in data/items.json) wait for the rating;
+## the town's own exclusives ("town_unlock") wait for that many special
+## orders delivered (TownBoard).
 func is_locked(item: Dictionary) -> bool:
-	return not sandbox and int(item.get("min_stars", 1)) > best_stars
+	return not sandbox and (int(item.get("min_stars", 1)) > best_stars or int(item.get("town_unlock", 0)) > town_orders_done)
+
+
+## Town exclusives unlocked so far (ids).
+func town_unlocked_items() -> Array:
+	var ids := []
+	for item in Catalog.items():
+		if int(item.get("town_unlock", 0)) > 0 and int(item.get("town_unlock", 0)) <= town_orders_done:
+			ids.append(item.id)
+	return ids
+
+
+## The next town exclusive to unlock ({} when all are).
+func next_town_unlock() -> Dictionary:
+	var best := {}
+	for item in Catalog.items():
+		var need := int(item.get("town_unlock", 0))
+		if need > town_orders_done and (best.is_empty() or need < int(best.town_unlock)):
+			best = item
+	return best
 
 
 ## Ids of the exclusive items unlocked so far.
@@ -204,7 +227,7 @@ func _on_objects_stored(nodes: Array) -> void:
 func get_state() -> Dictionary:
 	return {"money": money, "stock": stock.duplicate(), "mode": "sandbox" if sandbox else "story", "reputation": reputation,
 		"stars": stars(), "best_stars": best_stars, "unlocked": unlocked_items(), "fertilizer": fertilizer,
-		"hybrids": hybrid_queue.duplicate(true)}
+		"hybrids": hybrid_queue.duplicate(true), "town_orders_done": town_orders_done}
 
 
 func set_state(state: Dictionary) -> void:
@@ -214,6 +237,7 @@ func set_state(state: Dictionary) -> void:
 	reputation = int(state.get("reputation", 0))
 	best_stars = maxi(int(state.get("best_stars", 1)), stars())
 	fertilizer = int(state.get("fertilizer", 0))
+	town_orders_done = int(state.get("town_orders_done", 0))
 	hybrid_queue = state.get("hybrids", []) if state.get("hybrids") is Array else []
 	fertilizer_changed.emit(fertilizer)
 	reputation_changed.emit(reputation)

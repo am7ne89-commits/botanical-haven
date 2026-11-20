@@ -1101,7 +1101,8 @@
 			"price": 260,
 			"rarity": "Mobilier",
 			"category": "decor",
-			"min_stars": 2
+			"min_stars": 2,
+			"town_unlock": 4
 		},
 		{
 			"id": "copper_alembic",
@@ -1185,6 +1186,25 @@
 			"icon": "res://assets/icons/potion_calm.svg",
 			"price": 260,
 			"rarity": "Mobilier",
+			"category": "decor",
+			"town_unlock": 6
+		},
+		{
+			"id": "town_board",
+			"name": "Panneau des commandes de la ville",
+			"scene": "res://scenes/decor/town_board.tscn",
+			"icon": "res://assets/icons/rug.svg",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "delivery_crate",
+			"name": "Caisse de livraison gravée",
+			"scene": "res://scenes/decor/delivery_crate.tscn",
+			"icon": "res://assets/icons/rug.svg",
+			"price": 50,
+			"rarity": "Mobilier",
 			"category": "decor"
 		},
 		{
@@ -1205,7 +1225,8 @@
 			"price": 180,
 			"rarity": "Mobilier",
 			"category": "decor",
-			"min_stars": 2
+			"min_stars": 2,
+			"town_unlock": 2
 		},
 		{
 			"id": "potion_emerald_healing",

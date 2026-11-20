@@ -932,5 +932,12 @@
 	"moon_fountain": {
 		"fit": false,
 		"keep_origin": true
+	},
+	"town_board": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"delivery_crate": {
+		"fit": false
 	}
 }

@@ -60,6 +60,7 @@ var bar_given := false
 var greenhouse_given := false
 var basket_given := false
 var tea_given := false
+var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
 
@@ -77,7 +78,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -96,6 +97,7 @@ func set_state(state: Dictionary) -> void:
 	greenhouse_given = bool(state.get("greenhouse_given", false))
 	basket_given = bool(state.get("basket_given", false))
 	tea_given = bool(state.get("tea_given", false))
+	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
 	props_office = bool(state.get("props_office", false))
@@ -187,6 +189,11 @@ func rebuild() -> void:
 	if not bar_given:
 		bar_given = true
 		_place_propagation_bar.call_deferred()
+	if not town_given:
+		town_given = true
+		var entrance: Vector3 = room_builder.door.get("inside", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_max() - 1.0))
+		_place_once.call_deferred("delivery_crate", entrance + Vector3(-1.2, 0, -0.6))
+		_hang_once.call_deferred("town_board", entrance)
 	if not tea_given:
 		tea_given = true
 		_place_once.call_deferred("tea_cart", _near_lounge() + Vector3(0, 0, 1.0))
@@ -766,6 +773,42 @@ func _near_lounge() -> Vector3:
 		if node is Node3D and node.scene_file_path.ends_with("/lounge.tscn"):
 			return node.global_position + node.global_basis.x * 1.6
 	return Vector3(room_builder.x_min + 1.0, 0, room_builder.z_max() - 1.5)
+
+
+## A wall piece hung once on the back or left wall, as close to `near` as a
+## free spot allows (at eye level); with no free spot it waits in stock.
+func _hang_once(kind: String, near: Vector3) -> void:
+	if controller == null or room_builder == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/%s.tscn" % kind):
+			return
+	var prop := _new_prop(kind)
+	var none: Array[Node3D] = []
+	var best := Vector3.INF
+	var best_wall := 0
+	for wall in [0, 1]:
+		var steps := 24
+		for k in steps + 1:
+			var t := float(k) / steps
+			var point: Vector3
+			if wall == 0:
+				point = Vector3(lerpf(room_builder.x_min + 0.5, room_builder.x_max() - 0.5, t), 1.5, room_builder.z_min)
+			else:
+				point = Vector3(room_builder.x_min, 1.5, lerpf(room_builder.z_min + 0.5, room_builder.z_max() - 0.5, t))
+			var spot: Vector3 = controller._snap_wall_object(prop, point, wall)
+			if controller._is_free(prop, spot, none, wall) and (best == Vector3.INF or spot.distance_to(near) < best.distance_to(near)):
+				best = spot
+				best_wall = wall
+	if best == Vector3.INF:
+		prop.queue_free()
+		if economy:
+			economy.stock[kind] = economy.stock_of(kind) + 1
+			economy.stock_changed.emit()
+		return
+	controller._face_wall(prop, best_wall)
+	prop.global_position = best
+	controller.layout_changed.emit()
 
 
 func _place_once(kind: String, near: Vector3) -> void:

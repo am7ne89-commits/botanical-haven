@@ -3087,6 +3087,93 @@ def build_moon_fountain(m):
     misters = join(mist, "Misters")
     return [fountain, water_obj, stream, misters] + markers
 
+def build_town_board(m):
+    """The town's order board by the entrance (origin at the bottom on the
+    wall plane, facing +Y-front = Godot +Z): a cork panel in a carved oak
+    frame with a little pitched roof and a brass bell, three pinned order
+    cards ("Card_0..2", Godot hides the ones done) and a tray of pins.
+    0.8 m wide, 1.1 m tall."""
+    oak = m["oak"]
+    oak_dark = mat("OakFrame", "#8a5a36", 0.45)
+    cork = mat("Cork", "#b88a5a", 0.9)
+    brass = m["brass"]
+    cards = [mat("CardCream", "#f3ead2", 0.8), mat("CardSage", "#d9e6c8", 0.8), mat("CardBlush", "#f2d9cf", 0.8)]
+    ink = mat("CardInk", "#3a332a", 0.7)
+    pin = mat("PinRed", "#c0453a", 0.4)
+    parts = [polish(box("Cork", (0.7, 0.025, 0.7), (0, -0.02, 0.55), cork), bevel=0.004)]
+    for x in (-0.37, 0.37):
+        parts.append(polish(box("Stile", (0.05, 0.04, 0.82), (x, -0.025, 0.55), oak_dark), bevel=0.006))
+    for z in (0.17, 0.93):
+        parts.append(polish(box("Rail", (0.8, 0.04, 0.05), (0, -0.025, z), oak_dark), bevel=0.006))
+    # A little pitched roof and a brass bell under it.
+    for side in (-1, 1):
+        parts.append(polish(box("Roof", (0.46, 0.12, 0.025), (side * 0.2, -0.05, 1.02), oak, rot=(0, side * 0.35, 0)), bevel=0.005))
+    parts.append(polish(lathe("Bell", [(0.0, 0.0), (0.02, -0.005), (0.035, -0.04), (0.04, -0.06), (0.0, -0.06)], brass, segs=14, bottom=False,
+                              at=(0, -0.08, 1.04)), solid=0.002))
+    parts.append(polish(tube("BellArm", [(0, -0.02, 1.06), (0, -0.08, 1.06)], 0.005, 0.005, brass, sides=5), subdiv=0))
+    # A tray of spare pins along the bottom rail.
+    parts.append(polish(box("Tray", (0.3, 0.06, 0.02), (0, -0.06, 0.14), oak), bevel=0.003))
+    random.seed(17)
+    for k in range(5):
+        parts.append(blob("Pin", (-0.1 + k * 0.05, -0.07, 0.155), (0.008, 0.008, 0.008), pin, 6, 3))
+    board = join(parts, "Board")
+    out = [board]
+    for i, (x, z, tilt) in enumerate(((-0.2, 0.62, 0.05), (0.04, 0.68, -0.06), (0.22, 0.46, 0.04))):
+        card = [polish(box("Card", (0.17, 0.004, 0.22), (x, -0.036, z), cards[i], rot=(0, tilt, 0)), bevel=0.001)]
+        for k in range(4):
+            card.append(box("Line", (0.12 - 0.02 * (k % 2), 0.002, 0.008), (x, -0.039, z + 0.06 - k * 0.035), ink, rot=(0, tilt, 0)))
+        card.append(blob("Pin", (x, -0.045, z + 0.095), (0.01, 0.01, 0.01), pin, 6, 4))
+        out.append(join(card, "Card_%d" % i))
+    return out
+
+
+def build_delivery_crate(m):
+    """The town delivery crate: an engraved pine crate on low runners, its
+    lid propped open, full of soft straw (Godot shows "Packed" when an
+    order is ready to go). Origin at the floor centre, facing -Y.
+    0.6 x 0.42 m, 0.45 m tall. Nodes: "Crate", "Straw", "Packed"."""
+    pine = mat("CratePine", "#c9a06a", 0.75)
+    pine_dark = mat("CratePineDark", "#9c7448", 0.8)
+    straw_m = mat("Straw", "#e6c879", 0.95)
+    brass = m["brass"]
+    parts = []
+    for y in (-0.21, 0.21):
+        for k in range(3):
+            parts.append(polish(box("Slat", (0.6, 0.02, 0.1), (0, y, 0.08 + k * 0.115), pine), bevel=0.004))
+    for x in (-0.3, 0.3):
+        for k in range(3):
+            parts.append(polish(box("Slat", (0.02, 0.42, 0.1), (x, 0, 0.08 + k * 0.115), pine), bevel=0.004))
+    parts.append(polish(box("Bottom", (0.6, 0.42, 0.02), (0, 0, 0.035), pine_dark), bevel=0.003))
+    for x in (-0.24, 0.24):
+        parts.append(polish(box("Runner", (0.06, 0.44, 0.03), (x, 0, 0.015), pine_dark), bevel=0.004))
+    for x in (-0.3, 0.3):
+        for y in (-0.21, 0.21):
+            parts.append(polish(box("Corner", (0.035, 0.035, 0.36), (x, y, 0.2), pine_dark), bevel=0.004))
+    # The engraved crest: a leaf in a ring, burnt into the front.
+    parts.append(polish(ring_tube("Crest", 0.06, 0.004, pine_dark, axis="y", centre=(0, -0.222, 0.22), segs=20, sides=4), subdiv=0))
+    parts.append(polish(leaf("CrestLeaf", (0, -0.223, 0.18), 0.0, 0.08, 0.025, lambda u: max(0.05, math.sin(math.pi * u)), [pine_dark],
+                             pitch=math.pi / 2, droop=0.0, fold=0.0, nu=5, nv=2), solid=0.002))
+    for x in (-0.22, 0.22):
+        parts.append(polish(tube("Handle", [(x - 0.04, -0.23, 0.3), (x, -0.25, 0.31), (x + 0.04, -0.23, 0.3)], 0.006, 0.006, brass, sides=5), subdiv=0))
+    # The lid, propped open against the back.
+    parts.append(polish(box("Lid", (0.6, 0.02, 0.42), (0, 0.27, 0.53), pine, rot=(math.radians(-15), 0, 0)), bevel=0.004))
+    crate = join(parts, "Crate")
+    random.seed(23)
+    straw = [polish(blob("StrawBed", (0, 0, 0.3), (0.27, 0.19, 0.06), straw_m, 14, 6), subdiv=0)]
+    for k in range(18):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.05, 0.25)
+        p0 = Vector((math.cos(a) * r, math.sin(a) * r * 0.7, 0.34))
+        straw.append(tube("Strand", [p0, p0 + Vector((random.uniform(-0.06, 0.06), random.uniform(-0.04, 0.04), random.uniform(0.0, 0.04)))], 0.003, 0.002,
+                          straw_m, sides=3))
+    straw_obj = join(straw, "Straw")
+    packed = [polish(box("Parcel", (0.22, 0.16, 0.12), (0.06, 0.0, 0.38), mat("Kraft", "#c49a62", 0.85)), bevel=0.01)]
+    packed.append(polish(box("String", (0.23, 0.012, 0.125), (0.06, 0.0, 0.38), mat("Twine", "#efe4cc", 0.8)), bevel=0.002))
+    packed.append(polish(box("String", (0.012, 0.17, 0.125), (0.06, 0.0, 0.38), mat("Twine", "#efe4cc", 0.8)), bevel=0.002))
+    packed.append(heart_leaf("Sprig", (-0.06, 0.02, 0.36), 1.0, 0.08, m, 0.4, 0.6))
+    packed_obj = join(packed, "Packed")
+    return [crate, straw_obj, packed_obj]
+
 
 BUILDERS = {
     "monstera": ("plants", build_monstera),
@@ -3160,6 +3247,8 @@ BUILDERS = {
     "tea_cart": ("furniture", build_tea_cart),
     "vine_trellis": ("furniture", build_vine_trellis),
     "moon_fountain": ("furniture", build_moon_fountain),
+    "town_board": ("furniture", build_town_board),
+    "delivery_crate": ("furniture", build_delivery_crate),
 }
 
 
