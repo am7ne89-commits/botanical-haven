@@ -1,7 +1,11 @@
 extends Node3D
 ## Watering can: while watering mode is on, a little can follows the mouse.
-## Watering a plant pours drops over it, darkens the soil in its pot for a
-## while and gives the plant a happy little bounce.
+## Watering a plant brings the runic watering can (Blender:
+## assets/models/props/runic_watering_can.glb, hammered copper with glowing
+## gold runes) over it: it tilts and pours a sparkling stream of water and
+## golden glints from its spout, darkens the soil in the pot for a while,
+## leaves a little halo of golden moisture on the earth, and the plant gives
+## a happy little bounce.
 
 @export var controller: Node3D
 ## Where the cursor icon is shown.
@@ -23,6 +27,21 @@ var _player: AudioStreamPlayer
 var _drop_process: ParticleProcessMaterial
 var _drop_mesh: QuadMesh
 var _wet_material: StandardMaterial3D
+const CAN_MODEL := "res://assets/models/props/runic_watering_can.glb"
+const HALO_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+uniform float fade = 0.0;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float ring = smoothstep(0.12, 0.0, abs(r - 0.78)) * 0.8 + smoothstep(0.9, 0.2, r) * 0.25;
+	float glint = step(0.92, fract(sin(dot(floor(p * 9.0), vec2(12.9898, 78.233))) * 43758.5453)) * step(r, 0.85) * (0.5 + 0.5 * sin(TIME * 4.0 + p.x * 9.0));
+	ALBEDO = vec3(1.0, 0.8, 0.35);
+	ALPHA = clamp((ring + glint * 0.8) * fade, 0.0, 1.0);
+}
+"""
+var _can_scene: PackedScene
 
 
 func _ready() -> void:
@@ -81,6 +100,8 @@ func water(plant: Node3D) -> void:
 
 	_wet_soil(plant, top, radius)
 	_bubbles(plant, top, radius)
+	_pour_can(plant, top)
+	_golden_halo(plant, top, radius)
 
 	var base := float(plant.get_meta("growth_scale", 1.0))
 	var tween := plant.create_tween().set_trans(Tween.TRANS_SINE)
@@ -91,6 +112,101 @@ func water(plant: Node3D) -> void:
 	if water_sound:
 		_player.pitch_scale = randf_range(0.95, 1.05)
 		_player.play()
+
+
+## The runic can comes over the pot, tilts and pours a sparkling stream,
+## then lifts away.
+func _pour_can(plant: Node3D, top: Vector3) -> void:
+	if _can_scene == null and ResourceLoader.exists(CAN_MODEL):
+		_can_scene = load(CAN_MODEL)
+	if _can_scene == null:
+		return
+	var old := plant.get_node_or_null("RunicCan")
+	if old:
+		old.queue_free()
+	var can := _can_scene.instantiate() as Node3D
+	can.name = "RunicCan"
+	plant.add_child(can)
+	# Undo the plant's own growth scale so the can keeps its real size.
+	var base := maxf(float(plant.get_meta("growth_scale", 1.0)), 0.05)
+	can.scale = Vector3.ONE * (1.0 / base)
+	var rest := top + Vector3(-0.32, 0.42, 0) / base
+	can.position = rest + Vector3(-0.1, 0.12, 0) / base
+	can.rotation.z = 0.0
+	var tween := can.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(can, "position", rest, 0.25)
+	tween.tween_property(can, "rotation:z", -0.75, 0.25)
+	tween.tween_callback(_stream.bind(can, plant, top))
+	tween.tween_interval(0.9)
+	tween.tween_property(can, "rotation:z", 0.0, 0.25)
+	tween.parallel().tween_property(can, "position", rest + Vector3(-0.1, 0.18, 0) / base, 0.3)
+	tween.tween_property(can, "scale", Vector3.ONE * 0.01, 0.2)
+	tween.tween_callback(can.queue_free)
+
+
+## Water and golden glints from the spout down to the soil.
+func _stream(can: Node3D, plant: Node3D, top: Vector3) -> void:
+	if not is_instance_valid(can) or not is_instance_valid(plant):
+		return
+	var tip := can.find_child("SpoutTip", true, false) as Node3D
+	var from: Vector3 = tip.global_position if tip else can.global_position
+	var to: Vector3 = plant.to_global(top)
+	for k in 2:
+		var p := CPUParticles3D.new()
+		p.local_coords = false
+		p.amount = 40 if k == 0 else 26
+		p.lifetime = 0.55
+		p.emitting = true
+		p.direction = (to - from).normalized()
+		p.spread = 4.0 if k == 0 else 14.0
+		p.initial_velocity_min = from.distance_to(to) * 1.2
+		p.initial_velocity_max = from.distance_to(to) * 1.5
+		p.gravity = Vector3(0, -3.0, 0)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.018, 0.03) if k == 0 else Vector2(0.022, 0.022)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(0.65, 0.88, 1.0, 0.9) if k == 0 else Color(1.0, 0.86, 0.4, 1.0)
+		m.albedo_texture = preload("res://scripts/objects/spell_fx.gd").soft_dot()
+		quad.material = m
+		p.mesh = quad
+		get_tree().current_scene.add_child(p)
+		p.global_position = from
+		get_tree().create_timer(0.85).timeout.connect(_stop.bind(p))
+		get_tree().create_timer(2.0).timeout.connect(p.queue_free)
+
+
+func _stop(p: CPUParticles3D) -> void:
+	if is_instance_valid(p):
+		p.emitting = false
+
+
+## A little halo of golden moisture on the earth, fading with the wet soil.
+func _golden_halo(plant: Node3D, top: Vector3, radius: float) -> void:
+	var halo := plant.get_node_or_null("GoldenHalo") as MeshInstance3D
+	if halo == null:
+		halo = MeshInstance3D.new()
+		halo.name = "GoldenHalo"
+		var quad := QuadMesh.new()
+		quad.size = Vector2(radius * 2.4, radius * 2.4)
+		quad.orientation = PlaneMesh.FACE_Y
+		halo.mesh = quad
+		var shader := Shader.new()
+		shader.code = HALO_SHADER
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		halo.material_override = material
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		plant.add_child(halo)
+		halo.position = top + Vector3(0, 0.008, 0)
+	var mat := halo.material_override as ShaderMaterial
+	var tween := halo.create_tween()
+	tween.tween_interval(0.6)
+	tween.tween_method(func(v): mat.set_shader_parameter("fade", v), 0.0, 1.0, 0.5)
+	tween.tween_interval(wet_time * 0.6)
+	tween.tween_method(func(v): mat.set_shader_parameter("fade", v), 1.0, 0.0, 3.0)
 
 
 ## A dark, slightly glossy disc on top of the soil that fades as it dries.
