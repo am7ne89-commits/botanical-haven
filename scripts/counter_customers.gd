@@ -506,6 +506,12 @@ func _service_spot() -> Vector3:
 		return Vector3.ZERO
 	if node.has_method("customer_spot"):
 		return node.customer_spot()
+	# The counter's own marker, in front of the seller (StaffManager).
+	var marker := node.get_node_or_null("CustomerSpot") as Node3D
+	if marker:
+		var at := marker.global_position
+		at.y = 0
+		return at
 	var spot: Vector3 = node.global_transform * SPOT
 	spot.y = 0
 	return spot
@@ -808,6 +814,11 @@ func _create_npc(customer: Dictionary) -> Node3D:
 	npc.clicked.connect(_on_customer_clicked)
 	var parent: Node = get_tree().current_scene if get_tree().current_scene else self
 	parent.add_child(npc)
+	# A clickable badge over their head (inside their click box): click it,
+	# or them, to open their order sheet.
+	var badge = npc.get("_marker")
+	if badge is Label3D and str(badge.text) == "":
+		npc.set_marker("?")
 	# A real model brings its own look; the code-built extras are for the
 	# drawn body only.
 	if not patient and not ModelLibrary.has_model(model):

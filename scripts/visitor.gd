@@ -7,6 +7,11 @@ extends StaticBody3D
 ## for you to talk. A "!" floats above them while they have something to say.
 
 signal clicked(visitor: Node3D)
+## A generous click box round every person (and the badge over their head),
+## on its own physics layer: the room editor checks it before anything else,
+## so a click on a customer, seated or standing, always reaches them and
+## never the furniture behind (DragSnapController._customer_under).
+const CLICK_LAYER := 16
 signal left(visitor: Node3D)
 
 enum State { ARRIVE, ADMIRE, WALK, SIT, WAIT, LEAVE }
@@ -544,6 +549,20 @@ func _build() -> void:
 	shape.shape = box
 	shape.position = Vector3(0, 0.87, 0)
 	add_child(shape)
+	var hitbox := Area3D.new()
+	hitbox.name = "ClickHitbox"
+	hitbox.collision_layer = CLICK_LAYER
+	hitbox.collision_mask = 0
+	hitbox.monitoring = false
+	hitbox.monitorable = false
+	var reach := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 2.35
+	reach.shape = capsule
+	reach.position = Vector3(0, 1.15, 0)
+	hitbox.add_child(reach)
+	add_child(hitbox)
 
 	_marker = Label3D.new()
 	_marker.font_size = 72

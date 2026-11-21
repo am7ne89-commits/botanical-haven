@@ -29,6 +29,10 @@ const DIRECTOR_OFFICE := "res://scenes/furniture/director_office.tscn"
 const BIG_SALE := 150
 ## Inès's stool on the counter's working side (+Z), facing the till.
 const INES_SEAT := Vector3(0.3, 0, 0.62)
+## Where a customer stands to be served: facing Inès, a clear step in front
+## of her (never on top of her or of the apothecary). Marker "CustomerSpot"
+## on the counter (CounterCustomers._service_spot); hers is "SellerSpot".
+const CUSTOMER_SPOT := Vector3(0.3, 0, 1.5)
 ## A seated person's root sits this far below the seat (legs 0.7 m long).
 const SEAT_DROP := -0.17
 ## Fair daily pay: paid more, morale rises; paid less, it drops.
@@ -524,6 +528,14 @@ func _retail_props(desk: Node3D) -> void:
 	marker.name = "InesSeatPos"
 	marker.transform = Transform3D(Basis(Vector3.UP, PI), INES_SEAT)
 	desk.add_child(marker)
+	var seller_spot := Marker3D.new()
+	seller_spot.name = "SellerSpot"
+	seller_spot.transform = marker.transform
+	desk.add_child(seller_spot)
+	var customer_spot := Marker3D.new()
+	customer_spot.name = "CustomerSpot"
+	customer_spot.transform = Transform3D(Basis(), CUSTOMER_SPOT)
+	desk.add_child(customer_spot)
 	# Her stool: a chrome post on a round base and a cushioned seat.
 	var chrome := _prop_mat(Color(0.75, 0.76, 0.78), 0.25, 0.9)
 	var cushion := _prop_mat(Color(0.32, 0.5, 0.4), 0.5, 0.0)
