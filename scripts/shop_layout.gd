@@ -64,6 +64,7 @@ var potting_given := false
 var canopy_given := false
 var craft_given := false
 var guide_given := false
+var lights_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -82,7 +83,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -105,6 +106,7 @@ func set_state(state: Dictionary) -> void:
 	canopy_given = bool(state.get("canopy_given", false))
 	craft_given = bool(state.get("craft_given", false))
 	guide_given = bool(state.get("guide_given", false))
+	lights_given = bool(state.get("lights_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -214,6 +216,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not lights_given:
+		lights_given = true
+		_place_cozy_lights.call_deferred()
 	if not guide_given:
 		guide_given = true
 		_place_guide.call_deferred()
@@ -977,6 +982,28 @@ func _set_out_props_nursery() -> void:
 	potion.global_position = centre + Vector3(float(island.length) * 0.5 - 0.15, PlantLayout.BACK_TIER, 0)
 	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
 	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
+	controller.layout_changed.emit()
+
+
+## Cozy lighting: two rattan pendants over the counter area, an amber
+## lantern on the display table (or by the lounge) and fairy lights on a shelf.
+func _place_cozy_lights() -> void:
+	if controller == null or room_builder == null:
+		return
+	var desk := Vector3(room_builder.x_min + 2.5, 0, room_builder.z_min + 1.5)
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/desk.tscn"):
+			desk = node.global_position
+	var hung := 0
+	for offset in [Vector3(0, 0, 1.0), Vector3(1.5, 0, 1.0), Vector3(-1.5, 0, 1.0), Vector3(0, 0, 2.2), Vector3(1.5, 0, 2.2)]:
+		var spot: Vector3 = controller._snap_ceiling(desk + offset)
+		if hung < 2 and _ceiling_is_free(spot):
+			_new_prop("rattan_pendant").global_position = spot
+			hung += 1
+	if not _on_top_of("amber_lantern", "display_table.tscn", Vector3(0.0, 0, 0.3)):
+		_floor_prop("amber_lantern", _near_lounge() + Vector3(0.6, 0, -0.8))
+	if not _on_top_of("shelf_fairy_lights", "/shelf.tscn", Vector3(0.3, 0, -0.05)):
+		_on_top_of("shelf_fairy_lights", "urban_shelf.tscn", Vector3(0.0, 0, 0.0))
 	controller.layout_changed.emit()
 
 

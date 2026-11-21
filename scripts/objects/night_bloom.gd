@@ -34,7 +34,8 @@ func _process(delta: float) -> void:
 		var model := get_parent().get_node_or_null("Model")
 		if (_blooms == null or not is_instance_valid(_blooms)) and model:
 			_blooms = model.find_child("Blooms", true, false) as Node3D
-		var target := GoldenHour.bloom(get_tree())
+		# An amber lantern lit nearby opens them in the evening too (CozyLight).
+		var target := maxf(GoldenHour.bloom(get_tree()), GoldenHour.lantern_glow(get_tree(), global_position))
 		_open = target if _open < 0.0 else move_toward(_open, target, 0.05)
 		if _blooms and is_instance_valid(_blooms):
 			_blooms.scale = Vector3.ONE * lerpf(0.25, 1.0, _open)

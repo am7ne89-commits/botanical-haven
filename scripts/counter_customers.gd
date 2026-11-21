@@ -374,7 +374,7 @@ func _try_arrival() -> void:
 		# A regular comes back (once a day each, until their story ends).
 		var regular := Regulars.due(self, _today()) if randf() < 0.55 else ""
 		# The golden hour: night collectors want luminous specimens.
-		if GoldenHour.active(get_tree()) and randf() < 0.6:
+		if GoldenHour.active(get_tree()) and randf() < GoldenHour.collector_chance(get_tree()):
 			current.item = GoldenHour.LUMINOUS[randi() % GoldenHour.LUMINOUS.size()]
 			current["night"] = true
 		elif regular != "":

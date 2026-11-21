@@ -19,8 +19,34 @@ static func active(tree: SceneTree) -> bool:
 	if weather == null:
 		return false
 	if weather.day_cycle:
-		return float(weather.clock) >= 18.0 and float(weather.clock) < 21.5
+		var hour := float(weather.clock)
+		# Lit amber lanterns (CozyLight) keep the night customers coming
+		# from late afternoon until well into the night.
+		if not lit_lanterns(tree).is_empty():
+			return hour >= 17.0 and hour < 23.5
+		return hour >= 18.0 and hour < 21.5
 	return int(weather.mode) == 2
+
+
+static func lit_lanterns(tree: SceneTree) -> Array:
+	return preload("res://scripts/objects/cozy_light.gd").lit_lanterns(tree)
+
+
+## How likely a walk-in at the golden hour is a night collector: more with
+## every lit amber lantern.
+static func collector_chance(tree: SceneTree) -> float:
+	return minf(0.9, 0.6 + 0.1 * lit_lanterns(tree).size())
+
+
+## A lit amber lantern close to this spot in the evening: the night
+## bloomers there open (NightBloom).
+static func lantern_glow(tree: SceneTree, at: Vector3) -> float:
+	if AmbienceDirector.evening_in(tree) < 0.3:
+		return 0.0
+	for lantern in lit_lanterns(tree):
+		if (lantern as Node3D).global_position.distance_to(at) < 2.5:
+			return 1.0
+	return 0.0
 
 
 ## How open the night bloomers are (0 by day, 1 at the golden hour and at night).

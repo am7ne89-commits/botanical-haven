@@ -947,6 +947,16 @@
 	"field_guide_lectern": {
 		"fit": false
 	},
+	"rattan_pendant": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"amber_lantern": {
+		"fit": false
+	},
+	"shelf_fairy_lights": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

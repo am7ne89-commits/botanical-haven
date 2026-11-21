@@ -1901,7 +1901,21 @@
 		"Herboriste en herbe": "Budding herbalist",
 		"Botaniste confirmé": "Seasoned botanist",
 		"Gardien des serres": "Keeper of the greenhouses",
-		"Maître du Codex": "Master of the Codex"
+		"Maître du Codex": "Master of the Codex",
+		"Suspension en rotin tressé": "Woven rattan pendant",
+		"Lanterne en verre ambré": "Amber glass lantern",
+		"Guirlande lumineuse d'étagère": "Shelf fairy lights",
+		"Éteinte": "Off",
+		"Tamisée": "Dimmed",
+		"Allumée": "On",
+		"Zone lumineuse : %s (%d lumière(s))": "Light zone: %s (%d light(s))",
+		"Éclairage d'ambiance": "Ambient lighting",
+		"Cette lumière : %s": "This light: %s",
+		"Éteindre": "Switch off",
+		"Tamiser": "Dim",
+		"Allumer": "Switch on",
+		"Toute la zone (%d lumière(s) autour)": "The whole zone (%d light(s) around)",
+		"Le soir, une lanterne ambrée allumée attire les lucioles, ouvre les fleurs de nuit voisines et fait venir les clients nocturnes.": "In the evening a lit amber lantern draws fireflies, opens the night flowers nearby and brings in night customers."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3093,7 +3107,21 @@
 		"Herboriste en herbe": "Herborista en ciernes",
 		"Botaniste confirmé": "Botánico experimentado",
 		"Gardien des serres": "Guardián de los invernaderos",
-		"Maître du Codex": "Maestro del Códice"
+		"Maître du Codex": "Maestro del Códice",
+		"Suspension en rotin tressé": "Lámpara colgante de ratán",
+		"Lanterne en verre ambré": "Farol de cristal ámbar",
+		"Guirlande lumineuse d'étagère": "Guirnalda de luces para estante",
+		"Éteinte": "Apagada",
+		"Tamisée": "Atenuada",
+		"Allumée": "Encendida",
+		"Zone lumineuse : %s (%d lumière(s))": "Zona de luz: %s (%d luz/luces)",
+		"Éclairage d'ambiance": "Iluminación ambiental",
+		"Cette lumière : %s": "Esta luz: %s",
+		"Éteindre": "Apagar",
+		"Tamiser": "Atenuar",
+		"Allumer": "Encender",
+		"Toute la zone (%d lumière(s) autour)": "Toda la zona (%d luz/luces alrededor)",
+		"Le soir, une lanterne ambrée allumée attire les lucioles, ouvre les fleurs de nuit voisines et fait venir les clients nocturnes.": "Por la noche, un farol ámbar encendido atrae luciérnagas, abre las flores nocturnas cercanas y trae clientes nocturnos."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4997,6 +5025,20 @@
 		"Herboriste en herbe": "عشّاب مبتدئ",
 		"Botaniste confirmé": "عالم نبات متمرس",
 		"Gardien des serres": "حارس الدفيئات",
-		"Maître du Codex": "سيد المخطوطة"
+		"Maître du Codex": "سيد المخطوطة",
+		"Suspension en rotin tressé": "مصباح معلق من الروطان",
+		"Lanterne en verre ambré": "فانوس من الزجاج الكهرماني",
+		"Guirlande lumineuse d'étagère": "سلسلة أضواء للرف",
+		"Éteinte": "مطفأة",
+		"Tamisée": "خافتة",
+		"Allumée": "مضاءة",
+		"Zone lumineuse : %s (%d lumière(s))": "منطقة الإضاءة: %s (%d ضوء)",
+		"Éclairage d'ambiance": "إضاءة الأجواء",
+		"Cette lumière : %s": "هذا الضوء: %s",
+		"Éteindre": "أطفئ",
+		"Tamiser": "خفّف",
+		"Allumer": "أشعل",
+		"Toute la zone (%d lumière(s) autour)": "المنطقة كلها (%d ضوء حولها)",
+		"Le soir, une lanterne ambrée allumée attire les lucioles, ouvre les fleurs de nuit voisines et fait venir les clients nocturnes.": "في المساء يجذب الفانوس الكهرماني المضاء اليراعات ويفتح أزهار الليل القريبة ويجلب زبائن الليل."
 	}
 }

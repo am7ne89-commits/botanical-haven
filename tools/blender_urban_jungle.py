@@ -3727,6 +3727,79 @@ def build_field_guide_lectern(m):
     return out
 
 
+# ------------------------------------------- cozy firefly lighting ---
+
+def build_rattan_pendant(m):
+    """A woven rattan pendant: a wide dome of criss-cross cane on a braided
+    cord from a brass ceiling cup, a warm globe bulb inside. Origin at the
+    beam, everything below. 0.42 m wide, 0.75 m drop. Objects "Pendant"
+    and "Glow" (the bulb, brightened by Godot)."""
+    rattan = m["rattan"]
+    rattan_dark = m["rattan_dark"]
+    brass = m["brass"]
+    parts = [polish(lathe("Cup", [(0.05, -0.0), (0.045, -0.03), (0.012, -0.04)], brass, segs=16, bottom=False), subdiv=0)]
+    parts += braided_rope("Cord", (0, 0, -0.04), (0, 0, -0.5), mat("BlackCord", "#2a2420", 0.6), r=0.004)
+    top = -0.5
+    # The dome: a lathe shell with a woven wobble, plus cane ribs and a rim.
+    weave = lambda a, k: 1.0 + 0.03 * math.sin(a * 28 + (k % 2) * math.pi)
+    prof = [(0.03, top), (0.08, top - 0.03), (0.14, top - 0.07), (0.18, top - 0.13), (0.2, top - 0.2), (0.21, top - 0.25)]
+    parts.append(polish(lathe("Dome", [(r, z) for r, z in prof], rattan, segs=36, bottom=False, wobble=weave), solid=0.004))
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        parts.append(tube("Rib", [(math.cos(a) * r * 1.03, math.sin(a) * r * 1.03, z) for r, z in prof], 0.0035, 0.0035, rattan_dark, sides=4))
+    parts.append(polish(ring_tube("Rim", 0.212, 0.008, rattan_dark, axis="z", centre=(0, 0, top - 0.25), segs=36, sides=6), subdiv=0))
+    parts.append(polish(lathe("Socket", [(0.018, top), (0.02, top - 0.05), (0.016, top - 0.06)], brass, segs=12), subdiv=0))
+    glow = blob("Bulb", (0, 0, top - 0.11), (0.05, 0.05, 0.055), mat("WarmBulb", "#fff1cf", 0.2, emit="#ffc977", strength=3.0), 12, 8)
+    return [join(parts, "Pendant"), join([glow], "Glow")]
+
+
+def build_amber_lantern(m):
+    """An amber glass lantern: a brass cage with a domed cap and ring
+    handle, amber glass panes, a fat candle inside and a few firefly motes
+    caught in the glass. Origin at the base centre. 0.2 m wide, 0.42 m
+    tall. Objects "Lantern" and "Glow" (flame and motes)."""
+    brass = m["brass"]
+    amber = mat("AmberGlass", "#e09a3a", 0.05, alpha=0.45)
+    parts = [polish(lathe("Base", [(0.0, 0.0), (0.1, 0.0), (0.1, 0.02), (0.085, 0.03)], brass, segs=20), subdiv=0)]
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        parts.append(polish(tube("Post", [(math.cos(a) * 0.085, math.sin(a) * 0.085, 0.03), (math.cos(a) * 0.085, math.sin(a) * 0.085, 0.3)],
+                                 0.006, 0.006, brass, sides=5), subdiv=0))
+    parts.append(lathe("Glass", [(0.082, 0.03), (0.082, 0.3)], amber, segs=6, bottom=False))
+    parts.append(polish(lathe("Cap", [(0.095, 0.3), (0.1, 0.31), (0.07, 0.35), (0.03, 0.38), (0.02, 0.39)], brass, segs=20), subdiv=0))
+    parts.append(polish(ring_tube("Handle", 0.035, 0.005, brass, axis="x", centre=(0, 0, 0.42), segs=16, sides=5), subdiv=0))
+    parts.append(polish(lathe("Candle", [(0.035, 0.03), (0.035, 0.12), (0.03, 0.125), (0.0, 0.126)], mat("Wax", "#f5ead2", 0.5), segs=16), subdiv=0))
+    glows = [blob("Flame", (0, 0, 0.145), (0.012, 0.012, 0.025), mat("Flame", "#ffd27a", 0.2, emit="#ffb347", strength=4.0), 8, 6)]
+    random.seed(61)
+    fly = mat("Firefly", "#e8ff9a", 0.3, emit="#d8ff6a", strength=3.5)
+    for i in range(7):
+        a = random.uniform(0, 6.28)
+        glows.append(blob("Mote", (math.cos(a) * random.uniform(0.02, 0.06), math.sin(a) * random.uniform(0.02, 0.06), random.uniform(0.16, 0.28)),
+                          (0.006, 0.006, 0.006), fly, 5, 3))
+    return [join(parts, "Lantern"), join(glows, "Glow")]
+
+
+def build_shelf_fairy_lights(m):
+    """A string of warm fairy lights to set on a shelf: a fine copper wire
+    coiled in and out of a little glass jar and trailing over the edge,
+    with tiny glowing bulbs. Origin at the base centre. 0.45 m long.
+    Objects "Jar" and "Glow" (the bulbs)."""
+    copper = m["copper"]
+    jar = [polish(lathe("Jar", [(0.05, 0.0), (0.055, 0.01), (0.056, 0.12), (0.045, 0.14), (0.035, 0.15), (0.037, 0.16)],
+                        mat("JarGlass", "#eef7f4", 0.03, alpha=0.25), segs=20, at=(-0.12, 0, 0)), subdiv=0)]
+    pts = []
+    for i in range(40):
+        t = i / 39
+        a = t * 6 * math.pi
+        pts.append((-0.12 + math.cos(a) * 0.035, math.sin(a) * 0.035, 0.02 + t * 0.12))
+    pts += bezier((-0.12, 0, 0.15), (0.0, 0.0, 0.17), (0.08, -0.03, 0.01), 10)[1:]
+    pts += bezier((0.08, -0.03, 0.01), (0.2, 0.02, 0.0), (0.3, -0.05, -0.12), 10)[1:]
+    jar.append(tube("Wire", pts, 0.0012, 0.0012, copper, sides=3))
+    bulb = mat("FairyBulb", "#fff3c4", 0.2, emit="#ffcf6a", strength=3.5)
+    glows = [blob("Bulb", tuple(Vector(q)), (0.006, 0.006, 0.008), bulb, 6, 4) for q in pts[::3]]
+    return [join(jar, "Jar"), join(glows, "Glow")]
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3809,6 +3882,9 @@ BUILDERS = {
     "hanging_ivy": ("furniture", build_hanging_ivy),
     "craft_table": ("furniture", build_craft_table),
     "field_guide_lectern": ("furniture", build_field_guide_lectern),
+    "rattan_pendant": ("furniture", build_rattan_pendant),
+    "amber_lantern": ("furniture", build_amber_lantern),
+    "shelf_fairy_lights": ("furniture", build_shelf_fairy_lights),
 }
 
 

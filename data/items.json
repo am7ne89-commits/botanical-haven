@@ -1225,6 +1225,33 @@
 			"category": "decor"
 		},
 		{
+			"id": "rattan_pendant",
+			"name": "Suspension en rotin tressé",
+			"scene": "res://scenes/decor/rattan_pendant.tscn",
+			"icon": "res://assets/icons/brass_hanging_lantern.svg",
+			"price": 70,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "amber_lantern",
+			"name": "Lanterne en verre ambré",
+			"scene": "res://scenes/decor/amber_lantern.tscn",
+			"icon": "res://assets/icons/brass_hanging_lantern.svg",
+			"price": 45,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "shelf_fairy_lights",
+			"name": "Guirlande lumineuse d'étagère",
+			"scene": "res://scenes/decor/shelf_fairy_lights.tscn",
+			"icon": "res://assets/icons/brass_hanging_lantern.svg",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",
