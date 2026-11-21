@@ -49,6 +49,7 @@ func _compute() -> void:
 	var magic := 0
 	var lights := 0
 	var messy := 0
+	var aura := 0
 	for node in get_tree().get_nodes_in_group("draggable"):
 		if not (node is Node3D) or not node.is_inside_tree():
 			continue
@@ -62,6 +63,8 @@ func _compute() -> void:
 				messy += 1
 			if Synergy.MAGIC.has(id):
 				magic += 1
+			# Artisan pots and fairy humus give the plant a magic aura.
+			aura += PotWorkshop.aura(state)
 		else:
 			if MAGIC_DECOR.has(id):
 				magic += 1
@@ -78,7 +81,7 @@ func _compute() -> void:
 	var music := get_node_or_null("/root/Soundscape")
 	var playing: bool = music != null and music.mood != "silence"
 	parts.ambience = (10.0 if playing else 4.0) + minf(lights, 4.0) / 4.0 * 10.0
-	parts.magic = minf(magic, 6.0) / 6.0 * 20.0
+	parts.magic = minf(magic + aura * 0.5, 6.0) / 6.0 * 20.0
 	# Souvenir photos pinned on the cork board add a personal touch.
 	var studio := get_node_or_null("/root/PhotoStudio")
 	parts.ambience = minf(parts.ambience + (minf(studio.pinned_count(), 5.0) if studio else 0.0), 25.0)

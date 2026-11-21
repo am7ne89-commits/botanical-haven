@@ -40,7 +40,7 @@ func _on_interaction(object: Node3D, action: String) -> void:
 	_station = object
 	_plant = object.plant_on_top()
 	if _plant == null:
-		economy_ui.show_message(tr("Pose une plante sur la station de soin, puis clique dessus."))
+		economy_ui.show_message(tr("Pose une plante sur l'établi, puis clique dessus.") if object.get("artisan") == true else tr("Pose une plante sur la station de soin, puis clique dessus."))
 		return
 	_refresh()
 	_panel.visible = true
@@ -86,7 +86,11 @@ func _refresh_workshop() -> void:
 	_workshop.add_child(hint)
 	_workshop.add_child(_heading(tr("Atelier des pots") + "  ·  " + tr("valeur") + " +%d %%" % roundi((PotWorkshop.bonus(state) + SoilMixes.value(state)) * 100.0)))
 	var pots := HFlowContainer.new()
-	for id in PotWorkshop.available(PotWorkshop.POTS, gifts):
+	var artisan: bool = is_instance_valid(_station) and _station.get("artisan") == true
+	if artisan:
+		var aura := PotWorkshop.aura(state)
+		_workshop.add_child(_heading(tr("Pots artisanaux") + ("  ·  ✧ " + tr("aura magique") + " %d" % aura if aura > 0 else "")))
+	for id in PotWorkshop.available(PotWorkshop.POTS, gifts, artisan):
 		var spec: Dictionary = PotWorkshop.POTS[id]
 		var text := PotWorkshop.label(PotWorkshop.POTS, id) + (" · %d $" % int(spec.price) if int(spec.price) > 0 else " ★")
 		pots.add_child(_choice(text, str(state.get("pot_style", "")) == id, _set_pot.bind(id)))

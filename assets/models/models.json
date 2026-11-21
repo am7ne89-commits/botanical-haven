@@ -922,6 +922,9 @@
 	"botanical_cat": {
 		"fit": false
 	},
+	"artisan_potting_bench": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

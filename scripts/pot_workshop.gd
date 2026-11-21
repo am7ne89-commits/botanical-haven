@@ -16,6 +16,12 @@ const POTS := {
 	"painted": {"name": "Céramique peinte à la main", "price": 40, "value": 0.25, "base": Color(0.95, 0.93, 0.86), "accent": Color(0.25, 0.42, 0.68), "pattern": 1, "rough": 0.35},
 	"rattan": {"name": "Rotin tressé", "price": 30, "value": 0.2, "base": Color(0.78, 0.62, 0.4), "accent": Color(0.6, 0.45, 0.28), "pattern": 2, "rough": 0.85},
 	"floating_glass": {"name": "Verre flottant enchanté", "price": 90, "value": 0.45, "base": Color(0.75, 0.92, 0.95), "accent": Color(0.55, 1.0, 0.9), "pattern": 3, "rough": 0.05, "glow": 0.6, "float": true},
+	# The artisan pots, only at the artisan potting bench (ArtisanBench), each
+	# with a little magic aura (aura(): Harmony's magic charm).
+	"engraved": {"name": "Terre cuite gravée", "price": 35, "value": 0.22, "aura": 1, "artisan": true, "base": Color(0.76, 0.42, 0.29), "accent": Color(0.5, 0.26, 0.18), "pattern": 4, "rough": 0.85},
+	"sage_glaze": {"name": "Céramique émaillée vert sauge", "price": 45, "value": 0.28, "aura": 1, "artisan": true, "base": Color(0.58, 0.67, 0.52), "accent": Color(0.43, 0.55, 0.39), "pattern": 0, "rough": 0.14},
+	"macrame": {"name": "Pot suspendu macramé & laiton", "price": 55, "value": 0.3, "aura": 1, "artisan": true, "base": Color(0.82, 0.64, 0.33), "accent": Color(0.94, 0.9, 0.8), "pattern": 5, "rough": 0.3, "metallic": 0.85},
+	"moon": {"name": "Pot lunaire luminescent", "price": 110, "value": 0.5, "aura": 3, "artisan": true, "base": Color(0.16, 0.2, 0.3), "accent": Color(0.75, 0.88, 1.0), "pattern": 6, "rough": 0.2, "glow": 1.2},
 	"mila": {"name": "Céramique de Mila", "price": 0, "value": 0.6, "base": Color(0.98, 0.9, 0.88), "accent": Color(0.85, 0.45, 0.55), "pattern": 1, "rough": 0.3, "glow": 0.15, "gift": true},
 }
 const CHARMS := {
@@ -37,9 +43,19 @@ static func bonus(state: Dictionary) -> float:
 	return float(POTS.get(str(state.get("pot_style", "")), {}).get("value", 0.0)) + float(CHARMS.get(str(state.get("charm", "")), {}).get("value", 0.0))
 
 
-static func available(table: Dictionary, gifts: Array) -> Array:
+## The magic aura of a plant's pot and substrate (fairy humus adds one).
+static func aura(state: Dictionary) -> int:
+	var total := int(POTS.get(str(state.get("pot_style", "")), {}).get("aura", 0))
+	if str(state.get("substrate", "")) == "fairy":
+		total += 1
+	return total
+
+
+static func available(table: Dictionary, gifts: Array, artisan := false) -> Array:
 	var out := []
 	for id in table:
+		if table[id].get("artisan", false) and not artisan:
+			continue
 		if not table[id].get("gift", false) or gifts.has(id):
 			out.append(id)
 	return out
@@ -68,6 +84,7 @@ static func _pot_material(spec: Dictionary) -> ShaderMaterial:
 	material.set_shader_parameter("pattern", int(spec.pattern))
 	material.set_shader_parameter("roughness", float(spec.rough))
 	material.set_shader_parameter("glow", float(spec.get("glow", 0.0)))
+	material.set_shader_parameter("metallic", float(spec.get("metallic", 0.0)))
 	return material
 
 

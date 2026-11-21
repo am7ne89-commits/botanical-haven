@@ -3235,6 +3235,142 @@ def build_seasonal_decor(m):
     return out
 
 
+def build_artisan_potting_bench(m):
+    """The Artisan Potting Bench: a weathered oak work bench with a planked
+    top (bevelled, real thickness), a slatted lower shelf holding two open
+    burlap sacks of potting soil, a pegboard back with a copper trowel, a
+    hand fork and a brass-rimmed sieve, and a display shelf of the four
+    artisan pots: engraved terracotta, sage-green glazed ceramic, a brass
+    bowl hung in macrame, and the luminous moon pot. Origin at the floor
+    centre, front -Y (Godot +Z). 1.3 x 0.6 m, work top at 0.82 m.
+    Objects: "Bench", "SoilBags", "Tools", "Pot_Engraved", "Pot_Sage",
+    "Pot_Macrame", "Pot_Lunar"; marker "Top" (where the plant is set)."""
+    oak = mat("WeatheredOak", "#8a6a48", 0.75)
+    oak_grey = mat("WeatheredOakGrey", "#a3907a", 0.85)
+    oak_dark = mat("WeatheredOakDark", "#4f3a27", 0.8)
+    copper = mat("PolishedCopper", "#c77a45", 0.32, 0.9)
+    brass = m["brass"]
+    burlap = mat("Burlap", "#b59c6b", 0.95)
+    burlap_dark = mat("BurlapSeam", "#8c7550", 0.95)
+    W, D, top = 1.3, 0.6, 0.82
+    bench = []
+    # A planked top: five boards with a little gap, alternating tones.
+    for i in range(5):
+        y = -D / 2 + D * (i + 0.5) / 5
+        bench.append(polish(box("Plank", (W, D / 5 - 0.006, 0.045), (0, y, top - 0.0225), oak if i % 2 else oak_grey), bevel=0.006))
+    for x in (-W / 2 + 0.05, W / 2 - 0.05):
+        for y in (-D / 2 + 0.05, D / 2 - 0.05):
+            bench.append(polish(box("Leg", (0.065, 0.065, top - 0.045), (x, y, (top - 0.045) / 2), oak_dark), bevel=0.008))
+        bench.append(polish(box("Stretcher", (0.04, D - 0.1, 0.05), (x, 0, 0.12), oak_dark), bevel=0.005))
+    bench.append(polish(box("Apron", (W - 0.1, 0.03, 0.09), (0, -D / 2 + 0.05, top - 0.09), oak_dark), bevel=0.005))
+    # The slatted lower shelf.
+    for i in range(4):
+        y = -D / 2 + 0.1 + (D - 0.2) * i / 3
+        bench.append(polish(box("Slat", (W - 0.1, 0.09, 0.025), (0, y, 0.18), oak), bevel=0.004))
+    # The pegboard back and its display shelf.
+    bench.append(polish(box("Back", (W, 0.025, 0.72), (0, D / 2 - 0.0125, top + 0.36), oak_grey), bevel=0.006))
+    for x in (-W / 2 + 0.02, W / 2 - 0.02):
+        bench.append(polish(box("Post", (0.04, 0.04, 0.76), (x, D / 2 - 0.02, top + 0.38), oak_dark), bevel=0.005))
+    bench.append(polish(box("Cap", (W + 0.04, 0.07, 0.03), (0, D / 2 - 0.03, top + 0.75), oak_dark), bevel=0.005))
+    shelf_z = top + 0.42
+    bench.append(polish(box("DisplayShelf", (W - 0.06, 0.16, 0.025), (0, D / 2 - 0.1, shelf_z), oak), bevel=0.005))
+    for x in (-W / 2 + 0.1, W / 2 - 0.1):
+        bench.append(polish(box("Bracket", (0.025, 0.12, 0.08), (x, D / 2 - 0.08, shelf_z - 0.05), oak_dark), bevel=0.004))
+    for i in range(7):
+        for j in range(1):
+            bench.append(polish(tube("Peg", [(-0.45 + i * 0.15, D / 2 - 0.025, top + 0.12 + j * 0.16),
+                                              (-0.45 + i * 0.15, D / 2 - 0.05, top + 0.12 + j * 0.16)], 0.005, 0.005, oak_dark, sides=5), subdiv=0))
+    out = [join(bench, "Bench")]
+    # Two open burlap sacks of soil on the lower shelf, the top rolled down.
+    bags = []
+    for k, (x, h, r) in enumerate(((-0.4, 0.3, 0.13), (-0.12, 0.24, 0.11))):
+        wob = (lambda kk: (lambda a, row: 1.0 + 0.05 * math.sin(a * 3 + kk) + 0.025 * math.sin(a * 7 + row)))(k)
+        prof = [(r * 0.8, 0.0), (r, 0.03), (r * 1.06, h * 0.45), (r * 1.0, h * 0.8), (r * 0.94, h)]
+        bags.append(polish(lathe("Sack", prof, burlap, segs=20, wobble=wob, at=(x, -0.02, 0.195)), solid=0.006))
+        bags.append(polish(ring_tube("Roll", r * 0.98, 0.022, burlap_dark, axis="z", centre=(x, -0.02, 0.195 + h), segs=20, sides=6), subdiv=0))
+        bags.append(lathe("Soil", [(r * 0.9, h - 0.04), (r * 0.6, h - 0.01), (0.0, h + 0.015)], m["soil"], segs=16, bottom=False,
+                          at=(x, -0.02, 0.195)))
+        bags.append(box("Label", (r * 0.9, 0.004, h * 0.3), (x, -0.02 - r * 1.04, 0.195 + h * 0.45), mat("SackLabel", "#efe2c4", 0.9)))
+    random.seed(77)
+    for i in range(9):
+        bags.append(blob("Crumb", (random.uniform(-0.55, 0.05), random.uniform(-0.25, -0.12), top + 0.004), (0.02, 0.016, 0.006), m["soil"], 5, 3))
+    out.append(join(bags, "SoilBags"))
+    # Tools on the pegboard: copper trowel, hand fork, a sieve on the top.
+    tools = []
+    tx, ty = 0.18, D / 2 - 0.06
+    tools.append(polish(tube("TrowelHandle", [(tx, ty, top + 0.33), (tx, ty, top + 0.2)], 0.014, 0.012, oak_dark, sides=8), subdiv=0))
+    tools.append(polish(tube("TrowelNeck", [(tx, ty, top + 0.2), (tx, ty - 0.01, top + 0.17)], 0.005, 0.005, copper, sides=6), subdiv=0))
+    tools.append(polish(leaf("TrowelBlade", (tx, ty - 0.012, top + 0.17), 0.0, 0.13, 0.06, lambda u: max(0.08, math.sin(math.pi * (0.25 + 0.75 * u)) ** 0.8),
+                             [copper], pitch=-math.pi / 2, droop=0.0, fold=0.35, nu=6, nv=4), solid=0.003))
+    fx = 0.33
+    tools.append(polish(tube("ForkHandle", [(fx, ty, top + 0.33), (fx, ty, top + 0.21)], 0.013, 0.011, oak_dark, sides=8), subdiv=0))
+    for dx in (-0.018, 0.0, 0.018):
+        tools.append(polish(tube("Tine", [(fx, ty - 0.005, top + 0.21), (fx + dx, ty - 0.012, top + 0.15), (fx + dx * 1.1, ty - 0.02, top + 0.1)],
+                                 0.0035, 0.0025, copper, sides=5), subdiv=0))
+    sx, sy = 0.45, -0.12
+    tools.append(polish(lathe("Sieve", [(0.1, 0.0), (0.105, 0.0), (0.105, 0.05), (0.098, 0.05)], oak, segs=24, bottom=False, at=(sx, sy, top)), solid=0.004))
+    tools.append(polish(ring_tube("SieveRim", 0.104, 0.005, brass, axis="z", centre=(sx, sy, top + 0.05), segs=24, sides=5), subdiv=0))
+    tools.append(lathe("Mesh", [(0.098, 0.012), (0.0, 0.012)], mat("SieveMesh", "#9a8a6a", 0.5, 0.6, alpha=0.7), segs=20, bottom=False, at=(sx, sy, top)))
+    out.append(join(tools, "Tools"))
+    # The four artisan pots on the display shelf (and the macrame one hung).
+    z = shelf_z + 0.0125
+    px = [-0.5, -0.27, -0.04]
+    # 1. Engraved terracotta: vertical flutes and two incised bands.
+    flute = lambda a, row: 1.0 - (0.03 * max(0.0, math.sin(a * 14)) if 2 <= row <= 5 else 0.0) - (0.02 if row in (1, 6) else 0.0)
+    eng = [polish(lathe("Pot", [(0.05, 0.0), (0.056, 0.008), (0.07, 0.04), (0.075, 0.07), (0.074, 0.09), (0.072, 0.11), (0.08, 0.125), (0.082, 0.14),
+                                (0.074, 0.138)], m["terracotta"], segs=36, wobble=flute, at=(px[0], D / 2 - 0.1, z)), solid=0.006)]
+    eng.append(soil_disc(0.07, 0.13, m))
+    eng[-1].location = (px[0], D / 2 - 0.1, z)
+    out.append(join(eng, "Pot_Engraved"))
+    # 2. Sage glazed ceramic with a glossy drip line.
+    sage = mat("SageGlaze", "#93ab84", 0.14)
+    drip = mat("SageGlazeDrip", "#6f8d63", 0.1)
+    sg = [polish(lathe("Pot", [(0.045, 0.0), (0.06, 0.01), (0.078, 0.05), (0.08, 0.09), (0.072, 0.125), (0.066, 0.135), (0.06, 0.13)], sage, segs=32,
+                       at=(px[1], D / 2 - 0.1, z)), solid=0.006)]
+    sg.append(lathe("Drip", [(0.0805, 0.085), (0.0812, 0.1), (0.077, 0.118)], drip, segs=32, bottom=False,
+                    wobble=lambda a, row: 1.0 + 0.01 * math.sin(a * 9), at=(px[1], D / 2 - 0.1, z)))
+    sg.append(soil_disc(0.062, 0.125, m))
+    sg[-1].location = (px[1], D / 2 - 0.1, z)
+    out.append(join(sg, "Pot_Sage"))
+    # 3. The moon pot: midnight glaze, a glowing band and little crescents.
+    night = mat("MoonGlaze", "#28324d", 0.2)
+    moon = mat("MoonGlow", "#cfe6ff", 0.3, emit="#b8dcff", strength=2.4)
+    ln = [polish(lathe("Pot", [(0.05, 0.0), (0.058, 0.01), (0.076, 0.06), (0.074, 0.11), (0.068, 0.135), (0.062, 0.13)], night, segs=32,
+                       at=(px[2], D / 2 - 0.1, z)), solid=0.006)]
+    ln.append(lathe("Band", [(0.0765, 0.055), (0.077, 0.068)], moon, segs=32, bottom=False, at=(px[2], D / 2 - 0.1, z)))
+    for a in range(6):
+        ang = a * math.pi / 3
+        c = (px[2] + math.cos(ang) * 0.075, D / 2 - 0.1 + math.sin(ang) * 0.075, z + 0.095)
+        ln.append(blob("Crescent", c, (0.012, 0.012, 0.012), moon, 6, 4))
+        ln.append(blob("Shadow", (c[0] + math.cos(ang) * 0.004 + 0.004, c[1] + math.sin(ang) * 0.004, c[2] + 0.003), (0.0105, 0.0105, 0.0105), night, 6, 4))
+    ln.append(soil_disc(0.064, 0.125, m))
+    ln[-1].location = (px[2], D / 2 - 0.1, z)
+    out.append(join(ln, "Pot_Lunar"))
+    # 4. A brass bowl hung in knotted macrame from a hook on the cap.
+    hx, hy, hz = 0.5, D / 2 - 0.13, top + 0.73
+    cord = mat("MacrameCord", "#efe4cc", 0.9)
+    mc = [polish(tube("Hook", [(hx, D / 2 - 0.03, hz + 0.01), (hx, hy, hz + 0.01), (hx, hy, hz - 0.03)], 0.004, 0.004, brass, sides=6), subdiv=0)]
+    mc.append(polish(ring_tube("Ring", 0.016, 0.003, brass, axis="x", centre=(hx, hy, hz - 0.045), segs=16, sides=5), subdiv=0))
+    bowl_z = hz - 0.33
+    mc.append(polish(lathe("Bowl", [(0.03, 0.0), (0.05, 0.01), (0.072, 0.04), (0.08, 0.075), (0.077, 0.08)], brass, segs=28,
+                           at=(hx, hy, bowl_z)), solid=0.004))
+    for k in range(4):
+        ang = k * math.pi / 2 + math.pi / 4
+        rim = (hx + math.cos(ang) * 0.078, hy + math.sin(ang) * 0.078, bowl_z + 0.07)
+        under = (hx + math.cos(ang) * 0.03, hy + math.sin(ang) * 0.03, bowl_z - 0.01)
+        mid = (hx + math.cos(ang) * 0.05, hy + math.sin(ang) * 0.05, bowl_z + 0.17)
+        mc.append(tube("Cord", [(hx, hy, hz - 0.06), mid, rim, under, (hx, hy, bowl_z - 0.05)], 0.003, 0.003, cord, sides=4))
+        for t in (0.35, 0.6):
+            q = Vector((hx, hy, hz - 0.06)).lerp(Vector(mid), t)
+            mc.append(blob("Knot", tuple(q), (0.007, 0.007, 0.01), cord, 6, 4))
+    mc.append(tube("Tassel", [(hx, hy, bowl_z - 0.05), (hx, hy, bowl_z - 0.12)], 0.008, 0.003, cord, sides=6))
+    mc.append(soil_disc(0.07, 0.075, m))
+    mc[-1].location = (hx, hy, bowl_z)
+    out.append(join(mc, "Pot_Macrame"))
+    out.append(_marker("Top", (-0.2, -0.05, top)))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3310,6 +3446,7 @@ BUILDERS = {
     "town_board": ("furniture", build_town_board),
     "delivery_crate": ("furniture", build_delivery_crate),
     "seasonal_decor": ("props", build_seasonal_decor),
+    "artisan_potting_bench": ("furniture", build_artisan_potting_bench),
 }
 
 
@@ -3368,7 +3505,7 @@ def main():
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
         # Assets made of several objects, each under the per-object budget.
-        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id == "vine_trellis" else MAX_TRIANGLES
+        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench") else MAX_TRIANGLES
         new_scene()
         builder(M())
         cap_triangles(total_cap)

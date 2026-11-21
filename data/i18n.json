@@ -1851,7 +1851,15 @@
 		"Fleuriste du marché": "Market florist",
 		"Une orchidée pour une vitrine": "An orchid for a shop window",
 		"Monsieur Lenoir": "Mr Lenoir",
-		"Une fougère pour sa salle de bain": "A fern for his bathroom"
+		"Une fougère pour sa salle de bain": "A fern for his bathroom",
+		"Établi de rempotage artisanal": "Artisan potting bench",
+		"Terre cuite gravée": "Engraved terracotta",
+		"Céramique émaillée vert sauge": "Sage-green glazed ceramic",
+		"Pot suspendu macramé & laiton": "Macramé & brass hanging pot",
+		"Pot lunaire luminescent": "Luminous moon pot",
+		"Pots artisanaux": "Artisan pots",
+		"aura magique": "magic aura",
+		"Pose une plante sur l'établi, puis clique dessus.": "Put a plant on the bench, then click it."
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2993,7 +3001,15 @@
 		"Fleuriste du marché": "Floristería del mercado",
 		"Une orchidée pour une vitrine": "Una orquídea para un escaparate",
 		"Monsieur Lenoir": "Señor Lenoir",
-		"Une fougère pour sa salle de bain": "Un helecho para su baño"
+		"Une fougère pour sa salle de bain": "Un helecho para su baño",
+		"Établi de rempotage artisanal": "Banco de trasplante artesanal",
+		"Terre cuite gravée": "Terracota grabada",
+		"Céramique émaillée vert sauge": "Cerámica esmaltada verde salvia",
+		"Pot suspendu macramé & laiton": "Maceta colgante de macramé y latón",
+		"Pot lunaire luminescent": "Maceta lunar luminiscente",
+		"Pots artisanaux": "Macetas artesanales",
+		"aura magique": "aura mágica",
+		"Pose une plante sur l'établi, puis clique dessus.": "Pon una planta en el banco y haz clic en él."
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4847,6 +4863,14 @@
 		"Fleuriste du marché": "بائع زهور السوق",
 		"Une orchidée pour une vitrine": "أوركيد لواجهة عرض",
 		"Monsieur Lenoir": "السيد لونوار",
-		"Une fougère pour sa salle de bain": "سرخس لحمّامه"
+		"Une fougère pour sa salle de bain": "سرخس لحمّامه",
+		"Établi de rempotage artisanal": "طاولة إعادة الزراعة الحرفية",
+		"Terre cuite gravée": "فخار محفور",
+		"Céramique émaillée vert sauge": "سيراميك مزجج بلون المريمية",
+		"Pot suspendu macramé & laiton": "أصيص معلق من المكرمية والنحاس",
+		"Pot lunaire luminescent": "أصيص قمري مضيء",
+		"Pots artisanaux": "أصص حرفية",
+		"aura magique": "هالة سحرية",
+		"Pose une plante sur l'établi, puis clique dessus.": "ضع نباتًا على الطاولة ثم انقر عليها."
 	}
 }
