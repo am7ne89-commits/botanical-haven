@@ -1943,7 +1943,8 @@
 		"Prestige de la boutique": "Shop prestige",
 		"Étoiles de prestige : %d": "Prestige stars: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "Every few days a botanical critic or a famous collector inspects the plants' health and the decor's harmony.",
-		"Dernières critiques": "Latest reviews"
+		"Dernières critiques": "Latest reviews",
+		"Magie Douce": "Gentle Magic"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3177,7 +3178,8 @@
 		"Prestige de la boutique": "Prestigio de la tienda",
 		"Étoiles de prestige : %d": "Estrellas de prestigio: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "Cada pocos días, un crítico botánico o un coleccionista famoso inspecciona la salud de las plantas y la armonía de la decoración.",
-		"Dernières critiques": "Últimas críticas"
+		"Dernières critiques": "Últimas críticas",
+		"Magie Douce": "Magia Dulce"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5123,6 +5125,7 @@
 		"Prestige de la boutique": "مكانة المتجر",
 		"Étoiles de prestige : %d": "نجوم المكانة: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "كل بضعة أيام يتفقد ناقد نباتي أو جامع مشهور صحة النباتات وتناغم الديكور.",
-		"Dernières critiques": "آخر المراجعات"
+		"Dernières critiques": "آخر المراجعات",
+		"Magie Douce": "سحر لطيف"
 	}
 }

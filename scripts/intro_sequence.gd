@@ -20,6 +20,8 @@ const PARCHMENT := Color(0.96, 0.9, 0.74)
 const INK := Color(0.3, 0.18, 0.1)
 
 var _camera: Camera3D
+## The opening glide, then the slow drift (stopped when the door opens).
+var _cam_tween: Tween
 var _door: Node3D
 var _letter: PanelContainer
 var _seal: Button
@@ -50,10 +52,11 @@ func _ready() -> void:
 	AudioManager.apply_saved()
 	_build_world()
 	_build_shopfront()
+	_build_verriere()
 	_build_particles()
 	_build_camera()
 	_build_ui()
-	AudioManager.play_scene_music(self, "res://assets/audio/music_celesta_loop.wav", -8.0)
+	AudioManager.play_scene_music(self, "res://assets/audio/music_magic_charm_day.wav", -8.0)
 	# The scene fades in, the title appears, then the letter glides down.
 	_fade.modulate.a = 1.0
 	var tween := create_tween()
@@ -234,6 +237,48 @@ func _build_shopfront() -> void:
 
 
 ## Fireflies and falling magical leaves.
+## The luminous stained-glass verrière over the door, on the upper storey:
+## a leaded arch of warm coloured panes lit from inside the shop, golden
+## motes drifting in front of it.
+func _build_verriere() -> void:
+	var holder := Node3D.new()
+	holder.rotation.z = 0.03
+	add_child(holder)
+	var lead := _mat(Color(0.12, 0.1, 0.1), 0.5)
+	var colours := [Color(1.0, 0.72, 0.3), Color(0.55, 0.85, 0.45), Color(1.0, 0.55, 0.6), Color(0.45, 0.8, 0.85), Color(1.0, 0.88, 0.5), Color(0.75, 0.6, 1.0)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var centre := Vector3(0, 4.55, 0.66)
+	var w := 2.2
+	var h := 1.5
+	var cols := 6
+	var rows := 4
+	for c in cols:
+		for r in rows:
+			var pane := _box(Vector3(w / cols - 0.03, h / rows - 0.03, 0.02), centre + Vector3(-w / 2 + (c + 0.5) * w / cols, -h / 2 + (r + 0.5) * h / rows, 0),
+				_glow(colours[rng.randi() % colours.size()], 1.6), holder)
+			pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The arched top: a fan of panes on a half circle.
+	for k in 7:
+		var a := PI * (k + 0.5) / 7.0
+		var pane := _box(Vector3(0.36, 0.42, 0.02), centre + Vector3(cos(a) * 0.72, h / 2 + sin(a) * 0.5, 0), _glow(colours[(k + 2) % colours.size()], 1.8), holder)
+		pane.rotation.z = a - PI * 0.5
+	# Leading: the frame, mullions and transoms.
+	_box(Vector3(w + 0.12, 0.08, 0.06), centre + Vector3(0, -h / 2 - 0.04, 0.01), lead, holder)
+	_box(Vector3(w + 0.12, 0.05, 0.05), centre + Vector3(0, h / 2, 0.01), lead, holder)
+	for c in cols + 1:
+		_box(Vector3(0.035, h, 0.04), centre + Vector3(-w / 2 + c * w / cols, 0, 0.012), lead, holder)
+	for r in range(1, rows):
+		_box(Vector3(w, 0.03, 0.04), centre + Vector3(0, -h / 2 + r * h / rows, 0.012), lead, holder)
+	var spill := OmniLight3D.new()
+	spill.light_color = Color(1.0, 0.8, 0.5)
+	spill.light_energy = 1.6
+	spill.omni_range = 5.0
+	spill.position = centre + Vector3(0, 0, 0.8)
+	holder.add_child(spill)
+	add_child(_particles(40, 6.0, Vector3(1.6, 1.2, 0.6), centre + Vector3(0, 0.2, 0.9), 0.025, Color(1.0, 0.85, 0.4), Vector3(0, 0.05, 0), 5.0))
+
+
 func _build_particles() -> void:
 	add_child(_particles(60, 7.0, Vector3(6, 2, 4), Vector3(0, 2.0, 3.0), 0.03, Color(1.0, 0.92, 0.45), Vector3.ZERO, 4.0))
 	add_child(_particles(28, 9.0, Vector3(6, 0.2, 4), Vector3(0, 6.5, 3.0), 0.06, Color(1.0, 0.6, 0.3), Vector3(0.1, -0.35, 0.0), 0.8))
@@ -272,12 +317,26 @@ func _build_camera() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 55.0
 	add_child(_camera)
-	_camera.position = Vector3(0.8, 2.2, 9.0)
-	_camera.look_at(Vector3(0, 2.2, 0))
+	# The camera glides along the glowing verrière, then settles before the door.
+	_camera.position = Vector3(2.6, 4.7, 5.2)
+	_camera.look_at(Vector3(0, 4.6, 0))
 	_camera.current = true
-	var drift := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	drift.tween_property(_camera, "position:x", -0.6, 8.0)
-	drift.tween_property(_camera, "position:x", 0.8, 8.0)
+	_cam_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cam_tween.tween_method(_glide_camera, 0.0, 1.0, 5.5)
+	_cam_tween.tween_callback(_drift_camera)
+
+
+func _glide_camera(t: float) -> void:
+	var from := Vector3(2.6, 4.7, 5.2)
+	var to := Vector3(0.8, 2.2, 9.0)
+	_camera.position = from.lerp(to, t) + Vector3(-sin(t * PI) * 2.4, 0, 0)
+	_camera.look_at(Vector3(0, lerpf(4.6, 2.2, t), 0))
+
+
+func _drift_camera() -> void:
+	_cam_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_cam_tween.tween_property(_camera, "position:x", -0.6, 8.0)
+	_cam_tween.tween_property(_camera, "position:x", 0.8, 8.0)
 
 
 # ------------------------------------------------------------------ UI ----
@@ -296,9 +355,9 @@ func _build_ui() -> void:
 	_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
 	_title.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.15))
 	_title.add_theme_constant_override("outline_size", 12)
-	_title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_title.position = Vector2(-260, 18)
-	_title.custom_minimum_size = Vector2(520, 0)
+	# Centred across the whole width, whatever the window size.
+	_title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_title.offset_top = 18
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.modulate.a = 0.0
 	_root.add_child(_title)
@@ -673,6 +732,8 @@ func _enter(with_glide: bool) -> void:
 	var open := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	open.tween_property(_door, "rotation:y", -1.6, 1.6)
 	_play_creak()
+	if _cam_tween:
+		_cam_tween.kill()
 	var glide := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	glide.tween_interval(0.8)
 	glide.tween_property(_camera, "position", Vector3(0, 1.5, 0.6), 2.2)

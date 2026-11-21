@@ -30,6 +30,8 @@ var gesturing := false
 
 var _route: Array[Vector3] = []
 var _target := Vector3.ZERO
+## Waypoints already routed round the furniture (CustomerWaypoints.path).
+var _via: Array = []
 var _timer := 0.0
 var _time := 0.0
 var _blink := 3.0
@@ -201,6 +203,25 @@ func set_expression(expression: String) -> void:
 		_brows[i].rotation.z = tilt * (1 if i == 0 else -1)
 
 
+## Every walk goes round the furniture: a new target is routed on the
+## shop's walkable grid (CustomerWaypoints), its corners put in front of it.
+func _plan_around_furniture() -> void:
+	if _via.has(_target) or room_builder == null or not is_inside_tree():
+		return
+	var net := CustomerWaypoints.of(get_tree())
+	if net == null:
+		_via = [_target]
+		return
+	var points: Array = net.path(global_position, _target)
+	_via = points.duplicate()
+	if points.size() <= 1:
+		_via = [_target]
+		return
+	for i in range(points.size() - 1, 0, -1):
+		_route.push_front(points[i])
+	_target = points[0]
+
+
 ## Walks back out (through the door when there is one).
 ## Accepts any array of points (typed or not): each one is copied into the
 ## typed route, so a plain [a, b] from another script never fails.
@@ -278,6 +299,7 @@ func _anim_to(name: String) -> void:
 
 func _walk(delta: float) -> void:
 	_anim_to("walk")
+	_plan_around_furniture()
 	var to := _target - global_position
 	to.y = 0
 	if to.length() < 0.06:

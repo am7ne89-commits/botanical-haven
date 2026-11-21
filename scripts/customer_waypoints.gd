@@ -15,6 +15,8 @@ const CELL := 0.5
 const CLEARANCE := 0.28
 ## Furniture, walls and fixtures (not people, not plants).
 const BLOCK_MASK := 1
+## Clickable props (plants, lamps): they block only when standing on the floor.
+const PROP_MASK := 2
 const QUEUE_SPACING := 0.85
 
 var room_builder: Node3D
@@ -142,20 +144,17 @@ func _build_grid() -> void:
 	shape.radius = CLEARANCE
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
-	query.collision_mask = BLOCK_MASK
+	query.collision_mask = BLOCK_MASK | PROP_MASK
 	for x in _size.x:
 		for z in _size.y:
 			var p := _cell_pos(Vector2i(x, z))
 			query.transform = Transform3D(Basis(), p + Vector3(0, 0.45, 0))
-			var hits := space.intersect_shape(query, 4)
+			var hits := space.intersect_shape(query, 6)
 			var blocked := false
 			for hit in hits:
-				var c = hit.collider
-				# People and the floor do not block a walk.
-				if c and c.is_in_group("people"):
-					continue
-				blocked = true
-				break
+				if _blocks(hit.collider):
+					blocked = true
+					break
 			if not blocked:
 				_cells[Vector2i(x, z)] = true
 
@@ -256,6 +255,21 @@ func path(from: Vector3, to: Vector3) -> Array:
 	return points
 
 
+## What stands in the way of a walk: furniture, walls and fixtures (layer
+## 1), and the big pieces standing on the floor that are only clickable
+## (layer 2): floor plants, floor lamps, crates. Not people, not rugs, not
+## the small things on tables or hung on walls and beams.
+func _blocks(c: Object) -> bool:
+	if c == null or not (c is CollisionObject3D):
+		return false
+	var body := c as CollisionObject3D
+	if body.is_in_group("people") or body.is_in_group("rug") or body.is_in_group("ceiling_hung") or body.is_in_group("wall_mounted"):
+		return false
+	if body.collision_layer & BLOCK_MASK:
+		return true
+	return body.is_in_group("draggable") and (body as Node3D).global_position.y < 0.1
+
+
 ## True when nothing blocks the straight walk between two points.
 func _clear(a: Vector3, b: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
@@ -264,8 +278,14 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 		if dir.length() < 0.05:
 			return true
 		var side: Vector3 = Vector3.UP.cross(dir.normalized()) * float(lateral)
-		var query := PhysicsRayQueryParameters3D.create(Vector3(a.x, 0.45, a.z) + side, Vector3(b.x, 0.45, b.z) + side, BLOCK_MASK)
-		var hit := space.intersect_ray(query)
-		if not hit.is_empty() and not (hit.collider and hit.collider.is_in_group("people")):
-			return false
+		var query := PhysicsRayQueryParameters3D.create(Vector3(a.x, 0.45, a.z) + side, Vector3(b.x, 0.45, b.z) + side, BLOCK_MASK | PROP_MASK)
+		var skip: Array[RID] = []
+		for i in 4:
+			query.exclude = skip
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+			if _blocks(hit.collider):
+				return false
+			skip.append(hit.rid)
 	return true

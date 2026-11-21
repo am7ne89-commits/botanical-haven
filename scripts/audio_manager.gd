@@ -10,7 +10,7 @@ class_name AudioManager
 ##     overall volume. Kept in the settings (GameSettings), for every scene.
 ## Created by economy_ui.
 
-const SHOP_MUSIC := "res://assets/audio/music_celesta_loop.wav"
+const SHOP_MUSIC := "res://assets/audio/music_magic_charm_day.wav"
 const FIREPLACE := "res://assets/audio/fireplace_loop.wav"
 
 var economy_ui: Control
