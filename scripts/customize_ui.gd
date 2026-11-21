@@ -1,6 +1,8 @@
 extends PanelContainer
 ## Colour swatches shown when the selected object can be recoloured (pots,
 ## armchair fabric, rug). Click a swatch to paint it; "Origine" restores it.
+## Only in the decoration mode: during play, a selected plant shows just its
+## name and the micro-vision button (nothing gets recoloured by a click).
 
 @export var controller: Node3D
 ## For the "Inspecter" close-up on plants.
@@ -10,6 +12,8 @@ var _title: Label
 var _shown: Node
 var _finish_button: Button
 var _inspect_button: Button
+var _swatches: GridContainer
+var _reset: Button
 
 
 func _ready() -> void:
@@ -26,6 +30,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(grid)
+	_swatches = grid
 	for i in Tint.COLORS.size():
 		grid.add_child(_swatch(i))
 	var reset := Button.new()
@@ -34,6 +39,7 @@ func _ready() -> void:
 	reset.custom_minimum_size = Vector2(0, 34)
 	reset.pressed.connect(_paint.bind(-1))
 	column.add_child(reset)
+	_reset = reset
 	# Pot style: matte terracotta or glossy glaze.
 	_finish_button = Button.new()
 	_finish_button.focus_mode = Control.FOCUS_NONE
@@ -51,16 +57,20 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var selected = controller.selected if controller else null
-	var wanted: bool = Tint.can_tint(selected) and not controller.is_busy()
+	var decorating: bool = controller != null and bool(controller.get("decorate_mode"))
+	var is_plant: bool = selected != null and is_instance_valid(selected) and Catalog.is_plant(selected)
+	var wanted: bool = Tint.can_tint(selected) and not controller.is_busy() and (decorating or is_plant)
 	if wanted and selected != _shown:
 		var item := Catalog.by_scene(selected.scene_file_path)
 		var what := "Tissu" if selected.has_meta("tint_parts") else "Pot"
-		_title.text = "%s : %s" % [what, item.get("name", selected.name)]
+		_title.text = ("%s : %s" % [what, item.get("name", selected.name)]) if decorating else str(item.get("name", selected.name))
 	_shown = selected if wanted else null
 	visible = wanted
 	if wanted:
-		_finish_button.visible = selected.has_node("Pot")
-		_inspect_button.visible = camera != null and Catalog.is_plant(selected)
+		_swatches.visible = decorating
+		_reset.visible = decorating
+		_finish_button.visible = decorating and selected.has_node("Pot")
+		_inspect_button.visible = camera != null and is_plant
 		_finish_button.text = "Finition du pot : %s" % str(selected.get_meta("pot_finish", "mat"))
 
 

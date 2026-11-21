@@ -8,7 +8,15 @@ extends Node3D
 ##   "wall_mounted"  hangs on the back or left wall and faces the room
 ##   "ceiling_hung"  hangs from a ceiling beam; R changes how low it hangs
 ##
-## Controls: left-drag to move, R or right-click to turn 90°, Delete to put
+## Play mode vs decoration mode: everything placed is fixed during normal
+## play. A click only uses the object (interact(): a lamp, a station) or,
+## on a plant, shows its care panel; nothing is lifted, turned, sold or
+## recoloured. Moving, turning, storing and painting happen only in the
+## decoration mode (decorate_mode: the catalogue drawer open or the
+## "Réaménager" button, DecorateMode); new items dragged from the catalogue
+## are placed as before.
+##
+## Controls (decoration mode): left-drag to move, R or right-click to turn 90°, Delete to put
 ## the selected object back in the menu (or drop it onto the menu). A quick
 ## click without moving calls interact() on objects that have it (lamps,
 ## screens, frames). In watering mode, clicking a plant waters it.
@@ -55,6 +63,25 @@ static func is_locked(object: Node) -> bool:
 		if path.ends_with(suffix):
 			return true
 	return false
+
+
+## A click in play mode: a plant shows its care panel (selected, never
+## lifted), anything with an action uses it; furniture stays where it is.
+func _play_click(object: Node3D, screen_pos: Vector2) -> void:
+	if object == null:
+		_select(null)
+		var target := _interactive_under(screen_pos)
+		if target:
+			target.interact()
+			object_interacted.emit(target)
+		return
+	_select(object if Catalog.is_plant(object) else null)
+	if object.has_method("interact"):
+		object.interact()
+		object_interacted.emit(object)
+	elif Interactable.of(object):
+		Interactable.of(object).interact()
+		object_interacted.emit(object)
 
 
 ## A fixed piece answers a click (as a quick click on a movable one does).
@@ -154,9 +181,22 @@ func _unhandled_input(event: InputEvent) -> void:
 						plant_tool_used.emit(plant, tool)
 				get_viewport().set_input_as_handled()
 				return
+			# A customer first: their click box wins over the furniture behind.
+			if not decorate_mode:
+				var person := _customer_under(event.position)
+				if person:
+					person.interact()
+					object_interacted.emit(person)
+					get_viewport().set_input_as_handled()
+					return
 			var object := _object_under(event.position)
 			if object and is_locked(object):
 				_click_locked(object)
+				get_viewport().set_input_as_handled()
+				return
+			# Play mode: the room is fixed, a click only uses what it hits.
+			if not decorate_mode:
+				_play_click(object, event.position)
 				get_viewport().set_input_as_handled()
 				return
 			_select(object)
@@ -172,7 +212,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT and watering_mode:
 			watering_mode = false
 			get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
+		elif event.button_index == MOUSE_BUTTON_RIGHT and decorate_mode:
 			var object := _object_under(event.position)
 			if object:
 				_select(object)
@@ -181,7 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and watering_mode:
 		watering_mode = false
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo:
+	elif event is InputEventKey and event.pressed and not event.echo and (decorate_mode or _held):
 		var object := _held if _held else selected
 		if not is_instance_valid(object):
 			return
@@ -638,6 +678,25 @@ func _object_under(screen_pos: Vector2) -> Node3D:
 	var from := camera.project_ray_origin(screen_pos)
 	var result := _raycast(from, from + camera.project_ray_normal(screen_pos) * 1000.0, pick_mask)
 	return null if result.is_empty() else _find_draggable(result.collider)
+
+
+## The person (customer, visitor, staff) whose click box is under the
+## mouse, or null.
+func _customer_under(screen_pos: Vector2) -> Node:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return null
+	var from := camera.project_ray_origin(screen_pos)
+	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen_pos) * 1000.0, 16)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var node: Node = hit.collider
+	while node != null and not node.has_method("interact"):
+		node = node.get_parent()
+	return node if node and node.is_in_group("people") else null
 
 
 ## A clickable object that isn't draggable, such as the string lights.

@@ -1,5 +1,7 @@
 extends Node
-## Decorate / Rearrange mode: a "Décorer" button on the HUD. While it is on,
+## Decorate / Rearrange mode: a "Réaménager" button on the HUD, also turned
+## on and off with the catalogue drawer (PlantMenu). Outside it, every
+## placed object is fixed (DragSnapController). While it is on,
 ## a click on any furniture, decoration, Blender prop or plant only selects
 ## it (no shop panel opens), objects follow the mouse on a finer grid for
 ## smooth placement, and a small panel offers rotation (15° either way, a
@@ -17,6 +19,7 @@ var _normal_grid := 0.5
 
 
 func _ready() -> void:
+	add_to_group("decorate_mode")
 	# The room editor is the main scene's root (DragSnapController).
 	if controller == null and get_tree().current_scene and get_tree().current_scene.has_method("rotate_object"):
 		controller = get_tree().current_scene
@@ -28,7 +31,7 @@ func _ready() -> void:
 
 func add_button(bar: Control) -> void:
 	_button = Button.new()
-	_button.text = tr("Décorer")
+	_button.text = tr("Réaménager")
 	_button.toggle_mode = true
 	_button.focus_mode = Control.FOCUS_NONE
 	_button.custom_minimum_size = Vector2(0, 34)
@@ -44,7 +47,13 @@ func is_active() -> bool:
 func set_active(on: bool) -> void:
 	if controller == null:
 		return
+	if bool(controller.decorate_mode) == on and _panel.visible == on:
+		return
 	controller.decorate_mode = on
+	# The catalogue drawer opens and closes with the mode.
+	var drawer := get_tree().get_first_node_in_group("hud_drawer")
+	if drawer and drawer.has_method("is_open") and drawer.is_open() != on:
+		drawer.toggle()
 	if on:
 		_normal_grid = controller.grid_size
 		controller.grid_size = FINE_GRID

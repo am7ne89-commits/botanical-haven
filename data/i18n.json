@@ -1956,7 +1956,8 @@
 		"Aucune plante assez proche du grimoire.": "No plant close enough to the grimoire.",
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Resonance geode charged at %d %%: water the plants around it to release the firefly spirits.",
 		"La géode libère ses esprits-lucioles !": "The geode releases its firefly spirits!",
-		"Un esprit-luciole fait éclore une fleur rare sur %s !": "A firefly spirit opens a rare bloom on %s!"
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "A firefly spirit opens a rare bloom on %s!",
+		"Réaménager": "Rearrange"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3203,7 +3204,8 @@
 		"Aucune plante assez proche du grimoire.": "Ninguna planta lo bastante cerca del grimorio.",
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Geoda de resonancia cargada al %d %%: riega las plantas cercanas para liberar los espíritus luciérnaga.",
 		"La géode libère ses esprits-lucioles !": "¡La geoda libera sus espíritus luciérnaga!",
-		"Un esprit-luciole fait éclore une fleur rare sur %s !": "¡Un espíritu luciérnaga abre una flor rara en %s!"
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "¡Un espíritu luciérnaga abre una flor rara en %s!",
+		"Réaménager": "Reorganizar"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5162,6 +5164,7 @@
 		"Aucune plante assez proche du grimoire.": "لا يوجد نبات قريب بما يكفي من الكتاب.",
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "الجيود مشحون بنسبة %d %%: اسقِ النباتات حوله لتحرير أرواح اليراعات.",
 		"La géode libère ses esprits-lucioles !": "يحرر الجيود أرواح اليراعات!",
-		"Un esprit-luciole fait éclore une fleur rare sur %s !": "روح يراعة تفتح زهرة نادرة على %s!"
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "روح يراعة تفتح زهرة نادرة على %s!",
+		"Réaménager": "إعادة الترتيب"
 	}
 }

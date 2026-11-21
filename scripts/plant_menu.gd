@@ -45,7 +45,9 @@ var _tool_buttons := {}
 var _toggle: Button
 var _info_name: Label
 var _info_detail: Label
-var _open := true
+## Closed at start: opening the catalogue turns the decoration mode on
+## (DecorateMode), closing it locks the room again.
+var _open := false
 var _slide: Tween
 ## Where the drawer starts: under the top bar and "You are here" (HudLayout
 ## moves it down when the bar wraps into more rows, as in French).
@@ -140,6 +142,9 @@ func toggle() -> void:
 	_slide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_slide.tween_method(_set_offset, offset_left, target, 0.3)
 	_refresh_texts()
+	var decorate := get_tree().get_first_node_in_group("decorate_mode")
+	if decorate:
+		decorate.set_active(_open)
 
 
 func _set_offset(left: float) -> void:
