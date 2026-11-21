@@ -3371,6 +3371,170 @@ def build_artisan_potting_bench(m):
     return out
 
 
+# ------------------------------------------ vertical jungle canopy ---
+
+def braided_rope(name, top, bottom, material, r=0.0055, turns=6, n=16):
+    """Two strands twisted round each other, from top to bottom."""
+    top, bottom = Vector(top), Vector(bottom)
+    axis = (bottom - top).normalized()
+    side = axis.cross(Vector((0, 0, 1)))
+    if side.length < 0.01:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    up = axis.cross(side).normalized()
+    strands = []
+    for k in range(2):
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            a = t * turns * 2 * math.pi + k * math.pi
+            pts.append(top.lerp(bottom, t) + (side * math.cos(a) + up * math.sin(a)) * r * 0.8)
+        strands.append(tube(name, pts, r * 0.75, r * 0.75, material, sides=4))
+    return strands
+
+
+def canopy_hearts(parts, m, centre, rim, length, seed, strands=7):
+    """Chain of Hearts: thread-thin purple stems trailing over the rim, pairs
+    of small marbled heart leaves all the way down."""
+    random.seed(seed)
+    stem = mat("HeartsStem", "#7a4a5e", 0.6)
+    mats = [mat("HeartsLeaf", "#7f9a7a", 0.45), mat("HeartsMarble", "#b8c7b2", 0.45), mat("HeartsBack", "#8a5a70", 0.5)]
+    heart = lambda u: max(0.05, math.sin(math.pi * min(1.0, u * 0.9 + 0.1)) ** 0.8 * (1.0 - 0.45 * u))
+    c = Vector(centre)
+    for k in range(strands):
+        ang = 2 * math.pi * k / strands + random.uniform(-0.25, 0.25)
+        d = Vector((math.cos(ang), math.sin(ang), 0))
+        L = length * random.uniform(0.6, 1.0)
+        start = c + d * rim * 0.6
+        pts = bezier(start, c + d * (rim + 0.04) + Vector((0, 0, 0.03)), c + d * (rim + 0.07) + Vector((random.uniform(-0.03, 0.03), 0, -L)), 12)
+        parts.append(tube("Vine", pts, 0.0022, 0.0018, stem, sides=3))
+        for i, q in enumerate(pts[2:], 2):
+            if i % 1 == 0:
+                for side in (-1, 1):
+                    parts.append(leaf("Leaf", tuple(q), ang + side * 1.4, 0.022, 0.02, heart, [mats[(i + k) % 3]], pitch=0.2, droop=0.6,
+                                      fold=0.15, nu=3, nv=1))
+
+
+def canopy_fern(parts, m, centre, count, length, seed):
+    """Boston fern: long arching fronds spilling down all round."""
+    random.seed(seed)
+    greens = [mat("BostonFern", "#5f8f3e", 0.55), mat("BostonFernLight", "#86b155", 0.55)]
+    for k in range(count):
+        yaw = 2 * math.pi * k / count + random.uniform(-0.2, 0.2)
+        fern_frond(parts, centre, yaw, length * random.uniform(0.75, 1.0), m, greens[k % 2], pitch=random.uniform(0.9, 1.3), droop=random.uniform(1.8, 2.4))
+
+
+def canopy_ivy(parts, m, centre, rim, length, seed, strands=6):
+    """Variegated ivy: cream-edged three-lobed leaves on trailing stems."""
+    random.seed(seed)
+    stem = mat("IvyStem", "#6a5a3a", 0.7)
+    mats = [mat("IvyVariegated", "#6d9a4f", 0.45), mat("IvyCream", "#e9e3bf", 0.5), mat("IvyDeep", "#3f6b33", 0.5)]
+    lobe = lambda u: max(0.05, (math.sin(math.pi * u) ** 0.6) * (0.75 + 0.25 * math.cos(u * 3 * math.pi)))
+    c = Vector(centre)
+    for k in range(strands):
+        ang = 2 * math.pi * k / strands + random.uniform(-0.3, 0.3)
+        d = Vector((math.cos(ang), math.sin(ang), 0))
+        L = length * random.uniform(0.55, 1.0)
+        pts = bezier(c + d * rim * 0.5, c + d * (rim + 0.06) + Vector((0, 0, 0.05)), c + d * (rim + 0.12) + Vector((0, random.uniform(-0.05, 0.05), -L)), 10)
+        parts.append(tube("Vine", pts, 0.003, 0.0022, stem, sides=4))
+        for i, q in enumerate(pts[1:], 1):
+            side = 1 if i % 2 else -1
+            parts.append(leaf("Leaf", tuple(q), ang + side * 1.2, random.uniform(0.04, 0.055), 0.045, lobe, [mats[(i + k) % 3]], pitch=0.4,
+                              droop=0.7, fold=0.2, nu=4, nv=2))
+
+
+def _hanging_pot(m, kind, drop=0.45):
+    """A single pot hung from the beam (origin at the hook, everything below)
+    by three braided ropes from a brass ring, its plant trailing down."""
+    brass = m["brass"]
+    rope = mat("BraidedJute", "#d9c79c", 0.9)
+    pots = {"hearts": mat("BlushCeramic", "#e8c3b6", 0.3), "fern": m["terracotta"], "ivy": mat("SageGlaze", "#93ab84", 0.14)}
+    hang = [polish(ring_tube("Hook", 0.02, 0.004, brass, axis="x", centre=(0, 0, -0.02), segs=16, sides=5), subdiv=0)]
+    hang.append(polish(ring_tube("Ring", 0.03, 0.005, brass, axis="z", centre=(0, 0, -0.05), segs=20, sides=5), subdiv=0))
+    r, h = 0.12, 0.13
+    z = -drop
+    for k in range(3):
+        ang = 2 * math.pi * k / 3
+        hang += braided_rope("Rope", (math.cos(ang) * 0.025, math.sin(ang) * 0.025, -0.05), (math.cos(ang) * r * 1.02, math.sin(ang) * r * 1.02, z + h), rope)
+    hang.append(polish(lathe("Pot", [(r * 0.55, 0.0), (r * 0.75, 0.02), (r * 0.98, h * 0.6), (r, h), (r * 0.93, h * 0.97)], pots[kind], segs=28,
+                             at=(0, 0, z)), solid=0.006))
+    hang.append(polish(ring_tube("Band", r * 1.005, 0.004, brass, axis="z", centre=(0, 0, z + h * 0.92), segs=28, sides=4), subdiv=0))
+    hang.append(soil_disc(r * 0.9, h * 0.94, m))
+    hang[-1].location = (0, 0, z)
+    plant = []
+    top = (0, 0, z + h * 0.94)
+    if kind == "hearts":
+        canopy_hearts(plant, m, top, r, 0.6, 11, strands=8)
+    elif kind == "fern":
+        canopy_fern(plant, m, top, 8, 0.5, 12)
+    else:
+        canopy_ivy(plant, m, top, r, 0.5, 13, strands=7)
+    return [join(hang, "Hanger"), join(plant, "Plant")]
+
+
+def build_hanging_hearts(m):
+    """Chain of Hearts in a blush ceramic pot, hung by braided jute."""
+    return _hanging_pot(m, "hearts")
+
+
+def build_hanging_boston_fern(m):
+    """Boston fern in terracotta, hung by braided jute from a brass ring."""
+    return _hanging_pot(m, "fern")
+
+
+def build_hanging_ivy(m):
+    """Variegated ivy in a sage glazed pot, hung by braided jute."""
+    return _hanging_pot(m, "ivy")
+
+
+def build_canopy_shelf(m):
+    """The Vertical Jungle canopy shelf: two oak tiers hung from a ceiling
+    beam by four braided ropes through brass rings, laden with trailing
+    plants (Chain of Hearts on the top tier, a Boston fern and a variegated
+    ivy below). Origin at the beam (everything below, z < 0). 0.9 x 0.28 m,
+    0.7 m drop, the vines trailing to about 1.1 m. Objects "Shelf", "Hearts", "Fern", "Ivy"."""
+    oak = mat("WeatheredOak", "#8a6a48", 0.7)
+    oak_dark = mat("WeatheredOakDark", "#4f3a27", 0.8)
+    brass = m["brass"]
+    rope = mat("BraidedJute", "#d9c79c", 0.9)
+    W, D = 0.9, 0.28
+    tiers = (-0.36, -0.68)
+    shelf = []
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):
+        shelf.append(polish(ring_tube("BeamRing", 0.035, 0.006, brass, axis="x", centre=(x, 0, -0.035), segs=20, sides=5), subdiv=0))
+        for y in (-D / 2 + 0.04, D / 2 - 0.04):
+            shelf += braided_rope("Rope", (x, 0, -0.06), (x, y, tiers[1] - 0.02), rope)
+    for z in tiers:
+        shelf.append(polish(box("Tier", (W, D, 0.03), (0, 0, z), oak), bevel=0.006))
+        shelf.append(polish(box("Lip", (W, 0.015, 0.035), (0, -D / 2 + 0.008, z + 0.03), oak_dark), bevel=0.004))
+        for x in (-W / 2 + 0.06, W / 2 - 0.06):
+            for y in (-D / 2 + 0.04, D / 2 - 0.04):
+                shelf.append(polish(ring_tube("Grommet", 0.012, 0.004, brass, axis="z", centre=(x, y, z + 0.017), segs=8, sides=3), subdiv=0))
+    out = []
+    pots = {"Hearts": ((-0.2, 0.0, tiers[0] + 0.015), mat("BlushCeramic", "#e8c3b6", 0.3)), "Fern": ((-0.22, 0.0, tiers[1] + 0.015), m["terracotta"]),
+            "Ivy": ((0.22, 0.0, tiers[1] + 0.015), mat("SageGlaze", "#93ab84", 0.14))}
+    potparts = {"Hearts": [], "Fern": [], "Ivy": []}
+    for name, (at, pm) in pots.items():
+        r, h = 0.085, 0.1
+        potparts[name].append(polish(lathe("Pot", [(r * 0.6, 0.0), (r * 0.8, 0.015), (r * 0.98, h * 0.6), (r, h), (r * 0.92, h * 0.96)], pm, segs=24, at=at), solid=0.005))
+        potparts[name].append(soil_disc(r * 0.9, h * 0.94, m))
+        potparts[name][-1].location = at
+    # A few small treasures on the top tier: a brass watering can, a candle jar.
+    shelf.append(polish(lathe("Jar", [(0.03, 0.0), (0.032, 0.005), (0.032, 0.07), (0.026, 0.075)], mat("AmberJar", "#d99a4a", 0.1, alpha=0.6), segs=16,
+                              at=(0.25, 0.0, tiers[0] + 0.015)), subdiv=0))
+    shelf.append(blob("Wax", (0.25, 0.0, tiers[0] + 0.05), (0.025, 0.025, 0.02), mat("CandleGlow", "#fff1c8", 0.4, emit="#ffd58a", strength=1.2), 8, 4))
+    out.append(join(shelf, "Shelf"))
+    hearts, fern, ivy = potparts["Hearts"], potparts["Fern"], potparts["Ivy"]
+    h0 = pots["Hearts"][0]
+    canopy_hearts(hearts, m, (h0[0], h0[1], h0[2] + 0.094), 0.085, 0.55, 21, strands=8)
+    f0 = pots["Fern"][0]
+    canopy_fern(fern, m, (f0[0], f0[1], f0[2] + 0.094), 7, 0.42, 22)
+    i0 = pots["Ivy"][0]
+    canopy_ivy(ivy, m, (i0[0], i0[1], i0[2] + 0.094), 0.085, 0.42, 23, strands=7)
+    out += [join(hearts, "Hearts"), join(fern, "Fern"), join(ivy, "Ivy")]
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3447,6 +3611,10 @@ BUILDERS = {
     "delivery_crate": ("furniture", build_delivery_crate),
     "seasonal_decor": ("props", build_seasonal_decor),
     "artisan_potting_bench": ("furniture", build_artisan_potting_bench),
+    "canopy_shelf": ("furniture", build_canopy_shelf),
+    "hanging_hearts": ("furniture", build_hanging_hearts),
+    "hanging_boston_fern": ("furniture", build_hanging_boston_fern),
+    "hanging_ivy": ("furniture", build_hanging_ivy),
 }
 
 
@@ -3505,7 +3673,7 @@ def main():
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
         # Assets made of several objects, each under the per-object budget.
-        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench") else MAX_TRIANGLES
+        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench", "canopy_shelf") else MAX_TRIANGLES
         new_scene()
         builder(M())
         cap_triangles(total_cap)

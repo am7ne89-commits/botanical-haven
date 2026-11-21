@@ -1171,6 +1171,42 @@
 			"category": "structure"
 		},
 		{
+			"id": "canopy_shelf",
+			"name": "Étagère suspendue « Canopée »",
+			"scene": "res://scenes/decor/canopy_shelf.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 160,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hanging_hearts",
+			"name": "Chaîne de Cœurs suspendue",
+			"scene": "res://scenes/decor/hanging_hearts.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 55,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hanging_boston_fern",
+			"name": "Fougère de Boston suspendue",
+			"scene": "res://scenes/decor/hanging_boston_fern.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 60,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hanging_ivy",
+			"name": "Lierre panaché suspendu",
+			"scene": "res://scenes/decor/hanging_ivy.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 50,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

@@ -61,6 +61,7 @@ var greenhouse_given := false
 var basket_given := false
 var tea_given := false
 var potting_given := false
+var canopy_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -79,7 +80,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -99,6 +100,7 @@ func set_state(state: Dictionary) -> void:
 	basket_given = bool(state.get("basket_given", false))
 	tea_given = bool(state.get("tea_given", false))
 	potting_given = bool(state.get("potting_given", false))
+	canopy_given = bool(state.get("canopy_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -205,6 +207,9 @@ func rebuild() -> void:
 	if not potting_given:
 		potting_given = true
 		_place_once.call_deferred("artisan_potting_bench", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + room_builder.depth * 0.8))
+	if not canopy_given:
+		canopy_given = true
+		_hang_canopy.call_deferred()
 	if not greenhouse_given:
 		greenhouse_given = true
 		_place_once.call_deferred("hybrid_greenhouse", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + room_builder.depth * 0.45))
@@ -962,6 +967,32 @@ func _set_out_props_nursery() -> void:
 	potion.global_position = centre + Vector3(float(island.length) * 0.5 - 0.15, PlantLayout.BACK_TIER, 0)
 	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
 	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
+	controller.layout_changed.emit()
+
+
+## The Vertical Jungle canopy: the hanging shelf and the three trailing
+## plants under the beams nearest the lounge, over the customers' heads.
+func _hang_canopy() -> void:
+	if controller == null or room_builder == null:
+		return
+	var near := _near_lounge()
+	var kinds := ["canopy_shelf", "hanging_hearts", "hanging_boston_fern", "hanging_ivy"]
+	var offsets := [Vector3(0, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2), Vector3(0, 0, 2.4), Vector3(0, 0, -2.4), Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0),
+		Vector3(1.5, 0, 1.2), Vector3(-1.5, 0, 1.2), Vector3(1.5, 0, -1.2)]
+	for kind in kinds:
+		var exists := false
+		for node in get_tree().get_nodes_in_group("canopy"):
+			if node is Node3D and node.scene_file_path.ends_with("/%s.tscn" % kind):
+				exists = true
+		if exists:
+			continue
+		for offset in offsets:
+			var spot: Vector3 = controller._snap_ceiling(near + offset)
+			if not _ceiling_is_free(spot):
+				continue
+			var prop := _new_prop(kind)
+			prop.global_position = spot
+			break
 	controller.layout_changed.emit()
 
 

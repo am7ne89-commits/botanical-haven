@@ -925,6 +925,22 @@
 	"artisan_potting_bench": {
 		"fit": false
 	},
+	"canopy_shelf": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"hanging_hearts": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"hanging_boston_fern": {
+		"fit": false,
+		"keep_origin": true
+	},
+	"hanging_ivy": {
+		"fit": false,
+		"keep_origin": true
+	},
 	"tea_cart": {
 		"fit": false
 	},

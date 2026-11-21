@@ -1859,7 +1859,12 @@
 		"Pot lunaire luminescent": "Luminous moon pot",
 		"Pots artisanaux": "Artisan pots",
 		"aura magique": "magic aura",
-		"Pose une plante sur l'établi, puis clique dessus.": "Put a plant on the bench, then click it."
+		"Pose une plante sur l'établi, puis clique dessus.": "Put a plant on the bench, then click it.",
+		"Étagère suspendue « Canopée »": "“Canopy” hanging shelf",
+		"Chaîne de Cœurs suspendue": "Hanging string of hearts",
+		"Fougère de Boston suspendue": "Hanging Boston fern",
+		"Lierre panaché suspendu": "Hanging variegated ivy",
+		"Canopée": "Canopy"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3009,7 +3014,12 @@
 		"Pot lunaire luminescent": "Maceta lunar luminiscente",
 		"Pots artisanaux": "Macetas artesanales",
 		"aura magique": "aura mágica",
-		"Pose une plante sur l'établi, puis clique dessus.": "Pon una planta en el banco y haz clic en él."
+		"Pose une plante sur l'établi, puis clique dessus.": "Pon una planta en el banco y haz clic en él.",
+		"Étagère suspendue « Canopée »": "Estantería colgante «Dosel»",
+		"Chaîne de Cœurs suspendue": "Collar de corazones colgante",
+		"Fougère de Boston suspendue": "Helecho de Boston colgante",
+		"Lierre panaché suspendu": "Hiedra variegada colgante",
+		"Canopée": "Dosel"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -4871,6 +4881,11 @@
 		"Pot lunaire luminescent": "أصيص قمري مضيء",
 		"Pots artisanaux": "أصص حرفية",
 		"aura magique": "هالة سحرية",
-		"Pose une plante sur l'établi, puis clique dessus.": "ضع نباتًا على الطاولة ثم انقر عليها."
+		"Pose une plante sur l'établi, puis clique dessus.": "ضع نباتًا على الطاولة ثم انقر عليها.",
+		"Étagère suspendue « Canopée »": "رف معلق «المظلة»",
+		"Chaîne de Cœurs suspendue": "سلسلة القلوب المعلقة",
+		"Fougère de Boston suspendue": "سرخس بوسطن المعلق",
+		"Lierre panaché suspendu": "لبلاب مرقط معلق",
+		"Canopée": "المظلة"
 	}
 }
