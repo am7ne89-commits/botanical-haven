@@ -67,6 +67,7 @@ var guide_given := false
 var lights_given := false
 var prestige_given := false
 var magic_given := false
+var showcase_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -85,7 +86,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -111,6 +112,7 @@ func set_state(state: Dictionary) -> void:
 	lights_given = bool(state.get("lights_given", false))
 	prestige_given = bool(state.get("prestige_given", false))
 	magic_given = bool(state.get("magic_given", false))
+	showcase_given = bool(state.get("showcase_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -220,6 +222,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not showcase_given:
+		showcase_given = true
+		_place_showcase.call_deferred()
 	if not magic_given:
 		magic_given = true
 		_place_magic.call_deferred()
@@ -693,10 +698,13 @@ const PROP_SCENES := {
 
 
 func _new_prop(kind: String) -> Node3D:
-	var path: String = PROP_SCENES.get(kind, "res://scenes/decor/%s.tscn" % kind)
+	var item := Catalog.get_item(kind)
+	var path: String = PROP_SCENES.get(kind, str(item.get("scene", "res://scenes/decor/%s.tscn" % kind)))
 	var prop := (load(path) as PackedScene).instantiate() as Node3D
 	prop.set_meta("turns", 0)
 	var parent: Node = controller.furniture_parent if controller.furniture_parent else controller
+	if str(item.get("category", "")) == "plant" and controller.get("plant_parent"):
+		parent = controller.plant_parent
 	parent.add_child(prop)
 	# Its Blender model (ModelSwapper) once it stands in place.
 	EventBus.object_placed.emit.call_deferred(prop)
@@ -993,6 +1001,66 @@ func _set_out_props_nursery() -> void:
 	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
 	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
 	controller.layout_changed.emit()
+
+
+## The stations and star plants built earlier that were only in the
+## catalogue: set out once so they are seen (the alembic, the astrolabe and
+## the moon dial, the giant terrarium, the bamboo water cascade, the vine
+## trellis, the moon-water fountain, the three singing plants and the star
+## plants). With no free spot left, a piece waits in the inventory.
+func _place_showcase() -> void:
+	if controller == null or room_builder == null:
+		return
+	var w: float = room_builder.width
+	var dp: float = room_builder.depth
+	var x0: float = room_builder.x_min
+	var z0: float = room_builder.z_min
+	for entry in [["copper_alembic", Vector3(x0 + w * 0.7, 0, z0 + 0.8)], ["astrolabe", Vector3(x0 + w * 0.85, 0, z0 + dp * 0.25)],
+			["giant_terrarium", Vector3(x0 + w * 0.5, 0, z0 + dp * 0.7)]]:
+		_place_once(entry[0], entry[1])
+	for entry in [["moon_fountain", Vector3(x0, 1.0, z0 + dp * 0.45)], ["moon_dial", Vector3(x0 + w * 0.75, 1.6, z0)],
+			["vine_trellis", Vector3(x0 + w * 0.55, 1.0, z0)], ["water_cascade", Vector3(x0 + w * 0.35, 1.5, z0)]]:
+		_hang_once(entry[0], entry[1])
+		_off_the_door(entry[0])
+	for entry in [["crystal_bellflower", Vector3(x0 + w * 0.3, 0, z0 + dp * 0.4)], ["flute_bamboo", Vector3(x0 + w * 0.6, 0, z0 + dp * 0.4)],
+			["harp_flower", Vector3(x0 + w * 0.45, 0, z0 + dp * 0.55)], ["star_fern", Vector3(x0 + w * 0.8, 0, z0 + dp * 0.6)],
+			["crystal_tree", Vector3(x0 + w * 0.2, 0, z0 + dp * 0.65)]]:
+		_place_once(entry[0], entry[1])
+	controller.layout_changed.emit()
+
+
+## A wall piece hung over the back-room door slides along the wall, clear
+## of the door frame (tried both ways, then back to stock).
+func _off_the_door(kind: String) -> void:
+	var doors := get_tree().current_scene.find_children("RoomDoor*", "", true, false) + get_tree().current_scene.find_children("Interact_Door*", "", true, false)
+	if doors.is_empty():
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not (node is Node3D) or not node.scene_file_path.ends_with("/%s.tscn" % kind):
+			continue
+		var prop := node as Node3D
+		var near_door := false
+		for door in doors:
+			if not (door is Node3D):
+				continue
+			# A door area may sit at the origin with its shape moved to the wall.
+			var at: Vector3 = door.global_position
+			if door is MeshInstance3D:
+				at = (door as MeshInstance3D).global_transform * (door as MeshInstance3D).get_aabb().get_center()
+			if Vector2(prop.global_position.x - at.x, prop.global_position.z - at.z).length() <= 1.3:
+				near_door = true
+		if not near_door:
+			return
+		var none: Array[Node3D] = [prop]
+		for shift in [1.6, -1.6, 2.4, -2.4]:
+			var at: Vector3 = prop.global_position + (Vector3(shift, 0, 0) if absf(prop.global_position.z - room_builder.z_min) < 0.2 else Vector3(0, 0, shift))
+			if controller._is_free(prop, at, none, 0 if absf(prop.global_position.z - room_builder.z_min) < 0.2 else 1):
+				prop.global_position = at
+				return
+		prop.queue_free()
+		if economy:
+			economy.stock[kind] = economy.stock_of(kind) + 1
+			economy.stock_changed.emit()
 
 
 ## Magic: the Grimoire of Enchantments near the centre of the shop, and the
