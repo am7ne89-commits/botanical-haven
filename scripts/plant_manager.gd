@@ -519,7 +519,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state)
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state) * Spells.growth_factor(plant)
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1

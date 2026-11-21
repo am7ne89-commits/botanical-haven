@@ -68,6 +68,12 @@ static func is_locked(object: Node) -> bool:
 ## A click in play mode: a plant shows its care panel (selected, never
 ## lifted), anything with an action uses it; furniture stays where it is.
 func _play_click(object: Node3D, screen_pos: Vector2) -> void:
+	# A charm prepared at the Enchantment Altar goes to the plant clicked.
+	if Engine.has_meta("pending_spell"):
+		var altar := instance_from_id(int(Engine.get_meta("pending_spell"))) as Node
+		if altar and is_instance_valid(altar) and object and Catalog.is_plant(object):
+			altar.cast_on(object)
+			return
 	if object == null:
 		_select(null)
 		var target := _interactive_under(screen_pos)

@@ -4005,6 +4005,100 @@ def build_resonance_geode_emerald(m):
     return _geode(m, "#7fe0a0", "#40ff90", 83)
 
 
+def build_enchant_altar(m):
+    """The Enchantment Altar: a dark ebonised-oak botanical altar, its
+    panels inlaid with brass vines and a brass moon, carved claw feet, a
+    sloped reading top with a brass rail, an open grimoire whose gilded
+    pages glow gold, and three engraved rune stones floating round it
+    (Godot makes them orbit). Origin at the floor centre, front -Y (Godot
+    +Z). 0.9 x 0.55 m, the book at about 1.0 m. Objects "Altar", "Inlay"
+    (brass), "Grimoire", "Glow" (the golden pages and script), "Rune_1"
+    ... "Rune_3"."""
+    ebony = mat("EbonisedOak", "#2f2018", 0.5)
+    ebony_dark = mat("EbonisedOakDeep", "#1d130d", 0.6)
+    brass = mat("InlaidBrass", "#d9b25a", 0.22, 0.95)
+    W, D, H = 0.9, 0.5, 0.82
+    al = [polish(box("Body", (W - 0.08, D - 0.08, H - 0.12), (0, 0, 0.06 + (H - 0.12) / 2), ebony), bevel=0.012)]
+    al.append(polish(box("Plinth", (W, D, 0.07), (0, 0, 0.035), ebony_dark), bevel=0.01))
+    al.append(polish(box("Cornice", (W + 0.03, D + 0.03, 0.05), (0, 0, H - 0.04), ebony_dark), bevel=0.01))
+    for x in (-W / 2 + 0.05, W / 2 - 0.05):
+        for y in (-D / 2 + 0.05, D / 2 - 0.05):
+            al.append(polish(lathe("Pillar", [(0.035, 0.07), (0.028, 0.15), (0.03, 0.45), (0.026, 0.7), (0.035, H - 0.07)], ebony_dark, segs=12,
+                                   at=(x, y, 0)), subdiv=0))
+            al.append(blob("Claw", (x, y, 0.03), (0.045, 0.045, 0.035), ebony_dark, 8, 5))
+    # The sloped top with its brass rail.
+    tilt = 0.32
+    top = polish(box("Top", (W - 0.04, D - 0.02, 0.04), (0, 0, 0), ebony), bevel=0.008)
+    top.rotation_euler = (tilt, 0, 0)
+    top.location = (0, 0, H + 0.08)
+    al.append(top)
+    rail = polish(tube("Rail", [(-W / 2 + 0.05, -D / 2 + 0.02, H + 0.03), (W / 2 - 0.05, -D / 2 + 0.02, H + 0.03)], 0.008, 0.008, brass, sides=8), subdiv=0)
+    out = [join(al, "Altar")]
+    # Brass inlay on the front panel: a crescent moon and climbing vines.
+    inl = [rail]
+    fy = -D / 2 + 0.035
+    inl.append(polish(ring_tube("Moon", 0.08, 0.006, brass, axis="y", centre=(0, fy, 0.48), segs=24, sides=4), subdiv=0))
+    inl.append(blob("MoonFace", (0.025, fy - 0.002, 0.49), (0.055, 0.004, 0.06), brass, 10, 5))
+    for side in (-1, 1):
+        pts = [(side * (0.1 + 0.03 * math.sin(k)), fy - 0.002, 0.12 + k * 0.05) for k in range(12)]
+        pts = [(side * (0.12 + 0.18 * (k / 11)), fy - 0.002, 0.15 + 0.08 * math.sin(k * 0.9) + k * 0.04) for k in range(12)]
+        inl.append(tube("Vine", pts, 0.004, 0.003, brass, sides=4))
+        for k in range(1, 12, 2):
+            p = pts[k]
+            inl.append(leaf("InlayLeaf", (p[0], fy - 0.003, p[2]), math.pi / 2 + side * 0.6, 0.04, 0.02, lambda u: max(0.05, math.sin(math.pi * u)),
+                            [brass], pitch=-math.pi / 2 + 0.02, droop=0.0, fold=0.0, nu=4, nv=2))
+    for x in (-W / 2 + 0.05, W / 2 - 0.05):
+        inl.append(polish(ring_tube("Band", 0.032, 0.004, brass, axis="z", centre=(x, -D / 2 + 0.05, 0.45), segs=12, sides=4), subdiv=0))
+    out.append(join(inl, "Inlay"))
+    # The open grimoire: deep green leather, gilded pages.
+    leather = mat("GreenLeather", "#1f3d2a", 0.55)
+    page = mat("GiltVellum", "#f3e2b0", 0.6, 0.2)
+    gr = []
+    for side in (-1, 1):
+        cover = polish(box("Cover", (0.27, 0.37, 0.016), (side * 0.138, 0, 0), leather), bevel=0.005)
+        cover.rotation_euler = (0, side * -0.08, 0)
+        gr.append(cover)
+        for cy in (-0.17, 0.17):
+            gr.append(box("Corner", (0.034, 0.034, 0.018), (side * 0.255, cy, 0.001), brass))
+        for layer in range(3):
+            pg = polish(box("Page", (0.255 - layer * 0.004, 0.35 - layer * 0.004, 0.006), (side * (0.132 - layer * 0.002), 0, 0.014 + layer * 0.006), page),
+                        bevel=0.002)
+            pg.rotation_euler = (0, side * (-0.08 + layer * 0.035), 0)
+            gr.append(pg)
+    gr.append(polish(tube("Spine", [(0, -0.185, -0.004), (0, 0.185, -0.004)], 0.017, 0.017, leather, sides=8), subdiv=0))
+    gr.append(box("Ribbon", (0.014, 0.2, 0.002), (0.0, -0.26, 0.034), mat("RibbonRose", "#c25a7a", 0.4), rot=(0.12, 0, 0)))
+    gold = mat("GoldScript", "#ffe08a", 0.3, emit="#ffc84a", strength=3.0)
+    gl = []
+    random.seed(91)
+    for side in (-1, 1):
+        cx = side * 0.13
+        gl.append(ring_tube("Sigil", 0.06, 0.0025, gold, axis="z", centre=(cx, 0.055, 0.036), segs=28, sides=3))
+        gl.append(ring_tube("Sigil", 0.035, 0.002, gold, axis="z", centre=(cx, 0.055, 0.036), segs=20, sides=3))
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            gl.append(box("Glyph", (0.012, 0.004, 0.0015), (cx + math.cos(a) * 0.048, 0.055 + math.sin(a) * 0.048, 0.036), gold, rot=(0, 0, a)))
+        for i in range(5):
+            gl.append(box("Line", (0.1 + random.uniform(-0.02, 0.02), 0.003, 0.0015), (cx, -0.04 - i * 0.022, 0.036), gold))
+    book = join(gr, "Grimoire")
+    glow = join(gl, "Glow")
+    for o in (book, glow):
+        o.rotation_euler = (tilt, 0, 0)
+        o.location = (0, 0.0, H + 0.105)
+    out += [book, glow]
+    # Three engraved rune stones.
+    stone = mat("RuneSlate", "#4e4b55", 0.8)
+    carve = mat("RuneGlowGold", "#ffe9a8", 0.3, emit="#ffd060", strength=2.4)
+    for k, (x, y, z) in enumerate(((-0.42, -0.08, 1.3), (0.0, 0.16, 1.45), (0.42, -0.08, 1.3))):
+        rs = [polish(blob("Stone", (0, 0, 0), (0.055, 0.025, 0.07), stone, 10, 6), subdiv=0)]
+        rs.append(box("Glyph", (0.006, 0.004, 0.065), (0, -0.025, 0), carve))
+        rs.append(box("Glyph", (0.045, 0.004, 0.006), (0, -0.025, 0.015 * (k - 1)), carve, rot=(0, 0.5 * (k - 1), 0)))
+        rs.append(box("Glyph", (0.03, 0.004, 0.006), (0, -0.025, -0.025), carve, rot=(0, -0.6, 0)))
+        o = join(rs, "Rune_%d" % (k + 1))
+        o.location = (x, y, z)
+        out.append(o)
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4093,6 +4187,7 @@ BUILDERS = {
     "prestige_terrarium": ("furniture", build_prestige_terrarium),
     "honor_plaques": ("furniture", build_honor_plaques),
     "spell_lectern": ("furniture", build_spell_lectern),
+    "enchant_altar": ("furniture", build_enchant_altar),
     "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
     "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
     "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),

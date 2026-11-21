@@ -1,35 +1,34 @@
 class_name Spells
-## The charms of the Grimoire of Enchantments (SpellLectern), cast on a
-## plant of the shop:
-##   grow     Croissance Rapide       one growth stage at once
-##   aura     Aura Bioluminescente    the plant glows softly for two days
-##                                    (+15 % income, a magic charm for Harmony)
-##   crystal  Floraison Cristalline   the plant opens in bloom, levitates a
-##                                    little over a glowing rune halo on the
-##                                    floor for two days (+25 % income)
-## Saved in the plant's stats ("spell", "spell_day"); apply() shows a charm
-## again when the plant is loaded (PlantManager._apply_stage_look).
+## The charms cast on the shop's plants (the Enchantment Altar, EnchantAltar;
+## and the older Grimoire lectern, SpellLectern). Each one draws a glowing
+## rune circle under the pot, threads of energy rising round the plant and
+## makes it float a few centimetres while it lasts (SpellFx):
+##   bloom     Charme de Floraison Instantanée  gold & pink: glowing flowers
+##             open at once and the plant grows three times faster (1 day)
+##   aura      Aura Bioluminescente   cyan & emerald: the leaves glow, bright
+##             at night, and fascinated VIP clients come more often (2 days)
+##   serenity  Charme de Sérénité     soft violet: a mist of stars round the
+##             plant keeps every customer close by patient (2 days)
+## Older ones (the lectern): grow (one stage at once), crystal (bloom).
+## Saved in the plant's stats ("spell", "spell_day"); apply() puts a charm
+## back on when the plant is loaded (PlantManager._apply_stage_look).
+
+const FX := preload("res://scripts/objects/spell_fx.gd")
 
 const SPELLS := {
-	"grow": {"name": "Croissance Rapide", "price": 40, "days": 0, "income": 0.0, "color": Color(0.55, 1.0, 0.55)},
-	"aura": {"name": "Aura Bioluminescente", "price": 60, "days": 2, "income": 0.15, "color": Color(0.45, 0.95, 1.0)},
-	"crystal": {"name": "Floraison Cristalline", "price": 90, "days": 2, "income": 0.25, "color": Color(0.85, 0.7, 1.0)},
+	"bloom": {"name": "Charme de Floraison Instantanée", "price": 70, "days": 1, "income": 0.2, "growth": 3.0,
+		"color": Color(1.0, 0.8, 0.35), "color2": Color(1.0, 0.55, 0.78)},
+	"aura": {"name": "Aura Bioluminescente", "price": 60, "days": 2, "income": 0.15, "growth": 1.0,
+		"color": Color(0.35, 0.95, 1.0), "color2": Color(0.3, 1.0, 0.6)},
+	"serenity": {"name": "Charme de Sérénité", "price": 50, "days": 2, "income": 0.1, "growth": 1.0,
+		"color": Color(0.75, 0.6, 1.0), "color2": Color(0.92, 0.85, 1.0)},
+	"grow": {"name": "Croissance Rapide", "price": 40, "days": 0, "income": 0.0, "growth": 1.0, "color": Color(0.55, 1.0, 0.55), "color2": Color(0.8, 1.0, 0.6)},
+	"crystal": {"name": "Floraison Cristalline", "price": 90, "days": 2, "income": 0.25, "growth": 1.0,
+		"color": Color(0.85, 0.7, 1.0), "color2": Color(0.7, 0.9, 1.0)},
 }
-const HALO_SHADER := """
-shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
-uniform vec4 tint : source_color = vec4(0.8, 0.7, 1.0, 1.0);
-void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float r = length(p);
-	float a = atan(p.y, p.x);
-	float ring = smoothstep(0.04, 0.0, abs(r - 0.82)) + smoothstep(0.03, 0.0, abs(r - 0.62)) * 0.7;
-	float runes = step(0.62, r) * step(r, 0.82) * step(0.6, fract(a * 12.0 / 6.2831 + TIME * 0.05)) * 0.5;
-	float pulse = 0.7 + 0.3 * sin(TIME * 2.0);
-	ALBEDO = tint.rgb;
-	ALPHA = clamp((ring + runes) * pulse, 0.0, 1.0);
-}
-"""
+## The altar's three charms, in order.
+const ALTAR := ["bloom", "aura", "serenity"]
+const CALM_REACH := 3.0
 
 
 static func _today(tree: SceneTree) -> int:
@@ -39,7 +38,7 @@ static func _today(tree: SceneTree) -> int:
 
 ## The charm still working on a plant ("" when none or worn off).
 static func active(plant: Node) -> String:
-	if not plant.has_meta("plant_state"):
+	if plant == null or not is_instance_valid(plant) or not plant.has_meta("plant_state") or not plant.is_inside_tree():
 		return ""
 	var state := RoomState.plant(plant)
 	var id := str(state.get("spell", ""))
@@ -55,138 +54,73 @@ static func income_bonus(plant: Node) -> float:
 	return float(SPELLS[id].income) if id != "" else 0.0
 
 
+## Growth speed of a charmed plant (PlantManager).
+static func growth_factor(plant: Node) -> float:
+	var id := active(plant)
+	return float(SPELLS[id].growth) if id != "" else 1.0
+
+
+## The plants carrying a charm right now.
+static func charmed(tree: SceneTree, id: String) -> Array:
+	var out := []
+	for node in tree.get_nodes_in_group("draggable"):
+		if node is Node3D and active(node) == id:
+			out.append(node)
+	return out
+
+
+## A customer standing near a plant under the Charm of Serenity.
+static func calms(tree: SceneTree, at: Vector3) -> bool:
+	for plant in charmed(tree, "serenity"):
+		if Vector2((plant as Node3D).global_position.x - at.x, (plant as Node3D).global_position.z - at.z).length() <= CALM_REACH:
+			return true
+	return false
+
+
 ## Casts a charm (the price is paid by the caller).
 static func cast(plant: Node3D, id: String) -> void:
 	var tree := plant.get_tree()
 	var state := RoomState.plant(plant)
 	var manager := tree.get_first_node_in_group("plant_manager")
-	if id == "grow" or id == "crystal":
-		var target := 3 if id == "crystal" else mini(3, int(state.stage) + 1)
-		if int(state.stage) < target:
-			state.stage = target
-			state.growth = 0.0
-			if manager:
-				manager._apply_stage_look(plant, true)
-				manager.plant_grew.emit(plant, int(state.stage))
+	var target := int(state.stage)
+	if id == "grow":
+		target = mini(3, int(state.stage) + 1)
+	elif id == "crystal" or id == "bloom":
+		target = 3
+	if int(state.stage) < target:
+		state.stage = target
+		state.growth = 0.0
+		if manager:
+			manager._apply_stage_look(plant, true)
+			manager.plant_grew.emit(plant, int(state.stage))
+	if id == "bloom" and not bool(state.get("rare_bloom", false)) and manager:
+		state.rare_bloom = true
+		CareEvents.show_bloom(manager, plant, true)
 	if int(SPELLS[id].days) > 0:
 		state.spell = id
 		state.spell_day = _today(tree)
-	_burst(plant, SPELLS[id].color)
 	apply(plant)
+	var fx := plant.get_node_or_null("SpellFx")
+	if fx:
+		fx.cast_burst()
+	else:
+		FX.burst(plant, SPELLS[id].color, SPELLS[id].color2)
+	Sfx.play("chime", -2.0, 1.6)
 	tree.root.get_node("/root/EventBus").plant_cared.emit(plant, "enchant")
 
 
-## Shows (or clears) the charm on the plant.
+## Puts the charm's effects on the plant (or takes them off).
 static func apply(plant: Node3D) -> void:
 	var id := active(plant)
-	var aura := plant.get_node_or_null("SpellAura")
-	var halo := plant.get_node_or_null("SpellHalo")
+	var fx := plant.get_node_or_null("SpellFx")
 	if id == "":
-		for node in [aura, halo]:
-			if node:
-				node.queue_free()
-		_levitate(plant, false)
+		if fx:
+			fx.end()
 		return
-	var color: Color = SPELLS[id].color
-	if aura == null:
-		aura = OmniLight3D.new()
-		aura.name = "SpellAura"
-		aura.light_energy = 0.9
-		aura.omni_range = 1.4
-		aura.shadow_enabled = false
-		aura.position = Vector3(0, 0.5, 0)
-		aura.set_meta("own_evening", true)
-		plant.add_child(aura)
-		var motes := CPUParticles3D.new()
-		motes.name = "Motes"
-		motes.amount = 12
-		motes.lifetime = 2.5
-		motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-		motes.emission_sphere_radius = 0.35
-		motes.direction = Vector3.UP
-		motes.spread = 40.0
-		motes.initial_velocity_min = 0.05
-		motes.initial_velocity_max = 0.15
-		motes.gravity = Vector3.ZERO
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.03, 0.03)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		m.albedo_color = color
-		quad.material = m
-		motes.mesh = quad
-		aura.add_child(motes)
-	aura.light_color = color
-	if id == "crystal":
-		if halo == null:
-			halo = MeshInstance3D.new()
-			halo.name = "SpellHalo"
-			var quad := QuadMesh.new()
-			quad.size = Vector2(1.0, 1.0)
-			quad.orientation = PlaneMesh.FACE_Y
-			halo.mesh = quad
-			var shader := Shader.new()
-			shader.code = HALO_SHADER
-			var material := ShaderMaterial.new()
-			material.shader = shader
-			material.set_shader_parameter("tint", color)
-			halo.material_override = material
-			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			halo.position = Vector3(0, 0.02, 0)
-			plant.add_child(halo)
-		_levitate(plant, true)
-	else:
-		if halo:
-			halo.queue_free()
-		_levitate(plant, false)
-
-
-## The plant's model floats a few centimetres over its halo.
-static func _levitate(plant: Node3D, on: bool) -> void:
-	var model := plant.get_node_or_null("Model") as Node3D
-	if model == null:
-		return
-	var running = plant.get_meta("_spell_float") if plant.has_meta("_spell_float") else null
-	if not on and running is Tween:
-		running.kill()
-		model.position.y = float(plant.get_meta("_spell_float_y", model.position.y))
-		plant.remove_meta("_spell_float")
-	elif on and not (running is Tween):
-		var base_y: float = model.position.y
-		plant.set_meta("_spell_float_y", base_y)
-		var tween := model.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		tween.tween_property(model, "position:y", base_y + 0.12, 1.8)
-		tween.tween_property(model, "position:y", base_y + 0.07, 1.8)
-		plant.set_meta("_spell_float", tween)
-
-
-static func _burst(plant: Node3D, color: Color) -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = 40
-	p.lifetime = 1.6
-	p.explosiveness = 0.7
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
-	p.emission_ring_axis = Vector3.UP
-	p.emission_ring_radius = 0.45
-	p.emission_ring_inner_radius = 0.35
-	p.emission_ring_height = 0.02
-	p.direction = Vector3.UP
-	p.spread = 15.0
-	p.initial_velocity_min = 0.6
-	p.initial_velocity_max = 1.2
-	p.gravity = Vector3(0, -0.3, 0)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.035, 0.035)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = color
-	quad.material = m
-	p.mesh = quad
-	plant.add_child(p)
-	p.position = Vector3(0, 0.05, 0)
-	p.emitting = true
-	plant.get_tree().create_timer(2.2).timeout.connect(p.queue_free)
-	Sfx.play("sparkle", -4.0, 0.9)
+	if fx == null or fx.get("spell") != id:
+		if fx:
+			fx.end()
+		fx = FX.new()
+		fx.name = "SpellFx"
+		fx.spell = id
+		plant.add_child(fx)

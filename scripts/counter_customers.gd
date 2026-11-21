@@ -1364,6 +1364,9 @@ func _tick() -> void:
 	var cat := get_tree().get_first_node_in_group("familiar")
 	if cat and cat.has_method("soothes") and is_instance_valid(_npc) and cat.soothes(_npc.global_position) and _harmony_tick % 3 == 0:
 		return
+	# Near a plant under the Charm of Serenity (Spells): one second in two is free.
+	if is_instance_valid(_npc) and _harmony_tick % 2 == 0 and Spells.calms(get_tree(), _npc.global_position):
+		return
 	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
 	if Time.get_ticks_msec() < comfort_until:
 		_comfort_skip = not _comfort_skip

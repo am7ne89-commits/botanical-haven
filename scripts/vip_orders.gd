@@ -231,7 +231,9 @@ func _finish() -> void:
 			if is_instance_valid(vip):
 				vip.leave([room_builder.door.inside, room_builder.door.outside] if not room_builder.door.is_empty() else []))
 	# A noticed shop (Prestige) draws VIPs more often.
-	_arrivals.start(randf_range(DELAY.x, DELAY.y) * Prestige.vip_factor())
+	# Plants under the Bioluminescent Aura fascinate VIPs: they come sooner (Spells).
+	var aura := 0.7 if not Spells.charmed(get_tree(), "aura").is_empty() else 1.0
+	_arrivals.start(randf_range(DELAY.x, DELAY.y) * Prestige.vip_factor() * aura)
 	_refresh()
 	if room_save:
 		room_save.save_layout()

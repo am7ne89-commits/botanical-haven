@@ -68,6 +68,7 @@ var lights_given := false
 var prestige_given := false
 var magic_given := false
 var showcase_given := false
+var altar_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -86,7 +87,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -113,6 +114,7 @@ func set_state(state: Dictionary) -> void:
 	prestige_given = bool(state.get("prestige_given", false))
 	magic_given = bool(state.get("magic_given", false))
 	showcase_given = bool(state.get("showcase_given", false))
+	altar_given = bool(state.get("altar_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -222,6 +224,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not altar_given:
+		altar_given = true
+		_place_altar.call_deferred()
 	if not showcase_given:
 		showcase_given = true
 		_place_showcase.call_deferred()
@@ -1109,6 +1114,47 @@ func _flat_to_wall(node: Node3D) -> void:
 			item.reparent(controller.plant_parent if controller.plant_parent else controller)
 
 
+## The Enchantment Altar takes the old grimoire lectern's place (the lectern
+## goes back to the inventory), or stands in the middle of the shop's back
+## half, where it is seen on entering.
+func _place_altar() -> void:
+	if controller == null or room_builder == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/enchant_altar.tscn"):
+			return
+	var lectern: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/spell_lectern.tscn"):
+			lectern = node
+	if lectern:
+		lectern.queue_free()
+		if economy:
+			economy.stock["spell_lectern"] = economy.stock_of("spell_lectern") + 1
+			economy.stock_changed.emit()
+	# In the open, in the middle of the shop's back half, facing the door
+	# side: the first thing seen on entering.
+	var altar := _new_prop("enchant_altar")
+	var centre := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.3)
+	var ignore: Array[Node3D] = [altar]
+	var best := Vector3.INF
+	for r in range(0, 9):
+		for k in range(maxi(1, r * 6)):
+			var a := TAU * k / maxf(1.0, r * 6.0)
+			var at: Vector3 = controller._snap_floor_object(altar, centre + Vector3(cos(a), 0, sin(a)) * r * 0.5)
+			if controller._is_free(altar, at, ignore) and CustomerWaypoints.of(get_tree()) != null:
+				best = at
+				break
+		if best != Vector3.INF:
+			break
+	if best == Vector3.INF:
+		altar.queue_free()
+		_place_once("enchant_altar", centre)
+	else:
+		altar.global_position = best
+	controller.layout_changed.emit()
+
+
 ## The stations and star plants built earlier that were only in the
 ## catalogue: set out once so they are seen (the alembic, the astrolabe and
 ## the moon dial, the giant terrarium, the bamboo water cascade, the vine
@@ -1175,7 +1221,7 @@ func _place_magic() -> void:
 	if controller == null or room_builder == null:
 		return
 	var centre := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
-	_place_once("spell_lectern", centre + Vector3(0, 0, -1.6))
+	# The Enchantment Altar (_place_altar) now holds the grimoire's charms.
 	var spots := [Vector3(room_builder.x_min + 0.8, 0, room_builder.z_min + room_builder.depth * 0.3),
 		Vector3(room_builder.x_max() - 0.8, 0, room_builder.z_min + room_builder.depth * 0.3),
 		Vector3(centre.x, 0, room_builder.z_min + 0.8)]

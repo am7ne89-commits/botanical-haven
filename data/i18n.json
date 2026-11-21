@@ -1957,7 +1957,17 @@
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Resonance geode charged at %d %%: water the plants around it to release the firefly spirits.",
 		"La géode libère ses esprits-lucioles !": "The geode releases its firefly spirits!",
 		"Un esprit-luciole fait éclore une fleur rare sur %s !": "A firefly spirit opens a rare bloom on %s!",
-		"Réaménager": "Rearrange"
+		"Réaménager": "Rearrange",
+		"Autel d'Enchantement": "Enchantment Altar",
+		"Charme de Floraison Instantanée": "Instant Bloom Charm",
+		"Charme de Sérénité": "Serenity Charm",
+		"Charme rangé.": "Charm put away.",
+		"%s prêt : clique une plante pour le lancer (Échap pour annuler).": "%s ready: click a plant to cast it (Esc to cancel).",
+		"Choisis un charme, puis clique une plante de la boutique.": "Choose a charm, then click a plant in the shop.",
+		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "Opens glowing flowers and speeds growth by 300 % (1 day).",
+		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "The leaves glow, above all at night, and draw fascinated VIP clients (2 days).",
+		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "A mist of stars restores the patience of nearby customers (2 days).",
+		"Préparer": "Prepare"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3205,7 +3215,17 @@
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Geoda de resonancia cargada al %d %%: riega las plantas cercanas para liberar los espíritus luciérnaga.",
 		"La géode libère ses esprits-lucioles !": "¡La geoda libera sus espíritus luciérnaga!",
 		"Un esprit-luciole fait éclore une fleur rare sur %s !": "¡Un espíritu luciérnaga abre una flor rara en %s!",
-		"Réaménager": "Reorganizar"
+		"Réaménager": "Reorganizar",
+		"Autel d'Enchantement": "Altar de Encantamiento",
+		"Charme de Floraison Instantanée": "Encanto de Floración Instantánea",
+		"Charme de Sérénité": "Encanto de Serenidad",
+		"Charme rangé.": "Encanto guardado.",
+		"%s prêt : clique une plante pour le lancer (Échap pour annuler).": "%s listo: haz clic en una planta para lanzarlo (Esc para cancelar).",
+		"Choisis un charme, puis clique une plante de la boutique.": "Elige un encanto y luego haz clic en una planta de la tienda.",
+		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "Abre flores luminosas y acelera el crecimiento un 300 % (1 día).",
+		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "Las hojas brillan, sobre todo de noche, y atraen a clientes VIP fascinados (2 días).",
+		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "Una bruma de estrellas devuelve la paciencia a los clientes cercanos (2 días).",
+		"Préparer": "Preparar"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5165,6 +5185,16 @@
 		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "الجيود مشحون بنسبة %d %%: اسقِ النباتات حوله لتحرير أرواح اليراعات.",
 		"La géode libère ses esprits-lucioles !": "يحرر الجيود أرواح اليراعات!",
 		"Un esprit-luciole fait éclore une fleur rare sur %s !": "روح يراعة تفتح زهرة نادرة على %s!",
-		"Réaménager": "إعادة الترتيب"
+		"Réaménager": "إعادة الترتيب",
+		"Autel d'Enchantement": "مذبح التعاويذ",
+		"Charme de Floraison Instantanée": "تعويذة الإزهار الفوري",
+		"Charme de Sérénité": "تعويذة السكينة",
+		"Charme rangé.": "أُعيدت التعويذة.",
+		"%s prêt : clique une plante pour le lancer (Échap pour annuler).": "%s جاهزة: انقر على نبتة لإلقائها (Esc للإلغاء).",
+		"Choisis un charme, puis clique une plante de la boutique.": "اختر تعويذة ثم انقر على نبتة في المتجر.",
+		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "يفتح أزهارًا مضيئة ويسرّع النمو 300 % (يوم واحد).",
+		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "تتوهج الأوراق، خاصة ليلًا، وتجذب كبار الزبائن (يومان).",
+		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "ضباب من النجوم يعيد صبر الزبائن القريبين (يومان).",
+		"Préparer": "حضّر"
 	}
 }

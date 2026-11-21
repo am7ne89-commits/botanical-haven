@@ -976,6 +976,9 @@
 	"resonance_geode_emerald": {
 		"fit": false
 	},
+	"enchant_altar": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

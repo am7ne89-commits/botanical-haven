@@ -1306,6 +1306,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "enchant_altar",
+			"name": "Autel d'Enchantement",
+			"scene": "res://scenes/decor/enchant_altar.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 260,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",
