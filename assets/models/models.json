@@ -941,6 +941,9 @@
 		"fit": false,
 		"keep_origin": true
 	},
+	"craft_table": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

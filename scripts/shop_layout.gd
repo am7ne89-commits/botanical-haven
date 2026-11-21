@@ -62,6 +62,7 @@ var basket_given := false
 var tea_given := false
 var potting_given := false
 var canopy_given := false
+var craft_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -80,7 +81,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -101,6 +102,7 @@ func set_state(state: Dictionary) -> void:
 	tea_given = bool(state.get("tea_given", false))
 	potting_given = bool(state.get("potting_given", false))
 	canopy_given = bool(state.get("canopy_given", false))
+	craft_given = bool(state.get("craft_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -210,6 +212,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not craft_given:
+		craft_given = true
+		_place_once.call_deferred("craft_table", Vector3(room_builder.x_min + 1.0, 0, room_builder.z_min + room_builder.depth * 0.6))
 	if not greenhouse_given:
 		greenhouse_given = true
 		_place_once.call_deferred("hybrid_greenhouse", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + room_builder.depth * 0.45))

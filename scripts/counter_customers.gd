@@ -1849,6 +1849,10 @@ func _give_plant() -> void:
 func _pay(amount: int, reputation: int) -> void:
 	# A cosy, charming shop earns bigger tips (Harmony).
 	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor() * float(current.get("tea", 1.0)))
+	# A finished craft from the floral workshop goes with the order (CraftTable).
+	var craft := get_tree().get_first_node_in_group("craft_table")
+	if craft and amount > 0:
+		amount += int(craft.sell_one())
 	if economy:
 		economy.add_money(amount)
 		EventBus.sale_made.emit(amount)

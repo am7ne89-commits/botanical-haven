@@ -254,6 +254,10 @@ func _astral_aura(plant: Node3D) -> void:
 
 ## Secateurs: removes the dead leaves (a small health boost).
 func prune(plant: Node3D) -> void:
+	# The trimmings go to the craft table instead of the bin (CraftTable).
+	var craft := get_tree().get_first_node_in_group("craft_table")
+	if craft:
+		craft.collect_from(plant, int(RoomState.plant(plant).get("dead_leaves", 0)))
 	# Blooming magical flora: the secateurs harvest it.
 	if harvest(plant):
 		# A golden petal for the infusion corner, too (Brewing).

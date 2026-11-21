@@ -3535,6 +3535,122 @@ def build_canopy_shelf(m):
     return out
 
 
+def build_craft_table(m):
+    """The Botanical Craft Table: a light oak table with a turned rod of
+    linen ribbon rolls, brass secateurs and twine, a wicker tray of trimmed
+    leaves and flowers, and the three crafts on show: a dried-leaf wreath on
+    a small easel, a bouquet of glowing flowers in kraft paper, a vial of
+    magic pot-pourri. Origin at the floor centre, front -Y (Godot +Z).
+    1.2 x 0.55 m, top at 0.78 m. Objects "Table", "Ribbons", "Secateurs",
+    "Tray", "Wreath", "Bouquet", "Potpourri" (Godot shows a craft when one
+    is in stock)."""
+    oak = mat("LightOak", "#b48a5c", 0.6)
+    oak_dark = mat("LightOakGroove", "#7a5a3a", 0.7)
+    brass = m["brass"]
+    W, D, top = 1.2, 0.55, 0.78
+    t = [polish(box("Top", (W, D, 0.045), (0, 0, top - 0.0225), oak), bevel=0.008)]
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):
+        for y in (-D / 2 + 0.06, D / 2 - 0.06):
+            t.append(polish(lathe("Leg", [(0.022, 0.0), (0.028, 0.06), (0.024, 0.3), (0.03, 0.5), (0.026, top - 0.05), (0.03, top - 0.045)],
+                                  oak_dark, segs=12, at=(x, y, 0)), subdiv=0))
+    t.append(polish(box("Apron", (W - 0.14, 0.025, 0.08), (0, -D / 2 + 0.07, top - 0.085), oak_dark), bevel=0.004))
+    t.append(polish(box("Shelf", (W - 0.14, D - 0.14, 0.022), (0, 0, 0.2), oak), bevel=0.004))
+    out = [join(t, "Table")]
+    # Linen ribbon rolls on a brass rod between two turned uprights.
+    linen = [mat("Linen", "#efe6d2", 0.85), mat("LinenSage", "#b8c9a6", 0.85), mat("LinenRose", "#e7bdb2", 0.85), mat("LinenOchre", "#e0bb6c", 0.85)]
+    rb = []
+    ry, rz = D / 2 - 0.08, top + 0.2
+    for x in (-0.52, -0.08):
+        rb.append(polish(lathe("Upright", [(0.018, 0.0), (0.014, 0.02), (0.012, 0.2), (0.016, 0.22)], oak_dark, segs=10, at=(x, ry, top)), subdiv=0))
+    rb.append(polish(tube("Rod", [(-0.53, ry, rz), (-0.07, ry, rz)], 0.006, 0.006, brass, sides=8), subdiv=0))
+    for k in range(4):
+        x = -0.45 + k * 0.1
+        rb.append(polish(tube("Roll", [(x - 0.035, ry, rz), (x + 0.035, ry, rz)], 0.045, 0.045, linen[k], sides=16, cap=True), subdiv=0))
+        hang = 0.12 + 0.05 * (k % 2)
+        rb.append(box("Tail", (0.055, 0.003, hang), (x, ry - 0.045, rz - hang / 2), linen[k], rot=(0.12, 0, 0)))
+    out.append(join(rb, "Ribbons"))
+    # Brass secateurs, open, and a spool of twine.
+    sc = []
+    sx, sy = 0.08, -0.15
+    for side in (-1, 1):
+        sc.append(polish(tube("Handle", [(sx, sy, top + 0.008), (sx + 0.05, sy + side * 0.03, top + 0.008), (sx + 0.11, sy + side * 0.035, top + 0.008)],
+                              0.008, 0.007, mat("SecateurGrip", "#7a2e22", 0.5), sides=6), subdiv=0))
+        sc.append(polish(leaf("Blade", (sx, sy, top + 0.009), math.pi / 2 + side * 0.25 + math.pi, 0.07, 0.025, lambda u: max(0.1, 1.0 - u ** 1.5),
+                              [brass], pitch=-math.pi / 2, droop=0.0, fold=0.0, nu=4, nv=2), solid=0.002))
+    sc.append(blob("Pivot", (sx, sy, top + 0.012), (0.008, 0.008, 0.005), brass, 8, 4))
+    sc.append(polish(lathe("Spool", [(0.025, 0.0), (0.03, 0.004), (0.022, 0.008), (0.022, 0.04), (0.03, 0.044), (0.025, 0.048)], oak_dark, segs=14,
+                           at=(0.0, -0.08, top)), subdiv=0))
+    sc.append(lathe("Twine", [(0.026, 0.008), (0.027, 0.04)], mat("Twine", "#c9a46a", 0.9), segs=14, bottom=False, at=(0.0, -0.08, top)))
+    out.append(join(sc, "Secateurs"))
+    # A wicker tray of trimmed leaves and flowers.
+    tr = []
+    tx, ty = -0.32, -0.1
+    tr.append(polish(lathe("Tray", [(0.13, 0.0), (0.15, 0.01), (0.16, 0.04), (0.155, 0.045)], m["rattan"], segs=24, at=(tx, ty, top),
+                           wobble=lambda a, k: 1.0 + 0.015 * math.sin(a * 30 + k)), solid=0.004))
+    random.seed(41)
+    leafy = [m["leaf"], m["leaf_mid"], mat("DryLeaf", "#b9853f", 0.7)]
+    for i in range(12):
+        a, r = random.uniform(0, 2 * math.pi), random.uniform(0.0, 0.11)
+        tr.append(leaf("Leaf", (tx + math.cos(a) * r, ty + math.sin(a) * r, top + 0.015), random.uniform(0, 6.28), random.uniform(0.04, 0.06), 0.025,
+                       lambda u: max(0.05, math.sin(math.pi * u)), [leafy[i % 3]], pitch=1.45, droop=0.1, fold=0.2, nu=4, nv=2))
+    petals = [mat("PetalRose", "#f2a9bd", 0.5), mat("PetalButter", "#f6dc8a", 0.5)]
+    for i in range(6):
+        a, r = random.uniform(0, 2 * math.pi), random.uniform(0.02, 0.1)
+        tr.append(blob("Bloom", (tx + math.cos(a) * r, ty + math.sin(a) * r, top + 0.025), (0.016, 0.016, 0.01), petals[i % 2], 6, 3))
+    out.append(join(tr, "Tray"))
+    # The wreath of dried leaves on a little easel.
+    wx, wy, wz = 0.38, D / 2 - 0.12, top + 0.2
+    wr = [polish(tube("Easel", [(wx - 0.08, wy + 0.04, top), (wx, wy + 0.06, top + 0.36)], 0.007, 0.006, oak_dark, sides=5), subdiv=0),
+          polish(tube("Easel", [(wx + 0.08, wy + 0.04, top), (wx, wy + 0.06, top + 0.36)], 0.007, 0.006, oak_dark, sides=5), subdiv=0),
+          polish(tube("Easel", [(wx, wy + 0.14, top), (wx, wy + 0.06, top + 0.33)], 0.006, 0.005, oak_dark, sides=5), subdiv=0)]
+    wr.append(polish(ring_tube("Base", 0.12, 0.014, mat("Vine", "#7a5a3a", 0.8), axis="y", centre=(wx, wy, wz), segs=24, sides=6), subdiv=0))
+    dry = [mat("DryLeaf", "#b9853f", 0.7), mat("DryLeafRust", "#a5532e", 0.7), mat("DrySage", "#8f9a6a", 0.7), mat("DryCream", "#d9c79c", 0.7)]
+    for i in range(22):
+        a = 2 * math.pi * i / 22
+        c = (wx + math.cos(a) * 0.12, wy - 0.01, wz + math.sin(a) * 0.12)
+        wr.append(leaf("Leaf", c, a + math.pi / 2, 0.06, 0.03, lambda u: max(0.05, math.sin(math.pi * u)), [dry[i % 4]], pitch=0.1 + 0.3 * (i % 2),
+                       droop=0.2, fold=0.3, nu=4, nv=2))
+        if i % 4 == 0:
+            wr.append(blob("Berry", (c[0], c[1] - 0.02, c[2]), (0.01, 0.01, 0.01), mat("Berry", "#b33a3a", 0.3), 6, 3))
+    wr.append(box("Bow", (0.06, 0.008, 0.03), (wx, wy - 0.03, wz - 0.12), linen[2]))
+    out.append(join(wr, "Wreath"))
+    # The bouquet of glowing flowers wrapped in kraft paper, lying down.
+    bq = []
+    bx, by = 0.26, -0.12
+    kraft = mat("Kraft", "#c49a6c", 0.9)
+    bq.append(polish(lathe("Wrap", [(0.012, 0.0), (0.03, 0.08), (0.07, 0.2), (0.075, 0.21)], kraft, segs=14, bottom=False), solid=0.002))
+    bq[-1].rotation_euler = (0, math.pi / 2, 0.3)
+    bq[-1].location = (bx, by, top + 0.05)
+    glow = [mat("GlowBloomCyan", "#bff4ff", 0.3, emit="#8fe9ff", strength=2.2), mat("GlowBloomRose", "#ffd0e4", 0.3, emit="#ff9ccc", strength=2.2),
+            mat("GlowBloomGold", "#fff0b8", 0.3, emit="#ffd86a", strength=2.2)]
+    d = Vector((math.cos(0.3), math.sin(0.3), 0))
+    random.seed(43)
+    for i in range(9):
+        q = Vector((bx, by, top + 0.05)) + d * random.uniform(0.2, 0.26) + Vector((0, random.uniform(-0.05, 0.05), random.uniform(-0.03, 0.04)))
+        bq.append(blob("Bloom", tuple(q), (0.022, 0.022, 0.02), glow[i % 3], 7, 4))
+        bq.append(blob("Heart", tuple(q - d * 0.006), (0.009, 0.009, 0.009), mat("BloomHeart", "#ffe08a", 0.4, emit="#ffd060", strength=1.5), 5, 3))
+    for i in range(5):
+        a = 2 * math.pi * i / 5
+        bq.append(leaf("Leaf", (bx + d.x * 0.19, by + d.y * 0.19 + math.cos(a) * 0.03, top + 0.05 + math.sin(a) * 0.03), 0.3 - math.pi / 2, 0.08, 0.03,
+                       lambda u: max(0.05, math.sin(math.pi * u)), [m["leaf_mid"]], pitch=0.4, droop=0.2, fold=0.2, nu=4, nv=2))
+    bq.append(box("Ribbon", (0.012, 0.09, 0.012), (bx + d.x * 0.07, by + d.y * 0.07, top + 0.05), linen[1]))
+    out.append(join(bq, "Bouquet"))
+    # The vial of magic pot-pourri, corked, with a brass tag.
+    vx, vy = 0.5, -0.12
+    vi = [polish(lathe("Vial", [(0.035, 0.0), (0.04, 0.01), (0.042, 0.1), (0.03, 0.13), (0.016, 0.145), (0.017, 0.16)],
+                       mat("VialGlass", "#eaf6f2", 0.03, alpha=0.28), segs=20, at=(vx, vy, top)), subdiv=0)]
+    random.seed(44)
+    pmats = [mat("PotpourriRose", "#d97a8c", 0.6), mat("PotpourriLav", "#a48ad6", 0.6, emit="#b9a0ff", strength=0.8), mat("PotpourriGold", "#e9b84a", 0.6)]
+    for i in range(16):
+        a, r = random.uniform(0, 6.28), random.uniform(0.0, 0.028)
+        vi.append(blob("Petal", (vx + math.cos(a) * r, vy + math.sin(a) * r, top + 0.015 + i * 0.005), (0.009, 0.009, 0.004), pmats[i % 3], 5, 3))
+    vi.append(polish(lathe("Cork", [(0.014, 0.0), (0.017, 0.025), (0.0, 0.026)], mat("Cork", "#b88a58", 0.9), segs=12, at=(vx, vy, top + 0.15)), subdiv=0))
+    vi.append(tube("Tie", [(vx + 0.016, vy, top + 0.15), (vx + 0.04, vy - 0.01, top + 0.1)], 0.002, 0.002, mat("Twine", "#c9a46a", 0.9), sides=3))
+    vi.append(box("Tag", (0.03, 0.003, 0.02), (vx + 0.04, vy - 0.012, top + 0.09), brass))
+    out.append(join(vi, "Potpourri"))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3615,6 +3731,7 @@ BUILDERS = {
     "hanging_hearts": ("furniture", build_hanging_hearts),
     "hanging_boston_fern": ("furniture", build_hanging_boston_fern),
     "hanging_ivy": ("furniture", build_hanging_ivy),
+    "craft_table": ("furniture", build_craft_table),
 }
 
 
@@ -3673,7 +3790,7 @@ def main():
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
         # Assets made of several objects, each under the per-object budget.
-        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench", "canopy_shelf") else MAX_TRIANGLES
+        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench", "canopy_shelf", "craft_table") else MAX_TRIANGLES
         new_scene()
         builder(M())
         cap_triangles(total_cap)
