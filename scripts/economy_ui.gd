@@ -498,9 +498,14 @@ func _arrive(zone_id: String) -> void:
 	show_message(tr("Bienvenue : %s") % room_save.zone_name(zone_id))
 
 
+## One shop: the "Marché" button opens the catalogue drawer (PlantMenu),
+## where everything is bought and placed, unlocked star by star.
 func _toggle_market() -> void:
 	_map.visible = false
-	_market.visible = not _market.visible
+	_market.visible = false
+	var drawer := get_tree().get_first_node_in_group("hud_drawer")
+	if drawer and drawer.has_method("toggle"):
+		drawer.toggle()
 
 
 ## Map: one card per zone with Aller / Débloquer.

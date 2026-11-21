@@ -83,7 +83,28 @@ func points_to_next_star() -> int:
 ## the town's own exclusives ("town_unlock") wait for that many special
 ## orders delivered (TownBoard).
 func is_locked(item: Dictionary) -> bool:
-	return not sandbox and (int(item.get("min_stars", 1)) > best_stars or int(item.get("town_unlock", 0)) > town_orders_done)
+	return not sandbox and (required_stars(item) > best_stars or int(item.get("town_unlock", 0)) > town_orders_done)
+
+
+## The shop opens up with the reputation: on day one only the simple
+## things (cheap plants, small decorations, basic potions), then each star
+## brings the next range. An item's own "min_stars" can ask for more.
+## Price bands by kind: [1★ up to, 2★ up to, 3★ up to], 4★ above.
+const STAR_BANDS := {"plant": [45, 120, 180], "decor": [45, 90, 160], "potion": [70, 100, 140], "structure": [120, 200, 300]}
+
+
+func required_stars(item: Dictionary) -> int:
+	var own := int(item.get("min_stars", 1))
+	var price := int(item.get("price", 0))
+	if price <= 0:
+		return own
+	var bands: Array = STAR_BANDS.get(str(item.get("category", "decor")), STAR_BANDS.decor)
+	var tier := 4
+	for i in bands.size():
+		if price <= int(bands[i]):
+			tier = i + 1
+			break
+	return maxi(own, tier)
 
 
 ## Town exclusives unlocked so far (ids).
@@ -203,7 +224,7 @@ func take(id: String) -> String:
 func _refuse_locked(item: Dictionary) -> bool:
 	if not is_locked(item):
 		return false
-	purchase_refused.emit(tr("%s : réservé aux jardineries %d★") % [item.name, int(item.get("min_stars", 1))])
+	purchase_refused.emit(tr("%s : réservé aux jardineries %d★") % [item.name, required_stars(item)])
 	return true
 
 

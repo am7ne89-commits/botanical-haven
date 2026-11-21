@@ -252,6 +252,8 @@ func rebuild() -> void:
 		if controller:
 			controller.layout_changed.emit()
 	_build_vitrine()
+	# A clean, airy room every time it loads (after the placements above).
+	_tidy_room.call_deferred()
 	if str(room_builder.get("blender_room")) != "":
 		# The Blender room brings its own lanterns, plants, rugs and shelving.
 		return
@@ -1001,6 +1003,110 @@ func _set_out_props_nursery() -> void:
 	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
 	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
 	controller.layout_changed.emit()
+
+
+## Tidies the room each time it loads, so nothing sits inside something else:
+##   - small things left on the floor inside a piece of furniture (potions
+##     fallen into a shelf) go up onto its top, or back to the inventory;
+##   - two pieces standing in each other (a duplicate dropped on another)
+##     keep the first, the other goes back to the inventory;
+##   - shelves and bookcases facing the room near a wall are pushed flat
+##     against it (with what stands on them), so the walkways stay wide.
+## Fixed pieces (the counter, the sofa...) and plants are never moved.
+func _tidy_room() -> void:
+	if controller == null or room_builder == null or not is_inside_tree():
+		return
+	var floor_items: Array[Node3D] = []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.is_inside_tree() and not node.is_in_group("rug") and not node.is_in_group("wall_mounted") \
+				and not node.is_in_group("ceiling_hung") and (node as Node3D).global_position.y < 0.1:
+			floor_items.append(node)
+	var stored := []
+	# Small things inside furniture.
+	for item in floor_items:
+		if _footprint_area(item) > 0.12 or Catalog.is_plant(item):
+			continue
+		for holder in floor_items:
+			if holder == item or not holder.is_in_group("furniture") or not _rect_of(holder).has_point(Vector2(item.global_position.x, item.global_position.z)):
+				continue
+			var top := PlantLayout.surface_height(get_world_3d(), item.global_position, holder)
+			if top > 0.3 and top < 1.9:
+				item.global_position.y = top
+			else:
+				stored.append(item)
+			break
+	# Pieces standing in each other.
+	for i in floor_items.size():
+		var a: Node3D = floor_items[i]
+		if stored.has(a) or a.global_position.y > 0.1 or Catalog.is_plant(a):
+			continue
+		for j in range(i + 1, floor_items.size()):
+			var b: Node3D = floor_items[j]
+			if stored.has(b) or b.global_position.y > 0.1 or Catalog.is_plant(b) or controller.is_locked(b):
+				continue
+			var ra := _rect_of(a).grow(-0.05)
+			var rb := _rect_of(b).grow(-0.05)
+			if ra.intersects(rb) and ra.intersection(rb).get_area() > 0.3 * minf(ra.get_area(), rb.get_area()):
+				stored.append(b)
+	for node in stored:
+		var id := str(Catalog.by_scene(node.scene_file_path).get("id", ""))
+		if economy and id != "":
+			economy.stock[id] = economy.stock_of(id) + 1
+		node.queue_free()
+	if not stored.is_empty() and economy:
+		economy.stock_changed.emit()
+	# Shelves flat against the nearest wall.
+	for node in floor_items:
+		if stored.has(node) or not is_instance_valid(node) or controller.is_locked(node):
+			continue
+		var path: String = node.scene_file_path
+		if not (path.ends_with("shelf.tscn") or path.contains("bookcase") or path.contains("bookshelf")):
+			continue
+		_flat_to_wall(node)
+	controller.layout_changed.emit()
+
+
+func _footprint_area(node: Node3D) -> float:
+	var f: Vector2 = node.get_meta("footprint", Vector2(0.5, 0.5))
+	return f.x * f.y
+
+
+func _rect_of(node: Node3D) -> Rect2:
+	var f: Vector2 = node.get_meta("footprint", Vector2(0.5, 0.5))
+	var size := Vector2(f.y, f.x) if absf(sin(node.global_rotation.y)) > 0.7 else f
+	return Rect2(Vector2(node.global_position.x, node.global_position.z) - size * 0.5, size)
+
+
+## Back against the closest wall (within 1.2 m), front to the room.
+func _flat_to_wall(node: Node3D) -> void:
+	var f: Vector2 = node.get_meta("footprint", Vector2(0.5, 0.5))
+	var p := node.global_position
+	var walls := [
+		[p.z - room_builder.z_min, Vector3(p.x, 0, room_builder.z_min + f.y * 0.5 + 0.02), 0.0],
+		[room_builder.z_max() - p.z, Vector3(p.x, 0, room_builder.z_max() - f.y * 0.5 - 0.02), PI],
+		[p.x - room_builder.x_min, Vector3(room_builder.x_min + f.y * 0.5 + 0.02, 0, p.z), PI * 0.5],
+		[room_builder.x_max() - p.x, Vector3(room_builder.x_max() - f.y * 0.5 - 0.02, 0, p.z), -PI * 0.5],
+	]
+	walls.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var best: Array = walls[0]
+	if float(best[0]) > 1.2:
+		return
+	# Only a shelf already facing the room is slid back (what stands on it
+	# goes with it); a turned one is left for the player to rearrange.
+	if absf(angle_difference(node.rotation.y, float(best[2]))) > 0.2:
+		return
+	var goal: Vector3 = best[1]
+	if goal.distance_to(node.global_position) < 0.03:
+		return
+	var ignore: Array[Node3D] = [node]
+	if not controller._is_free(node, goal, ignore):
+		return
+	# Carried like a drag: what stands on it rides along, then is put back.
+	var on_top: Array[Node3D] = controller._pick_up_on_top(node)
+	node.global_position = goal
+	for item in on_top:
+		if is_instance_valid(item):
+			item.reparent(controller.plant_parent if controller.plant_parent else controller)
 
 
 ## The stations and star plants built earlier that were only in the

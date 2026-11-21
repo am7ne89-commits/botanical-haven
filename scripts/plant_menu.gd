@@ -360,7 +360,7 @@ func _refresh_badges() -> void:
 			badge.text = "%d $" % item.price
 			badge.add_theme_color_override("font_color", Color(0.3, 0.5, 0.3))
 		elif owned == 0 and economy and economy.is_locked(item):
-			badge.text = "🔒%d★" % int(item.get("min_stars", 1))
+			badge.text = "🔒%d★" % economy.required_stars(item)
 			badge.add_theme_color_override("font_color", Color(0.55, 0.5, 0.45))
 		elif owned > 0:
 			badge.text = "x%d" % owned
@@ -384,7 +384,16 @@ static func tab_of(item: Dictionary) -> String:
 func _show_category(category: String) -> void:
 	_category = category
 	for slot in _slots:
-		slot.button.visible = tab_of(slot.item) == category and _owned_if_hybrid(slot.item)
+		slot.button.visible = tab_of(slot.item) == category and _owned_if_hybrid(slot.item) and _in_reach(slot.item)
+
+
+## Day one shows a short, clear shop: what can be bought now and, as a
+## teaser, the next star's items (locked). Further tiers stay out of the
+## list until the reputation gets near them; owned items always show.
+func _in_reach(item: Dictionary) -> bool:
+	if economy == null or economy.sandbox or economy.stock_of(item.id) > 0:
+		return true
+	return economy.required_stars(item) <= int(economy.best_stars) + 1
 
 
 func _owned_if_hybrid(item: Dictionary) -> bool:
@@ -407,7 +416,7 @@ func _show_info(item: Dictionary) -> void:
 	if owned > 0:
 		details.append(tr("En stock : %d") % owned)
 	elif economy and economy.is_locked(item):
-		details.append(tr("Réservé aux jardineries %d★ : améliore ta réputation !") % int(item.get("min_stars", 1)))
+		details.append(tr("Réservé aux jardineries %d★ : améliore ta réputation !") % economy.required_stars(item))
 	else:
 		details.append("%d $" % int(item.price))
 	_info_detail.text = "  ·  ".join(details)

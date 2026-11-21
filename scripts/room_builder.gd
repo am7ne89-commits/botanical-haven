@@ -324,8 +324,8 @@ func build() -> void:
 		# Aim a little below the floor so the room sits above the inventory bar.
 		# Aim a little behind the room's centre so the neighbourhood behind
 		# it shows above the walls.
-		if not door.is_empty() and camera.get("intro_from") == Vector3.INF:
-			camera.intro_from = door.inside
+		# The game opens on the whole shop (no close-up glide by the front
+		# door, which showed the street's buildings for a moment).
 		# Closed rooms are seen from inside, under the ceiling.
 		if camera.has_method("set_interior"):
 			camera.set_interior(zone_type in ["loft", "greenhouse"], AABB(Vector3(x_min, 0, z_min), Vector3(width, WALL_HEIGHT, depth)))
