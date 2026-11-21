@@ -1252,6 +1252,24 @@
 			"category": "decor"
 		},
 		{
+			"id": "prestige_terrarium",
+			"name": "Trophée-terrarium de prestige",
+			"scene": "res://scenes/decor/prestige_terrarium.tscn",
+			"icon": "res://assets/icons/badge_vip.png",
+			"price": 120,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "honor_plaques",
+			"name": "Plaques d'honneur encadrées",
+			"scene": "res://scenes/decor/honor_plaques.tscn",
+			"icon": "res://assets/icons/badge_vip.png",
+			"price": 80,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

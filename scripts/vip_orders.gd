@@ -230,7 +230,8 @@ func _finish() -> void:
 		get_tree().create_timer(2.5).timeout.connect(func():
 			if is_instance_valid(vip):
 				vip.leave([room_builder.door.inside, room_builder.door.outside] if not room_builder.door.is_empty() else []))
-	_arrivals.start(randf_range(DELAY.x, DELAY.y))
+	# A noticed shop (Prestige) draws VIPs more often.
+	_arrivals.start(randf_range(DELAY.x, DELAY.y) * Prestige.vip_factor())
 	_refresh()
 	if room_save:
 		room_save.save_layout()

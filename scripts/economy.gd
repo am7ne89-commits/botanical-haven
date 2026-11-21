@@ -34,6 +34,10 @@ var fertilizer := 0
 var hybrid_queue: Array = []
 ## Special town orders delivered (TownBoard): they unlock exclusive furniture.
 var town_orders_done := 0
+## Prestige (Prestige): stars from the critics, their reviews, the last visit day.
+var prestige := 0
+var reviews: Array = []
+var critic_day := 0
 
 
 func _ready() -> void:
@@ -231,7 +235,8 @@ func _on_objects_stored(nodes: Array) -> void:
 func get_state() -> Dictionary:
 	return {"money": money, "stock": stock.duplicate(), "mode": "sandbox" if sandbox else "story", "reputation": reputation,
 		"stars": stars(), "best_stars": best_stars, "unlocked": unlocked_items(), "fertilizer": fertilizer,
-		"hybrids": hybrid_queue.duplicate(true), "town_orders_done": town_orders_done}
+		"hybrids": hybrid_queue.duplicate(true), "town_orders_done": town_orders_done,
+		"prestige": prestige, "reviews": reviews.duplicate(true), "critic_day": critic_day}
 
 
 func set_state(state: Dictionary) -> void:
@@ -242,6 +247,9 @@ func set_state(state: Dictionary) -> void:
 	best_stars = maxi(int(state.get("best_stars", 1)), stars())
 	fertilizer = int(state.get("fertilizer", 0))
 	town_orders_done = int(state.get("town_orders_done", 0))
+	prestige = int(state.get("prestige", 0))
+	reviews = Array(state.get("reviews", [])) if state.get("reviews", []) is Array else []
+	critic_day = int(state.get("critic_day", 0))
 	hybrid_queue = state.get("hybrids", []) if state.get("hybrids") is Array else []
 	fertilizer_changed.emit(fertilizer)
 	reputation_changed.emit(reputation)

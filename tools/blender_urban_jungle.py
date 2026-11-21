@@ -3800,6 +3800,82 @@ def build_shelf_fairy_lights(m):
     return [join(jar, "Jar"), join(glows, "Glow")]
 
 
+# ---------------------------------------------- prestige milestones ---
+
+def build_prestige_terrarium(m):
+    """The prestige trophy: a glass-and-brass terrarium dome on a walnut
+    plinth, a tiny mossy landscape with a golden fern inside, and a brass
+    crown of five stars round the top (Godot lights one per prestige tier).
+    Origin at the base centre. 0.3 m wide, 0.5 m tall. Objects "Plinth",
+    "Glass", "Garden", "Star_1" ... "Star_5", "Glow" (the golden fern)."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    out = []
+    pl = [polish(lathe("Plinth", [(0.0, 0.0), (0.15, 0.0), (0.155, 0.01), (0.15, 0.05), (0.13, 0.06), (0.13, 0.08), (0.135, 0.085)], walnut, segs=28), subdiv=0)]
+    pl.append(polish(ring_tube("Band", 0.132, 0.006, brass, axis="z", centre=(0, 0, 0.07), segs=28, sides=5), subdiv=0))
+    pl.append(box("Plate", (0.09, 0.004, 0.025), (0, -0.152, 0.03), brass))
+    out.append(join(pl, "Plinth"))
+    gl = [lathe("Dome", [(0.12, 0.085), (0.12, 0.25), (0.11, 0.31), (0.08, 0.36), (0.04, 0.385), (0.0, 0.39)], mat("TrophyGlass", "#eef8f6", 0.02, alpha=0.2),
+                segs=28, bottom=False)]
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        gl.append(polish(tube("Rib", [(math.cos(a) * 0.121, math.sin(a) * 0.121, 0.085), (math.cos(a) * 0.121, math.sin(a) * 0.121, 0.25),
+                                      (math.cos(a) * 0.111, math.sin(a) * 0.111, 0.31), (math.cos(a) * 0.081, math.sin(a) * 0.081, 0.36),
+                                      (math.cos(a) * 0.041, math.sin(a) * 0.041, 0.385)], 0.003, 0.003, brass, sides=4), subdiv=0))
+    gl.append(polish(lathe("Finial", [(0.0, 0.385), (0.018, 0.39), (0.012, 0.41), (0.02, 0.43), (0.0, 0.45)], brass, segs=14), subdiv=0))
+    out.append(join(gl, "Glass"))
+    gd = [lathe("Moss", [(0.115, 0.085), (0.1, 0.1), (0.05, 0.115), (0.0, 0.12)], m["moss"], segs=24, bottom=False,
+                wobble=lambda a, k: 1.0 + 0.05 * math.sin(a * 5 + k))]
+    gd.append(blob("Stone", (0.05, 0.03, 0.11), (0.03, 0.025, 0.02), mat("Pebble", "#9a958a", 0.8), 8, 5))
+    gd.append(blob("Stone", (-0.05, -0.04, 0.105), (0.02, 0.018, 0.014), mat("Pebble", "#9a958a", 0.8), 8, 5))
+    out.append(join(gd, "Garden"))
+    fern = []
+    gold = mat("GoldenFern", "#f2c862", 0.3, 0.6, emit="#ffcf5a", strength=1.2)
+    for k in range(5):
+        fern_frond(fern, (0, 0, 0.115), 2 * math.pi * k / 5, 0.13, m, gold, pitch=0.5, droop=0.9)
+    out.append(join(fern, "Glow"))
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + math.pi / 2
+        c = Vector((math.cos(a) * 0.135, math.sin(a) * 0.135, 0.47))
+        star = []
+        for i in range(5):
+            b = i * 2 * math.pi / 5
+            star.append(polish(box("Ray", (0.009, 0.006, 0.03), (math.sin(b) * 0.012, 0, math.cos(b) * 0.012), brass, rot=(0, b, 0)), bevel=0.0))
+        star.append(blob("Heart", (0, -0.002, 0), (0.01, 0.005, 0.01), brass, 6, 3))
+        star.append(polish(tube("Stem", [(0, 0.01, -0.07), (0, 0, -0.012)], 0.0025, 0.0025, brass, sides=4), subdiv=0))
+        o = join(star, "Star_%d" % (k + 1))
+        o.location = tuple(c)
+        o.rotation_euler = (0, 0, a + math.pi / 2)
+        out.append(o)
+    return out
+
+
+def build_honor_plaques(m):
+    """Framed honour plaques to hang behind the counter: four walnut frames
+    with a cream mount, an engraved brass plate and a pressed golden leaf,
+    in a staggered row. Origin on the wall plane at the bottom, front -Y
+    (Godot +Z). 1.0 m wide, 0.55 m tall. Objects "Plaque_1" ... "Plaque_4"
+    (Godot shows one per critic's review)."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    mount = mat("CreamMount", "#f1e6cc", 0.85)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    leafy = [mat("GoldenLeaf", "#e7b84a", 0.35, 0.5), mat("PressedLeaf", "#6f8f4a", 0.7)]
+    out = []
+    spots = [(-0.36, 0.39), (-0.12, 0.15), (0.12, 0.39), (0.36, 0.15)]
+    for k, (x, z) in enumerate(spots):
+        w, h = 0.2, 0.26
+        fr = []
+        for (sx, sz, px, pz) in ((w, 0.025, 0, h / 2), (w, 0.025, 0, -h / 2), (0.025, h, -w / 2, 0), (0.025, h, w / 2, 0)):
+            fr.append(polish(box("Frame", (sx + 0.02, 0.03, sz + 0.02) if sx != 0.025 else (0.03, 0.03, sz + 0.045), (x + px, -0.015, z + pz), walnut), bevel=0.004))
+        fr.append(box("Mount", (w - 0.01, 0.01, h - 0.01), (x, -0.012, z), mount))
+        fr.append(blob("Leaf", (x, -0.019, z + 0.01), (0.035, 0.003, 0.065), leafy[k % 2], 10, 6))
+        fr.append(box("Vein", (0.003, 0.002, 0.12), (x, -0.022, z + 0.005), leafy[(k + 1) % 2]))
+        fr.append(polish(box("Plate", (0.12, 0.004, 0.03), (x, -0.019, z - 0.09), brass), bevel=0.001))
+        fr.append(blob("Seal", (x + 0.06, -0.019, z + 0.08), (0.016, 0.004, 0.016), mat("WaxSeal", "#a3302a", 0.4), 8, 3))
+        out.append(join(fr, "Plaque_%d" % (k + 1)))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3885,6 +3961,8 @@ BUILDERS = {
     "rattan_pendant": ("furniture", build_rattan_pendant),
     "amber_lantern": ("furniture", build_amber_lantern),
     "shelf_fairy_lights": ("furniture", build_shelf_fairy_lights),
+    "prestige_terrarium": ("furniture", build_prestige_terrarium),
+    "honor_plaques": ("furniture", build_honor_plaques),
 }
 
 
