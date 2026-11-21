@@ -11,7 +11,8 @@ extends Node
 ## the top bar shows the score (its tooltip, the breakdown).
 
 const MAGIC_DECOR := ["crystal_ball", "raw_crystal", "arcane_crystal_cluster", "enchanted_lectern", "magic_lantern", "wind_chime",
-	"grimoire_lectern", "familiar_witch_cat", "brass_hanging_lantern"]
+	"grimoire_lectern", "familiar_witch_cat", "brass_hanging_lantern", "spell_lectern", "resonance_geode_amethyst", "resonance_geode_citrine",
+	"resonance_geode_emerald"]
 const LIGHT_ACTIONS := ["garland", "candle_lantern", "glow_lantern", "candles"]
 const FIREFLIES_FROM := 70
 
@@ -65,6 +66,8 @@ func _compute() -> void:
 				magic += 1
 			# Artisan pots and fairy humus give the plant a magic aura.
 			aura += PotWorkshop.aura(state)
+			if Spells.active(node) != "":
+				magic += 1
 		else:
 			if MAGIC_DECOR.has(id):
 				magic += 1

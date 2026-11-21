@@ -66,6 +66,7 @@ var craft_given := false
 var guide_given := false
 var lights_given := false
 var prestige_given := false
+var magic_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -84,7 +85,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -109,6 +110,7 @@ func set_state(state: Dictionary) -> void:
 	guide_given = bool(state.get("guide_given", false))
 	lights_given = bool(state.get("lights_given", false))
 	prestige_given = bool(state.get("prestige_given", false))
+	magic_given = bool(state.get("magic_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -218,6 +220,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not magic_given:
+		magic_given = true
+		_place_magic.call_deferred()
 	if not prestige_given:
 		prestige_given = true
 		_place_prestige.call_deferred()
@@ -987,6 +992,26 @@ func _set_out_props_nursery() -> void:
 	potion.global_position = centre + Vector3(float(island.length) * 0.5 - 0.15, PlantLayout.BACK_TIER, 0)
 	_floor_prop("crystal", Vector3(room_builder.x_max() - 1.4, 0, room_builder.z_max() - 0.7))
 	_floor_prop("lectern", Vector3(room_builder.x_min + 1.2, 0, room_builder.z_max() - 0.8), 2)
+	controller.layout_changed.emit()
+
+
+## Magic: the Grimoire of Enchantments near the centre of the shop, and the
+## three resonance geodes among the plants by the walls.
+func _place_magic() -> void:
+	if controller == null or room_builder == null:
+		return
+	var centre := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
+	_place_once("spell_lectern", centre + Vector3(0, 0, -1.6))
+	var spots := [Vector3(room_builder.x_min + 0.8, 0, room_builder.z_min + room_builder.depth * 0.3),
+		Vector3(room_builder.x_max() - 0.8, 0, room_builder.z_min + room_builder.depth * 0.3),
+		Vector3(centre.x, 0, room_builder.z_min + 0.8)]
+	# The geodes are table pieces: on the display table among the plants, the
+	# third on a shelf; on the floor by a wall only when there is no room.
+	var kinds := ["resonance_geode_amethyst", "resonance_geode_citrine", "resonance_geode_emerald"]
+	var tops := [["display_table.tscn", Vector3(-0.6, 0, -0.2)], ["display_table.tscn", Vector3(0.6, 0, -0.2)], ["/shelf.tscn", Vector3(-0.35, 0, -0.05)]]
+	for i in kinds.size():
+		if not _on_top_of(kinds[i], str(tops[i][0]), tops[i][1]):
+			_place_once(kinds[i], spots[i])
 	controller.layout_changed.emit()
 
 

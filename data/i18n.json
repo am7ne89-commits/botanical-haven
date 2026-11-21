@@ -1944,7 +1944,19 @@
 		"Étoiles de prestige : %d": "Prestige stars: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "Every few days a botanical critic or a famous collector inspects the plants' health and the decor's harmony.",
 		"Dernières critiques": "Latest reviews",
-		"Magie Douce": "Gentle Magic"
+		"Magie Douce": "Gentle Magic",
+		"Grimoire d'Enchantements": "Grimoire of Enchantments",
+		"Géode de résonance améthyste": "Amethyst resonance geode",
+		"Géode de résonance citrine": "Citrine resonance geode",
+		"Géode de résonance émeraude": "Emerald resonance geode",
+		"Croissance Rapide": "Quick Growth",
+		"Aura Bioluminescente": "Bioluminescent Aura",
+		"Floraison Cristalline": "Crystal Bloom",
+		"Charme lancé : %s sur %s": "Charm cast: %s on %s",
+		"Aucune plante assez proche du grimoire.": "No plant close enough to the grimoire.",
+		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Resonance geode charged at %d %%: water the plants around it to release the firefly spirits.",
+		"La géode libère ses esprits-lucioles !": "The geode releases its firefly spirits!",
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "A firefly spirit opens a rare bloom on %s!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -2762,7 +2774,7 @@
 		"Grelot porte-bonheur de Théo": "Cascabel de la suerte de Théo",
 		"Œil de quartz d'Ysaline": "Ojo de cuarzo de Ysaline",
 		"Pas assez d'argent pour ce pot": "No hay dinero para esta maceta",
-		"Pas assez d'argent pour ce charme": "No hay dinero para este amuleto",
+		"Pas assez d'argent pour ce charme": "No hay suficiente dinero para este encanto",
 		"Nouveau pot : %s": "Maceta nueva: %s",
 		"Charme accroché : %s": "Amuleto colgado: %s",
 		"Fougère Étoilée": "Helecho estrellado",
@@ -3179,7 +3191,19 @@
 		"Étoiles de prestige : %d": "Estrellas de prestigio: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "Cada pocos días, un crítico botánico o un coleccionista famoso inspecciona la salud de las plantas y la armonía de la decoración.",
 		"Dernières critiques": "Últimas críticas",
-		"Magie Douce": "Magia Dulce"
+		"Magie Douce": "Magia Dulce",
+		"Grimoire d'Enchantements": "Grimorio de Encantamientos",
+		"Géode de résonance améthyste": "Geoda de resonancia de amatista",
+		"Géode de résonance citrine": "Geoda de resonancia de citrino",
+		"Géode de résonance émeraude": "Geoda de resonancia de esmeralda",
+		"Croissance Rapide": "Crecimiento Rápido",
+		"Aura Bioluminescente": "Aura Bioluminiscente",
+		"Floraison Cristalline": "Floración Cristalina",
+		"Charme lancé : %s sur %s": "Encanto lanzado: %s sobre %s",
+		"Aucune plante assez proche du grimoire.": "Ninguna planta lo bastante cerca del grimorio.",
+		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "Geoda de resonancia cargada al %d %%: riega las plantas cercanas para liberar los espíritus luciérnaga.",
+		"La géode libère ses esprits-lucioles !": "¡La geoda libera sus espíritus luciérnaga!",
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "¡Un espíritu luciérnaga abre una flor rara en %s!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5126,6 +5150,18 @@
 		"Étoiles de prestige : %d": "نجوم المكانة: %d",
 		"Tous les quelques jours, un critique botanique ou un collectionneur célèbre inspecte la santé des plantes et l'harmonie du décor.": "كل بضعة أيام يتفقد ناقد نباتي أو جامع مشهور صحة النباتات وتناغم الديكور.",
 		"Dernières critiques": "آخر المراجعات",
-		"Magie Douce": "سحر لطيف"
+		"Magie Douce": "سحر لطيف",
+		"Grimoire d'Enchantements": "كتاب التعاويذ",
+		"Géode de résonance améthyste": "جيود الرنين الجمشت",
+		"Géode de résonance citrine": "جيود الرنين السترين",
+		"Géode de résonance émeraude": "جيود الرنين الزمرد",
+		"Croissance Rapide": "نمو سريع",
+		"Aura Bioluminescente": "هالة متوهجة",
+		"Floraison Cristalline": "إزهار بلوري",
+		"Charme lancé : %s sur %s": "أُلقيت التعويذة: %s على %s",
+		"Aucune plante assez proche du grimoire.": "لا يوجد نبات قريب بما يكفي من الكتاب.",
+		"Géode de résonance chargée à %d %% : arrose les plantes autour pour libérer les esprits-lucioles.": "الجيود مشحون بنسبة %d %%: اسقِ النباتات حوله لتحرير أرواح اليراعات.",
+		"La géode libère ses esprits-lucioles !": "يحرر الجيود أرواح اليراعات!",
+		"Un esprit-luciole fait éclore une fleur rare sur %s !": "روح يراعة تفتح زهرة نادرة على %s!"
 	}
 }

@@ -3876,6 +3876,135 @@ def build_honor_plaques(m):
     return out
 
 
+# ----------------------------------------------- enchantment grimoire ---
+
+def build_spell_lectern(m):
+    """The Grimoire of Enchantments: a carved oak lectern with a twisted
+    column, leafy carved brackets and a sloped desk, an old grimoire open
+    on two luminous pages of runes, a brass clasp, and three rune stones
+    floating round it (Godot makes them bob and orbit). Origin at the floor
+    centre, front -Y (Godot +Z). 0.6 x 0.5 m, desk at about 1.05 m.
+    Objects "Lectern", "Grimoire", "Glow" (the glowing pages and runes),
+    "Rune_1" ... "Rune_3"."""
+    oak = mat("CarvedOak", "#7a5232", 0.55)
+    oak_dark = mat("CarvedOakDark", "#4a3020", 0.7)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    lec = []
+    # A twisted column: a lathe with a spiral wobble.
+    twist = lambda a, k: 1.0 + 0.12 * math.sin(a * 3 + k * 1.3)
+    lec.append(polish(lathe("Column", [(0.06, 0.1), (0.045, 0.16)] + [(0.04, 0.16 + 0.06 * i) for i in range(1, 11)] + [(0.06, 0.82), (0.07, 0.86)],
+                            oak, segs=18, wobble=twist), subdiv=0))
+    lec.append(polish(lathe("Base", [(0.0, 0.0), (0.2, 0.0), (0.21, 0.03), (0.17, 0.06), (0.1, 0.09), (0.07, 0.11)], oak_dark, segs=24), subdiv=0))
+    for side in (-1, 1):
+        lec.append(polish(tube("Bracket", bezier((side * 0.05, 0, 0.78), (side * 0.2, -0.02, 0.8), (side * 0.22, 0.0, 0.93), 6), 0.016, 0.01, oak_dark, sides=6),
+                          subdiv=0))
+        lec.append(leaf("CarvedLeaf", (side * 0.16, -0.03, 0.82), side * 0.6 - math.pi / 2, 0.08, 0.04, lambda u: max(0.05, math.sin(math.pi * u)),
+                        [oak_dark], pitch=0.3, droop=0.5, fold=0.4, nu=5, nv=3))
+    tilt = 0.4
+    desk = polish(box("Desk", (0.6, 0.42, 0.035), (0, 0, 0), oak), bevel=0.008)
+    desk.rotation_euler = (tilt, 0, 0)
+    desk.location = (0, 0, 0.97)
+    lec.append(desk)
+    ledge = polish(box("Ledge", (0.6, 0.035, 0.045), (0, 0, 0), oak_dark), bevel=0.005)
+    ledge.rotation_euler = (tilt, 0, 0)
+    ledge.location = (0, -0.2 * math.cos(tilt), 0.97 - 0.2 * math.sin(tilt) + 0.025)
+    lec.append(ledge)
+    out = [join(lec, "Lectern")]
+    # The grimoire: worn plum leather, gilded corners, a brass clasp.
+    leather = mat("PlumLeather", "#4a2440", 0.6)
+    page = mat("OldVellum", "#efe0bd", 0.85)
+    gr = []
+    for side in (-1, 1):
+        cover = polish(box("Cover", (0.26, 0.36, 0.014), (side * 0.133, 0, 0), leather), bevel=0.004)
+        cover.rotation_euler = (0, side * -0.07, 0)
+        gr.append(cover)
+        for cy in (-0.17, 0.17):
+            gr.append(box("Corner", (0.032, 0.032, 0.016), (side * 0.245, cy, 0.001), brass))
+        for layer in range(3):
+            pg = polish(box("Page", (0.245 - layer * 0.004, 0.34 - layer * 0.004, 0.006), (side * (0.127 - layer * 0.002), 0, 0.012 + layer * 0.006), page),
+                        bevel=0.002)
+            pg.rotation_euler = (0, side * (-0.07 + layer * 0.03), 0)
+            gr.append(pg)
+    gr.append(polish(tube("Spine", [(0, -0.18, -0.004), (0, 0.18, -0.004)], 0.016, 0.016, leather, sides=8), subdiv=0))
+    gr.append(box("Clasp", (0.05, 0.02, 0.012), (0.27, 0.0, 0.006), brass))
+    gr.append(box("Ribbon", (0.012, 0.18, 0.002), (-0.02, -0.24, 0.032), mat("RibbonGold", "#c9a03a", 0.4), rot=(0.1, 0, 0.04)))
+    # The glowing script: runes and a circle on each page.
+    ink = mat("RuneGlow", "#9ff0d8", 0.3, emit="#7fffe0", strength=2.6)
+    gl = []
+    random.seed(71)
+    for side in (-1, 1):
+        cx = side * 0.125
+        gl.append(ring_tube("Circle", 0.055, 0.0025, ink, axis="z", centre=(cx, 0.05, 0.034), segs=24, sides=3))
+        for k in range(5):
+            a = 2 * math.pi * k / 5
+            gl.append(box("Rune", (0.012, 0.004, 0.0015), (cx + math.cos(a) * 0.035, 0.05 + math.sin(a) * 0.035, 0.034), ink, rot=(0, 0, a)))
+        for i in range(5):
+            gl.append(box("Line", (0.09 + random.uniform(-0.02, 0.02), 0.003, 0.0015), (cx, -0.04 - i * 0.022, 0.034), ink))
+    book = join(gr, "Grimoire")
+    glow = join(gl, "Glow")
+    for o in (book, glow):
+        o.rotation_euler = (tilt, 0, 0)
+        o.location = (0, 0.0, 0.995)
+    out += [book, glow]
+    # Three floating rune stones round the book.
+    stone = mat("RuneStone", "#6c6a72", 0.85)
+    for k, (x, y, z) in enumerate(((-0.34, -0.05, 1.25), (0.0, 0.12, 1.38), (0.34, -0.05, 1.25))):
+        rs = [polish(blob("Stone", (0, 0, 0), (0.05, 0.022, 0.065), stone, 10, 6), subdiv=0)]
+        rs.append(box("Glyph", (0.006, 0.004, 0.06), (0, -0.022, 0), ink))
+        rs.append(box("Glyph", (0.04, 0.004, 0.006), (0, -0.022, 0.012 * (k - 1)), ink, rot=(0, 0.5 * (k - 1), 0)))
+        o = join(rs, "Rune_%d" % (k + 1))
+        o.location = (x, y, z)
+        out.append(o)
+    return out
+
+
+def _geode(m, crystal_hex, glow_hex, seed):
+    """A split geode on a small walnut stand: a rough rock shell, open to
+    the front, packed with glowing crystal points. Origin at the base
+    centre, front -Y (Godot +Z). 0.28 m wide, 0.3 m tall. Objects "Stand",
+    "Rock", "Glow" (the crystals: Godot brightens them with the charge)."""
+    random.seed(seed)
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    rock = mat("GeodeRock", "#8a8378", 0.95)
+    rind = mat("GeodeRind", "#cfc6b4", 0.8)
+    st = [polish(lathe("Stand", [(0.0, 0.0), (0.12, 0.0), (0.125, 0.02), (0.1, 0.04), (0.08, 0.05)], walnut, segs=20), subdiv=0)]
+    out = [join(st, "Stand")]
+    # The shell: a lathe bowl lying on its side, its open face to the front.
+    rough = lambda a, k: 1.0 + 0.08 * math.sin(a * 5 + k * 2.1) + 0.04 * math.sin(a * 11 + k)
+    shell = polish(lathe("Shell", [(0.02, 0.0), (0.08, 0.02), (0.12, 0.06), (0.13, 0.1), (0.125, 0.12)], rock, segs=22, wobble=rough), solid=0.012)
+    shell.rotation_euler = (-math.pi / 2, 0, 0)
+    shell.location = (0, 0.07, 0.17)
+    lip = polish(ring_tube("Rind", 0.122, 0.012, rind, axis="y", centre=(0, -0.05, 0.17), segs=22, sides=5), subdiv=0)
+    out.append(join([shell, lip], "Rock"))
+    # Crystal points growing inward from the shell wall.
+    crystal = mat("GeodeCrystal", crystal_hex, 0.12, emit=glow_hex, strength=1.4, alpha=0.85)
+    cr = []
+    for i in range(16):
+        a = random.uniform(0, 2 * math.pi)
+        r = random.uniform(0.04, 0.1)
+        base = Vector((math.cos(a) * r, 0.04, 0.17 + math.sin(a) * r))
+        tip = base + Vector((-math.cos(a) * r * 0.5, -random.uniform(0.04, 0.08), -math.sin(a) * r * 0.5))
+        w = random.uniform(0.008, 0.016)
+        cr.append(tube("Crystal", [tuple(base), tuple(base.lerp(tip, 0.75)), tuple(tip)], w, 0.0005, crystal, sides=6))
+    out.append(join(cr, "Glow"))
+    return out
+
+
+def build_resonance_geode_amethyst(m):
+    """Amethyst resonance geode (violet points)."""
+    return _geode(m, "#b98cf0", "#a070ff", 81)
+
+
+def build_resonance_geode_citrine(m):
+    """Citrine resonance geode (honey-gold points)."""
+    return _geode(m, "#f4cf6a", "#ffc040", 82)
+
+
+def build_resonance_geode_emerald(m):
+    """Emerald resonance geode (green points)."""
+    return _geode(m, "#7fe0a0", "#40ff90", 83)
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3963,6 +4092,10 @@ BUILDERS = {
     "shelf_fairy_lights": ("furniture", build_shelf_fairy_lights),
     "prestige_terrarium": ("furniture", build_prestige_terrarium),
     "honor_plaques": ("furniture", build_honor_plaques),
+    "spell_lectern": ("furniture", build_spell_lectern),
+    "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
+    "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
+    "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),
 }
 
 

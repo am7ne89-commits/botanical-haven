@@ -964,6 +964,18 @@
 		"fit": false,
 		"keep_origin": true
 	},
+	"spell_lectern": {
+		"fit": false
+	},
+	"resonance_geode_amethyst": {
+		"fit": false
+	},
+	"resonance_geode_citrine": {
+		"fit": false
+	},
+	"resonance_geode_emerald": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

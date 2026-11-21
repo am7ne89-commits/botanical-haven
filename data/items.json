@@ -1270,6 +1270,42 @@
 			"category": "decor"
 		},
 		{
+			"id": "spell_lectern",
+			"name": "Grimoire d'Enchantements",
+			"scene": "res://scenes/decor/spell_lectern.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 240,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "resonance_geode_amethyst",
+			"name": "Géode de résonance améthyste",
+			"scene": "res://scenes/decor/resonance_geode_amethyst.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "resonance_geode_citrine",
+			"name": "Géode de résonance citrine",
+			"scene": "res://scenes/decor/resonance_geode_citrine.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "resonance_geode_emerald",
+			"name": "Géode de résonance émeraude",
+			"scene": "res://scenes/decor/resonance_geode_emerald.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

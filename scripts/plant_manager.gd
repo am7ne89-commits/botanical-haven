@@ -414,6 +414,7 @@ func income_of(plant: Node3D) -> int:
 	boost *= CareEvents.income_factor(state)
 	# Its pot and charm from the pot workshop (PotWorkshop).
 	boost *= 1.0 + PotWorkshop.bonus(state) + SoilMixes.value(state)
+	boost *= 1.0 + Spells.income_bonus(plant)
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
 
 
@@ -858,6 +859,8 @@ func _apply_stage_look(plant: Node3D, animate: bool) -> void:
 		_astral_aura(plant)
 	if bool(RoomState.plant(plant).get("rare_bloom", false)) and not plant.has_node("RareBloom"):
 		CareEvents.show_bloom(self, plant, true)
+	# A charm of the Grimoire of Enchantments still working (Spells).
+	Spells.apply(plant)
 	var blooms := plant.get_node_or_null("Blooms")
 	if stage == 3 and blooms == null and not staged:
 		_add_blooms(plant)
