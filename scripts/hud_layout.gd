@@ -104,8 +104,17 @@ func _stack_middle(band: float) -> void:
 			_stack.move_child(control, i)
 	var wanted := _stack.get_combined_minimum_size()
 	_stack.size = wanted
-	_stack.global_position = Vector2((viewport.x - wanted.x) * 0.5, band + GAP)
-	var y := band + GAP + (wanted.y + GAP if wanted.y > 1.0 else 0.0)
+	# Clear of everything in the top band (the day line under the zone
+	# buttons above all), with a little air: never on top of each other.
+	var top := band + GAP + 6.0
+	for control in get_tree().get_nodes_in_group("hud_top_band"):
+		if control is Control and control.is_visible_in_tree():
+			for part in [control] + control.find_children("*", "Control", true, false):
+				var r: Rect2 = (part as Control).get_global_rect()
+				if r.size.y > 1.0 and r.intersects(Rect2(Vector2((viewport.x - wanted.x) * 0.5, top), wanted).grow(4.0)):
+					top = r.end.y + GAP + 6.0
+	_stack.global_position = Vector2((viewport.x - wanted.x) * 0.5, top)
+	var y := top + (wanted.y + GAP if wanted.y > 1.0 else 0.0)
 	for control in _ordered("hud_top_stack"):
 		if control.has_meta("hud_fade"):
 			control.global_position = Vector2((viewport.x - control.size.x) * 0.5, y)

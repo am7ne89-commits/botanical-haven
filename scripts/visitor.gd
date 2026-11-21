@@ -247,6 +247,16 @@ func leave(route: Array = []) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_marker.position.y = 1.95 + sin(_time * 3.0) * 0.04
+	# Micro-vision (the magnifier close-up): no bubbles or badges behind it.
+	var hidden := bool(Engine.get_meta("inspecting", false))
+	if hidden:
+		_bubble.visible = false
+		if _marker.visible:
+			_marker.visible = false
+			set_meta("_marker_hidden", true)
+	elif has_meta("_marker_hidden"):
+		remove_meta("_marker_hidden")
+		_marker.visible = not _marker.text.is_empty()
 	_blink -= delta
 	if _blink <= 0.0:
 		_blink = randf_range(3.0, 5.0)

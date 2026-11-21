@@ -389,6 +389,8 @@ func inspect(target: Node3D) -> void:
 	if inspecting or not is_instance_valid(target):
 		return
 	inspecting = true
+	# The room's speech bubbles and badges hide behind the magnifier (Visitor).
+	Engine.set_meta("inspecting", true)
 	_inspect_target = target
 	_inspect_angle = deg_to_rad(base_yaw + _yaw)
 	_inspect_distance = clampf(_plant_height(target) * 1.4, 0.7, 2.2)
@@ -413,6 +415,7 @@ func stop_inspecting() -> void:
 	if not inspecting:
 		return
 	inspecting = false
+	Engine.set_meta("inspecting", false)
 	inspection_ended.emit.call_deferred()
 	_inspect_target = null
 	projection = PROJECTION_PERSPECTIVE if interior else PROJECTION_ORTHOGONAL
