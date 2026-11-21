@@ -3000,33 +3000,36 @@ def build_vine_trellis(m):
     trellis = join(parts, "Trellis")
 
     def vine(name, leaf_mats, flower_mat, seed, leaf_size, heart=True, flowers=10):
+        # Three strands weaving up the lattice, dense with light leaves
+        # (cheap blades: a full, lush vine within the triangle budget).
         random.seed(seed)
+        heart_shape = lambda u: max(0.04, math.sin(math.pi * min(1.0, u * 0.9 + 0.1)) ** 0.8 * (1.0 - 0.45 * u))
+        slim_shape = lambda u: max(0.05, math.sin(math.pi * u))
         vparts = []
         for strand in range(3):
-            x0 = -0.3 + strand * 0.3
+            x0 = -0.32 + strand * 0.32
             pts = []
-            for k in range(9):
-                t = k / 8
-                pts.append((x0 + 0.12 * math.sin(t * 6 + strand), y - 0.03, 0.12 + t * (H - 0.2)))
-            vparts.append(tube("Stem", pts, 0.006, 0.003, m["stem"], sides=4))
-            for k in range(2, 9):
+            for k in range(15):
+                t = k / 14
+                pts.append((x0 + 0.13 * math.sin(t * 7 + strand * 2), y - 0.03, 0.12 + t * (H - 0.18)))
+            vparts.append(tube("Stem", pts, 0.007, 0.004, m["stem"], sides=4))
+            for k in range(1, 15):
                 px, py, pz = pts[k]
-                for side in ((-1, 1) if not heart else ((1,) if (k + strand) % 2 else (-1,))):
-                    yaw = math.pi / 2 + side * random.uniform(0.5, 1.2)
-                    if heart:
-                        vparts.append(heart_leaf("Leaf", (px, py, pz), yaw, leaf_size, m, 0.2, 0.6, mats=leaf_mats))
-                    else:
-                        vparts.append(leaf("Leaf", (px, py, pz), yaw, leaf_size, leaf_size * 0.3, lambda u: max(0.05, math.sin(math.pi * u)), leaf_mats,
-                                           pitch=0.3, droop=0.6, fold=0.2, nu=4, nv=2))
+                for side in (-1, 1):
+                    yaw = math.pi / 2 + side * random.uniform(0.6, 1.3)
+                    size = leaf_size * random.uniform(0.8, 1.2)
+                    vparts.append(leaf("Leaf", (px, py, pz), yaw, size, size * (0.55 if heart else 0.28), heart_shape if heart else slim_shape,
+                                       [leaf_mats[(k + side) % len(leaf_mats)]], pitch=random.uniform(-0.2, 0.5), droop=0.7, fold=0.2, nu=4, nv=2))
         for k in range(flowers):
-            fx = random.uniform(-0.4, 0.4)
-            fz = random.uniform(0.5, H - 0.1)
-            vparts.append(blob("Flower", (fx, y - 0.06, fz), (0.016, 0.008, 0.016), flower_mat, 6, 3))
+            fx = random.uniform(-0.42, 0.42)
+            fz = random.uniform(0.45, H - 0.08)
+            vparts.append(blob("Flower", (fx, y - 0.07, fz), (0.022, 0.01, 0.022), flower_mat, 6, 3))
         return join(vparts, name)
 
-    ivy = vine("Vine_StarIvy", [m["leaf_mid"], m["leaf_light"]], mat("StarFlower", "#f6f2d8", 0.4, emit="#fff6c0", strength=0.6), 61, 0.07)
-    jasmine = vine("Vine_NightJasmine", [m["leaf_mid"]], mat("JasmineFlower", "#ffffff", 0.3, emit="#e8f0ff", strength=1.4), 62, 0.06, heart=False, flowers=16)
-    pothos = vine("Vine_GoldenPothos", [mat("PothosGold", "#a8b64a", 0.5), m["leaf_light"]], mat("PothosBud", "#d8c45a", 0.5), 63, 0.08, flowers=4)
+    ivy = vine("Vine_StarIvy", [m["leaf_mid"], m["leaf_light"]], mat("StarFlower", "#f6f2d8", 0.4, emit="#fff6c0", strength=0.6), 61, 0.12, flowers=14)
+    jasmine = vine("Vine_NightJasmine", [m["leaf_mid"], m["leaf_dark"] if "leaf_dark" in m else m["leaf_mid"]], mat("JasmineFlower", "#ffffff", 0.3, emit="#e8f0ff", strength=1.4),
+                   62, 0.11, heart=False, flowers=22)
+    pothos = vine("Vine_GoldenPothos", [mat("PothosGold", "#a8b64a", 0.5), m["leaf_light"]], mat("PothosBud", "#d8c45a", 0.5), 63, 0.14, flowers=6)
     return [trellis, ivy, jasmine, pothos]
 
 def build_moon_fountain(m):
