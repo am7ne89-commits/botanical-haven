@@ -4170,7 +4170,7 @@ def build_elixir_stars(m):
     return _elixir_vial(m, "stars")
 
 
-def build_firefly_spirit(m):
+def build_winged_firefly_spirit(m):
     """A tiny winged firefly spirit: a glowing pear-shaped body with a soft
     lantern tail, two pairs of veined translucent wings, little antennae
     tipped with light. Origin at the body's centre, about 6 cm long (Godot
@@ -4199,6 +4199,37 @@ def build_firefly_spirit(m):
                                           base[2] + 0.004)], 0.0005, 0.0004, vein, sides=3))
         out.append(join(w, name))
     return out
+
+
+def build_runic_watering_can(m):
+    """The player's runic watering can: a hammered copper body with a band of
+    engraved runes that glow gold, a long swan spout ending in a brass rose,
+    a looped brass handle and a little brass lid. Origin at the base centre,
+    the spout pointing +X. About 0.3 m long, 0.2 m tall. Objects "Can",
+    "Glow" (the runes), marker "SpoutTip" (where the water comes out)."""
+    copper = mat("HammeredCopper", "#b8693e", 0.32, 0.95)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    hammer = lambda a, k: 1.0 + 0.012 * math.sin(a * 13 + k * 2.3) * math.sin(k * 1.7)
+    can = [polish(lathe("Body", [(0.0, 0.0), (0.07, 0.0), (0.075, 0.01), (0.078, 0.06), (0.074, 0.11), (0.06, 0.135), (0.035, 0.145)],
+                        copper, segs=28, wobble=hammer), solid=0.003)]
+    can.append(polish(lathe("Lid", [(0.036, 0.145), (0.04, 0.148), (0.03, 0.158), (0.008, 0.162), (0.0, 0.166)], brass, segs=20), subdiv=0))
+    can.append(polish(ring_tube("Foot", 0.072, 0.004, brass, axis="z", centre=(0, 0, 0.004), segs=28, sides=4), subdiv=0))
+    can.append(polish(ring_tube("Band", 0.0785, 0.003, brass, axis="z", centre=(0, 0, 0.045), segs=28, sides=4), subdiv=0))
+    can.append(polish(ring_tube("Band", 0.0775, 0.003, brass, axis="z", centre=(0, 0, 0.085), segs=28, sides=4), subdiv=0))
+    spout = bezier((0.06, 0, 0.03), (0.16, 0, 0.06), (0.21, 0, 0.17), 10)
+    can.append(polish(tube("Spout", spout, 0.014, 0.006, copper, sides=10), subdiv=0))
+    tip = Vector(spout[-1])
+    can.append(polish(lathe("Rose", [(0.006, 0.0), (0.016, 0.012), (0.018, 0.016), (0.0, 0.017)], brass, segs=16, at=tuple(tip)), subdiv=0))
+    can[-1].rotation_euler = (0, -0.6, 0)
+    can.append(polish(tube("Handle", bezier((-0.06, 0, 0.13), (-0.16, 0, 0.17), (-0.07, 0, 0.03), 10), 0.007, 0.007, brass, sides=8), subdiv=0))
+    gold = mat("RuneGold", "#ffe08a", 0.3, emit="#ffc84a", strength=3.0)
+    runes = []
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        c = (math.cos(a) * 0.0795, math.sin(a) * 0.0795, 0.065)
+        runes.append(box("Glyph", (0.004, 0.012, 0.022), c, gold, rot=(0, 0, a)))
+        runes.append(box("Glyph", (0.004, 0.01, 0.004), (c[0], c[1], c[2] + 0.006 * (1 if k % 2 else -1)), gold, rot=(0.6, 0, a)))
+    return [join(can, "Can"), join(runes, "Glow"), _marker("SpoutTip", (tip.x + 0.01, tip.y, tip.z + 0.01))]
 
 
 BUILDERS = {
@@ -4252,6 +4283,7 @@ BUILDERS = {
     "giant_terrarium": ("furniture", build_giant_terrarium),
     "micro_plants": ("props", build_micro_plants),
     "firefly_spirit": ("props", build_firefly_spirit),
+    "runic_watering_can": ("props", build_runic_watering_can),
     "astrolabe": ("furniture", build_astrolabe),
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),
@@ -4293,7 +4325,7 @@ BUILDERS = {
     "elixir_growth": ("props", build_elixir_growth),
     "elixir_harmony": ("props", build_elixir_harmony),
     "elixir_stars": ("props", build_elixir_stars),
-    "firefly_spirit": ("props", build_firefly_spirit),
+    "winged_firefly_spirit": ("props", build_winged_firefly_spirit),
     "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
     "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
     "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),

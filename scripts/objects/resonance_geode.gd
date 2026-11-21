@@ -5,13 +5,13 @@ extends "res://scripts/objects/model_prop.gd"
 ## Watering it with enchanted water (the watering can on the geode itself)
 ## charges it fast; watering the plants around it charges it a little. Its
 ## crystals glow brighter with each watering. Fully charged, soft beams of
-## light join the shop's geodes, and winged firefly spirits (firefly_spirit.glb)
+## light join the shop's geodes, and winged firefly spirits (winged_firefly_spirit.glb)
 ## fly freely from plant to plant leaving a trail of gold dust: a grown plant
 ## they touch may open a rare bloom (CareEvents), and two flowering plants
 ## of different kinds visited in turn may be pollinated into a rare hybrid
 ## seed (Economy.add_hybrid). Saved with the object.
 
-const SPIRIT_MODEL := "res://assets/models/props/firefly_spirit.glb"
+const SPIRIT_MODEL := "res://assets/models/props/winged_firefly_spirit.glb"
 const CHARGE_REACH := 3.0
 const CHARGE_PER_WATER := 0.25
 const CHARGE_PER_SELF_WATER := 0.5
