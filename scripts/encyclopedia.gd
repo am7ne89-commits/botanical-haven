@@ -18,6 +18,19 @@ const SHELF_TOP := 1.6
 var species := {}
 ## Magic variants grown from cuttings: {species id: [variant ids]}.
 var variants := {}
+## Hybrid recipes discovered (greenhouse, botanist's table): {"a+b": {a, b, name}}.
+var hybrid_recipes := {}
+## Collector tiers already rewarded (indexes in TIERS).
+var claimed_tiers := []
+
+## Collector's rewards by tier: species discovered -> what the tier gives
+## (claimed from the "Collection" page of the field guide).
+const TIERS := [
+	{"count": 4, "name": "Herboriste en herbe", "money": 120},
+	{"count": 8, "name": "Botaniste confirmé", "money": 300, "seed": true},
+	{"count": 12, "name": "Gardien des serres", "money": 500, "reputation": 3},
+	{"count": 18, "name": "Maître du Codex", "money": 900, "reputation": 5, "seed": true},
+]
 
 var _book: Node3D
 var _trophies: Node3D
@@ -35,6 +48,7 @@ func _ready() -> void:
 	EventBus.object_placed.connect(_on_placed)
 	EventBus.object_placed.connect(func(_o): _place_props.call_deferred())
 	EventBus.hybrid_created.connect(func(_p, _i): discover("hybrid"))
+	EventBus.hybrid_created.connect(func(_p, info): record_hybrid(info))
 	EventBus.plant_propagated.connect(_on_propagated)
 	if achievements:
 		achievements.unlocked.connect(func(_id): _place_props.call_deferred())
@@ -46,7 +60,7 @@ func _ready() -> void:
 
 
 func get_state() -> Dictionary:
-	return {"species": species.keys(), "variants": variants.duplicate(true)}
+	return {"species": species.keys(), "variants": variants.duplicate(true), "hybrid_recipes": hybrid_recipes.duplicate(true), "claimed_tiers": claimed_tiers.duplicate()}
 
 
 func set_state(state: Dictionary) -> void:
@@ -58,6 +72,13 @@ func set_state(state: Dictionary) -> void:
 	if saved is Dictionary:
 		for id in saved:
 			variants[str(id)] = Array(saved[id])
+	hybrid_recipes = {}
+	var recipes = state.get("hybrid_recipes", {})
+	if recipes is Dictionary:
+		hybrid_recipes = recipes.duplicate(true)
+	claimed_tiers = []
+	for i in state.get("claimed_tiers", []):
+		claimed_tiers.append(int(i))
 
 
 ## All species in the catalogue (the hybrid counts as one).
@@ -81,6 +102,69 @@ func discover(id: String) -> void:
 	Sfx.play("chime", -10.0)
 	if achievements:
 		achievements.check()
+
+
+## A new hybrid recipe (two parent species) written into the codex.
+func record_hybrid(info: Dictionary) -> void:
+	var a := str(info.get("a", ""))
+	var b := str(info.get("b", ""))
+	if a == "" or b == "":
+		return
+	var pair := [a, b]
+	pair.sort()
+	var key := "%s+%s" % pair
+	if hybrid_recipes.has(key):
+		return
+	hybrid_recipes[key] = {"a": pair[0], "b": pair[1], "name": str(info.get("name", ""))}
+	economy_ui.show_message(tr("Nouvelle recette d'hybridation dans le Codex : %s") % str(info.get("name", key)))
+
+
+## The next collector tier that can be claimed, or -1.
+func claimable_tier() -> int:
+	for i in TIERS.size():
+		if not claimed_tiers.has(i) and discovered_count() >= int(TIERS[i].count):
+			return i
+	return -1
+
+
+## Gives a tier's reward: coins, reputation, and a legendary seed (a rare
+## species not grown yet, put in the inventory).
+func claim_tier(i: int) -> void:
+	if i < 0 or i >= TIERS.size() or claimed_tiers.has(i) or discovered_count() < int(TIERS[i].count):
+		return
+	claimed_tiers.append(i)
+	var tier: Dictionary = TIERS[i]
+	var economy := get_tree().get_first_node_in_group("economy")
+	var bits := []
+	if economy:
+		if int(tier.get("money", 0)) > 0:
+			economy.add_money(int(tier.money))
+			bits.append("+%d $" % int(tier.money))
+		if int(tier.get("reputation", 0)) > 0:
+			economy.add_reputation(int(tier.reputation))
+			bits.append(tr("réputation +%d") % int(tier.reputation))
+		if bool(tier.get("seed", false)):
+			var seed_id := _rare_seed()
+			if seed_id != "":
+				economy.stock[seed_id] = economy.stock_of(seed_id) + 1
+				economy.stock_changed.emit()
+				bits.append(tr("graine légendaire : %s") % tr(str(Catalog.get_item(seed_id).get("name", seed_id))))
+	Sfx.play("chime", -4.0, 1.2)
+	economy_ui.show_message(tr("Palier de collectionneur « %s » : %s") % [tr(str(tier.name)), ", ".join(bits)])
+	_refresh()
+
+
+func _rare_seed() -> String:
+	var best := ""
+	var best_price := -1
+	for item in all_species():
+		var id := str(item.id)
+		if species.has(id) or id == "hybrid":
+			continue
+		if int(item.get("price", 0)) > best_price:
+			best = id
+			best_price = int(item.get("price", 0))
+	return best
 
 
 ## A cutting grew into a rare variant: a new line in the codex.
@@ -232,6 +316,8 @@ const INK := Color(0.32, 0.24, 0.16)
 const GREEN_INK := Color(0.25, 0.42, 0.26)
 
 var _detail: VBoxContainer
+var _recipe_list: VBoxContainer
+var _tier_list: VBoxContainer
 var _tabs := {}
 var _pages := {}
 var _selected := ""
@@ -295,6 +381,8 @@ func _refresh() -> void:
 	if _selected == "" and not all.is_empty():
 		_selected = str(all[0].id)
 	_show_detail(_selected)
+	_refresh_recipes()
+	_refresh_collection()
 	if achievements == null:
 		return
 	for goal in achievements.GOALS:
@@ -344,6 +432,7 @@ func _show_detail(id: String) -> void:
 	var humid := bool(needs.get("humid", false))
 	_detail.add_child(_line("☀  " + tr(str(LIGHT_TEXT.get(str(needs.get("light", "half")), "Mi-ombre, lumière douce"))), 14, INK))
 	_detail.add_child(_line("💧  " + (tr("Arrosage régulier, aime l'air humide (brumisateur, pluie)") if humid else tr("Laisser sécher la terre entre deux arrosages")), 14, INK))
+	_detail.add_child(_line("🌫  " + tr("Humidité idéale : %s") % (tr("forte, 60 à 80 %") if humid else tr("modérée, 30 à 50 %")), 14, INK))
 	var magic := str(item.get("rarity", "")) == "Exotique"
 	_detail.add_child(_line("⚗  " + (tr("Élixir conseillé : Nectar de Fleur de Lune") if magic else tr("Élixir conseillé : Élixir de Pousse Rapide")), 14, INK))
 	_detail.add_child(_line("💰  " + tr("Revenu : %d $ par cycle quand elle est en forme") % int(item.get("income", 0)), 14, INK))
@@ -386,6 +475,50 @@ func _line(text: String, size: int, color: Color) -> Label:
 	return label
 
 
+## The "Hybridations" page: every pair crossed so far and what it gave.
+func _refresh_recipes() -> void:
+	for child in _recipe_list.get_children():
+		child.queue_free()
+	_recipe_list.add_child(_line(tr("Recettes d'hybridation découvertes : %d") % hybrid_recipes.size(), 16, GREEN_INK))
+	if hybrid_recipes.is_empty():
+		_recipe_list.add_child(_line(tr("Croise deux plantes en fleur dans la serre d'hybridation ou à la table du botaniste pour écrire ta première recette."), 14, INK))
+	for key in hybrid_recipes:
+		var r: Dictionary = hybrid_recipes[key]
+		var a := tr(str(Catalog.get_item(str(r.a)).get("name", r.a)))
+		var b := tr(str(Catalog.get_item(str(r.b)).get("name", r.b)))
+		var row := _line("✿  %s  ×  %s   →   %s" % [a, b, str(r.get("name", ""))], 14, INK)
+		row.custom_minimum_size.x = 640
+		_recipe_list.add_child(row)
+
+
+## The "Collection" page: the collector's tiers and their rewards.
+func _refresh_collection() -> void:
+	for child in _tier_list.get_children():
+		child.queue_free()
+	_tier_list.add_child(_line(tr("Espèces découvertes : %d") % discovered_count(), 16, GREEN_INK))
+	for i in TIERS.size():
+		var tier: Dictionary = TIERS[i]
+		var reward := ["%d $" % int(tier.get("money", 0))]
+		if int(tier.get("reputation", 0)) > 0:
+			reward.append(tr("réputation +%d") % int(tier.reputation))
+		if bool(tier.get("seed", false)):
+			reward.append(tr("une graine légendaire"))
+		var row := HBoxContainer.new()
+		var done := claimed_tiers.has(i)
+		var reached := discovered_count() >= int(tier.count)
+		var text := _line("%s  %s · %d %s  →  %s" % ["★" if done else ("✦" if reached else "☆"), tr(str(tier.name)), int(tier.count), tr("espèces"),
+			", ".join(reward)], 14, Color(0.7, 0.52, 0.12) if done else (GREEN_INK if reached else Color(0.5, 0.45, 0.4)))
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		var button := Button.new()
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = tr("Reçu") if done else tr("Recevoir")
+		button.disabled = done or not reached
+		button.pressed.connect(claim_tier.bind(i))
+		row.add_child(button)
+		_tier_list.add_child(row)
+
+
 func _show_page(page: String) -> void:
 	for key in _pages:
 		_pages[key].visible = key == page
@@ -417,7 +550,7 @@ func _build_panel() -> void:
 	title.add_theme_color_override("font_color", GREEN_INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	for key in ["Espèces", "Succès et trophées"]:
+	for key in ["Espèces", "Hybridations", "Collection", "Succès et trophées"]:
 		var tab := Button.new()
 		tab.text = key
 		tab.focus_mode = Control.FOCUS_NONE
@@ -460,4 +593,20 @@ func _build_panel() -> void:
 	scroll.add_child(_goal_list)
 	column.add_child(scroll)
 	_pages["Succès et trophées"] = scroll
+	var recipes_scroll := ScrollContainer.new()
+	recipes_scroll.custom_minimum_size = Vector2(680, 400)
+	recipes_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_recipe_list = VBoxContainer.new()
+	_recipe_list.add_theme_constant_override("separation", 6)
+	recipes_scroll.add_child(_recipe_list)
+	column.add_child(recipes_scroll)
+	_pages["Hybridations"] = recipes_scroll
+	var tiers_scroll := ScrollContainer.new()
+	tiers_scroll.custom_minimum_size = Vector2(680, 400)
+	tiers_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tier_list = VBoxContainer.new()
+	_tier_list.add_theme_constant_override("separation", 8)
+	tiers_scroll.add_child(_tier_list)
+	column.add_child(tiers_scroll)
+	_pages["Collection"] = tiers_scroll
 	_show_page("Espèces")

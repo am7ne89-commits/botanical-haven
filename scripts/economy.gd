@@ -113,6 +113,10 @@ func unlocked_items() -> Array:
 ## A new hybrid goes into the inventory with its recipe.
 func add_hybrid(info: Dictionary) -> void:
 	hybrid_queue.append(info.duplicate())
+	# Its recipe goes into the Codex du Botaniste (field guide).
+	var codex := get_tree().get_first_node_in_group("encyclopedia")
+	if codex and codex.has_method("record_hybrid"):
+		codex.record_hybrid(info)
 	stock["hybrid"] = stock_of("hybrid") + 1
 	stock_changed.emit()
 

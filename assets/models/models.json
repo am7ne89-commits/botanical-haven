@@ -944,6 +944,9 @@
 	"craft_table": {
 		"fit": false
 	},
+	"field_guide_lectern": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

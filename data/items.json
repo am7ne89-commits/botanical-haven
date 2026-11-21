@@ -1216,6 +1216,15 @@
 			"category": "decor"
 		},
 		{
+			"id": "field_guide_lectern",
+			"name": "Lutrin du Grimoire botanique",
+			"scene": "res://scenes/decor/field_guide_lectern.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 150,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

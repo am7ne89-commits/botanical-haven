@@ -3651,6 +3651,82 @@ def build_craft_table(m):
     return out
 
 
+def build_field_guide_lectern(m):
+    """The Interactive Field Guide: a carved walnut lectern (turned column,
+    tripod feet, a sloped reading desk with a book ledge) holding a large
+    illustrated herbarium bound in green leather with brass corners, open
+    on two pages of pressed leaves, a red ribbon bookmark, and a little
+    brass magnifier. Origin at the floor centre, front -Y (Godot +Z).
+    0.55 x 0.45 m, desk at about 1.05 m. Objects "Lectern", "Book",
+    "Pages", "Magnifier"."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
+    brass = m["brass"]
+    lec = [polish(lathe("Column", [(0.05, 0.08), (0.04, 0.12), (0.032, 0.3), (0.045, 0.42), (0.03, 0.55), (0.034, 0.8), (0.05, 0.86), (0.055, 0.9)],
+                        walnut, segs=16), subdiv=0)]
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        lec.append(polish(tube("Foot", bezier((0, 0, 0.12), (math.cos(a) * 0.16, math.sin(a) * 0.16, 0.1), (math.cos(a) * 0.24, math.sin(a) * 0.24, 0.015), 6),
+                               0.026, 0.02, walnut_dark, sides=8), subdiv=0))
+        lec.append(blob("Toe", (math.cos(a) * 0.24, math.sin(a) * 0.24, 0.015), (0.025, 0.025, 0.016), brass, 8, 4))
+    lec.append(polish(ring_tube("Collar", 0.05, 0.008, brass, axis="z", centre=(0, 0, 0.42), segs=16, sides=5), subdiv=0))
+    tilt = 0.42
+    desk = polish(box("Desk", (0.55, 0.4, 0.03), (0, 0, 0), walnut), bevel=0.006)
+    desk.rotation_euler = (tilt, 0, 0)
+    desk.location = (0, 0.0, 0.96)
+    lec.append(desk)
+    ledge = polish(box("Ledge", (0.55, 0.035, 0.04), (0, 0, 0), walnut_dark), bevel=0.005)
+    ledge.rotation_euler = (tilt, 0, 0)
+    ledge.location = (0, -0.19 * math.cos(tilt), 0.96 - 0.19 * math.sin(tilt) + 0.02)
+    lec.append(ledge)
+    lec.append(polish(box("Bracket", (0.12, 0.12, 0.08), (0, 0, 0.9), walnut_dark), bevel=0.006))
+    out = [join(lec, "Lectern")]
+    # The open herbarium resting on the desk.
+    leather = mat("GreenLeather", "#2f5a38", 0.55)
+    paper = mat("HerbariumPaper", "#f3ead2", 0.85)
+    ink = mat("PressedLeaf", "#6f8f4a", 0.7)
+    ink2 = mat("PressedFern", "#4f7a3a", 0.7)
+    sepia = mat("SepiaInk", "#8a6a4a", 0.8)
+    book_parts = []
+    for side in (-1, 1):
+        cover = polish(box("Cover", (0.25, 0.34, 0.012), (side * 0.128, 0, 0), leather), bevel=0.004)
+        cover.rotation_euler = (0, side * -0.06, 0)
+        book_parts.append(cover)
+        for cy in (-0.16, 0.16):
+            book_parts.append(box("Corner", (0.03, 0.03, 0.014), (side * 0.235, cy, 0.001), brass))
+    book_parts.append(polish(tube("Spine", [(0, -0.17, -0.004), (0, 0.17, -0.004)], 0.014, 0.014, leather, sides=8), subdiv=0))
+    pages = []
+    for side in (-1, 1):
+        for layer in range(3):
+            pg = polish(box("Page", (0.235 - layer * 0.004, 0.325 - layer * 0.004, 0.006), (side * (0.122 - layer * 0.002), 0, 0.01 + layer * 0.006), paper), bevel=0.002)
+            pg.rotation_euler = (0, side * (-0.06 + layer * 0.03), 0)
+            pages.append(pg)
+    # Pressed leaves and hand-written lines on the pages.
+    random.seed(51)
+    for side in (-1, 1):
+        x0 = side * 0.12
+        pages.append(leaf("Leaf", (x0 - 0.03, -0.05, 0.03), 0.4 * side + math.pi / 2, 0.11, 0.06, lambda u: max(0.05, math.sin(math.pi * u) ** 0.7),
+                          [ink if side < 0 else ink2], pitch=0.0, droop=0.0, fold=0.05, nu=6, nv=3))
+        for i in range(6):
+            pages.append(box("Line", (0.08 + random.uniform(-0.02, 0.02), 0.003, 0.001), (x0 + 0.05, 0.03 + i * 0.022, 0.031), sepia))
+    pages.append(box("Ribbon", (0.012, 0.16, 0.002), (0.01, -0.22, 0.03), mat("RibbonRed", "#a3302a", 0.5), rot=(0.1, 0, 0.05)))
+    book = join(book_parts, "Book")
+    pg = join(pages, "Pages")
+    for o in (book, pg):
+        o.rotation_euler = (tilt, 0, 0)
+        o.location = (0, 0.0, 0.985)
+    out += [book, pg]
+    # A brass magnifier on the ledge.
+    mg = [polish(ring_tube("Rim", 0.035, 0.005, brass, axis="z", centre=(0, 0, 0), segs=20, sides=5), subdiv=0),
+          lathe("Lens", [(0.033, 0.0), (0.0, 0.003)], mat("Lens", "#eaf6ff", 0.02, alpha=0.3), segs=20, bottom=False),
+          polish(tube("Handle", [(0.035, 0, 0), (0.11, 0, 0)], 0.007, 0.006, walnut_dark, sides=6), subdiv=0)]
+    mag = join(mg, "Magnifier")
+    mag.rotation_euler = (tilt, 0, 0.3)
+    mag.location = (0.17, -0.19, 0.93)
+    out.append(mag)
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -3732,6 +3808,7 @@ BUILDERS = {
     "hanging_boston_fern": ("furniture", build_hanging_boston_fern),
     "hanging_ivy": ("furniture", build_hanging_ivy),
     "craft_table": ("furniture", build_craft_table),
+    "field_guide_lectern": ("furniture", build_field_guide_lectern),
 }
 
 
