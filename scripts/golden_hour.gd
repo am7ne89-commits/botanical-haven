@@ -18,6 +18,10 @@ static func active(tree: SceneTree) -> bool:
 	var weather := tree.get_first_node_in_group("weather")
 	if weather == null:
 		return false
+	# A Full Moon night always brings the mysterious night customers.
+	var lunar := tree.root.get_node_or_null("/root/LunarCycle")
+	if lunar and lunar.has_method("full_moon_night") and lunar.full_moon_night():
+		return true
 	if weather.day_cycle:
 		var hour := float(weather.clock)
 		# Lit amber lanterns (CozyLight) keep the night customers coming
@@ -35,7 +39,9 @@ static func lit_lanterns(tree: SceneTree) -> Array:
 ## How likely a walk-in at the golden hour is a night collector: more with
 ## every lit amber lantern.
 static func collector_chance(tree: SceneTree) -> float:
-	return minf(0.9, 0.6 + 0.1 * lit_lanterns(tree).size())
+	var lunar := tree.root.get_node_or_null("/root/LunarCycle")
+	var moon := 0.2 if lunar and lunar.has_method("full_moon_night") and lunar.full_moon_night() else 0.0
+	return minf(0.95, 0.6 + 0.1 * lit_lanterns(tree).size() + moon)
 
 
 ## A lit amber lantern close to this spot in the evening: the night

@@ -9,6 +9,11 @@ extends Node
 ## or the wall moon dial (Blender models; click either to open the lunar
 ## panel). The astrolabe's rings turn, the moon dial's hands follow the clock
 ## and its phase disc turns with the moon. Saved ("lunar").
+## At dusk, and on Full Moon nights all the stronger, a silver moonbeam falls
+## through the great glass window onto the floor (a spot light, a soft cone
+## of light with drifting motes) and the enchanted plants light up silver
+## (magic kinds and charmed ones); the mysterious night customers come
+## (GoldenHour).
 
 const MOON_MODEL := "res://assets/models/props/moon_orb.glb"
 const MOON_SHADER := "res://shaders/moon_phase.gdshader"
@@ -33,6 +38,10 @@ var _moon: Node3D
 var _moon_material: ShaderMaterial
 var _halo: Sprite3D
 var _glow: Array = []
+var _beam: Node3D
+var _beam_light: SpotLight3D
+var _beam_material: StandardMaterial3D
+var _moonlit: Array = []
 var _layer: CanvasLayer
 var _info: Label
 var _buttons: VBoxContainer
@@ -120,10 +129,124 @@ func _update_sky() -> void:
 			if is_instance_valid(node):
 				node.queue_free()
 		_glow.clear()
+	_update_beam(rb, AmbienceDirector.evening_in(get_tree()) > 0.45 or night, full)
 	if full and not _was_full_night:
 		Sfx.play("harp", -8.0, 0.8)
 		_toast(tr("Pleine Lune : un halo d'argent sur la boutique, et des graines astrales en vente à l'astrolabe."))
 	_was_full_night = full
+
+
+## The moonbeam through the biggest window, and the enchanted plants lit.
+func _update_beam(rb: Node, on: bool, full: bool) -> void:
+	if not on:
+		if is_instance_valid(_beam):
+			_beam.queue_free()
+		_beam = null
+		for light in _moonlit:
+			if is_instance_valid(light):
+				light.queue_free()
+		_moonlit.clear()
+		return
+	if not is_instance_valid(_beam):
+		_make_beam(rb)
+	if is_instance_valid(_beam_light):
+		_beam_light.light_energy = 2.4 if full else 1.2
+		_beam_material.albedo_color.a = 0.13 if full else 0.07
+	# Enchanted plants light up in the moonlight.
+	for light in _moonlit:
+		if is_instance_valid(light):
+			light.light_energy = 0.8 if full else 0.45
+	if _moonlit.size() < 40:
+		for node in get_tree().get_nodes_in_group("draggable"):
+			if not (node is Node3D) or not Catalog.is_plant(node) or node.has_node("MoonGlow"):
+				continue
+			if not (Synergy.is_magic(Catalog.by_scene(node.scene_file_path)) or Spells.active(node) != ""):
+				continue
+			var glow := OmniLight3D.new()
+			glow.name = "MoonGlow"
+			glow.light_color = Color(0.78, 0.88, 1.0)
+			glow.light_energy = 0.8 if full else 0.45
+			glow.omni_range = 1.1
+			glow.shadow_enabled = false
+			glow.position = Vector3(0, 0.6, 0)
+			glow.set_meta("own_evening", true)
+			node.add_child(glow)
+			_moonlit.append(glow)
+
+
+func _make_beam(rb: Node) -> void:
+	var windows: Array = rb.get("windows") if rb.get("windows") is Array else []
+	if windows.is_empty():
+		return
+	var best: Dictionary = windows[0]
+	for window in windows:
+		var size: Vector2 = window.get("size", Vector2.ONE)
+		var best_size: Vector2 = best.get("size", Vector2.ONE)
+		if size.x * size.y > best_size.x * best_size.y:
+			best = window
+	var basis: Basis = best.basis
+	var centre: Vector3 = best.center
+	var target := Vector3(float(rb.x_min) + float(rb.width) * 0.5, 0.0, float(rb.z_min) + float(rb.depth) * 0.5).lerp(centre, 0.45)
+	target.y = 0.0
+	var origin := centre - basis.z * 1.5 + Vector3(0, 1.4, 0)
+	_beam = Node3D.new()
+	_beam.name = "MoonBeam"
+	rb.add_child(_beam)
+	_beam_light = SpotLight3D.new()
+	_beam_light.light_color = Color(0.75, 0.85, 1.0)
+	_beam_light.spot_range = origin.distance_to(target) + 2.0
+	_beam_light.spot_angle = 16.0
+	_beam_light.shadow_enabled = false
+	_beam_light.set_meta("own_evening", true)
+	_beam.add_child(_beam_light)
+	_beam_light.global_position = origin
+	_beam_light.look_at(target, Vector3.UP)
+	# The visible shaft: a soft, additive cone with drifting motes.
+	var length := origin.distance_to(target)
+	var cone := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.18
+	mesh.bottom_radius = 0.9
+	mesh.height = length
+	mesh.radial_segments = 16
+	mesh.rings = 1
+	mesh.cap_top = false
+	mesh.cap_bottom = false
+	_beam_material = StandardMaterial3D.new()
+	_beam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_beam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_beam_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_beam_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_beam_material.albedo_color = Color(0.7, 0.82, 1.0, 0.08)
+	mesh.material = _beam_material
+	cone.mesh = mesh
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.add_child(cone)
+	var dir := (target - origin).normalized()
+	cone.global_position = origin.lerp(target, 0.5)
+	var axis := Vector3.DOWN.cross(dir)
+	if axis.length() > 0.001:
+		cone.global_basis = Basis(axis.normalized(), Vector3.DOWN.angle_to(dir))
+	var motes := CPUParticles3D.new()
+	motes.amount = 30
+	motes.lifetime = 6.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(0.35, length * 0.45, 0.35)
+	motes.gravity = Vector3(0, -0.02, 0)
+	motes.initial_velocity_min = 0.0
+	motes.initial_velocity_max = 0.03
+	motes.spread = 180.0
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.025, 0.025)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0.9, 0.95, 1.0, 0.8)
+	m.albedo_texture = preload("res://scripts/objects/spell_fx.gd").soft_dot()
+	quad.material = m
+	motes.mesh = quad
+	cone.add_child(motes)
 
 
 func _make_moon(rb: Node) -> void:

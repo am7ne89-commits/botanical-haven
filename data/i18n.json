@@ -1977,7 +1977,13 @@
 		"Aucune plante assez proche pour verser": "No plant close enough to pour on",
 		"Vendre en coffret magique · %d $": "Sell as a magic gift set · %d $",
 		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "%s distilled: the vial is waiting on the counter shelf.",
-		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Harvested ingredients: %s %d · %s %d · %s %d"
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Harvested ingredients: %s %d · %s %d · %s %d",
+		"Géode de résonance quartz solaire": "Solar quartz resonance geode",
+		"Géode de résonance émeraude brute": "Raw emerald resonance geode",
+		"Géode de résonance chargée à %d %% : arrose-la à l'eau enchantée (ou les plantes autour) pour libérer les esprits-lucioles.": "Resonance geode charged at %d %%: water it with enchanted water (or the plants around it) to release the firefly spirits.",
+		"Les géodes résonnent : les esprits-lucioles s'envolent !": "The geodes resonate: the firefly spirits take flight!",
+		"des lucioles": "of the fireflies",
+		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "Magic pollination: a rare seed (%s × %s) in the inventory!"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3245,7 +3251,13 @@
 		"Aucune plante assez proche pour verser": "Ninguna planta lo bastante cerca",
 		"Vendre en coffret magique · %d $": "Vender en cofre mágico · %d $",
 		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "%s destilado: el frasco te espera en el estante del mostrador.",
-		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Ingredientes recolectados: %s %d · %s %d · %s %d"
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Ingredientes recolectados: %s %d · %s %d · %s %d",
+		"Géode de résonance quartz solaire": "Geoda de resonancia de cuarzo solar",
+		"Géode de résonance émeraude brute": "Geoda de resonancia de esmeralda en bruto",
+		"Géode de résonance chargée à %d %% : arrose-la à l'eau enchantée (ou les plantes autour) pour libérer les esprits-lucioles.": "Geoda cargada al %d %%: riégala con agua encantada (o las plantas cercanas) para liberar los espíritus luciérnaga.",
+		"Les géodes résonnent : les esprits-lucioles s'envolent !": "¡Las geodas resuenan: los espíritus luciérnaga alzan el vuelo!",
+		"des lucioles": "de las luciérnagas",
+		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "Polinización mágica: ¡una semilla rara (%s × %s) en el inventario!"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5225,6 +5237,12 @@
 		"Aucune plante assez proche pour verser": "لا نبتة قريبة بما يكفي",
 		"Vendre en coffret magique · %d $": "بيع في علبة سحرية · %d $",
 		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "تم تقطير %s: القارورة تنتظرك على رف المنضدة.",
-		"Ingrédients récoltés : %s %d · %s %d · %s %d": "المكونات المحصودة: %s %d · %s %d · %s %d"
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "المكونات المحصودة: %s %d · %s %d · %s %d",
+		"Géode de résonance quartz solaire": "جيود الرنين الكوارتز الشمسي",
+		"Géode de résonance émeraude brute": "جيود الرنين الزمرد الخام",
+		"Géode de résonance chargée à %d %% : arrose-la à l'eau enchantée (ou les plantes autour) pour libérer les esprits-lucioles.": "الجيود مشحون بنسبة %d %%: اسقه بالماء المسحور (أو النباتات حوله) لتحرير أرواح اليراعات.",
+		"Les géodes résonnent : les esprits-lucioles s'envolent !": "الجيودات تتناغم: أرواح اليراعات تحلّق!",
+		"des lucioles": "اليراعات",
+		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "تلقيح سحري: بذرة نادرة (%s × %s) في المخزون!"
 	}
 }

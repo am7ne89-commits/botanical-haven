@@ -176,6 +176,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if watering_mode:
 				var plant := _object_under(event.position)
+				# Enchanted water on a resonance geode charges it.
+				if tool == "water" and plant and plant.has_method("water") and plant.is_in_group("resonance_geode"):
+					plant.water()
+					get_viewport().set_input_as_handled()
+					return
 				if tool == "paint":
 					# The brush paints pots and painted furniture alike.
 					if plant and Tint.can_tint(plant):

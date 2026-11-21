@@ -3967,7 +3967,16 @@ def _geode(m, crystal_hex, glow_hex, seed):
     walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
     rock = mat("GeodeRock", "#8a8378", 0.95)
     rind = mat("GeodeRind", "#cfc6b4", 0.8)
-    st = [polish(lathe("Stand", [(0.0, 0.0), (0.12, 0.0), (0.125, 0.02), (0.1, 0.04), (0.08, 0.05)], walnut, segs=20), subdiv=0)]
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    st = [polish(lathe("Stand", [(0.0, 0.03), (0.1, 0.03), (0.11, 0.04), (0.095, 0.055), (0.07, 0.06)], brass, segs=20), subdiv=0)]
+    st.append(polish(ring_tube("Cradle", 0.085, 0.006, brass, axis="z", centre=(0, 0, 0.075), segs=20, sides=5), subdiv=0))
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        st.append(polish(tube("Leg", bezier((math.cos(a) * 0.07, math.sin(a) * 0.07, 0.035), (math.cos(a) * 0.11, math.sin(a) * 0.11, 0.02),
+                                            (math.cos(a) * 0.12, math.sin(a) * 0.12, 0.005), 4), 0.008, 0.006, brass, sides=5), subdiv=0))
+        st.append(blob("Foot", (math.cos(a) * 0.12, math.sin(a) * 0.12, 0.006), (0.012, 0.012, 0.008), brass, 6, 3))
+        st.append(polish(tube("Prong", [(math.cos(a) * 0.08, math.sin(a) * 0.08, 0.06), (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.13)],
+                              0.005, 0.004, brass, sides=4), subdiv=0))
     out = [join(st, "Stand")]
     # The shell: a lathe bowl lying on its side, its open face to the front.
     rough = lambda a, k: 1.0 + 0.08 * math.sin(a * 5 + k * 2.1) + 0.04 * math.sin(a * 11 + k)
@@ -3996,12 +4005,12 @@ def build_resonance_geode_amethyst(m):
 
 
 def build_resonance_geode_citrine(m):
-    """Citrine resonance geode (honey-gold points)."""
-    return _geode(m, "#f4cf6a", "#ffc040", 82)
+    """Solar quartz resonance geode (honey-gold points)."""
+    return _geode(m, "#f8da72", "#ffc840", 82)
 
 
 def build_resonance_geode_emerald(m):
-    """Emerald resonance geode (green points)."""
+    """Raw emerald resonance geode (green points)."""
     return _geode(m, "#7fe0a0", "#40ff90", 83)
 
 
@@ -4161,6 +4170,37 @@ def build_elixir_stars(m):
     return _elixir_vial(m, "stars")
 
 
+def build_firefly_spirit(m):
+    """A tiny winged firefly spirit: a glowing pear-shaped body with a soft
+    lantern tail, two pairs of veined translucent wings, little antennae
+    tipped with light. Origin at the body's centre, about 6 cm long (Godot
+    scales it up and flaps the wings). Objects "Body", "Glow" (the tail
+    and antenna tips), "WingL", "WingR"."""
+    body = mat("SpiritBody", "#5b4a2e", 0.5)
+    glow = mat("SpiritGlow", "#f6ff9a", 0.3, emit="#e8ff60", strength=4.0)
+    wing = mat("SpiritWing", "#e8f6ff", 0.1, emit="#bfe8ff", strength=0.6, alpha=0.45)
+    vein = mat("SpiritVein", "#c9a24a", 0.4, 0.6)
+    b = [blob("Head", (0, -0.018, 0.004), (0.007, 0.007, 0.007), body, 8, 5),
+         blob("Thorax", (0, -0.006, 0.002), (0.008, 0.01, 0.007), body, 8, 5)]
+    for side in (-1, 1):
+        b.append(tube("Antenna", bezier((side * 0.003, -0.023, 0.008), (side * 0.008, -0.03, 0.016), (side * 0.012, -0.033, 0.02), 4),
+                      0.0008, 0.0006, body, sides=3))
+    g = [blob("Tail", (0, 0.012, 0.0), (0.009, 0.014, 0.008), glow, 10, 6)]
+    for side in (-1, 1):
+        g.append(blob("Tip", (side * 0.012, -0.033, 0.02), (0.0025, 0.0025, 0.0025), glow, 5, 3))
+    out = [join(b, "Body"), join(g, "Glow")]
+    for side, name in ((-1, "WingL"), (1, "WingR")):
+        w = []
+        for k, (length, width, yaw) in enumerate(((0.03, 0.012, 0.25), (0.022, 0.009, -0.35))):
+            base = (side * 0.004, -0.008 + k * 0.006, 0.008)
+            w.append(leaf("Wing", base, (0 if side > 0 else math.pi) + side * yaw, length, width, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6),
+                          [wing], pitch=0.15, droop=0.05, fold=0.0, nu=5, nv=2))
+            w.append(tube("Vein", [base, (base[0] + side * length * 0.9 * math.cos(yaw), base[1] - side * length * 0.0 + length * 0.9 * math.sin(side * yaw) * side,
+                                          base[2] + 0.004)], 0.0005, 0.0004, vein, sides=3))
+        out.append(join(w, name))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4253,6 +4293,7 @@ BUILDERS = {
     "elixir_growth": ("props", build_elixir_growth),
     "elixir_harmony": ("props", build_elixir_harmony),
     "elixir_stars": ("props", build_elixir_stars),
+    "firefly_spirit": ("props", build_firefly_spirit),
     "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
     "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
     "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),

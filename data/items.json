@@ -1289,7 +1289,7 @@
 		},
 		{
 			"id": "resonance_geode_citrine",
-			"name": "Géode de résonance citrine",
+			"name": "Géode de résonance quartz solaire",
 			"scene": "res://scenes/decor/resonance_geode_citrine.tscn",
 			"icon": "res://assets/icons/care_station.svg",
 			"price": 90,
@@ -1298,7 +1298,7 @@
 		},
 		{
 			"id": "resonance_geode_emerald",
-			"name": "Géode de résonance émeraude",
+			"name": "Géode de résonance émeraude brute",
 			"scene": "res://scenes/decor/resonance_geode_emerald.tscn",
 			"icon": "res://assets/icons/care_station.svg",
 			"price": 90,
