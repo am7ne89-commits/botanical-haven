@@ -9,11 +9,43 @@ extends "res://scripts/objects/model_prop.gd"
 ## one-of-a-kind « Élixir Signature » named after the two plants (its words
 ## come from what they are: magic, humid, rare...), kept on the shelf until
 ## it is sold. Saved with the object (get_state / set_state).
+## The living alembic also distils two harvested ingredients (Brewing: an
+## enchanted moon-mint leaf, a golden petal, rain-dew): the liquid visibly
+## runs down the glass coil in moving bands as it changes colour, glowing
+## bubbles rise and a cloud of scented vapour escapes, and a real vial
+## comes out and stands on the counter shelf (ElixirVial: Élixir de
+## Croissance, Philtre d'Harmonie, Brume d'Étoiles), to pour on a plant or
+## sell boxed as a magic gift set.
 
 const SECONDS := 12.0
 const PLANT_REST := 240.0
 const MAX_SHELF := 8
 const NOUNS := ["Souffle", "Nectar", "Esprit", "Murmure", "Songe", "Éclat"]
+## Rich colours of the ingredients in the glass (moon-mint leaf, golden
+## petal, rain-dew).
+const TINTS := {"moon_mint": Color(0.2, 0.9, 0.5), "golden_petal": Color(1.0, 0.62, 0.12), "rain_water": Color(0.25, 0.6, 1.0),
+	"compost": Color(0.5, 0.35, 0.2)}
+## Ingredient recipes -> the vial they give.
+const RECIPES := {"growth": ["golden_petal", "rain_water"], "harmony": ["moon_mint", "golden_petal"], "stars": ["moon_mint", "rain_water"]}
+const VIAL_SCENES := {"growth": "res://scenes/decor/elixir_growth.tscn", "harmony": "res://scenes/decor/elixir_harmony.tscn",
+	"stars": "res://scenes/decor/elixir_stars.tscn"}
+const FLOW_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha;
+uniform vec4 colour : source_color = vec4(0.6, 1.0, 0.5, 1.0);
+uniform float glow = 1.5;
+varying vec3 world_pos;
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float band = smoothstep(0.35, 0.65, fract(world_pos.y * 9.0 + TIME * 1.6));
+	ALBEDO = colour.rgb * (0.35 + 0.3 * band);
+	EMISSION = colour.rgb * glow * (0.25 + band);
+	ROUGHNESS = 0.1;
+	ALPHA = 0.55 + 0.4 * band;
+}
+"""
 
 ## [{"name": ..., "plants": [id, id], "color": [r, g, b], "value": n}]
 var elixirs: Array = []
@@ -132,10 +164,62 @@ func distill() -> bool:
 	return true
 
 
+## Distils two harvested ingredients into a vial (RECIPES).
+func can_brew(kind: String) -> bool:
+	if _running > 0.0:
+		return false
+	for id in RECIPES[kind]:
+		if int(Brewing.stock.get(id, 0)) < 1:
+			return false
+	return true
+
+
+func brew(kind: String) -> bool:
+	if not can_brew(kind):
+		return false
+	for id in RECIPES[kind]:
+		Brewing.stock[id] = int(Brewing.stock.get(id, 0)) - 1
+	var a: String = RECIPES[kind][0]
+	var b: String = RECIPES[kind][1]
+	_colors = [TINTS.get(a, Color.WHITE), TINTS.get(b, Color.WHITE)]
+	_pending = {"recipe": kind}
+	_running = SECONDS
+	_start_effects()
+	_flow(true)
+	Sfx.play("glug", -4.0, 0.9)
+	_refresh()
+	return true
+
+
+## The coil: moving bands of liquid while it distils, plain afterwards.
+func _flow(on: bool) -> void:
+	var model := _model()
+	var coil := model.find_child("CoilLiquid", true, false) as MeshInstance3D if model else null
+	if coil == null:
+		return
+	if on:
+		var shader := Shader.new()
+		shader.code = FLOW_SHADER
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		material.render_priority = 10
+		coil.material_override = material
+		_liquid_materials["_flow"] = material
+	else:
+		_liquid_materials.erase("_flow")
+		_liquid_materials.erase("CoilLiquid")
+		coil.material_override = null
+
+
 func _process(delta: float) -> void:
 	super(delta)
 	if _running <= 0.0:
 		return
+	var flow: ShaderMaterial = _liquid_materials.get("_flow")
+	if flow:
+		var u0 := 1.0 - _running / SECONDS
+		flow.set_shader_parameter("colour", (_colors[0] as Color).lerp(_colors[1], smoothstep(0.1, 0.9, u0)))
+		flow.set_shader_parameter("glow", 1.2 + u0 * 1.5)
 	_running = maxf(0.0, _running - delta)
 	var u := 1.0 - _running / SECONDS
 	var a: Color = _colors[0]
@@ -145,7 +229,8 @@ func _process(delta: float) -> void:
 	# The flask warms with the first plant, the coil turns from one colour to
 	# the other as the distillate runs down, the receiver gathers the blend.
 	_tint("FlaskLiquid", a.lerp(mixed, u * 0.5), 0.5 + u)
-	_tint("CoilLiquid", a.lerp(b, smoothstep(0.1, 0.9, u)) * shimmer, 1.2 + u * 1.5)
+	if not _liquid_materials.has("_flow"):
+		_tint("CoilLiquid", a.lerp(b, smoothstep(0.1, 0.9, u)) * shimmer, 1.2 + u * 1.5)
 	_tint("ReceiverLiquid", Color(0.85, 0.9, 0.9).lerp(mixed, smoothstep(0.3, 1.0, u)), 0.4 + u * 1.2)
 	if _flame:
 		_flame.scale = Vector3.ONE * (1.3 + 0.2 * sin(u * 60.0))
@@ -170,9 +255,12 @@ func _tint(node_name: String, color: Color, glow: float) -> void:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.roughness = 0.1
 		material.emission_enabled = true
+		# Drawn after the glass around it, so the colour shows through.
+		material.render_priority = 10
 		node.material_override = material
 		_liquid_materials[node_name] = material
-	material.albedo_color = Color(color, 0.85)
+	# Deep, saturated colour (the glass around it already lightens it).
+	material.albedo_color = Color(color.darkened(0.35), 0.92)
 	material.emission = color
 	material.emission_energy_multiplier = glow
 
@@ -183,7 +271,9 @@ func _start_effects() -> void:
 		return
 	_flame = model.find_child("Flame", true, false) as Node3D
 	var flask_x := -0.25 * model.scale.x
-	_bubbles = _particles(Vector3(flask_x, 0.17 * model.scale.y, 0), Vector3(0.05, 0.02, 0.05), 0.012, Color(1, 1, 1, 0.7), 40, 1.0, 0.08)
+	# Glowing bubbles in the mixture's colour.
+	_bubbles = _particles(Vector3(flask_x, 0.17 * model.scale.y, 0), Vector3(0.05, 0.02, 0.05), 0.016, Color(_colors[0].lerp(_colors[1], 0.5).lightened(0.3), 0.9),
+		48, 1.0, 0.1)
 	_vapour = _particles(Vector3(flask_x + 0.04, 0.6 * model.scale.y, 0), Vector3(0.02, 0.01, 0.02), 0.07, Color(_colors[0].lerp(Color.WHITE, 0.6), 0.25),
 		18, 3.0, 0.12)
 	_vapour.scale_amount_curve = _grow_curve()
@@ -207,6 +297,7 @@ func _particles(at: Vector3, box: Vector3, size: float, color: Color, amount: in
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = color
+	m.albedo_texture = preload("res://scripts/objects/spell_fx.gd").soft_dot()
 	quad.material = m
 	p.mesh = quad
 	p.position = at
@@ -223,6 +314,9 @@ func _grow_curve() -> Curve:
 
 
 func _finish() -> void:
+	if _pending.has("recipe"):
+		_finish_vial(str(_pending.recipe))
+		return
 	var ids: Array = _pending.plants
 	var color: Color = _colors[0].lerp(_colors[1], 0.5)
 	var elixir := {"name": signature_name(ids[0], ids[1]), "plants": ids, "color": [color.r, color.g, color.b],
@@ -239,6 +333,61 @@ func _finish() -> void:
 	_toast(tr("Élixir Signature distillé : %s") % str(elixir.name))
 	_refresh()
 	_save()
+
+
+func _finish_vial(kind: String) -> void:
+	_pending = {}
+	_flow(false)
+	for p in [_bubbles, _vapour]:
+		if is_instance_valid(p):
+			p.emitting = false
+			get_tree().create_timer(3.0).timeout.connect(p.queue_free)
+	if _flame:
+		_flame.create_tween().tween_property(_flame, "scale", Vector3.ONE, 1.0)
+	var vial := (load(VIAL_SCENES[kind]) as PackedScene).instantiate() as Node3D
+	var controller := get_tree().get_first_node_in_group("drag_controller")
+	var parent: Node = controller.plant_parent if controller and controller.plant_parent else get_parent()
+	parent.add_child(vial)
+	vial.global_position = _shelf_spot()
+	var pop := vial.create_tween().set_trans(Tween.TRANS_BACK)
+	vial.scale = Vector3.ONE * 0.01
+	pop.tween_property(vial, "scale", Vector3.ONE, 0.4)
+	Sfx.play("chord", -6.0)
+	_toast(tr("%s distillé : la fiole t'attend sur l'étagère du comptoir.") % tr(str(preload("res://scripts/objects/elixir_vial.gd").NAMES[kind])))
+	_refresh()
+	_save()
+
+
+## A free place on the shelf nearest the counter (or on the alembic's board).
+func _shelf_spot() -> Vector3:
+	var desk: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/desk.tscn"):
+			desk = node
+	var near := desk.global_position if desk else global_position
+	var shelves := []
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and (node.scene_file_path.ends_with("/shelf.tscn") or node.scene_file_path.ends_with("/urban_shelf.tscn")):
+			shelves.append(node)
+	shelves.sort_custom(func(a, b): return a.global_position.distance_to(near) < b.global_position.distance_to(near))
+	for shelf in shelves:
+		for i in 9:
+			var at: Vector3 = (shelf as Node3D).global_transform * Vector3(-0.48 + i * 0.12, 0, 0.0)
+			var top := PlantLayout.surface_height(get_world_3d(), at, shelf)
+			if top < 0.3 or top > 2.0:
+				continue
+			var spot := Vector3(at.x, top, at.z)
+			if _spot_free(spot):
+				return spot
+	return global_transform * Vector3(0.38, 0.05, 0.1)
+
+
+func _spot_free(spot: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and absf((node as Node3D).global_position.y - spot.y) < 0.15 \
+				and Vector2((node as Node3D).global_position.x - spot.x, (node as Node3D).global_position.z - spot.z).length() < 0.1:
+			return false
+	return true
 
 
 func sell(index: int) -> void:
@@ -325,6 +474,23 @@ func _refresh() -> void:
 			b.pressed.connect(_toggle.bind(plant))
 			row.add_child(b)
 		_buttons.add_child(row)
+		# Or two harvested ingredients: a vial for the counter shelf.
+		var head := Label.new()
+		head.text = tr("Ingrédients récoltés : %s %d · %s %d · %s %d") % [tr("Menthe lunaire"), int(Brewing.stock.get("moon_mint", 0)),
+			tr("Pétale doré"), int(Brewing.stock.get("golden_petal", 0)), tr("Eau de pluie"), int(Brewing.stock.get("rain_water", 0))]
+		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_buttons.add_child(head)
+		var recipes := HFlowContainer.new()
+		for kind in RECIPES:
+			var rb := Button.new()
+			var parts: Array = RECIPES[kind]
+			rb.text = "%s (%s + %s)" % [tr(str(preload("res://scripts/objects/elixir_vial.gd").NAMES[kind])), tr(str(Brewing.INGREDIENTS[parts[0]].name)),
+				tr(str(Brewing.INGREDIENTS[parts[1]].name))]
+			rb.disabled = not can_brew(kind)
+			rb.focus_mode = Control.FOCUS_NONE
+			rb.pressed.connect(brew.bind(kind))
+			recipes.add_child(rb)
+		_buttons.add_child(recipes)
 		var go := Button.new()
 		go.text = tr("Distiller") if elixirs.size() < MAX_SHELF else tr("L'étagère est pleine : vends un élixir")
 		go.disabled = _picked.size() != 2 or elixirs.size() >= MAX_SHELF

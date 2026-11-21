@@ -1315,6 +1315,36 @@
 			"category": "decor"
 		},
 		{
+			"id": "elixir_growth",
+			"name": "Élixir de Croissance",
+			"scene": "res://scenes/decor/elixir_growth.tscn",
+			"icon": "res://assets/icons/potion_infusion.svg",
+			"price": 160,
+			"rarity": "Mobilier",
+			"category": "potion",
+			"hidden": true
+		},
+		{
+			"id": "elixir_harmony",
+			"name": "Philtre d'Harmonie",
+			"scene": "res://scenes/decor/elixir_harmony.tscn",
+			"icon": "res://assets/icons/potion_infusion.svg",
+			"price": 190,
+			"rarity": "Mobilier",
+			"category": "potion",
+			"hidden": true
+		},
+		{
+			"id": "elixir_stars",
+			"name": "Brume d'Étoiles",
+			"scene": "res://scenes/decor/elixir_stars.tscn",
+			"icon": "res://assets/icons/potion_infusion.svg",
+			"price": 220,
+			"rarity": "Mobilier",
+			"category": "potion",
+			"hidden": true
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

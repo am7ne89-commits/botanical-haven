@@ -1967,7 +1967,17 @@
 		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "Opens glowing flowers and speeds growth by 300 % (1 day).",
 		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "The leaves glow, above all at night, and draw fascinated VIP clients (2 days).",
 		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "A mist of stars restores the patience of nearby customers (2 days).",
-		"Préparer": "Prepare"
+		"Préparer": "Prepare",
+		"Élixir de Croissance": "Growth Elixir",
+		"Philtre d'Harmonie": "Harmony Philtre",
+		"Brume d'Étoiles": "Starlight Mist",
+		"%s versé sur %s": "%s poured on %s",
+		"Coffret magique vendu : %s, +%d $": "Magic gift set sold: %s, +%d $",
+		"Verser sur %s": "Pour on %s",
+		"Aucune plante assez proche pour verser": "No plant close enough to pour on",
+		"Vendre en coffret magique · %d $": "Sell as a magic gift set · %d $",
+		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "%s distilled: the vial is waiting on the counter shelf.",
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Harvested ingredients: %s %d · %s %d · %s %d"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3225,7 +3235,17 @@
 		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "Abre flores luminosas y acelera el crecimiento un 300 % (1 día).",
 		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "Las hojas brillan, sobre todo de noche, y atraen a clientes VIP fascinados (2 días).",
 		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "Una bruma de estrellas devuelve la paciencia a los clientes cercanos (2 días).",
-		"Préparer": "Preparar"
+		"Préparer": "Preparar",
+		"Élixir de Croissance": "Elixir de Crecimiento",
+		"Philtre d'Harmonie": "Filtro de Armonía",
+		"Brume d'Étoiles": "Bruma de Estrellas",
+		"%s versé sur %s": "%s vertido sobre %s",
+		"Coffret magique vendu : %s, +%d $": "Cofre mágico vendido: %s, +%d $",
+		"Verser sur %s": "Verter sobre %s",
+		"Aucune plante assez proche pour verser": "Ninguna planta lo bastante cerca",
+		"Vendre en coffret magique · %d $": "Vender en cofre mágico · %d $",
+		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "%s destilado: el frasco te espera en el estante del mostrador.",
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "Ingredientes recolectados: %s %d · %s %d · %s %d"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5195,6 +5215,16 @@
 		"Fait éclore des fleurs lumineuses et accélère la croissance de 300 % (1 jour).": "يفتح أزهارًا مضيئة ويسرّع النمو 300 % (يوم واحد).",
 		"Les feuilles brillent, surtout la nuit, et attirent les clients VIP fascinés (2 jours).": "تتوهج الأوراق، خاصة ليلًا، وتجذب كبار الزبائن (يومان).",
 		"Une brume d'étoiles remonte la patience des clients proches (2 jours).": "ضباب من النجوم يعيد صبر الزبائن القريبين (يومان).",
-		"Préparer": "حضّر"
+		"Préparer": "حضّر",
+		"Élixir de Croissance": "إكسير النمو",
+		"Philtre d'Harmonie": "جرعة الانسجام",
+		"Brume d'Étoiles": "ضباب النجوم",
+		"%s versé sur %s": "سُكب %s على %s",
+		"Coffret magique vendu : %s, +%d $": "بيعت علبة سحرية: %s، +%d $",
+		"Verser sur %s": "اسكب على %s",
+		"Aucune plante assez proche pour verser": "لا نبتة قريبة بما يكفي",
+		"Vendre en coffret magique · %d $": "بيع في علبة سحرية · %d $",
+		"%s distillé : la fiole t'attend sur l'étagère du comptoir.": "تم تقطير %s: القارورة تنتظرك على رف المنضدة.",
+		"Ingrédients récoltés : %s %d · %s %d · %s %d": "المكونات المحصودة: %s %d · %s %d · %s %d"
 	}
 }

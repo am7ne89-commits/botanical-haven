@@ -4099,6 +4099,68 @@ def build_enchant_altar(m):
     return out
 
 
+def _elixir_vial(m, kind):
+    """A signature elixir from the living alembic, to stand on a shelf:
+    hand-blown glass, a glowing liquid, a cork or crystal stopper sealed
+    with wax, a brass neck ring and a little brass tag. Origin at the base
+    centre. About 0.07 m wide and 0.16 to 0.2 m tall. Objects "Glass",
+    "Liquid" (emissive: Godot makes it breathe), "Stopper"."""
+    glass = mat("VialGlass", "#eef7f4", 0.03, alpha=0.26)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    if kind == "growth":
+        # Élixir de Croissance: a tall slim bottle, green-gold.
+        prof = [(0.03, 0.0), (0.034, 0.008), (0.034, 0.12), (0.022, 0.14), (0.011, 0.155), (0.012, 0.175)]
+        fill = [(0.031, 0.006), (0.031, 0.105), (0.0, 0.108)]
+        liquid = mat("ElixirGrowth", "#9be86a", 0.1, emit="#7fe04a", strength=2.2, alpha=0.9)
+        stopper = [lathe("Cork", [(0.011, 0.17), (0.013, 0.2), (0.0, 0.201)], mat("Cork", "#b88a58", 0.9), segs=12)]
+    elif kind == "harmony":
+        # Philtre d'Harmonie: a round flask, rose gold.
+        prof = [(0.012, 0.0), (0.035, 0.012), (0.045, 0.045), (0.042, 0.08), (0.02, 0.105), (0.011, 0.12), (0.012, 0.15)]
+        fill = [(0.032, 0.012), (0.043, 0.045), (0.035, 0.075), (0.0, 0.078)]
+        liquid = mat("ElixirHarmony", "#ffb3c6", 0.1, emit="#ff8fb0", strength=2.0, alpha=0.9)
+        stopper = [lathe("Stopper", [(0.011, 0.145), (0.016, 0.16), (0.012, 0.175), (0.0, 0.18)], mat("RoseCrystal", "#ffd0dc", 0.1, alpha=0.8), segs=10)]
+    else:
+        # Brume d'Étoiles: a teardrop bottle, indigo with a star stopper.
+        prof = [(0.01, 0.0), (0.03, 0.01), (0.038, 0.04), (0.032, 0.085), (0.016, 0.12), (0.01, 0.135), (0.011, 0.155)]
+        fill = [(0.029, 0.01), (0.037, 0.04), (0.03, 0.08), (0.0, 0.082)]
+        liquid = mat("ElixirStars", "#7b6cf0", 0.1, emit="#8f7bff", strength=2.4, alpha=0.9)
+        star = mat("StarGlass", "#fff2b0", 0.2, emit="#ffe070", strength=1.8)
+        stopper = []
+        for i in range(5):
+            b = i * 2 * math.pi / 5
+            stopper.append(box("Ray", (0.008, 0.006, 0.026), (math.sin(b) * 0.01, 0, 0.17 + math.cos(b) * 0.01), star, rot=(0, b, 0)))
+        stopper.append(tube("Neck", [(0, 0, 0.15), (0, 0, 0.165)], 0.008, 0.008, star, sides=6))
+    out = [join([polish(lathe("Glass", prof, glass, segs=20), subdiv=0)], "Glass")]
+    lq = [lathe("Liquid", fill, liquid, segs=18)]
+    if kind == "stars":
+        random.seed(5)
+        fleck = mat("StarFleck", "#ffffff", 0.2, emit="#ffffff", strength=3.0)
+        for i in range(6):
+            a = random.uniform(0, 6.28)
+            lq.append(blob("Fleck", (math.cos(a) * 0.02, math.sin(a) * 0.02, random.uniform(0.02, 0.07)), (0.003, 0.003, 0.003), fleck, 4, 3))
+    out.append(join(lq, "Liquid"))
+    neck = max(z for r, z in prof) - 0.02
+    st = stopper + [polish(ring_tube("NeckRing", 0.013, 0.0025, brass, axis="z", centre=(0, 0, neck), segs=14, sides=4), subdiv=0),
+                    box("Tag", (0.022, 0.002, 0.014), (0.0, -0.036, 0.05), brass)]
+    out.append(join(st, "Stopper"))
+    return out
+
+
+def build_elixir_growth(m):
+    """Élixir de Croissance vial."""
+    return _elixir_vial(m, "growth")
+
+
+def build_elixir_harmony(m):
+    """Philtre d'Harmonie vial."""
+    return _elixir_vial(m, "harmony")
+
+
+def build_elixir_stars(m):
+    """Brume d'Étoiles vial."""
+    return _elixir_vial(m, "stars")
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4188,6 +4250,9 @@ BUILDERS = {
     "honor_plaques": ("furniture", build_honor_plaques),
     "spell_lectern": ("furniture", build_spell_lectern),
     "enchant_altar": ("furniture", build_enchant_altar),
+    "elixir_growth": ("props", build_elixir_growth),
+    "elixir_harmony": ("props", build_elixir_harmony),
+    "elixir_stars": ("props", build_elixir_stars),
     "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
     "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
     "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),
