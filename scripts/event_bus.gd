@@ -8,6 +8,11 @@ extends Node
 ##
 ## Most events are forwarded from the existing systems' own signals, so
 ## those keep working unchanged.
+##
+## Every signal here is emitted from other scripts (that is the point of a
+## bus), so Godot's "declared but never explicitly used" warning does not
+## apply to this file.
+@warning_ignore_start("unused_signal")
 
 # --- Objects in the room (from the drag & drop controller) ---
 ## An object was clicked and selected.
