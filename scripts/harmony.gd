@@ -11,7 +11,7 @@ extends Node
 ## the top bar shows the score (its tooltip, the breakdown).
 
 const MAGIC_DECOR := ["crystal_ball", "raw_crystal", "arcane_crystal_cluster", "enchanted_lectern", "magic_lantern", "wind_chime",
-	"grimoire_lectern", "familiar_witch_cat", "brass_hanging_lantern", "spell_lectern", "enchant_altar", "resonance_geode_amethyst", "resonance_geode_citrine",
+	"grimoire_lectern", "familiar_witch_cat", "brass_hanging_lantern", "spell_lectern", "enchant_altar", "mother_tree", "resonance_geode_amethyst", "resonance_geode_citrine",
 	"resonance_geode_emerald"]
 const LIGHT_ACTIONS := ["garland", "candle_lantern", "glow_lantern", "candles"]
 const FIREFLIES_FROM := 70

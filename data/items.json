@@ -1345,6 +1345,16 @@
 			"hidden": true
 		},
 		{
+			"id": "mother_tree",
+			"name": "Arbre-Mère luminescent",
+			"scene": "res://scenes/decor/mother_tree.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 0,
+			"rarity": "Structure",
+			"category": "structure",
+			"hidden": true
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

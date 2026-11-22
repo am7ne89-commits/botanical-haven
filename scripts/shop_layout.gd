@@ -69,6 +69,7 @@ var prestige_given := false
 var magic_given := false
 var showcase_given := false
 var altar_given := false
+var tree_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -87,7 +88,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -115,6 +116,7 @@ func set_state(state: Dictionary) -> void:
 	magic_given = bool(state.get("magic_given", false))
 	showcase_given = bool(state.get("showcase_given", false))
 	altar_given = bool(state.get("altar_given", false))
+	tree_given = bool(state.get("tree_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -224,6 +226,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not tree_given:
+		tree_given = true
+		_place_mother_tree.call_deferred()
 	if not altar_given:
 		altar_given = true
 		_place_altar.call_deferred()
@@ -1112,6 +1117,35 @@ func _flat_to_wall(node: Node3D) -> void:
 	for item in on_top:
 		if is_instance_valid(item):
 			item.reparent(controller.plant_parent if controller.plant_parent else controller)
+
+
+## The Mother Tree in the heart of the shop: the free spot closest to the
+## middle of the room (it is fixed, like the counter).
+func _place_mother_tree() -> void:
+	if controller == null or room_builder == null:
+		return
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/mother_tree.tscn"):
+			return
+	var tree := _new_prop("mother_tree")
+	var centre := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
+	var ignore: Array[Node3D] = [tree]
+	var best := Vector3.INF
+	for r in range(0, 12):
+		for k in range(maxi(1, r * 6)):
+			var a := TAU * k / maxf(1.0, r * 6.0)
+			var at: Vector3 = controller._snap_floor_object(tree, centre + Vector3(cos(a), 0, sin(a)) * r * 0.5)
+			if controller._is_free(tree, at, ignore):
+				best = at
+				break
+		if best != Vector3.INF:
+			break
+	if best == Vector3.INF:
+		tree.queue_free()
+		return
+	tree.global_position = best
+	print("🌳 Arbre-Mère placé en ", best)
+	controller.layout_changed.emit()
 
 
 ## The Enchantment Altar takes the old grimoire lectern's place (the lectern

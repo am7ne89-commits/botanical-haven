@@ -233,7 +233,9 @@ func _finish() -> void:
 	# A noticed shop (Prestige) draws VIPs more often.
 	# Plants under the Bioluminescent Aura fascinate VIPs: they come sooner (Spells).
 	var aura := 0.7 if not Spells.charmed(get_tree(), "aura").is_empty() else 1.0
-	_arrivals.start(randf_range(DELAY.x, DELAY.y) * Prestige.vip_factor() * aura)
+	# A thriving Mother Tree draws them too.
+	var tree_pull: float = preload("res://scripts/objects/mother_tree.gd").vip_factor(get_tree())
+	_arrivals.start(randf_range(DELAY.x, DELAY.y) * Prestige.vip_factor() * aura * tree_pull)
 	_refresh()
 	if room_save:
 		room_save.save_layout()

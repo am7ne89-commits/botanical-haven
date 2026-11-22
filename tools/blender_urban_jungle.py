@@ -4232,6 +4232,79 @@ def build_runic_watering_can(m):
     return [join(can, "Can"), join(runes, "Glow"), _marker("SpoutTip", (tip.x + 0.01, tip.y, tip.z + 0.01))]
 
 
+def build_mother_tree(m):
+    """The luminous Mother Tree at the heart of the shop: three trunks braided
+    round each other rising from a round walnut planter banded with brass,
+    roots spilling over the rim, a wide canopy of emerald leaf clusters and
+    golden glowing fruits. Origin at the floor centre. 1.4 m wide planter,
+    2.35 m tall (under the beams). Objects "Planter", "Trunk", "Canopy"
+    (emissive leaves: Godot makes them glow with the shop's health), "Fruits"
+    (emissive)."""
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    bark = mat("MotherBark", "#6b4a32", 0.85)
+    bark_light = mat("MotherBarkLight", "#8a6444", 0.8)
+    R = 0.62
+    pl = [polish(lathe("Planter", [(0.0, 0.0), (R - 0.05, 0.0), (R, 0.04), (R + 0.02, 0.4), (R + 0.04, 0.46), (R - 0.03, 0.47), (R - 0.04, 0.44)],
+                       walnut, segs=20), subdiv=0)]
+    for z in (0.08, 0.38):
+        pl.append(polish(ring_tube("Band", R + 0.02 + (0.01 if z > 0.2 else 0.0), 0.012, brass, axis="z", centre=(0, 0, z), segs=20, sides=4), subdiv=0))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        pl.append(polish(box("Stave", (0.03, 0.015, 0.3), (math.cos(a) * (R + 0.025), math.sin(a) * (R + 0.025), 0.23), walnut_dark, rot=(0, 0, a + math.pi / 2)),
+                         bevel=0.0))
+    pl.append(lathe("Soil", [(R - 0.04, 0.43), (R * 0.6, 0.45), (0.0, 0.46)], m["soil"], segs=12, bottom=False))
+    out = [join(pl, "Planter")]
+    # Three braided trunks and the roots over the rim.
+    tr = []
+    for k in range(3):
+        pts = []
+        for i in range(11):
+            t = i / 10
+            a = 2 * math.pi * k / 3 + t * 2.6 * math.pi
+            r = 0.09 * (1 - t * 0.55)
+            pts.append((math.cos(a) * r, math.sin(a) * r, 0.42 + t * 1.25))
+        tr.append(tube("Trunk", pts, 0.085, 0.045, bark if k != 1 else bark_light, sides=6))
+    random.seed(121)
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + random.uniform(-0.2, 0.2)
+        tr.append(tube("Root", bezier((math.cos(a) * 0.1, math.sin(a) * 0.1, 0.47), (math.cos(a) * 0.45, math.sin(a) * 0.45, 0.52),
+                                      (math.cos(a) * (R + 0.06), math.sin(a) * (R + 0.06), 0.3), 6), 0.035, 0.012, bark, sides=4))
+    # Boughs spreading from the top of the braid.
+    tips = []
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + random.uniform(-0.2, 0.2)
+        base = (0, 0, 1.6)
+        mid = (math.cos(a) * 0.35, math.sin(a) * 0.35, 1.85)
+        tip = (math.cos(a) * 0.75, math.sin(a) * 0.75, 1.95 + random.uniform(-0.1, 0.1))
+        tr.append(tube("Bough", bezier(base, mid, tip, 4), 0.045, 0.014, bark, sides=4))
+        tips.append(tip)
+    out.append(join(tr, "Trunk"))
+    # The canopy: emerald clusters of leaves round the bough tips and above.
+    emerald = mat("MotherLeaf", "#2f9a5a", 0.4, emit="#3cff8a", strength=0.4)
+    emerald_light = mat("MotherLeafLight", "#58c47a", 0.4, emit="#6dffa6", strength=0.4)
+    can = []
+    centres = tips + [(0, 0, 2.15), (0.3, 0.2, 2.2), (-0.3, -0.2, 2.18), (0.1, -0.35, 2.12), (-0.25, 0.32, 2.14)]
+    for c in centres:
+        can.append(blob("Cluster", c, (random.uniform(0.26, 0.34), random.uniform(0.26, 0.34), random.uniform(0.17, 0.22)),
+                        emerald if random.random() < 0.6 else emerald_light, 7, 4))
+        for j in range(2):
+            a = random.uniform(0, 6.28)
+            p = (c[0] + math.cos(a) * 0.28, c[1] + math.sin(a) * 0.28, c[2] + random.uniform(-0.12, 0.05))
+            can.append(leaf("Leaf", p, a, 0.13, 0.07, lambda u: max(0.05, math.sin(math.pi * u) ** 0.8), [emerald_light, emerald], pitch=0.3,
+                            droop=0.9, fold=0.25, nu=3, nv=1))
+    out.append(join(can, "Canopy"))
+    gold = mat("GoldenFruit", "#ffcf5a", 0.25, 0.3, emit="#ffbe3a", strength=2.0)
+    fr = []
+    for c in centres:
+        a = random.uniform(0, 6.28)
+        p = (c[0] + math.cos(a) * 0.24, c[1] + math.sin(a) * 0.24, c[2] - 0.16)
+        fr.append(blob("Fruit", p, (0.04, 0.04, 0.048), gold, 6, 4))
+    out.append(join(fr, "Fruits"))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4284,6 +4357,7 @@ BUILDERS = {
     "micro_plants": ("props", build_micro_plants),
     "firefly_spirit": ("props", build_firefly_spirit),
     "runic_watering_can": ("props", build_runic_watering_can),
+    "mother_tree": ("furniture", build_mother_tree),
     "astrolabe": ("furniture", build_astrolabe),
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),

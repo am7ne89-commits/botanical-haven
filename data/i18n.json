@@ -1985,7 +1985,11 @@
 		"des lucioles": "of the fireflies",
 		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "Magic pollination: a rare seed (%s × %s) in the inventory!",
 		"Musique Magic Charm": "Magic Charm music",
-		"Bruitages": "Sound effects"
+		"Bruitages": "Sound effects",
+		"Arbre-Mère luminescent": "Luminous Mother Tree",
+		"Arbre-Mère : vitalité de la boutique %d %%%s": "Mother Tree: shop vitality %d %%%s",
+		" · il attire les clients VIP": " · it draws VIP clients",
+		" · soigne tes plantes pour le faire briller": " · care for your plants to make it shine"
 	},
 	"es": {
 		"Accepter": "Aceptar",
@@ -3261,7 +3265,11 @@
 		"des lucioles": "de las luciérnagas",
 		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "Polinización mágica: ¡una semilla rara (%s × %s) en el inventario!",
 		"Musique Magic Charm": "Música Magic Charm",
-		"Bruitages": "Efectos de sonido"
+		"Bruitages": "Efectos de sonido",
+		"Arbre-Mère luminescent": "Árbol Madre luminiscente",
+		"Arbre-Mère : vitalité de la boutique %d %%%s": "Árbol Madre: vitalidad de la tienda %d %%%s",
+		" · il attire les clients VIP": " · atrae a clientes VIP",
+		" · soigne tes plantes pour le faire briller": " · cuida tus plantas para que brille"
 	},
 	"ar": {
 		"Accepter": "قبول",
@@ -5249,6 +5257,10 @@
 		"des lucioles": "اليراعات",
 		"Pollinisation magique : une graine rare (%s × %s) dans l'inventaire !": "تلقيح سحري: بذرة نادرة (%s × %s) في المخزون!",
 		"Musique Magic Charm": "موسيقى Magic Charm",
-		"Bruitages": "المؤثرات الصوتية"
+		"Bruitages": "المؤثرات الصوتية",
+		"Arbre-Mère luminescent": "الشجرة الأم المضيئة",
+		"Arbre-Mère : vitalité de la boutique %d %%%s": "الشجرة الأم: حيوية المتجر %d %%%s",
+		" · il attire les clients VIP": " · تجذب كبار الزبائن",
+		" · soigne tes plantes pour le faire briller": " · اعتنِ بنباتاتك لتتوهج"
 	}
 }

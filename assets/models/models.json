@@ -979,6 +979,9 @@
 	"enchant_altar": {
 		"fit": false
 	},
+	"mother_tree": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},
