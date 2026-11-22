@@ -1355,6 +1355,15 @@
 			"hidden": true
 		},
 		{
+			"id": "terrarium_station",
+			"name": "Station de terrariums vivants",
+			"scene": "res://scenes/decor/terrarium_station.tscn",
+			"icon": "res://assets/icons/care_station.svg",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

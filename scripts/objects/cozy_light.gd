@@ -22,6 +22,12 @@ const KINDS := {
 
 @export var kind := "lantern"
 var level := Level.FULL
+## Automatic lighting: the lights come on by themselves at dusk (the amber
+## lanterns and fairy lights go out by day, the pendants dim) until the
+## player sets one by hand; the hand setting holds until the next dusk or
+## dawn.
+var manual := false
+var _was_evening := -1
 
 var _lamp: OmniLight3D
 var _glows: Array = []
@@ -59,6 +65,15 @@ func _process(delta: float) -> void:
 
 
 func _slow_update() -> void:
+	var evening := 1 if AmbienceDirector.evening_in(get_tree()) > 0.35 else 0
+	if evening != _was_evening:
+		if _was_evening != -1:
+			manual = false
+		_was_evening = evening
+	if not manual:
+		var wanted: int = Level.FULL if evening == 1 else (Level.DIM if kind == "pendant" else Level.OFF)
+		if int(level) != wanted:
+			level = wanted as Level
 	_apply()
 
 
@@ -123,6 +138,7 @@ func _make_flies() -> CPUParticles3D:
 
 func set_level(value: int) -> void:
 	level = clampi(value, 0, 2) as Level
+	manual = true
 	_apply()
 	Sfx.play("click", -10.0, 1.2)
 

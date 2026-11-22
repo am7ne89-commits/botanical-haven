@@ -982,6 +982,9 @@
 	"mother_tree": {
 		"fit": false
 	},
+	"terrarium_station": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

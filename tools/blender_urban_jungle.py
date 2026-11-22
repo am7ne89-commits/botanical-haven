@@ -4305,6 +4305,55 @@ def build_mother_tree(m):
     return out
 
 
+def build_terrarium_station(m):
+    """The live terrarium station: a brass-framed workbench with a walnut top
+    and three big blown-glass cloches on brass bases, each one built up layer
+    by layer by Godot: soil, moss, a little fern, a crystal. Origin at the
+    floor centre, front -Y (Godot +Z). 1.2 x 0.5 m, top at 0.8 m. Objects
+    "Bench", "Glass", and per cloche i (1..3) "Soil_i", "Moss_i", "Fern_i",
+    "Crystal_i"; markers "Jar_i" (the centre of each cloche's floor)."""
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
+    glass = mat("CloveGlass", "#eef8f6", 0.03, alpha=0.2)
+    W, D, top = 1.2, 0.5, 0.8
+    be = [polish(box("Top", (W, D, 0.04), (0, 0, top - 0.02), walnut), bevel=0.006)]
+    for x in (-W / 2 + 0.03, W / 2 - 0.03):
+        for y in (-D / 2 + 0.03, D / 2 - 0.03):
+            be.append(tube("Leg", [(x, y, 0.0), (x, y, top - 0.04)], 0.014, 0.014, brass, sides=6))
+    for z in (0.15,):
+        be.append(tube("Rail", [(-W / 2 + 0.03, -D / 2 + 0.03, z), (W / 2 - 0.03, -D / 2 + 0.03, z), (W / 2 - 0.03, D / 2 - 0.03, z),
+                                (-W / 2 + 0.03, D / 2 - 0.03, z), (-W / 2 + 0.03, -D / 2 + 0.03, z)], 0.008, 0.008, brass, sides=5))
+    be.append(box("Shelf", (W - 0.06, D - 0.06, 0.015), (0, 0, 0.16), walnut))
+    gl = []
+    soils, mosses, ferns, crystals, marks = [], [], [], [], []
+    soil = m["soil"]
+    moss = mat("TerrMoss", "#5f8f3a", 0.9)
+    fern = mat("TerrFern", "#6fae4a", 0.5)
+    crystal = mat("TerrCrystal", "#bfe8ff", 0.1, emit="#8fd8ff", strength=1.6, alpha=0.85)
+    for i, x in enumerate((-0.38, 0.0, 0.38)):
+        r = 0.15
+        be.append(polish(lathe("Base", [(r + 0.02, top), (r + 0.025, top + 0.015), (r + 0.01, top + 0.03), (0.0, top + 0.031)], brass, segs=16,
+                               at=(x, 0, 0)), subdiv=0))
+        gl.append(lathe("Cloche", [(r, top + 0.03), (r, top + 0.3), (r * 0.8, top + 0.4), (r * 0.4, top + 0.45), (0.0, top + 0.46)], glass, segs=18,
+                        bottom=False, at=(x, 0, 0)))
+        be.append(blob("Knob", (x, 0, top + 0.475), (0.018, 0.018, 0.018), brass, 6, 4))
+        f = top + 0.031
+        soils.append(join([lathe("Soil", [(r - 0.01, f), (r - 0.012, f + 0.04), (0.0, f + 0.045)], soil, segs=14, at=(x, 0, 0))], "Soil_%d" % (i + 1)))
+        mosses.append(join([lathe("Moss", [(r - 0.012, f + 0.04), (r * 0.7, f + 0.07), (0.0, f + 0.08)], moss, segs=14, at=(x, 0, 0),
+                                  wobble=lambda a, k: 1.0 + 0.06 * math.sin(a * 5 + k))], "Moss_%d" % (i + 1)))
+        fr = []
+        for k in range(4):
+            a = 2 * math.pi * k / 4 + i
+            fr.append(leaf("Frond", (x, 0, f + 0.08), a, 0.12, 0.035, lambda u: max(0.05, math.sin(math.pi * u)), [fern], pitch=0.9, droop=1.1,
+                           fold=0.2, nu=4, nv=2))
+        ferns.append(join(fr, "Fern_%d" % (i + 1)))
+        crystals.append(join([tube("Crystal", [(x + 0.05, 0.02, f + 0.07), (x + 0.06, 0.03, f + 0.15), (x + 0.065, 0.032, f + 0.18)], 0.018, 0.001, crystal,
+                                   sides=6),
+                              tube("Crystal", [(x + 0.03, -0.03, f + 0.07), (x + 0.025, -0.04, f + 0.12)], 0.011, 0.001, crystal, sides=6)], "Crystal_%d" % (i + 1)))
+        marks.append(_marker("Jar_%d" % (i + 1), (x, 0, f + 0.09)))
+    return [join(be, "Bench"), join(gl, "Glass")] + soils + mosses + ferns + crystals + marks
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4358,6 +4407,7 @@ BUILDERS = {
     "firefly_spirit": ("props", build_firefly_spirit),
     "runic_watering_can": ("props", build_runic_watering_can),
     "mother_tree": ("furniture", build_mother_tree),
+    "terrarium_station": ("furniture", build_terrarium_station),
     "astrolabe": ("furniture", build_astrolabe),
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),
