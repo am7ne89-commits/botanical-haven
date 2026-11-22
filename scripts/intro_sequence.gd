@@ -53,6 +53,8 @@ const MODE_TEXTS := {
 
 
 func _ready() -> void:
+	print("✅ Refonte graphique activée sur la scène principale")
+	print("   (%s · qualité %s · %s)" % [scene_file_path, GraphicsQuality.level(), RenderingServer.get_current_rendering_method()])
 	AudioManager.apply_saved()
 	_build_world()
 	_build_shopfront()
@@ -131,6 +133,14 @@ func _build_world() -> void:
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.45, 0.35, 0.55)
 	environment.fog_density = 0.012
+	# The same "Next-Gen Cozy" look as the shop (GraphicsQuality): ACES, the
+	# warm grade, SSAO, restrained glow, volumetric fog; then a light
+	# twilight haze of its own so the lanterns and the verrière glow in it.
+	GraphicsQuality.style_environment(environment, GraphicsQuality.level())
+	environment.tonemap_exposure = 1.15
+	if environment.volumetric_fog_enabled:
+		environment.volumetric_fog_density = 0.012
+		environment.volumetric_fog_albedo = Color(0.9, 0.82, 0.95)
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
@@ -139,6 +149,8 @@ func _build_world() -> void:
 	moon.light_energy = 0.4
 	moon.rotation = Vector3(-0.8, 0.6, 0)
 	moon.shadow_enabled = true
+	moon.shadow_blur = 1.5
+	moon.light_volumetric_fog_energy = 1.5
 	add_child(moon)
 	# Cobbled lane.
 	_box(Vector3(30, 0.1, 30), Vector3(0, -0.05, 4), _mat(Color(0.3, 0.27, 0.3), 0.95))
@@ -281,6 +293,17 @@ func _build_verriere() -> void:
 	spill.position = centre + Vector3(0, 0, 0.8)
 	holder.add_child(spill)
 	add_child(_particles(40, 6.0, Vector3(1.6, 1.2, 0.6), centre + Vector3(0, 0.2, 0.9), 0.025, Color(1.0, 0.85, 0.4), Vector3(0, 0.05, 0), 5.0))
+	# A warm glowing haze in front of the verrière (volumetric fog box).
+	var haze := FogVolume.new()
+	haze.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	haze.size = Vector3(3.2, 2.8, 2.2)
+	var fog := FogMaterial.new()
+	fog.density = 0.07
+	fog.albedo = Color(1.0, 0.85, 0.6)
+	fog.edge_fade = 0.8
+	haze.material = fog
+	holder.add_child(haze)
+	haze.position = centre + Vector3(0, -0.2, 1.3)
 
 
 func _build_particles() -> void:

@@ -44,6 +44,9 @@ static func density() -> float:
 func _ready() -> void:
 	add_to_group("graphics_quality")
 	apply()
+	print("✅ Refonte graphique activée sur la scène principale")
+	print("   (%s · qualité %s · %s)" % [get_tree().current_scene.scene_file_path if get_tree().current_scene else "?", level(),
+		RenderingServer.get_current_rendering_method()])
 
 
 func cycle() -> void:
@@ -52,6 +55,73 @@ func cycle() -> void:
 	apply()
 	# The decor's grass density follows.
 	get_tree().call_group("surroundings", "rebuild")
+
+
+## The "Next-Gen Cozy" environment (ACES, warm grade, SSAO, sun rays in
+## the volumetric fog, restrained glow) on any Environment: the shop's
+## (apply) and the intro's own (IntroSequence), for the quality level given.
+static func style_environment(env: Environment, current: String) -> void:
+	var high := current == "high"
+	var low := current == "low"
+	var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
+	# Screen-space reflections stay off: little to reflect, a high cost.
+	env.ssr_enabled = false
+	# Haute: contact shadows (SSAO), bounce light (SSIL) and sunbeams in a
+	# light volumetric fog. Moyenne keeps SSAO and the glow. Basse keeps
+	# only the glow. (These exist in Forward+ only.)
+	# Soft contact shadows under every pot, table and character, on every
+	# level: half resolution and the lightest quality in Basse.
+	env.ssao_enabled = forward
+	if forward:
+		RenderingServer.environment_set_ssao_quality(
+			RenderingServer.ENV_SSAO_QUALITY_MEDIUM if high else (RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if low else RenderingServer.ENV_SSAO_QUALITY_LOW),
+			not high, 0.5, 2, 50.0, 300.0)
+	env.ssao_radius = 0.6
+	env.ssao_intensity = 1.8
+	env.ssao_power = 1.5
+	env.ssao_detail = 0.5
+	env.ssao_horizon = 0.06
+	env.ssao_sharpness = 0.98
+	env.ssao_light_affect = 0.1
+	env.ssao_ao_channel_affect = 0.0
+	# ACES: deep, filmic contrast with gentle highlights.
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.08
+	env.tonemap_white = 6.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.03
+	env.adjustment_brightness = 1.0
+	# The warm grade: blue-emerald in the shadows, golden in the lights.
+	env.adjustment_color_correction = _grade()
+	# Glow only on what really shines (magic plants, lanterns, bulbs),
+	# lower than before so nothing turns into a milky haze.
+	env.glow_enabled = true
+	env.glow_intensity = 0.12
+	env.glow_strength = 0.8
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.8
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.ssil_enabled = false
+	# Golden light rays: a volumetric fog with no density of its own, made
+	# visible only by the FogVolume boxes in front of the windows
+	# (Seasons), and lit by the sun alone. Coarse froxels in Basse.
+	env.volumetric_fog_enabled = forward
+	if forward:
+		env.volumetric_fog_density = 0.0
+		env.volumetric_fog_albedo = Color(1.0, 0.93, 0.8)
+		env.volumetric_fog_emission_energy = 0.0
+		env.volumetric_fog_anisotropy = 0.65
+		env.volumetric_fog_length = 22.0
+		env.volumetric_fog_detail_spread = 2.0
+		env.volumetric_fog_gi_inject = 0.0
+		env.volumetric_fog_ambient_inject = 0.0
+		env.volumetric_fog_sky_affect = 0.0
+		env.volumetric_fog_temporal_reprojection_enabled = true
+		env.volumetric_fog_temporal_reprojection_amount = 0.9
+		var size := 96 if high else (48 if low else 64)
+		RenderingServer.environment_set_volumetric_fog_volume_size(size, 64 if high else (32 if low else 48))
+		RenderingServer.environment_set_volumetric_fog_filter_active(true)
 
 
 ## The colour grade: the screen's brightness mapped to a colour, from deep
@@ -138,65 +208,7 @@ func apply() -> void:
 		fill.light_color = Color(0.82, 0.9, 1.0)
 	if environment and environment.environment:
 		var env := environment.environment
-		var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
-		# Screen-space reflections stay off: little to reflect, a high cost.
-		env.ssr_enabled = false
-		# Haute: contact shadows (SSAO), bounce light (SSIL) and sunbeams in a
-		# light volumetric fog. Moyenne keeps SSAO and the glow. Basse keeps
-		# only the glow. (These exist in Forward+ only.)
-		# Soft contact shadows under every pot, table and character, on every
-		# level: half resolution and the lightest quality in Basse.
-		env.ssao_enabled = forward
-		if forward:
-			RenderingServer.environment_set_ssao_quality(
-				RenderingServer.ENV_SSAO_QUALITY_MEDIUM if high else (RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if low else RenderingServer.ENV_SSAO_QUALITY_LOW),
-				not high, 0.5, 2, 50.0, 300.0)
-		env.ssao_radius = 0.6
-		env.ssao_intensity = 1.8
-		env.ssao_power = 1.5
-		env.ssao_detail = 0.5
-		env.ssao_horizon = 0.06
-		env.ssao_sharpness = 0.98
-		env.ssao_light_affect = 0.1
-		env.ssao_ao_channel_affect = 0.0
-		# ACES: deep, filmic contrast with gentle highlights.
-		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_exposure = 1.08
-		env.tonemap_white = 6.0
-		env.adjustment_enabled = true
-		env.adjustment_saturation = 1.12
-		env.adjustment_contrast = 1.03
-		env.adjustment_brightness = 1.0
-		# The warm grade: blue-emerald in the shadows, golden in the lights.
-		env.adjustment_color_correction = _grade()
-		# Glow only on what really shines (magic plants, lanterns, bulbs),
-		# lower than before so nothing turns into a milky haze.
-		env.glow_enabled = true
-		env.glow_intensity = 0.12
-		env.glow_strength = 0.8
-		env.glow_bloom = 0.0
-		env.glow_hdr_threshold = 1.8
-		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-		env.ssil_enabled = false
-		# Golden light rays: a volumetric fog with no density of its own, made
-		# visible only by the FogVolume boxes in front of the windows
-		# (Seasons), and lit by the sun alone. Coarse froxels in Basse.
-		env.volumetric_fog_enabled = forward
-		if forward:
-			env.volumetric_fog_density = 0.0
-			env.volumetric_fog_albedo = Color(1.0, 0.93, 0.8)
-			env.volumetric_fog_emission_energy = 0.0
-			env.volumetric_fog_anisotropy = 0.65
-			env.volumetric_fog_length = 22.0
-			env.volumetric_fog_detail_spread = 2.0
-			env.volumetric_fog_gi_inject = 0.0
-			env.volumetric_fog_ambient_inject = 0.0
-			env.volumetric_fog_sky_affect = 0.0
-			env.volumetric_fog_temporal_reprojection_enabled = true
-			env.volumetric_fog_temporal_reprojection_amount = 0.9
-			var size := 96 if high else (48 if low else 64)
-			RenderingServer.environment_set_volumetric_fog_volume_size(size, 64 if high else (32 if low else 48))
-			RenderingServer.environment_set_volumetric_fog_filter_active(true)
+		style_environment(env, current)
 		get_tree().call_group("window_fog", "refresh_fog")
 	# The game camera's light depth of field (CameraRig): a cheap, small
 	# blur in Basse, smoother above.
