@@ -11,7 +11,9 @@ extends Node
 ## lights the leaves, rain and mist slow the watering and dim the light.
 ## In front of every window a soft FogVolume box gives the sun's golden rays
 ## something to light up (the volumetric fog of GraphicsQuality has no
-## density elsewhere), thicker in the morning mist.
+## density elsewhere), thicker in the morning mist, with grains of golden
+## dust drifting slowly in the light (they fade with the sunbeam, Weather's
+## "dust_motes").
 
 const DECOR := "res://assets/models/props/seasonal_decor.glb"
 const SETS := ["Spring", "", "Autumn", "Winter"]
@@ -80,6 +82,24 @@ func refresh_fog() -> void:
 		_room.add_child(volume)
 		volume.global_transform = Transform3D(basis, window.center + basis.z * 1.2 - Vector3(0, 0.2, 0))
 		_fog.append(volume)
+		# Golden dust floating in the rays (a light GPU emitter per window).
+		var dust := MagicSparkles.make(Vector3(size.x, size.y * 1.3, 2.0), Vector3.ZERO, 22)
+		dust.name = "SunDust"
+		dust.lifetime = 7.0
+		dust.preprocess = 5.0
+		var motion := dust.process_material as ParticleProcessMaterial
+		motion.direction = Vector3(0.3, -0.2, 0.0)
+		motion.spread = 180.0
+		motion.initial_velocity_min = 0.01
+		motion.initial_velocity_max = 0.04
+		motion.gravity = Vector3(0, -0.006, 0)
+		motion.turbulence_enabled = true
+		motion.turbulence_noise_strength = 0.3
+		motion.turbulence_noise_speed_random = 0.2
+		dust.add_to_group("dust_motes")
+		_room.add_child(dust)
+		dust.global_transform = Transform3D(basis, window.center + basis.z * 1.2)
+		_fog.append(dust)
 
 
 func _all_valid(nodes: Array) -> bool:

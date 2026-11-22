@@ -37,6 +37,10 @@ void fragment() {
 	came = clamp(came + frame_edge, 0.0, 1.0);
 	ALBEDO = mix(lit * 0.55, lead.rgb, came);
 	EMISSION = lit * glow * (1.0 - came);
-	ROUGHNESS = 0.35;
-	SPECULAR = 0.6;
+	// Real glass: crisp reflections on the panes and a clear coat that
+	// shines more at grazing angles (Fresnel); the lead stays matte.
+	ROUGHNESS = mix(0.06, 0.6, came);
+	SPECULAR = mix(0.8, 0.3, came);
+	CLEARCOAT = 1.0 - came;
+	CLEARCOAT_ROUGHNESS = 0.04;
 }

@@ -861,6 +861,10 @@ func _apply_stage_look(plant: Node3D, animate: bool) -> void:
 		CareEvents.show_bloom(self, plant, true)
 	# A charm of the Grimoire of Enchantments still working (Spells).
 	Spells.apply(plant)
+	# Enchanted plants (magic kinds, rare blooms, charmed ones) always carry a
+	# few fine magic sparkles round their leaves.
+	if Synergy.is_magic(Catalog.by_scene(plant.scene_file_path)) or bool(RoomState.plant(plant).get("rare_bloom", false)) or Spells.active(plant) != "":
+		MagicSparkles.decorate_plant(plant)
 	var blooms := plant.get_node_or_null("Blooms")
 	if stage == 3 and blooms == null and not staged:
 		_add_blooms(plant)
