@@ -198,6 +198,11 @@ func apply() -> void:
 			RenderingServer.environment_set_volumetric_fog_volume_size(size, 64 if high else (32 if low else 48))
 			RenderingServer.environment_set_volumetric_fog_filter_active(true)
 		get_tree().call_group("window_fog", "refresh_fog")
+	# The game camera's light depth of field (CameraRig): a cheap, small
+	# blur in Basse, smoother above.
+	RenderingServer.camera_attributes_set_dof_blur_quality(
+		RenderingServer.DOF_BLUR_QUALITY_MEDIUM if high else (RenderingServer.DOF_BLUR_QUALITY_VERY_LOW if low else RenderingServer.DOF_BLUR_QUALITY_LOW), not low)
+	RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_CIRCLE)
 	_ensure_rim_light()
 	if diorama_overlay:
 		diorama_overlay.visible = GameSettings.diorama_effect() and not low

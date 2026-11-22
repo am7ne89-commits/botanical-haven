@@ -71,12 +71,42 @@ var _inspect_distance := 1.2
 var _inspect_hint: CanvasLayer
 
 
+## A very light depth of field on the game view (the diorama look): the
+## middle of the shop stays sharp, the far edge and the nearest corner melt
+## softly. Follows the zoom; its blur quality is set by GraphicsQuality.
+var _game_lens: CameraAttributesPractical
+
+
 func _ready() -> void:
 	_pitch = pitch
 	_target_pitch = pitch
 	_target_size = size
 	_target_pivot = pivot
+	_game_lens = CameraAttributesPractical.new()
+	_game_lens.dof_blur_far_enabled = true
+	_game_lens.dof_blur_near_enabled = true
+	_game_lens.dof_blur_amount = 0.05
+	attributes = _game_lens
 	_apply()
+
+
+## Keeps the sharp zone on the room: from a little before the pivot to a
+## little after, wider when zoomed out.
+func _update_game_dof() -> void:
+	if _game_lens == null or attributes != _game_lens:
+		return
+	var to_pivot := global_position.distance_to(pivot)
+	if interior:
+		_game_lens.dof_blur_near_enabled = false
+		_game_lens.dof_blur_far_distance = to_pivot + 4.0
+		_game_lens.dof_blur_far_transition = 4.0
+		return
+	var depth := maxf(size, 4.0)
+	_game_lens.dof_blur_near_enabled = true
+	_game_lens.dof_blur_far_distance = to_pivot + depth * 0.5
+	_game_lens.dof_blur_far_transition = depth * 0.6
+	_game_lens.dof_blur_near_distance = maxf(0.5, to_pivot - depth * 0.55)
+	_game_lens.dof_blur_near_transition = depth * 0.35
 
 
 ## Called by the room builder: centre on the room and fit it in view.
@@ -333,6 +363,7 @@ func _process(delta: float) -> void:
 	size = lerpf(size, _target_size, t)
 	pivot = pivot.lerp(_target_pivot, t)
 	_apply()
+	_update_game_dof()
 
 
 func _apply() -> void:
@@ -420,7 +451,7 @@ func stop_inspecting() -> void:
 	_inspect_target = null
 	projection = PROJECTION_PERSPECTIVE if interior else PROJECTION_ORTHOGONAL
 	near = 0.1
-	attributes = null
+	attributes = _game_lens
 	_set_game_input(true)
 	_show_ui(true)
 	_apply()
