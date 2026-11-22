@@ -9,6 +9,9 @@ extends Node
 ## more humid for the plants, PlantManager), in the morning mist a soft veil
 ## lingers, and the plants' needs follow: sun dries the pots faster and
 ## lights the leaves, rain and mist slow the watering and dim the light.
+## In front of every window a soft FogVolume box gives the sun's golden rays
+## something to light up (the volumetric fog of GraphicsQuality has no
+## density elsewhere), thicker in the morning mist.
 
 const DECOR := "res://assets/models/props/seasonal_decor.glb"
 const SETS := ["Spring", "", "Autumn", "Winter"]
@@ -18,6 +21,7 @@ var _tick := 0.0
 var _room: Node3D
 var _decor: Array = []
 var _drops: Array = []
+var _fog: Array = []
 var _shown_season := -2
 var _shown_mode := -1
 
@@ -43,6 +47,39 @@ func _process(delta: float) -> void:
 	if mode != _shown_mode or not _all_valid(_drops):
 		_shown_mode = mode
 		_window_weather(mode)
+		refresh_fog()
+	elif _fog.is_empty() or not _all_valid(_fog):
+		refresh_fog()
+
+
+func _ready() -> void:
+	add_to_group("window_fog")
+
+
+## Rebuilds the golden fog boxes in front of the windows.
+func refresh_fog() -> void:
+	for node in _fog:
+		if is_instance_valid(node):
+			node.queue_free()
+	_fog.clear()
+	if _room == null or not is_instance_valid(_room) or RenderingServer.get_current_rendering_method() != "forward_plus":
+		return
+	var misty := _mode() == Mode.MIST
+	for window in _windows():
+		var size: Vector2 = window.get("size", Vector2(1.2, 1.0))
+		var basis: Basis = window.basis
+		var volume := FogVolume.new()
+		volume.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		volume.size = Vector3(size.x * 1.1, size.y * 1.4 + 0.6, 2.4)
+		var material := FogMaterial.new()
+		material.density = 0.09 if misty else 0.05
+		material.albedo = Color(1.0, 0.93, 0.8)
+		material.edge_fade = 0.7
+		material.height_falloff = 0.0
+		volume.material = material
+		_room.add_child(volume)
+		volume.global_transform = Transform3D(basis, window.center + basis.z * 1.2 - Vector3(0, 0.2, 0))
+		_fog.append(volume)
 
 
 func _all_valid(nodes: Array) -> bool:
