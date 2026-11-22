@@ -19,6 +19,7 @@ var _click: AudioStreamPlayer3D
 
 
 func _ready() -> void:
+	_add_director_spot.call_deferred()
 	var walnut := _mat(Color(0.33, 0.2, 0.12), 0.3, 0.0, 0.7)
 	var walnut_edge := _mat(Color(0.27, 0.16, 0.09), 0.35, 0.0, 0.6)
 	var steel := _mat(Color(0.62, 0.63, 0.65), 0.32, 0.9, 0.6)
@@ -230,3 +231,14 @@ func _shape(size: Vector3, at: Vector3) -> void:
 	shape.shape = box
 	shape.position = at
 	add_child(shape)
+
+
+## The director's place, sitting properly inside the glass office (a named
+## anchor at the seat, StaffManager seats Bernard there).
+func _add_director_spot() -> void:
+	if has_node("DirectorDeskSpot"):
+		return
+	var anchor := Marker3D.new()
+	anchor.name = "DirectorDeskSpot"
+	add_child(anchor)
+	anchor.global_transform = seat_transform()

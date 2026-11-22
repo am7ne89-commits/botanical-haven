@@ -1165,6 +1165,23 @@ func _dress(npc: Node3D, profile: Dictionary) -> void:
 		body.add_child(hem)
 	match str(profile.get("hat", "")):
 		"witch":
+			# Modern herbalist-apothecary look instead of a pointed hat: a
+			# linen apron with a pocket (the hair stays visible).
+			var apron := MeshInstance3D.new()
+			var linen := BoxMesh.new()
+			linen.size = Vector3(0.34, 0.5, 0.02)
+			apron.mesh = linen
+			apron.material_override = _flat(Color(0.9, 0.86, 0.76))
+			apron.position = Vector3(0, -0.05, 0.17)
+			body.add_child(apron)
+			var pocket := MeshInstance3D.new()
+			var patch := BoxMesh.new()
+			patch.size = Vector3(0.12, 0.08, 0.01)
+			pocket.mesh = patch
+			pocket.material_override = _flat(Color(0.55, 0.68, 0.5))
+			pocket.position = Vector3(0, -0.12, 0.185)
+			body.add_child(pocket)
+		"witch_hat_old":
 			var hat := MeshInstance3D.new()
 			var cone := CylinderMesh.new()
 			cone.top_radius = 0.0

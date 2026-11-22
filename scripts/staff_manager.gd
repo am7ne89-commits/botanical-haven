@@ -21,7 +21,8 @@ const MANAGER := {"model": "char_director", "name": "Bernard", "role": "Manager"
 ## on its working side, next to Inès.
 const OWNER := {"model": "char_shopkeeper", "name": "Apothicaire", "role": "Apothicaire", "shirt": Color(0.42, 0.24, 0.46),
 	"hair": Color(0.46, 0.18, 0.12), "skin": Color(0.97, 0.82, 0.72), "static": true}
-const OWNER_SPOT := Vector3(-0.55, 0, 0.78)
+## The apothecary stands a clear metre from Inès's stool.
+const OWNER_SPOT := Vector3(-0.8, 0, 0.72)
 const MANAGER_DESK := "res://scenes/furniture/manager_desk.tscn"
 ## The director's glazed office against the back wall (replaces the lone desk).
 const DIRECTOR_OFFICE := "res://scenes/furniture/director_office.tscn"
@@ -33,6 +34,8 @@ const INES_SEAT := Vector3(0.3, 0, 0.62)
 ## of her (never on top of her or of the apothecary). Marker "CustomerSpot"
 ## on the counter (CounterCustomers._service_spot); hers is "SellerSpot".
 const CUSTOMER_SPOT := Vector3(0.3, 0, 1.5)
+## The second customer waits 1.2 m behind the first.
+const CUSTOMER_SPOT_2 := Vector3(0.3, 0, 2.7)
 ## A seated person's root sits this far below the seat (legs 0.7 m long).
 const SEAT_DROP := -0.17
 ## Fair daily pay: paid more, morale rises; paid less, it drops.
@@ -536,6 +539,14 @@ func _retail_props(desk: Node3D) -> void:
 	customer_spot.name = "CustomerSpot"
 	customer_spot.transform = Transform3D(Basis(), CUSTOMER_SPOT)
 	desk.add_child(customer_spot)
+	# The named anchors, each in its own place (never on top of another):
+	# Inès at the till, the first and second customer in front, 1.2 m apart.
+	for entry in [["SellerCounterSpot", seller_spot.transform], ["CustomerCounterSpot_1", Transform3D(Basis(), CUSTOMER_SPOT)],
+			["CustomerCounterSpot_2", Transform3D(Basis(), CUSTOMER_SPOT_2)]]:
+		var anchor := Marker3D.new()
+		anchor.name = entry[0]
+		anchor.transform = entry[1]
+		desk.add_child(anchor)
 	# Her stool: a chrome post on a round base and a cushioned seat.
 	var chrome := _prop_mat(Color(0.75, 0.76, 0.78), 0.25, 0.9)
 	var cushion := _prop_mat(Color(0.32, 0.5, 0.4), 0.5, 0.0)

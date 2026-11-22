@@ -84,6 +84,10 @@ func _ready() -> void:
 		get_node("Model").scale *= float(info.get("model_scale", settings.get("character_scale", 1.0)))
 		if info.has("model_tint") or float(info.get("model_glow", 0.0)) > 0.0:
 			ModelLibrary.tint_model(self, info.get("model_tint", Color.WHITE), float(info.get("model_glow", 0.0)), bool(info.get("model_hue", false)))
+		# A modern herbalist look: no pointed wizard hats on anyone.
+		for hat in get_node("Model").find_children("*Hat*", "", true, false):
+			if hat is Node3D:
+				(hat as Node3D).visible = false
 	if info.get("static", false):
 		# Greeter: stays put, idling, until clicked.
 		state = State.WAIT
@@ -208,6 +212,23 @@ func set_expression(expression: String) -> void:
 		_brows[i].rotation.z = tilt * (1 if i == 0 else -1)
 
 
+## A soft push away from anyone closer than PERSONAL_SPACE.
+const PERSONAL_SPACE := 0.6
+
+
+func _keep_apart() -> Vector3:
+	var push := Vector3.ZERO
+	for other in get_tree().get_nodes_in_group("people"):
+		if other == self or not (other is Node3D) or not (other as Node3D).is_visible_in_tree():
+			continue
+		var away := global_position - (other as Node3D).global_position
+		away.y = 0.0
+		var d := away.length()
+		if d < PERSONAL_SPACE and d > 0.001:
+			push += away / d * (PERSONAL_SPACE - d) * 2.0
+	return push
+
+
 ## Every walk goes round the furniture: a new target is routed on the
 ## shop's walkable grid (CustomerWaypoints), its corners put in front of it.
 func _plan_around_furniture() -> void:
@@ -325,6 +346,9 @@ func _walk(delta: float) -> void:
 		return
 	var step := to.normalized() * walk_speed * delta
 	global_position += step if step.length() < to.length() else to
+	# Personal space: people gently step aside from each other, so no two
+	# ever walk through one another or stand in the same spot.
+	global_position += _keep_apart() * delta
 	global_position.y = 0
 	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
 	var swing := sin(_time * 8.0) * 0.5

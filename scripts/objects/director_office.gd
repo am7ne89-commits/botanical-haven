@@ -12,6 +12,7 @@ extends "res://scripts/objects/model_prop.gd"
 func _ready() -> void:
 	super()
 	_add_lamp_light.call_deferred()
+	_add_director_spot.call_deferred()
 
 
 func _marker(marker_name: String) -> Node3D:
@@ -54,3 +55,14 @@ func _add_lamp_light() -> void:
 func interact() -> void:
 	EventBus.interaction.emit(self, "manager_computer")
 	EventBus.object_interacted.emit(self)
+
+
+## The director's place, sitting properly inside the glass office (a named
+## anchor at the seat, StaffManager seats Bernard there).
+func _add_director_spot() -> void:
+	if has_node("DirectorDeskSpot"):
+		return
+	var anchor := Marker3D.new()
+	anchor.name = "DirectorDeskSpot"
+	add_child(anchor)
+	anchor.global_transform = seat_transform()

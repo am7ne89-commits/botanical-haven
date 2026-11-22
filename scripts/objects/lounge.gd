@@ -122,6 +122,12 @@ func _add_seat_markers() -> void:
 		marker.name = "Seat_%d" % i
 		marker.transform = Transform3D(Basis(Vector3.UP, SEAT_YAWS[i]), SEATS[i] + Vector3(0, SEAT_HEIGHT, 0))
 		add_child(marker)
+	# The two sofa places by name (sitting properly, facing the room).
+	for i in 2:
+		var anchor := Marker3D.new()
+		anchor.name = "WaitingSofaSpot_%d" % (i + 1)
+		anchor.transform = Transform3D(Basis(Vector3.UP, SEAT_YAWS[i]), SEATS[i] + Vector3(0, SEAT_HEIGHT, 0))
+		add_child(anchor)
 
 
 ## The marker of a seat (on the cushion), or null.

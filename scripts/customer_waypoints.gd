@@ -17,7 +17,8 @@ const CLEARANCE := 0.28
 const BLOCK_MASK := 1
 ## Clickable props (plants, lamps): they block only when standing on the floor.
 const PROP_MASK := 2
-const QUEUE_SPACING := 0.85
+## At least 1.2 m between people in the queue.
+const QUEUE_SPACING := 1.2
 
 var room_builder: Node3D
 var _cells := {}

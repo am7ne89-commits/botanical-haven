@@ -3,6 +3,13 @@ extends Camera3D
 ## little around the room, and dragging up / down (or Page Up / Page Down)
 ## tilts it between a low, cinematic angle and a view from above. Home
 ## resets it. Movement is smoothed.
+## Never through a wall or a piece of furniture: the point it looks at is
+## kept inside the shop's floor (all modes, free view included), the pitch
+## stays within its bounds, and a spring arm (a ray from the looked-at point
+## back to the camera, on the walls-and-furniture layer) pulls the camera in
+## front of anything in between: inside, it slides along the obstacle; in
+## the isometric view the near clipping plane starts in front of it, so a
+## wall, a post or a shelf never blocks the view.
 
 @export var pivot := Vector3(0, 0.6, 0)
 @export var distance := 17.0
@@ -75,6 +82,11 @@ var _inspect_hint: CanvasLayer
 ## middle of the shop stays sharp, the far edge and the nearest corner melt
 ## softly. Follows the zoom; its blur quality is set by GraphicsQuality.
 var _game_lens: CameraAttributesPractical
+## The spring arm's current length (smoothed: it shortens at once, grows back
+## gently).
+var _arm := -1.0
+const ARM_MASK := 1
+const ARM_MARGIN := 0.25
 
 
 func _ready() -> void:
@@ -361,9 +373,43 @@ func _process(delta: float) -> void:
 	_yaw = lerpf(_yaw, _target_yaw, t)
 	_pitch = lerpf(_pitch, _target_pitch, t)
 	size = lerpf(size, _target_size, t)
+	_target_pivot = _clamp_to_room(_target_pivot)
+	_target_pitch = clampf(_target_pitch, 12.0 if free_view else min_pitch, 80.0 if free_view else max_pitch)
 	pivot = pivot.lerp(_target_pivot, t)
 	_apply()
 	_update_game_dof()
+
+
+## The looked-at point never leaves the shop's floor.
+func _clamp_to_room(point: Vector3) -> Vector3:
+	if not _has_room:
+		return point
+	if interior and interior_box.size != Vector3.ZERO:
+		return Vector3(clampf(point.x, interior_box.position.x + 0.5, interior_box.end.x - 0.5), point.y,
+			clampf(point.z, interior_box.position.z + 0.5, interior_box.end.z - 0.5))
+	var reach := maxf(_default_size * 0.6, 4.0)
+	var offset := Vector3(point.x - _room_center.x, 0, point.z - _room_center.z)
+	if offset.length() > reach:
+		offset = offset.normalized() * reach
+	return Vector3(_room_center.x + offset.x, point.y, _room_center.z + offset.z)
+
+
+## The spring arm: how far the camera may stand from `target` along
+## `direction` before something solid is in between (and the camera may
+## have to stay under `limit`).
+func _spring(target: Vector3, direction: Vector3, limit: float) -> float:
+	var reach := limit
+	if is_inside_tree():
+		var query := PhysicsRayQueryParameters3D.create(target, target + direction * limit, ARM_MASK)
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty() and not (hit.collider and hit.collider.is_in_group("people")):
+			reach = maxf(0.5, target.distance_to(hit.position) - ARM_MARGIN)
+	# Shorten at once (never clip into the obstacle), grow back smoothly.
+	if _arm < 0.0 or reach < _arm:
+		_arm = reach
+	else:
+		_arm = lerpf(_arm, reach, 0.12)
+	return _arm
 
 
 func _apply() -> void:
@@ -373,7 +419,15 @@ func _apply() -> void:
 	if interior and not inspecting:
 		_apply_interior(direction)
 		return
-	look_at_from_position(pivot + direction * distance, pivot, Vector3.UP)
+	# Isometric view: the camera (and its near clipping plane) moves in front
+	# of the first wall, post or shelf between it and the shop, so nothing
+	# outside or in front ever blocks the view. The framing does not change.
+	var arm := distance
+	if _has_room:
+		arm = _spring(pivot, direction, distance)
+		if arm < 2.5:
+			arm = distance
+	look_at_from_position(pivot + direction * arm, pivot, Vector3.UP)
 
 
 ## From inside: the look-at point is kept in the room, and the camera backs
@@ -394,6 +448,9 @@ func _apply_interior(direction: Vector3) -> void:
 		var bound: float = box.end[axis] if d > 0.0 else box.position[axis]
 		reach = minf(reach, (bound - target[axis]) / d)
 	reach = maxf(reach, 0.8)
+	# The spring arm: in front of any post, shelf or wall in between, sliding
+	# along it as the view turns.
+	reach = minf(reach, _spring(target, direction, reach))
 	var from := target + direction * reach
 	projection = PROJECTION_PERSPECTIVE
 	fov = INTERIOR_FOV
