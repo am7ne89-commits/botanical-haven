@@ -23,7 +23,7 @@ const WINDOW_SPACING := 2.45
 const BEAM_SPACING := 2.0
 ## Hanging plants hook onto the underside of the beams at this height.
 const BEAM_BOTTOM := 2.85
-const MAX_SIZE := 16.0
+const MAX_SIZE := 26.0
 const EXTENSION_STEP := 1.0
 ## Direction of the sunlight (matches the SunLight node).
 const SKYLINE_SHADER := preload("res://shaders/skyline.gdshader")
@@ -162,8 +162,11 @@ func window_light_at(pos: Vector3) -> float:
 ## Rooms modelled in Blender (complete .glb scenes in the game's own
 ## coordinates): when the file is there and the room has its designed size,
 ## it replaces the walls, floor, ceiling, beams and dressing built here.
+## The enlarged shop (24 x 18 m, cathedral glass roof, mezzanine:
+## tools/build_room_xl.py) and the original 12 x 14 room for older sizes.
 const BLENDER_ROOMS := {
-	"office": {"path": "res://assets/models/room_front_office_hq.glb", "size": Vector2(12, 14)},
+	"office": {"path": "res://assets/models/room_front_office_xl.glb", "size": Vector2(24, 18)},
+	"office_small": {"path": "res://assets/models/room_front_office_hq.glb", "size": Vector2(12, 14)},
 	"nursery": {"path": "res://assets/models/room_nursery.glb", "size": Vector2(10, 8)},
 }
 ## The role of the Blender room in use ("" when the room is built in code).
@@ -171,15 +174,18 @@ var blender_room := ""
 
 
 func _blender_room_for(role: String) -> String:
-	if not BLENDER_ROOMS.has(role):
-		return ""
-	var info: Dictionary = BLENDER_ROOMS[role]
-	if not ResourceLoader.exists(info.path):
-		return ""
-	var size: Vector2 = info.size
-	if not is_equal_approx(width, size.x) or not is_equal_approx(depth, size.y) or not is_equal_approx(x_min, -3.0) or not is_equal_approx(z_min, -3.0):
-		return ""
-	return role
+	for key in [role, role + "_small"]:
+		if not BLENDER_ROOMS.has(key):
+			continue
+		var info: Dictionary = BLENDER_ROOMS[key]
+		if not ResourceLoader.exists(info.path):
+			continue
+		var size: Vector2 = info.size
+		if is_equal_approx(width, size.x) and is_equal_approx(depth, size.y) and is_equal_approx(x_min, -3.0) and is_equal_approx(z_min, -3.0):
+			if key == role and role == "office":
+				print("🏛️ Grande boutique 24 x 18 m : verrière cathédrale, mezzanine et escalier")
+			return key
+	return ""
 
 
 ## The Blender room: its scene, a floor to stand on, the game's data
@@ -252,7 +258,7 @@ func _build_blender_room(role: String) -> void:
 			mesh.add_child(sign)
 			sign.position = mesh.get_aabb().get_center() + Vector3(0, mesh.get_aabb().size.y * 0.5 + 0.35, 0)
 	# Gameplay pieces the room still needs: the post owl's perch.
-	if role == "office":
+	if role.begins_with("office"):
 		var dressing := Node3D.new()
 		dressing.name = "Dressing"
 		add_child(dressing)
@@ -525,7 +531,9 @@ func _compute_windows() -> void:
 	# Left wall: a bay where the original window was, then every few metres.
 	var z := 0.5
 	while z + WINDOW_WIDTH * 0.5 + 0.3 <= z_max():
-		_add_window(1, z)
+		# No window in the front door's bay (the door is a metre from the front).
+		if absf(z - (z_max() - 1.0)) >= 1.9:
+			_add_window(1, z)
 		z += WINDOW_SPACING
 	# Back wall: bays to the right of the original furniture area (further
 	# right in a big loft, leaving brick for the living wall).

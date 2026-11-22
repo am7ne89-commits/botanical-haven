@@ -18,8 +18,8 @@
 			"start": {
 				"type": "loft",
 				"room": {
-					"width": 12,
-					"depth": 14,
+					"width": 24,
+					"depth": 18,
 					"extensions": 0
 				},
 				"style": {

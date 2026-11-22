@@ -72,6 +72,7 @@ var altar_given := false
 var tree_given := false
 var terrarium_station_given := false
 var lanterns_given := false
+var xl_zones_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -90,7 +91,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "xl_zones_given": xl_zones_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -121,6 +122,7 @@ func set_state(state: Dictionary) -> void:
 	tree_given = bool(state.get("tree_given", false))
 	terrarium_station_given = bool(state.get("terrarium_station_given", false))
 	lanterns_given = bool(state.get("lanterns_given", false))
+	xl_zones_given = bool(state.get("xl_zones_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -230,6 +232,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not xl_zones_given and float(room_builder.width) >= 24.0:
+		xl_zones_given = true
+		_xl_zones.call_deferred()
 	if not lanterns_given:
 		lanterns_given = true
 		_hang_brass_lanterns.call_deferred()
@@ -1127,6 +1132,72 @@ func _flat_to_wall(node: Node3D) -> void:
 	for item in on_top:
 		if is_instance_valid(item):
 			item.reparent(controller.plant_parent if controller.plant_parent else controller)
+
+
+## The big shop (24 x 18 m) laid out in five clear areas once, with wide
+## paved aisles between them (along z = 6 and x = 9):
+##   the Mother Tree's square in the middle, the plant alley along the back
+##   windows, the alchemy corner (back left), the craft workshops (right,
+##   under the gallery) and the welcome area by the front door (counter,
+##   sofa, the director's glass office). Each piece goes to the free spot
+##   closest to its place, carrying what stands on it.
+const XL_ZONES := [
+	# The Mother Tree's square.
+	["mother_tree", Vector3(9.0, 0, 6.0)],
+	# Alchemy & magic, back left.
+	["enchant_altar", Vector3(3.0, 0, 2.0)], ["copper_alembic", Vector3(5.5, 0, -1.6)], ["astrolabe", Vector3(0.5, 0, -1.4)],
+	["giant_terrarium", Vector3(-1.2, 0, 3.0)],
+	# Plant alley along the back windows.
+	["display_table", Vector3(13.0, 0, 0.6)],
+	# Craft workshops, right side (the gallery above).
+	["terrarium_station", Vector3(15.0, 0, 1.6)], ["propagation_bar", Vector3(15.0, 0, 3.9)], ["artisan_potting_bench", Vector3(15.0, 0, 8.6)],
+	["craft_table", Vector3(15.0, 0, 11.0)], ["bonsai_studio", Vector3(19.3, 0, 1.8)], ["hybrid_greenhouse", Vector3(19.3, 0, 4.2)],
+	["care_station", Vector3(19.3, 0, 7.6)],
+	# Welcome area by the front door.
+	["desk", Vector3(3.0, 0, 10.4)], ["lounge", Vector3(0.6, 0, 12.6)], ["director_office", Vector3(6.8, 0, 12.8)],
+	["tea_cart", Vector3(-1.6, 0, 9.6)], ["cat_basket", Vector3(-1.8, 0, 11.0)],
+]
+
+
+func _xl_zones() -> void:
+	if controller == null or room_builder == null:
+		return
+	var moved := 0
+	for entry in XL_ZONES:
+		if _move_to(str(entry[0]), entry[1]):
+			moved += 1
+	print("🗺️ Grande boutique : %d meubles rangés en 5 pôles (place de l'Arbre-Mère, allée des plantes, alchimie, ateliers, accueil)" % moved)
+	controller.layout_changed.emit()
+
+
+## Moves the first `kind` found to the free spot closest to `target`, with
+## whatever stands on top of it.
+func _move_to(kind: String, target: Vector3) -> bool:
+	var node: Node3D = null
+	for candidate in get_tree().get_nodes_in_group("draggable"):
+		if candidate is Node3D and (str(Catalog.by_scene(candidate.scene_file_path).get("id", "")) == kind or candidate.scene_file_path.ends_with("/%s.tscn" % kind)):
+			node = candidate
+			break
+	if node == null:
+		return false
+	var rect := _rect_of(node).grow(0.05)
+	var riders: Array[Node3D] = []
+	for other in get_tree().get_nodes_in_group("draggable"):
+		if other is Node3D and other != node and (other as Node3D).global_position.y > 0.2 				and rect.has_point(Vector2(other.global_position.x, other.global_position.z)) and not other.is_in_group("ceiling_hung") and not other.is_in_group("wall_mounted"):
+			riders.append(other)
+	var ignore: Array[Node3D] = [node]
+	ignore.append_array(riders)
+	for r in range(0, 10):
+		for k in range(maxi(1, r * 8)):
+			var a := TAU * k / maxf(1.0, r * 8.0)
+			var at: Vector3 = controller._snap_floor_object(node, target + Vector3(cos(a), 0, sin(a)) * r * 0.5)
+			if controller._is_free(node, at, ignore):
+				var shift := at - node.global_position
+				node.global_position = at
+				for rider in riders:
+					rider.global_position += Vector3(shift.x, 0, shift.z)
+				return true
+	return false
 
 
 ## Four brass lanterns hung from the beams over the middle of the shop,

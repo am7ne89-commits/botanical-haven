@@ -36,7 +36,7 @@ static func dress(room: Node3D) -> void:
 				"Plaster":
 					instance.set_surface_override_material(i, brick)
 					changed += 1
-				"Stone", "HearthStone":
+				"Stone", "HearthStone", "PavingStone":
 					instance.set_surface_override_material(i, _grained(source as StandardMaterial3D, 0.9, 1.0))
 					changed += 1
 				"Timber", "Oak":

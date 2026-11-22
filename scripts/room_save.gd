@@ -365,6 +365,13 @@ func _capture_zone() -> Dictionary:
 
 func _apply_zone(zone: Dictionary) -> void:
 	var room = zone.get("room", {})
+	# The shop grew: an older, smaller office opens in the new 24 x 18 m
+	# building (everything placed keeps its spot; the new space is free).
+	if room is Dictionary and str(zone_info(current_zone).get("role", "")) == "office" \
+			and (float(room.get("width", 0.0)) < 24.0 or float(room.get("depth", 0.0)) < 18.0):
+		room = room.duplicate()
+		room["width"] = 24.0
+		room["depth"] = 18.0
 	if room_builder:
 		var type := str(zone.get("type", zone_info(current_zone).get("type", "loft")))
 		if room is Dictionary and not room.is_empty():
