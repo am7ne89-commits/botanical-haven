@@ -11,11 +11,12 @@ extends Node3D
 ## English, العربية), the game mode (Histoire, Libre & Détente, Défi Maître
 ## Alchimiste: GameState), "Continuer la partie" (straight through the
 ## door), "Nouvelle apothicairerie" (the sealed letter first), the sound,
-## and "Options" (the classic start screen). "Passer l'intro" goes straight
+## and "Options" (an Options panel over the intro: Magic Charm music, sound
+## effects, overall volume, mute; "Fermer" closes only the panel). This is
+## the game's only title screen. "Passer l'intro" goes straight
 ## in. Built from simple meshes in code.
 
 const GAME_SCENE := "res://scenes/main.tscn"
-const MENU_SCENE := "res://scenes/entrance.tscn"
 const PARCHMENT := Color(0.96, 0.9, 0.74)
 const INK := Color(0.3, 0.18, 0.1)
 
@@ -30,6 +31,9 @@ var _fade: ColorRect
 var _busy := false
 var _sparkles: CanvasLayer
 var _root: Control
+## The Options overlay (modal, over the intro) and the intro's music player.
+var _options: Control
+var _music: AudioStreamPlayer
 var _setup: PanelContainer
 var _confirm: PanelContainer
 var _continue: Button
@@ -56,7 +60,7 @@ func _ready() -> void:
 	_build_particles()
 	_build_camera()
 	_build_ui()
-	AudioManager.play_scene_music(self, "res://assets/audio/music_magic_charm_day.wav", -8.0)
+	_music = AudioManager.play_scene_music(self, "res://assets/audio/music_magic_charm_day.wav", -8.0)
 	# The scene fades in, the title appears, then the letter glides down.
 	_fade.modulate.a = 1.0
 	var tween := create_tween()
@@ -373,6 +377,7 @@ func _build_ui() -> void:
 	_build_setup()
 	_build_letter()
 	_build_confirm()
+	_build_options()
 	_sparkles = CanvasLayer.new()
 	_sparkles.layer = 5
 	add_child(_sparkles)
@@ -476,7 +481,8 @@ func _build_setup() -> void:
 	var sound := _action_button("Son", func():
 		_sound_panel.visible = not _sound_panel.visible)
 	actions.add_child(sound)
-	actions.add_child(_action_button("Options", func(): _go(MENU_SCENE)))
+	# Options open a panel over the intro (never another screen).
+	actions.add_child(_action_button("Options", _open_options))
 	# The little sound panel (mute and master volume, shared with the game).
 	_sound_panel = HBoxContainer.new()
 	_sound_panel.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -504,6 +510,107 @@ func _build_setup() -> void:
 	_sound_panel.add_child(slider)
 	_refresh_stamps()
 	_refresh_cards()
+
+
+# -------------------------------------------------------------- options ----
+
+## The Options overlay: a dimmed backdrop that catches every click, and a
+## parchment panel with the volumes. Built once, shown over the intro.
+func _build_options() -> void:
+	_options = Control.new()
+	_options.name = "OptionsPanel"
+	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_options.mouse_filter = Control.MOUSE_FILTER_STOP
+	_options.visible = false
+	_options.z_index = 50
+	_root.add_child(_options)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.03, 0.08, 0.55)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_options.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _paper(22))
+	panel.custom_minimum_size = Vector2(460, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_options.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	var title := _label(tr("Options"), 26, INK)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	box.add_child(_volume_row(tr("Musique Magic Charm"), GameSettings.music_volume(), _set_music))
+	box.add_child(_volume_row(tr("Bruitages"), GameSettings.effects_volume(), _set_effects))
+	box.add_child(_volume_row(tr("Volume général"), float(GameSettings.get_value("master_volume", 1.0)), _set_master))
+	var mute := CheckButton.new()
+	mute.text = tr("Muet")
+	mute.focus_mode = Control.FOCUS_NONE
+	mute.add_theme_color_override("font_color", INK)
+	mute.button_pressed = bool(GameSettings.get_value("muted", false))
+	mute.toggled.connect(_set_muted)
+	box.add_child(mute)
+	var close := _action_button(tr("Fermer"), _close_options)
+	box.add_child(close)
+
+
+func _volume_row(text: String, value: float, setter: Callable) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var label := _label(text, 17, INK)
+	label.custom_minimum_size = Vector2(190, 0)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(220, 24)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.value_changed.connect(setter)
+	row.add_child(slider)
+	return row
+
+
+func _open_options() -> void:
+	_options.visible = true
+	Sfx.play("parchment", -8.0)
+
+
+func _close_options() -> void:
+	_options.visible = false
+
+
+func _set_music(value: float) -> void:
+	GameSettings.set_value("music_volume", value)
+	# The intro's own music follows at once (-8 dB is its base level).
+	if is_instance_valid(_music):
+		_music.volume_db = -8.0 + GameSettings.music_db()
+
+
+func _set_effects(value: float) -> void:
+	GameSettings.set_value("effects_volume", value)
+	Sfx.play("chime", -6.0)
+
+
+func _set_master(value: float) -> void:
+	GameSettings.set_value("master_volume", value)
+	AudioManager.apply_saved()
+
+
+func _set_muted(on: bool) -> void:
+	GameSettings.set_value("muted", on)
+	AudioManager.apply_saved()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# Escape closes the Options panel (and only it).
+	if _options and _options.visible and event.is_pressed() and (event as InputEventKey).keycode == KEY_ESCAPE:
+		_close_options()
+		get_viewport().set_input_as_handled()
 
 
 func _action_button(text: String, callable: Callable) -> Button:

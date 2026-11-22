@@ -7,7 +7,7 @@ extends VBoxContainer
 ##   Ambiance : weather and dynamic weather
 ##   Menu principal (also Esc)
 
-const MAIN_MENU := "res://scenes/entrance.tscn"
+const MAIN_MENU := "res://scenes/intro_sequence.tscn"
 const GEAR_ICON := preload("res://assets/icons/gear.svg")
 
 @export var style: Node
