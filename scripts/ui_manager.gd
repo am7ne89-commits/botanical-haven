@@ -1,0 +1,88 @@
+extends Node
+## UIManager: one place that knows when a window is open over the shop.
+## A few times a second it looks for an open modal window: any panel that
+## covers a good part of the middle of the screen (a customer's consultation,
+## the manager's dashboard, the grimoire, a contract, the codex, a station's
+## panel...) or the catalogue drawer. While one is open:
+##   - the floating HUD badges hide ("Vue d'ensemble", the Harmony & Charm
+##     column and its chips: group "hud_floating" and HudTopStack), and the
+##     3D speech bubbles and badges over the people (Visitor);
+##   - clicks in the 3D scene behind a modal window are blocked
+##     (DragSnapController reads Engine meta "modal_open"); the catalogue
+##     drawer hides the badges but keeps the room clickable (placing).
+## Everything comes back when the window closes. Created by EconomyUI.
+
+const SCAN := 0.15
+## A modal covers at least this share of the screen.
+const MIN_SHARE := 0.1
+
+var modal_open := false
+var hud_hidden := false
+
+var _tick := 0.0
+var _panels: Array = []
+var _list_tick := 0.0
+var _hidden_by_me: Array = []
+
+
+func _ready() -> void:
+	add_to_group("ui_manager")
+	Engine.set_meta("modal_open", false)
+	Engine.set_meta("hud_hidden", false)
+	print("🪟 UIManager prêt : badges masqués et clics 3D bloqués derrière les fenêtres")
+
+
+func _process(delta: float) -> void:
+	_tick -= delta
+	_list_tick -= delta
+	if _tick > 0.0:
+		return
+	_tick = SCAN
+	if _list_tick <= 0.0:
+		_list_tick = 2.0
+		_panels = get_tree().current_scene.find_children("*", "PanelContainer", true, false) if get_tree().current_scene else []
+	var modal := _any_modal()
+	var drawer := false
+	for node in get_tree().get_nodes_in_group("hud_drawer"):
+		if node.has_method("is_open") and node.is_open():
+			drawer = true
+	_set_state(modal, modal or drawer)
+
+
+func _any_modal() -> bool:
+	var viewport := get_viewport().get_visible_rect().size
+	var screen := viewport.x * viewport.y
+	var middle := Rect2(viewport * 0.2, viewport * 0.6)
+	for panel in _panels:
+		if not is_instance_valid(panel) or not (panel as Control).is_visible_in_tree():
+			continue
+		var control := panel as Control
+		if control.is_in_group("hud_drawer") or control.is_in_group("hud_top_stack") or control.is_in_group("hud_left_stack") \
+				or control.is_in_group("hud_top_band") or control.is_in_group("hud_floating"):
+			continue
+		var rect := control.get_global_rect()
+		if rect.get_area() >= screen * MIN_SHARE and middle.has_point(rect.get_center()):
+			return true
+	return false
+
+
+func _set_state(modal: bool, hide_hud: bool) -> void:
+	if modal != modal_open:
+		modal_open = modal
+		Engine.set_meta("modal_open", modal)
+	if hide_hud:
+		# Hide (again, if their owner showed them meanwhile) the floating HUD.
+		var floating: Array = get_tree().get_nodes_in_group("hud_floating") + get_tree().get_nodes_in_group("hud_top_container")
+		for node in floating:
+			if node is CanvasItem and (node as CanvasItem).visible:
+				(node as CanvasItem).visible = false
+				if not _hidden_by_me.has(node):
+					_hidden_by_me.append(node)
+	elif hud_hidden:
+		for node in _hidden_by_me:
+			if is_instance_valid(node):
+				(node as CanvasItem).visible = true
+		_hidden_by_me.clear()
+	if hide_hud != hud_hidden:
+		hud_hidden = hide_hud
+		Engine.set_meta("hud_hidden", hide_hud)

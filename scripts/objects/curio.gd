@@ -14,7 +14,7 @@ const DESCRIPTIONS := {
 	"case": "Une vitrine de spécimens fluorescents, collection très rare.",
 	"chest": "Un coffre mystérieux : sa serrure luit et le couvercle se soulève tout seul…",
 	"enchanted": "Une plante enchantée : ses feuilles perdent leur lueur. Urgent !",
-	"tools": "Les outils du nain : un marteau fêlé et des pinces grippées qui crachent des étincelles.",
+	"tools": "La trousse du restaurateur de serres : un sécateur grippé et des clés en laiton qui crachent des étincelles.",
 	"wand": "Une baguette bloquée : sa pointe grésille sans jamais lancer de sort.",
 }
 

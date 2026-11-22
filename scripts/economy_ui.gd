@@ -418,6 +418,10 @@ func _build_grimoire() -> void:
 	add_child(guild)
 	guild.add_button(top_bar)
 	# Decorate / Rearrange mode.
+	# The modal-window manager (badges hidden, 3D clicks blocked behind).
+	var ui_manager := preload("res://scripts/ui_manager.gd").new()
+	ui_manager.name = "UIManager"
+	add_child(ui_manager)
 	var decorate := preload("res://scripts/decorate_mode.gd").new()
 	decorate.name = "DecorateMode"
 	decorate.controller = controller

@@ -1,7 +1,9 @@
 extends Node
 class_name OwlPost
-## The Enchanted Owl Post: urgent contracts from the Guild and its friends
-## (the Ministry, travelling dragon tamers, the Academy...). A new letter
+## The Enchanted Owl Post: urgent contracts from the town's botanical
+## places (the Verrières district florist, the Lunar Tea Room, the Botanical
+## Observatory, the Conservatory of Rare Plants...), all in the Urban Jungle
+## + Magic Charm world. A new letter
 ## arrives every few minutes while none is waiting; the owl perched by the
 ## office window hoots and shows a letter in its beak. Clicking the owl
 ## opens the letter: a number of vials of one remedy, before the deadline,
@@ -16,13 +18,13 @@ const SAVE_PATH := "user://save_game.json"
 ## Seconds between letters (real time, while playing).
 const LETTER_EVERY := Vector2(150.0, 260.0)
 const TEMPLATES := [
-	{"from": "Ministère de la Magie", "text": "Le Ministère de la Magie a besoin de %d Élixirs d'énergie avant le coucher du soleil.", "remedy": "energy", "count": 3, "reward": 620, "time": 480},
-	{"from": "Un dompteur de dragons", "text": "Un dompteur de dragons de passage demande %d Infusions apaisantes pour calmer ses bêtes.", "remedy": "calm", "count": 2, "reward": 460, "time": 420},
-	{"from": "Académie des Mages", "text": "L'Académie des Mages commande %d Élixirs fluorescents pour son bal d'hiver.", "remedy": "fluo", "count": 2, "reward": 540, "time": 480},
-	{"from": "Gardiens de la forêt", "text": "Les gardiens de la forêt réclament %d Essences de racines magiques pour un vieux chêne malade.", "remedy": "roots", "count": 2, "reward": 520, "time": 450},
-	{"from": "Guet de nuit", "text": "Le Guet de nuit veut %d Potions d'invisibilité pour une ronde secrète.", "remedy": "invis", "count": 3, "reward": 580, "time": 480},
-	{"from": "Forgerons nains", "text": "La guilde des forgerons nains attend %d Huiles végétales de forge pour ses enclumes.", "remedy": "oil", "count": 2, "reward": 480, "time": 420},
-	{"from": "Observatoire astral", "text": "L'Observatoire astral demande %d Baumes de lumière pour ses télescopes enchantés.", "remedy": "light", "count": 2, "reward": 500, "time": 420},
+	{"from": "Salon de Thé Lunaire", "text": "Le Salon de Thé Lunaire a besoin de %d Élixirs d'énergie pour sa nuit des infusions, avant le coucher du soleil.", "remedy": "energy", "count": 3, "reward": 620, "time": 480},
+	{"from": "Fleuriste du Quartier des Verrières", "text": "La fleuriste du Quartier des Verrières demande %d Infusions apaisantes pour ses plantes stressées par le grand marché.", "remedy": "calm", "count": 2, "reward": 460, "time": 420},
+	{"from": "Galerie des Terrariums", "text": "La Galerie des Terrariums commande %d Élixirs fluorescents pour sa nuit des terrariums lumineux.", "remedy": "fluo", "count": 2, "reward": 540, "time": 480},
+	{"from": "Conservatoire des Plantes Rares", "text": "Le Conservatoire des Plantes Rares réclame %d Essences de racines magiques pour un vieux figuier centenaire.", "remedy": "roots", "count": 2, "reward": 520, "time": 450},
+	{"from": "Théâtre des Lucioles", "text": "Le Théâtre des Lucioles veut %d Potions d'invisibilité pour son spectacle de jardin enchanté.", "remedy": "invis", "count": 3, "reward": 580, "time": 480},
+	{"from": "Serres de la Vieille Gare", "text": "Les Serres de la Vieille Gare attendent %d Huiles végétales pour leurs brumisateurs en laiton grippés.", "remedy": "oil", "count": 2, "reward": 480, "time": 420},
+	{"from": "Observatoire Botanique", "text": "L'Observatoire Botanique demande %d Baumes de lumière pour ses cultures de fleurs nocturnes.", "remedy": "light", "count": 2, "reward": 500, "time": 420},
 ]
 ## Trophies awarded with a completed contract (catalogue items).
 const TROPHIES := ["trophy", "crystal_ball", "grandfather_clock", "raw_crystal"]

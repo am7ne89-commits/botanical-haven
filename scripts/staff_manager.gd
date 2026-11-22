@@ -788,6 +788,8 @@ func _build_overview() -> void:
 	_overview.offset_top = 140
 	_overview.offset_bottom = 174
 	_overview.pressed.connect(_show_overview)
+	# A floating HUD badge: hidden while a window is open (UIManager).
+	_overview.add_to_group("hud_floating")
 	add_child(_overview)
 
 

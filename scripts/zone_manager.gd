@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 		if event_manager and _day_label:
 			var phase := AmbienceDirector.phase_name(get_tree().get_first_node_in_group("weather"))
 			_day_label.text = event_manager.day_label() + ((" · " + tr(phase)) if phase != "" else "")
+			_day_label.tooltip_text = _day_label.text
 
 
 # --------------------------------------------------------------- delivery ----
@@ -168,15 +169,31 @@ func _build() -> void:
 	row.add_child(tools)
 
 	var day_row := HBoxContainer.new()
-	day_row.add_theme_constant_override("separation", 6)
+	day_row.add_theme_constant_override("separation", 12)
 	day_row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(day_row)
+	# The day line in its own framed chip, sized to its text (it can never
+	# spill out of it) and kept 12 px from the "Finir la journée" button.
+	var chip := PanelContainer.new()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.98, 0.95, 0.88, 0.85)
+	frame.border_color = Color(0.7, 0.55, 0.35, 0.8)
+	frame.set_border_width_all(1)
+	frame.set_corner_radius_all(8)
+	frame.content_margin_left = 10
+	frame.content_margin_right = 10
+	frame.content_margin_top = 4
+	frame.content_margin_bottom = 4
+	chip.add_theme_stylebox_override("panel", frame)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.custom_minimum_size = Vector2(0, 30)
+	day_row.add_child(chip)
 	_day_label = Label.new()
-	_day_label.add_theme_font_size_override("font_size", 14)
+	_day_label.add_theme_font_size_override("font_size", 13)
 	_day_label.add_theme_color_override("font_color", Color(0.36, 0.25, 0.17))
-	_day_label.add_theme_color_override("font_outline_color", Color(1, 0.97, 0.9))
-	_day_label.add_theme_constant_override("outline_size", 6)
-	day_row.add_child(_day_label)
+	_day_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_day_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	chip.add_child(_day_label)
 	_deliver_button = _button("Livrer")
 	_deliver_button.visible = false
 	_deliver_button.pressed.connect(_ask_delivery)

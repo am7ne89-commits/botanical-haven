@@ -65,6 +65,40 @@ static func is_locked(object: Node) -> bool:
 	return false
 
 
+var _hint: Label
+
+
+## The hover indicator: a hand cursor and the name of what is under the
+## mouse ("· clic" for stations), hidden while a window is open.
+func _hover_hint(object: Node3D, person: Node, mouse: Vector2) -> void:
+	if _hint == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 11
+		add_child(layer)
+		_hint = Label.new()
+		_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hint.add_theme_font_size_override("font_size", 13)
+		_hint.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9))
+		_hint.add_theme_color_override("font_outline_color", Color(0.2, 0.13, 0.08))
+		_hint.add_theme_constant_override("outline_size", 6)
+		layer.add_child(_hint)
+	var text := ""
+	if not bool(Engine.get_meta("modal_open", false)):
+		if person:
+			var info = person.get("info")
+			var who := ""
+			if info is Dictionary:
+				who = str(info.get("name", info.get("who", "")))
+			text = (tr(who) if who != "" else tr("Client")) + " · " + tr("clic")
+		elif object and not decorate_mode:
+			var item := Catalog.by_scene(object.scene_file_path)
+			text = tr(str(item.get("name", ""))) + (" · " + tr("clic") if object.has_method("interact") or Interactable.of(object) else "")
+	_hint.visible = text != ""
+	_hint.text = text
+	_hint.position = mouse + Vector2(18, 14)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if text != "" else Input.CURSOR_ARROW)
+
+
 ## A click in play mode: a plant shows its care panel (selected, never
 ## lifted), anything with an action uses it; furniture stays where it is.
 func _play_click(object: Node3D, screen_pos: Vector2) -> void:
@@ -172,6 +206,10 @@ func is_busy() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# A modal window is open (UIManager): the room behind it takes no clicks.
+	if bool(Engine.get_meta("modal_open", false)) and event is InputEventMouseButton and not _held:
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and not _held:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if watering_mode:
@@ -276,7 +314,17 @@ func _process(delta: float) -> void:
 	_hover_tick -= delta
 	if _hover_tick <= 0.0:
 		_hover_tick = 0.06
-		PlacementGhost.hover(self, null if _held else _object_under(get_viewport().get_mouse_position()))
+		var mouse := get_viewport().get_mouse_position()
+		var hovered: Node3D = null if _held else _object_under(mouse)
+		# In play mode only what can be used lights up: stations, lamps,
+		# plants (and people), with a hand cursor and its name by the mouse.
+		var person: Node = null
+		if not decorate_mode and not _held and not watering_mode:
+			person = _customer_under(mouse)
+			if hovered and not (hovered.has_method("interact") or Interactable.of(hovered) or Catalog.is_plant(hovered)):
+				hovered = null
+		PlacementGhost.hover(self, hovered)
+		_hover_hint(hovered, person, mouse)
 	if _held:
 		var goal := _target + _lift_direction(_held) * lift_height
 		_held.global_position = _held.global_position.lerp(goal, clampf(follow_speed * delta, 0.0, 1.0))

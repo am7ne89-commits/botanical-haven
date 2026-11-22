@@ -78,8 +78,8 @@
 		},
 		{
 			"id": "wizard_tournament",
-			"name": "Ruée du Tournoi des Sorciers",
-			"text": "Le tournoi des sorciers bat son plein : sorciers, apprentis et familiers se succèdent au comptoir sans répit.",
+			"name": "Ruée du Festival des Verrières",
+			"text": "Le festival des verrières bat son plein : herboristes, apprentis et familiers se succèdent au comptoir sans répit.",
 			"rush": true,
 			"window": [
 				0.6,

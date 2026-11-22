@@ -235,7 +235,7 @@ func set_free_view(on: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if inspecting:
+	if inspecting or bool(Engine.get_meta("modal_open", false)):
 		return
 	if free_view and _free_input(event):
 		_apply()
