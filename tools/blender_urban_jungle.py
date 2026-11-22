@@ -4493,6 +4493,263 @@ def build_shelf(m):
     return out
 
 
+
+
+# ------------------------------------------------ the big shop (XL) -------
+
+def _squash(obj, sx, sy):
+    """Scales a mesh's vertices in place (an oval from a round lathe)."""
+    obj.data.transform(Matrix.Diagonal((sx, sy, 1.0, 1.0)))
+    return obj
+
+
+def build_botanical_pond(m):
+    """The botanical pond of the Mother Tree's square (origin at the floor
+    centre): an oval basin 2.2 x 1.6 m rimmed with mossy river stones, five
+    lily pads, three lotus flowers that glow soft pink, a clump of reeds and
+    three koi. Objects "Rim" (fixed), "Water" (its surface, Godot gives it a
+    rippling shader), "Lotus" (the glowing petals), "Koi_0..2" (origin at
+    each fish's centre, facing +X: Godot swims them); markers "Lily_0..2"
+    (above each lotus)."""
+    stone = mat("RiverStone", "#8d8b80", 0.85)
+    stone_dark = mat("StoneDark", "#66665c", 0.9)
+    moss = mat("DeepMoss", "#4f7a34", 0.95)
+    bed = mat("PondBed", "#2c3d36", 1.0)
+    water = mat("PondWater", "#4f9aa6", 0.03, metal=0.2, alpha=0.7)
+    pad = mat("LilyPad", "#4c8a3a", 0.6)
+    petal = mat("GlowLily", "#ffc7dc", 0.4, emit="#ff9cc8", strength=2.5)
+    heart = mat("LilyHeart", "#ffe58a", 0.4, emit="#ffd25a", strength=3.0)
+    reed = mat("Reed", "#6f8f3c", 0.7)
+    cattail = mat("Cattail", "#6a4a2a", 0.9)
+    orange = mat("KoiOrange", "#f07a2a", 0.35)
+    white = mat("KoiWhite", "#f4efe6", 0.35)
+    sx, sy = 1.1, 0.8
+    rim = [_squash(lathe("Bed", [(0.0, 0.03), (0.75, 0.04), (0.95, 0.12), (1.0, 0.24)], bed, segs=24), sx, sy)]
+    random.seed(33)
+    n = 20
+    for k in range(n):
+        a = 2 * math.pi * k / n + random.uniform(-0.05, 0.05)
+        r = 1.03
+        rim.append(blob("Stone", (math.cos(a) * r * sx, math.sin(a) * r * sy, 0.14),
+                        (random.uniform(0.14, 0.19), random.uniform(0.12, 0.16), random.uniform(0.11, 0.15)),
+                        stone if k % 3 else stone_dark, 7, 4))
+        if k % 4 == 1:
+            rim.append(blob("Moss", (math.cos(a) * r * sx, math.sin(a) * r * sy, 0.26), (0.11, 0.09, 0.035), moss, 7, 3))
+    # Reeds and cattails at the back end.
+    for k in range(7):
+        x = 0.75 + random.uniform(-0.12, 0.12)
+        y = 0.35 + random.uniform(-0.15, 0.15)
+        h = random.uniform(0.55, 0.85)
+        top = (x + random.uniform(-0.06, 0.06), y + random.uniform(-0.04, 0.06), h)
+        rim.append(tube("Reed", bezier((x, y, 0.2), (x, y, h * 0.6), top, 3), 0.008, 0.003, reed, sides=4))
+        if k % 2 == 0:
+            rim.append(tube("Cattail", [(top[0], top[1], h - 0.14), (top[0], top[1], h - 0.03)], 0.016, 0.014, cattail, sides=6, cap=True))
+    # Lily pads floating (a notch cut in each).
+    pads = [(-0.5, -0.2, 0.17), (-0.15, 0.3, 0.14), (0.3, -0.3, 0.16), (-0.7, 0.25, 0.12), (0.45, 0.15, 0.13)]
+    for x, y, r in pads:
+        rim.append(lathe("Pad", [(0.0, 0.245), (r, 0.25)], pad, segs=12, bottom=False,
+                         wobble=lambda a, k: 0.7 if 0.0 < a < 0.6 else 1.0, at=(x, y, 0.0)))
+    out = [join(rim, "Rim")]
+    w = _squash(lathe("Water", [(0.0, 0.235), (0.99, 0.235)], water, segs=24, bottom=False), sx, sy)
+    w.name = "Water"
+    out.append(w)
+    lotus = []
+    markers = []
+    cup = lambda a, k: 1.0 + 0.45 * abs(math.sin(3 * a)) * (k / 3.0)
+    for i, (x, y, r) in enumerate(pads[:3]):
+        lotus.append(lathe("Petals", [(0.015, 0.25), (0.05, 0.27), (0.075, 0.31), (0.085, 0.35)], petal, segs=18, bottom=True, wobble=cup, at=(x, y, 0.0)))
+        lotus.append(blob("Heart", (x, y, 0.29), (0.025, 0.025, 0.02), heart, 6, 4))
+        markers.append(_marker("Lily_%d" % i, (x, y, 0.4)))
+    out.append(join(lotus, "Lotus"))
+    for i in range(3):
+        skin = orange if i != 1 else white
+        spot = white if i != 1 else orange
+        fish = [blob("Body", (0, 0, 0), (0.12, 0.035, 0.03), skin, 8, 5),
+                blob("Spot", (0.02, 0, 0.022), (0.04, 0.022, 0.012), spot, 6, 3),
+                tube("Tail", [(-0.1, 0, 0), (-0.15, 0, 0), (-0.18, 0, 0)], 0.012, 0.035, skin, sides=4)]
+        koi = join(fish, "Koi_%d" % i)
+        koi.location = (0, 0, 0.19)
+        out.append(koi)
+    return out + markers
+
+
+def build_pond_bench(m):
+    """A garden bench of oak slats on wrought-iron legs with scrolls, for
+    the pond's square (origin at the floor centre, the seat facing
+    +Y-front = Godot +Z). 1.4 m wide."""
+    oak = mat("Oak", "#8a5a34", 0.55)
+    iron = mat("WroughtIron", "#2c2a28", 0.45, 0.85)
+    parts = []
+    for k in range(4):
+        parts.append(polish(box("Slat", (1.4, 0.085, 0.03), (0, -0.16 + k * 0.105, 0.45), oak), bevel=0.008))
+    for k in range(3):
+        parts.append(polish(box("Back", (1.4, 0.03, 0.075), (0, 0.24 + k * 0.012, 0.6 + k * 0.11), oak, rot=(0.15, 0, 0)), bevel=0.008))
+    for x in (-0.62, 0.62):
+        parts.append(tube("Leg", [(x, -0.2, 0.0), (x, -0.18, 0.2), (x, -0.16, 0.44)], 0.018, 0.016, iron, sides=6))
+        parts.append(tube("BackLeg", [(x, 0.22, 0.0), (x, 0.22, 0.44), (x, 0.27, 0.86)], 0.018, 0.016, iron, sides=6))
+        parts.append(tube("Arm", bezier((x, -0.22, 0.62), (x, 0.0, 0.7), (x, 0.24, 0.66), 5), 0.016, 0.016, iron, sides=6))
+        parts.append(tube("Scroll", bezier((x, -0.2, 0.2), (x, 0.0, 0.05), (x, 0.2, 0.2), 6), 0.01, 0.01, iron, sides=5))
+    return [join(parts, "Bench")]
+
+
+def build_pole_sign(m):
+    """An elegant hanging sign for each area of the big shop (origin at the
+    top hook, hung from a beam): a carved oak board with a brass frame and a
+    sprig of ivy, on two brass chains, a little amber lamp under it. Godot
+    writes the area's name on the board (a Label3D in front of it, on the
+    -Y side = Godot +Z). 1.0 m wide.
+    Objects "Sign", "Lamp" (the glowing glass); marker "Text"."""
+    oak = mat("Oak", "#6e4527", 0.5)
+    oak_light = mat("OakPanel", "#9a6a40", 0.55)
+    brass = m["brass"]
+    leaf_m = mat("Leaf", "#4f8a3a", 0.6)
+    glass = mat("AmberGlass", "#ffc56a", 0.2, emit="#ffb347", strength=3.0, alpha=0.85)
+    parts = [polish(box("Board", (1.0, 0.045, 0.32), (0, 0, -0.62), oak), bevel=0.012),
+             polish(box("Panel", (0.86, 0.012, 0.22), (0, -0.026, -0.62), oak_light), bevel=0.004)]
+    corners = [(-0.5, -0.47), (0.5, -0.47), (0.5, -0.77), (-0.5, -0.77), (-0.5, -0.47)]
+    parts.append(tube("Frame", [(x, -0.03, z) for x, z in corners], 0.009, 0.009, brass, sides=5))
+    for x in (-0.38, 0.38):
+        parts.append(tube("Chain", [(x, 0, -0.47), (x * 0.5, 0, -0.2), (0, 0, 0.0)], 0.005, 0.005, brass, sides=4))
+    parts.append(ring_tube("Hook", 0.03, 0.006, brass, axis="y", centre=(0, 0, 0.0), sides=4, segs=10))
+    for k in range(6):
+        t = k / 5.0
+        x = -0.5 + t * 0.35
+        parts.append(leaf("Ivy", (x, -0.035, -0.47 + math.sin(t * 3.0) * 0.03), -math.pi / 2 + (0.6 if k % 2 else -0.6), 0.07, 0.05,
+                          lambda u: max(0.1, math.sin(math.pi * u)), [leaf_m], pitch=-0.3, droop=0.3, fold=0.2, nu=4, nv=2))
+    parts.append(tube("LampStem", [(0, 0, -0.77), (0, 0, -0.84)], 0.006, 0.006, brass, sides=5))
+    parts.append(lathe("LampCap", [(0.0, -0.84), (0.04, -0.86), (0.035, -0.87)], brass, segs=10, bottom=False))
+    lamp = lathe("Lamp", [(0.03, -0.87), (0.04, -0.9), (0.035, -0.95), (0.0, -0.97)], glass, segs=10, bottom=False)
+    return [join(parts, "Sign"), lamp, _marker("Text", (0, -0.035, -0.62))]
+
+
+def build_wip_terrarium(m):
+    """A terrarium being built on the station (origin at the base centre):
+    an open glass jar with its layers of gravel, charcoal and soil half
+    laid, a little fern waiting beside it with its root ball, brass
+    tweezers and a scoop of moss. 0.35 m wide."""
+    glass = mat("Glass", "#dff2f0", 0.05, alpha=0.3)
+    gravel = mat("Gravel", "#a89c88", 0.9)
+    charcoal = mat("Charcoal", "#2a2826", 0.9)
+    soil = mat("Soil", "#4a3424", 1.0)
+    moss = mat("Moss", "#5e9a3c", 0.95)
+    fern = mat("Leaf", "#4f9a3a", 0.6)
+    brass = m["brass"]
+    parts = [lathe("Jar", [(0.06, 0.0), (0.09, 0.01), (0.1, 0.08), (0.085, 0.17), (0.055, 0.2), (0.055, 0.215)], glass, segs=20)]
+    parts.append(lathe("Gravel", [(0.0, 0.012), (0.088, 0.012), (0.094, 0.035)], gravel, segs=16, top=True))
+    parts.append(lathe("Charcoal", [(0.094, 0.035), (0.096, 0.045)], charcoal, segs=16, bottom=False, top=True))
+    parts.append(lathe("Soil", [(0.096, 0.045), (0.098, 0.07)], soil, segs=16, bottom=False, top=True))
+    parts.append(blob("Ball", (0.18, 0.02, 0.035), (0.04, 0.04, 0.035), soil, 7, 4))
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        parts.append(leaf("Frond", (0.18, 0.02, 0.06), a, 0.09, 0.025, lambda u: max(0.05, math.sin(math.pi * u)), [fern],
+                          pitch=0.9, droop=0.8, nu=4, nv=2))
+    parts.append(tube("Tweezers", [(-0.16, -0.06, 0.005), (-0.05, -0.1, 0.008)], 0.004, 0.002, brass, sides=4))
+    parts.append(tube("Tweezers", [(-0.16, -0.05, 0.005), (-0.05, -0.085, 0.008)], 0.004, 0.002, brass, sides=4))
+    parts.append(blob("MossScoop", (-0.12, 0.08, 0.02), (0.05, 0.04, 0.02), moss, 7, 3))
+    return [join(parts, "WipTerrarium")]
+
+
+def build_wip_cuttings(m):
+    """Cuttings rooting on the propagation bar (origin at the base centre):
+    three little glass bottles of water, each with a cutting and pale new
+    roots, and a pair of copper snips. 0.4 m wide."""
+    glass = mat("Glass", "#d9f0f2", 0.05, alpha=0.3)
+    water = mat("Water", "#9fd6e0", 0.05, alpha=0.5)
+    stem = mat("Stem", "#5f8a3a", 0.6)
+    leaf_m = mat("Leaf", "#3f8a38", 0.55)
+    root = mat("Root", "#efe4c8", 0.8)
+    copper = mat("HammeredCopper", "#b8693e", 0.32, 0.95)
+    parts = []
+    for i, x in enumerate((-0.12, 0.0, 0.12)):
+        parts.append(lathe("Bottle", [(0.0, 0.0), (0.035, 0.0), (0.038, 0.06), (0.018, 0.1), (0.014, 0.13)], glass, segs=12, bottom=False, at=(x, 0, 0)))
+        parts.append(lathe("Water", [(0.0, 0.004), (0.033, 0.004), (0.034, 0.05)], water, segs=10, bottom=False, top=True, at=(x, 0, 0)))
+        for k in range(3):
+            parts.append(tube("Root", [(x, 0, 0.06), (x + (k - 1) * 0.012, 0.004, 0.035), (x + (k - 1) * 0.018, 0.0, 0.012)], 0.0025, 0.0012, root, sides=3))
+        top = (x + 0.02 * (i - 1), -0.01, 0.24 + 0.02 * i)
+        parts.append(tube("Stem", bezier((x, 0, 0.06), (x, 0, 0.16), top, 3), 0.004, 0.003, stem, sides=4))
+        for k in range(2 + i % 2):
+            parts.append(leaf("Leaf", top, 2.0 * k + i, 0.08, 0.055, lambda u: max(0.05, math.sin(math.pi * u) ** 0.7), [leaf_m],
+                              pitch=0.4, droop=0.5, fold=0.3, nu=4, nv=2))
+    parts.append(tube("Snips", [(0.2, -0.08, 0.006), (0.12, -0.1, 0.006)], 0.005, 0.003, copper, sides=4))
+    parts.append(tube("Snips", [(0.2, -0.07, 0.006), (0.12, -0.05, 0.006)], 0.005, 0.003, copper, sides=4))
+    return [join(parts, "WipCuttings")]
+
+
+def build_wip_repotting(m):
+    """A repotting under way on the potting bench (origin at the base
+    centre): a terracotta pot half filled, a monstera out of its old pot
+    with its root ball, a heap of fresh soil and a trowel stuck in it.
+    0.5 m wide."""
+    terracotta = mat("Terracotta", "#b9643c", 0.8)
+    soil = mat("Soil", "#4a3424", 1.0)
+    root = mat("Root", "#d8c8a4", 0.8)
+    leaf_m = mat("Leaf", "#2f7a34", 0.5)
+    stem = mat("Stem", "#4f7a34", 0.6)
+    brass = m["brass"]
+    oak = mat("Oak", "#8a5a34", 0.55)
+    parts = [lathe("Pot", [(0.07, 0.0), (0.1, 0.01), (0.12, 0.15), (0.13, 0.16), (0.13, 0.18), (0.118, 0.18), (0.11, 0.06)], terracotta, segs=20)]
+    parts.append(lathe("PotSoil", [(0.0, 0.09), (0.112, 0.09)], soil, segs=14, bottom=False))
+    parts.append(blob("Heap", (-0.2, 0.02, 0.0), (0.12, 0.1, 0.07), soil, 9, 4))
+    parts.append(tube("Trowel", [(-0.2, 0.02, 0.03), (-0.17, 0.05, 0.18)], 0.008, 0.008, brass, sides=5))
+    parts.append(tube("Handle", [(-0.17, 0.05, 0.18), (-0.155, 0.065, 0.26)], 0.013, 0.012, oak, sides=6, cap=True))
+    parts.append(blob("RootBall", (0.21, -0.05, 0.06), (0.07, 0.07, 0.06), soil, 8, 5))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        parts.append(tube("Root", [(0.21 + math.cos(a) * 0.06, -0.05 + math.sin(a) * 0.06, 0.04),
+                                   (0.21 + math.cos(a) * 0.09, -0.05 + math.sin(a) * 0.09, 0.005)], 0.004, 0.002, root, sides=3))
+    for k in range(3):
+        a = 1.8 * k
+        top = (0.21 + math.cos(a) * 0.12, -0.05 + math.sin(a) * 0.12, 0.3 + 0.04 * k)
+        parts.append(tube("Stem", bezier((0.21, -0.05, 0.1), (0.21, -0.05, 0.22), top, 3), 0.006, 0.004, stem, sides=4))
+        parts.append(leaf("Leaf", top, a, 0.16, 0.13, lambda u: max(0.05, math.sin(math.pi * u) ** 0.6), [leaf_m],
+                          pitch=0.3, droop=0.5, fold=0.2, nu=5, nv=3))
+    return [join(parts, "WipRepotting")]
+
+
+def build_wip_macrame(m):
+    """A macrame hanger being knotted on the craft table (origin at the base
+    centre): a wooden ring on a little stand with cream cords falling in
+    knotted strands, a ball of cord and a pair of scissors. 0.4 m wide."""
+    wood = mat("Oak", "#9a6a40", 0.55)
+    cord = mat("Cotton", "#efe6d2", 0.9)
+    steel = mat("Steel", "#b8b8b0", 0.3, 0.9)
+    parts = [polish(box("Base", (0.18, 0.12, 0.02), (0, 0, 0.01), wood), bevel=0.004),
+             tube("Post", [(0, 0.03, 0.02), (0, 0.03, 0.36)], 0.008, 0.008, wood, sides=6),
+             tube("Arm", [(0, 0.03, 0.36), (0, -0.04, 0.36)], 0.006, 0.006, wood, sides=6),
+             ring_tube("Ring", 0.035, 0.005, wood, axis="y", centre=(0, -0.04, 0.32), sides=5, segs=14)]
+    for k in range(6):
+        x = (k - 2.5) * 0.012
+        pts = [(x * 0.5, -0.04, 0.29), (x * 1.4, -0.04, 0.2), (x * 1.6, -0.042, 0.1), (x * 1.2, -0.04, 0.04)]
+        parts.append(tube("Cord", pts, 0.0025, 0.002, cord, sides=3))
+    for z in (0.22, 0.13):
+        parts.append(blob("Knot", (0, -0.04, z), (0.022, 0.006, 0.008), cord, 6, 3))
+    parts.append(blob("CordBall", (0.13, 0.02, 0.035), (0.035, 0.035, 0.035), cord, 8, 5))
+    parts.append(tube("Blade", [(-0.14, -0.04, 0.005), (-0.06, -0.06, 0.005)], 0.004, 0.002, steel, sides=4))
+    parts.append(ring_tube("Grip", 0.012, 0.003, steel, axis="z", centre=(-0.155, -0.035, 0.005), sides=4, segs=8))
+    return [join(parts, "WipMacrame")]
+
+
+def build_glow_butterfly(m):
+    """A glowing butterfly spirit: a slender dark body and four wide wings
+    of luminous turquoise with gold spots. Origin at the body's centre,
+    about 9 cm wide (Godot flaps "WingL"/"WingR" about their base and flies
+    it from plant to plant)."""
+    body = mat("ButterflyBody", "#2a2630", 0.5)
+    wing = mat("ButterflyWing", "#8ff0e0", 0.2, emit="#5fe8d0", strength=1.6, alpha=0.75)
+    gold = mat("ButterflyGold", "#ffd36a", 0.3, emit="#ffc040", strength=2.5)
+    out = [join([blob("Body", (0, 0, 0), (0.005, 0.024, 0.005), body, 6, 4),
+                 tube("Antenna", [(0.0, -0.022, 0.003), (-0.008, -0.034, 0.012)], 0.0007, 0.0005, body, sides=3),
+                 tube("Antenna", [(0.0, -0.022, 0.003), (0.008, -0.034, 0.012)], 0.0007, 0.0005, body, sides=3)], "Body")]
+    for side, name in ((-1, "WingL"), (1, "WingR")):
+        w = []
+        for k, (length, width, yaw) in enumerate(((0.045, 0.03, 0.35), (0.032, 0.022, -0.45))):
+            w.append(leaf("Wing", (side * 0.004, -0.004 + k * 0.008, 0.0), (0 if side > 0 else math.pi) + side * yaw, length, width,
+                          lambda u: max(0.08, math.sin(math.pi * u) ** 0.5), [wing], pitch=0.05, droop=0.0, fold=0.0, nu=5, nv=2))
+        w.append(blob("Spot", (side * 0.03, -0.012, 0.002), (0.006, 0.006, 0.001), gold, 5, 3))
+        out.append(join(w, name))
+    return out
+
+
 BUILDERS = {
     "monstera": ("plants", build_monstera),
     "ficus_lyrata": ("plants", build_ficus),
@@ -4594,6 +4851,14 @@ BUILDERS = {
     "resonance_geode_amethyst": ("furniture", build_resonance_geode_amethyst),
     "resonance_geode_citrine": ("furniture", build_resonance_geode_citrine),
     "resonance_geode_emerald": ("furniture", build_resonance_geode_emerald),
+    "botanical_pond": ("furniture", build_botanical_pond),
+    "pond_bench": ("furniture", build_pond_bench),
+    "pole_sign": ("props", build_pole_sign),
+    "wip_terrarium": ("props", build_wip_terrarium),
+    "wip_cuttings": ("props", build_wip_cuttings),
+    "wip_repotting": ("props", build_wip_repotting),
+    "wip_macrame": ("props", build_wip_macrame),
+    "glow_butterfly": ("props", build_glow_butterfly),
 }
 
 
@@ -4628,6 +4893,8 @@ def cap_triangles(limit):
 
 
 ## The anti-freeze rule: no single object above this many triangles.
+## The big shop's new pieces stay under 3,000 triangles each.
+XL_PROPS = ("botanical_pond", "pond_bench", "pole_sign", "wip_terrarium", "wip_cuttings", "wip_repotting", "wip_macrame", "glow_butterfly")
 MAX_OBJECT_TRIANGLES = 3000
 
 
@@ -4652,7 +4919,7 @@ def main():
     for asset_id in [w for w in wanted if not w.startswith("--")]:
         folder, builder = BUILDERS[asset_id]
         # Assets made of several objects, each under the per-object budget.
-        total_cap = 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench", "canopy_shelf", "craft_table") else MAX_TRIANGLES
+        total_cap = 2900 if asset_id in XL_PROPS else 9000 if asset_id.startswith("bonsai_studio") or asset_id in ("vine_trellis", "artisan_potting_bench", "canopy_shelf", "craft_table") else MAX_TRIANGLES
         new_scene()
         builder(M())
         cap_triangles(total_cap)

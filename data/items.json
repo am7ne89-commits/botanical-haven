@@ -1364,6 +1364,24 @@
 			"category": "decor"
 		},
 		{
+			"id": "botanical_pond",
+			"name": "Bassin botanique aux nénuphars",
+			"scene": "res://scenes/decor/botanical_pond.tscn",
+			"icon": "res://assets/icons/koi_pond.svg",
+			"price": 420,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "pond_bench",
+			"name": "Banc de jardin en chêne",
+			"scene": "res://scenes/decor/pond_bench.tscn",
+			"icon": "res://assets/icons/koi_pond.svg",
+			"price": 90,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

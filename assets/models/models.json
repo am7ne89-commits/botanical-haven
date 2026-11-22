@@ -991,6 +991,12 @@
 	"shelf": {
 		"fit": false
 	},
+	"botanical_pond": {
+		"fit": false
+	},
+	"pond_bench": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

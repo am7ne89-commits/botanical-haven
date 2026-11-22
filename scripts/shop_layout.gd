@@ -232,9 +232,6 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
-	if not xl_zones_given and float(room_builder.width) >= 24.0:
-		xl_zones_given = true
-		_xl_zones.call_deferred()
 	if not lanterns_given:
 		lanterns_given = true
 		_hang_brass_lanterns.call_deferred()
@@ -276,6 +273,15 @@ func rebuild() -> void:
 			style.set_walls(cream)
 		if controller:
 			controller.layout_changed.emit()
+	# The big shop: its five areas once (after every placement above), then
+	# its signs, works in progress and butterflies on every load.
+	if float(room_builder.width) >= 24.0:
+		if not xl_zones_given:
+			xl_zones_given = true
+			_xl_zones.call_deferred()
+		var dressing: Node3D = preload("res://scripts/xl_dressing.gd").new()
+		dressing.layout = self
+		add_child.call_deferred(dressing)
 	_build_vitrine()
 	# A clean, airy room every time it loads (after the placements above).
 	_tidy_room.call_deferred()
@@ -1166,8 +1172,67 @@ func _xl_zones() -> void:
 	for entry in XL_ZONES:
 		if _move_to(str(entry[0]), entry[1]):
 			moved += 1
+	# The pond in front of the Mother Tree, two benches facing it.
+	for entry in [["botanical_pond", Vector3(9.0, 0, 9.0), 0], ["pond_bench", Vector3(9.0, 0, 11.0), 2], ["pond_bench", Vector3(6.4, 0, 9.0), 1]]:
+		if _drop_at(str(entry[0]), entry[1], int(entry[2])):
+			moved += 1
+	# The bamboo and copper cascade and the living trellis on the plant
+	# alley's back wall, the moon-water fountain in the alchemy corner.
+	for entry in XL_WALLS:
+		if _move_on_wall(str(entry[0]), entry[1], int(entry[2])):
+			moved += 1
 	print("🗺️ Grande boutique : %d meubles rangés en 5 pôles (place de l'Arbre-Mère, allée des plantes, alchimie, ateliers, accueil)" % moved)
 	controller.layout_changed.emit()
+
+
+## Wall pieces of the big shop: [id, near, wall (0 back, 1 left)].
+const XL_WALLS := [
+	["water_cascade", Vector3(11.2, 1.5, -3.0), 0], ["vine_trellis", Vector3(14.6, 1.0, -3.0), 0],
+	["moon_fountain", Vector3(-3.0, 1.0, 1.2), 1],
+]
+
+
+## A new piece set on the floor at the free spot closest to `target`.
+func _drop_at(kind: String, target: Vector3, turns := 0) -> bool:
+	if not ResourceLoader.exists(str(Catalog.get_item(kind).get("scene", ""))):
+		return false
+	var prop := _new_prop(kind)
+	prop.set_meta("turns", turns)
+	RoomState.apply_rotation(prop)
+	prop.global_position = Vector3(room_builder.x_min - 5.0, 0, room_builder.z_min - 5.0)
+	if _spiral_to(prop, target, [prop] as Array[Node3D], [] as Array[Node3D]):
+		return true
+	prop.queue_free()
+	if economy:
+		economy.stock[kind] = economy.stock_of(kind) + 1
+		economy.stock_changed.emit()
+	return false
+
+
+## The first wall piece `kind` moved along its wall to the free spot
+## closest to `near`.
+func _move_on_wall(kind: String, near: Vector3, wall: int) -> bool:
+	var prop: Node3D = null
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node.scene_file_path.ends_with("/%s.tscn" % kind):
+			prop = node
+			break
+	if prop == null:
+		return false
+	var ignore: Array[Node3D] = [prop]
+	var best := Vector3.INF
+	for k in 21:
+		var along := (k - 10) * 0.4
+		var point := near + (Vector3(along, 0, 0) if wall == 0 else Vector3(0, 0, along))
+		var spot: Vector3 = controller._snap_wall_object(prop, point, wall)
+		if controller._is_free(prop, spot, ignore, wall) and (best == Vector3.INF or spot.distance_to(near) < best.distance_to(near)):
+			best = spot
+	if best == Vector3.INF:
+		return false
+	controller._face_wall(prop, wall)
+	prop.global_position = best
+	_off_the_door(kind)
+	return true
 
 
 ## Moves the first `kind` found to the free spot closest to `target`, with
@@ -1187,11 +1252,17 @@ func _move_to(kind: String, target: Vector3) -> bool:
 			riders.append(other)
 	var ignore: Array[Node3D] = [node]
 	ignore.append_array(riders)
+	return _spiral_to(node, target, ignore, riders)
+
+
+## `node` (and its riders) to the free spot closest to `target`, searched
+## in rings of half a metre, clear of the room's own fixtures.
+func _spiral_to(node: Node3D, target: Vector3, ignore: Array[Node3D], riders: Array[Node3D]) -> bool:
 	for r in range(0, 10):
 		for k in range(maxi(1, r * 8)):
 			var a := TAU * k / maxf(1.0, r * 8.0)
 			var at: Vector3 = controller._snap_floor_object(node, target + Vector3(cos(a), 0, sin(a)) * r * 0.5)
-			if controller._is_free(node, at, ignore):
+			if controller._is_free(node, at, ignore) and PlantLayout._clear_of_fixtures(room_builder, at):
 				var shift := at - node.global_position
 				node.global_position = at
 				for rider in riders:
