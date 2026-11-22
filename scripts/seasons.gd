@@ -24,6 +24,7 @@ var _room: Node3D
 var _decor: Array = []
 var _drops: Array = []
 var _fog: Array = []
+var _room_motes: GPUParticles3D
 var _shown_season := -2
 var _shown_mode := -1
 
@@ -58,13 +59,43 @@ func _ready() -> void:
 	add_to_group("window_fog")
 
 
+## Golden fireflies drifting slowly through the whole shop, always.
+func _ensure_room_motes() -> void:
+	if is_instance_valid(_room_motes) or _room == null:
+		return
+	var w := float(_room.get("width")) if _room.get("width") != null else 10.0
+	var d := float(_room.get("depth")) if _room.get("depth") != null else 10.0
+	var x0 := float(_room.get("x_min")) if _room.get("x_min") != null else -3.0
+	var z0 := float(_room.get("z_min")) if _room.get("z_min") != null else -3.0
+	_room_motes = MagicSparkles.make(Vector3(w - 1.0, 2.0, d - 1.0), Vector3.ZERO, 70)
+	_room_motes.name = "RoomFireflies"
+	_room_motes.lifetime = 6.0
+	_room_motes.preprocess = 4.0
+	var motion := _room_motes.process_material as ParticleProcessMaterial
+	motion.direction = Vector3.UP
+	motion.spread = 180.0
+	motion.initial_velocity_min = 0.02
+	motion.initial_velocity_max = 0.08
+	motion.gravity = Vector3.ZERO
+	motion.turbulence_enabled = true
+	motion.turbulence_noise_strength = 0.6
+	motion.scale_min = 1.0
+	motion.scale_max = 1.8
+	_room.add_child(_room_motes)
+	_room_motes.global_position = Vector3(x0 + w * 0.5, 1.3, z0 + d * 0.5)
+	print("✨ Lucioles dorées dans toute la boutique")
+
+
 ## Rebuilds the golden fog boxes in front of the windows.
 func refresh_fog() -> void:
 	for node in _fog:
 		if is_instance_valid(node):
 			node.queue_free()
 	_fog.clear()
-	if _room == null or not is_instance_valid(_room) or RenderingServer.get_current_rendering_method() != "forward_plus":
+	if _room == null or not is_instance_valid(_room):
+		return
+	_ensure_room_motes()
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
 		return
 	var misty := _mode() == Mode.MIST
 	for window in _windows():

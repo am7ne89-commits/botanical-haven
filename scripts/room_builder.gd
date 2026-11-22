@@ -226,6 +226,8 @@ func _build_blender_room(role: String) -> void:
 	var room := scene.instantiate() as Node3D
 	room.name = "BlenderRoom"
 	add_child(room)
+	# Real finishes on its floor, walls, stone and beams (RoomLook).
+	RoomLook.dress(room)
 	for mesh in room.find_children("*", "MeshInstance3D", true, false):
 		var part_name := String(mesh.name)
 		if part_name.begins_with("Interact_") or part_name.begins_with("Plant_Slot_"):

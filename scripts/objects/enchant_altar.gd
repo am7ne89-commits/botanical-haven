@@ -20,6 +20,32 @@ var _lit_runes := false
 func _ready() -> void:
 	super._ready()
 	add_to_group("enchant_altar")
+	_rune_circle()
+
+
+## A glowing rune circle on the floor round the altar, always there,
+## turning slowly (gold and emerald).
+func _rune_circle() -> void:
+	var circle := MeshInstance3D.new()
+	circle.name = "RuneCircle"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	quad.orientation = PlaneMesh.FACE_Y
+	circle.mesh = quad
+	var shader := Shader.new()
+	shader.code = preload("res://scripts/objects/spell_fx.gd").HALO_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("tint", Color(1.0, 0.82, 0.4))
+	material.set_shader_parameter("tint2", Color(0.35, 1.0, 0.65))
+	material.set_shader_parameter("fade", 0.85)
+	circle.material_override = material
+	circle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	circle.position = Vector3(0, 0.015, 0)
+	add_child(circle)
+	var spin := circle.create_tween().set_loops()
+	spin.tween_property(circle, "rotation:y", TAU, 40.0).from(0.0)
+	print("✨ Cercle runique permanent sous l'autel du grimoire")
 
 
 func _process(delta: float) -> void:

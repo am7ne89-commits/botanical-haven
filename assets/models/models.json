@@ -985,6 +985,12 @@
 	"terrarium_station": {
 		"fit": false
 	},
+	"desk": {
+		"fit": false
+	},
+	"shelf": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

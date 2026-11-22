@@ -4233,74 +4233,82 @@ def build_runic_watering_can(m):
 
 
 def build_mother_tree(m):
-    """The luminous Mother Tree at the heart of the shop: three trunks braided
-    round each other rising from a round walnut planter banded with brass,
-    roots spilling over the rim, a wide canopy of emerald leaf clusters and
-    golden glowing fruits. Origin at the floor centre. 1.4 m wide planter,
-    2.35 m tall (under the beams). Objects "Planter", "Trunk", "Canopy"
-    (emissive leaves: Godot makes them glow with the shop's health), "Fruits"
-    (emissive)."""
+    """The luminous Mother Tree, the shop's centrepiece: a big octagonal
+    planter in walnut panels with brass corner posts and rim, a trunk of
+    three braided stems splitting into real branches, a dense canopy of
+    layered emerald leaves (no spheres) and glowing golden-pink flowers.
+    Origin at the floor centre. 1.4 m wide, 2.35 m tall. Objects "Planter",
+    "Trunk", "Canopy" (emissive leaves: Godot makes them glow with the
+    shop's health), "Fruits" (the glowing flowers)."""
     walnut = mat("CarvedWalnut", "#5e3b24", 0.5)
     walnut_dark = mat("WalnutGroove", "#3e2617", 0.65)
     brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
     bark = mat("MotherBark", "#6b4a32", 0.85)
     bark_light = mat("MotherBarkLight", "#8a6444", 0.8)
-    R = 0.62
-    pl = [polish(lathe("Planter", [(0.0, 0.0), (R - 0.05, 0.0), (R, 0.04), (R + 0.02, 0.4), (R + 0.04, 0.46), (R - 0.03, 0.47), (R - 0.04, 0.44)],
-                       walnut, segs=20), subdiv=0)]
-    for z in (0.08, 0.38):
-        pl.append(polish(ring_tube("Band", R + 0.02 + (0.01 if z > 0.2 else 0.0), 0.012, brass, axis="z", centre=(0, 0, z), segs=20, sides=4), subdiv=0))
-    for k in range(6):
-        a = 2 * math.pi * k / 6
-        pl.append(polish(box("Stave", (0.03, 0.015, 0.3), (math.cos(a) * (R + 0.025), math.sin(a) * (R + 0.025), 0.23), walnut_dark, rot=(0, 0, a + math.pi / 2)),
-                         bevel=0.0))
-    pl.append(lathe("Soil", [(R - 0.04, 0.43), (R * 0.6, 0.45), (0.0, 0.46)], m["soil"], segs=12, bottom=False))
+    R, H = 0.66, 0.46
+    pl = []
+    # Eight walnut panels with a raised inset each, brass corner posts.
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        c = (math.cos(a) * R * 0.92, math.sin(a) * R * 0.92)
+        side = 2 * R * math.sin(math.pi / 8)
+        pl.append(box("Panel", (side, 0.04, H), (c[0], c[1], H / 2), walnut, rot=(0, 0, a + math.pi / 2)))
+        pl.append(box("Inset", (side * 0.7, 0.012, H * 0.6), (c[0] * 1.03, c[1] * 1.03, H / 2), walnut_dark, rot=(0, 0, a + math.pi / 2)))
+        b = 2 * math.pi * k / 8
+        pl.append(tube("Post", [(math.cos(b) * R, math.sin(b) * R, 0.0), (math.cos(b) * R, math.sin(b) * R, H + 0.02)], 0.022, 0.022, brass, sides=6))
+    rim = [(math.cos(2 * math.pi * k / 8) * R, math.sin(2 * math.pi * k / 8) * R, H + 0.02) for k in range(9)]
+    pl.append(tube("Rim", rim, 0.02, 0.02, brass, sides=5))
+    pl.append(lathe("Soil", [(R * 0.9, H - 0.04), (R * 0.5, H - 0.01), (0.0, H)], m["soil"], segs=8, bottom=False))
     out = [join(pl, "Planter")]
-    # Three braided trunks and the roots over the rim.
+    random.seed(131)
     tr = []
     for k in range(3):
         pts = []
-        for i in range(11):
-            t = i / 10
-            a = 2 * math.pi * k / 3 + t * 2.6 * math.pi
-            r = 0.09 * (1 - t * 0.55)
-            pts.append((math.cos(a) * r, math.sin(a) * r, 0.42 + t * 1.25))
-        tr.append(tube("Trunk", pts, 0.085, 0.045, bark if k != 1 else bark_light, sides=6))
-    random.seed(121)
-    for k in range(6):
-        a = 2 * math.pi * k / 6 + random.uniform(-0.2, 0.2)
-        tr.append(tube("Root", bezier((math.cos(a) * 0.1, math.sin(a) * 0.1, 0.47), (math.cos(a) * 0.45, math.sin(a) * 0.45, 0.52),
-                                      (math.cos(a) * (R + 0.06), math.sin(a) * (R + 0.06), 0.3), 6), 0.035, 0.012, bark, sides=4))
-    # Boughs spreading from the top of the braid.
+        for i2 in range(9):
+            t = i2 / 8
+            a = 2 * math.pi * k / 3 + t * 2.2 * math.pi
+            r = 0.08 * (1 - t * 0.5)
+            pts.append((math.cos(a) * r, math.sin(a) * r, H + t * 1.15))
+        tr.append(tube("Trunk", pts, 0.08, 0.045, bark if k != 1 else bark_light, sides=6))
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + random.uniform(-0.2, 0.2)
+        tr.append(tube("Root", bezier((math.cos(a) * 0.09, math.sin(a) * 0.09, H), (math.cos(a) * 0.4, math.sin(a) * 0.4, H + 0.05),
+                                      (math.cos(a) * (R - 0.05), math.sin(a) * (R - 0.05), H - 0.02), 4), 0.03, 0.012, bark, sides=4))
+    # Branches: seven main limbs, each with a fork.
     tips = []
     for k in range(7):
-        a = 2 * math.pi * k / 7 + random.uniform(-0.2, 0.2)
-        base = (0, 0, 1.6)
-        mid = (math.cos(a) * 0.35, math.sin(a) * 0.35, 1.85)
-        tip = (math.cos(a) * 0.75, math.sin(a) * 0.75, 1.95 + random.uniform(-0.1, 0.1))
-        tr.append(tube("Bough", bezier(base, mid, tip, 4), 0.045, 0.014, bark, sides=4))
-        tips.append(tip)
+        a = 2 * math.pi * k / 7 + random.uniform(-0.25, 0.25)
+        z0 = H + 1.0 + random.uniform(0, 0.25)
+        mid = (math.cos(a) * 0.35, math.sin(a) * 0.35, z0 + 0.35)
+        tip = (math.cos(a) * 0.72, math.sin(a) * 0.72, z0 + 0.5)
+        tr.append(tube("Branch", bezier((0, 0, z0), mid, tip, 4), 0.04, 0.012, bark, sides=4))
+        fork = (math.cos(a + 0.5) * 0.55, math.sin(a + 0.5) * 0.55, z0 + 0.7)
+        tr.append(tube("Twig", [mid, fork], 0.018, 0.008, bark, sides=3))
+        tips += [tip, fork, mid]
     out.append(join(tr, "Trunk"))
-    # The canopy: emerald clusters of leaves round the bough tips and above.
-    emerald = mat("MotherLeaf", "#2f9a5a", 0.4, emit="#3cff8a", strength=0.4)
-    emerald_light = mat("MotherLeafLight", "#58c47a", 0.4, emit="#6dffa6", strength=0.4)
+    # Layered leaf cards round every tip and branch middle (cheap quads).
+    emerald = mat("MotherLeaf", "#2f9a5a", 0.4, emit="#3cff8a", strength=0.35)
+    emerald_light = mat("MotherLeafLight", "#58c47a", 0.4, emit="#6dffa6", strength=0.35)
+    emerald_deep = mat("MotherLeafDeep", "#1f6e40", 0.45, emit="#2bd870", strength=0.25)
+    leafy = lambda u: max(0.05, math.sin(math.pi * u) ** 0.7)
     can = []
-    centres = tips + [(0, 0, 2.15), (0.3, 0.2, 2.2), (-0.3, -0.2, 2.18), (0.1, -0.35, 2.12), (-0.25, 0.32, 2.14)]
-    for c in centres:
-        can.append(blob("Cluster", c, (random.uniform(0.26, 0.34), random.uniform(0.26, 0.34), random.uniform(0.17, 0.22)),
-                        emerald if random.random() < 0.6 else emerald_light, 7, 4))
-        for j in range(2):
+    for c in tips:
+        for j2 in range(15):
             a = random.uniform(0, 6.28)
-            p = (c[0] + math.cos(a) * 0.28, c[1] + math.sin(a) * 0.28, c[2] + random.uniform(-0.12, 0.05))
-            can.append(leaf("Leaf", p, a, 0.13, 0.07, lambda u: max(0.05, math.sin(math.pi * u) ** 0.8), [emerald_light, emerald], pitch=0.3,
-                            droop=0.9, fold=0.25, nu=3, nv=1))
+            r = random.uniform(0.05, 0.3)
+            p2 = (c[0] + math.cos(a) * r, c[1] + math.sin(a) * r, c[2] + random.uniform(-0.15, 0.12))
+            can.append(leaf("Leaf", p2, a + random.uniform(-0.6, 0.6), random.uniform(0.11, 0.16), random.uniform(0.05, 0.075), leafy,
+                            [[emerald, emerald_light, emerald_deep][j2 % 3]], pitch=random.uniform(0.1, 0.6), droop=0.7, fold=0.25, nu=2, nv=1))
     out.append(join(can, "Canopy"))
-    gold = mat("GoldenFruit", "#ffcf5a", 0.25, 0.3, emit="#ffbe3a", strength=2.0)
+    glow = [mat("MotherBloom", "#ffd4e6", 0.3, emit="#ffb0d8", strength=2.2), mat("GoldenFruit", "#ffcf5a", 0.25, 0.3, emit="#ffbe3a", strength=2.2)]
     fr = []
-    for c in centres:
+    for n, c in enumerate(tips[::2]):
         a = random.uniform(0, 6.28)
-        p = (c[0] + math.cos(a) * 0.24, c[1] + math.sin(a) * 0.24, c[2] - 0.16)
-        fr.append(blob("Fruit", p, (0.04, 0.04, 0.048), gold, 6, 4))
+        centre = (c[0] + math.cos(a) * 0.18, c[1] + math.sin(a) * 0.18, c[2] - 0.05)
+        for k in range(5):
+            b = 2 * math.pi * k / 5
+            fr.append(leaf("Petal", centre, b, 0.045, 0.03, leafy, [glow[n % 2]], pitch=0.6, droop=0.2, fold=0.2, nu=2, nv=1))
+        fr.append(blob("Heart", centre, (0.012, 0.012, 0.012), glow[1], 5, 3))
     out.append(join(fr, "Fruits"))
     return out
 
@@ -4352,6 +4360,137 @@ def build_terrarium_station(m):
                               tube("Crystal", [(x + 0.03, -0.03, f + 0.07), (x + 0.025, -0.04, f + 0.12)], 0.011, 0.001, crystal, sides=6)], "Crystal_%d" % (i + 1)))
         marks.append(_marker("Jar_%d" % (i + 1), (x, 0, f + 0.09)))
     return [join(be, "Bench"), join(gl, "Glass")] + soils + mosses + ferns + crystals + marks
+
+
+def build_desk(m):
+    """The main apothecary counter (replaces the office desk's boxes): a solid
+    moulded oak body with raised panels on both long sides and a cornice, a
+    pale veined marble top with a brass edge, a brass balance scale, an open
+    ledger and a stack of registers, and three clear glass jars of herbs.
+    Origin at the floor centre, 1.4 x 0.7 m, top at 0.75 m (the game's
+    counter size). Objects "Counter", "Top", "Props", "Jars"."""
+    oak = mat("CounterOak", "#7a5232", 0.55)
+    oak_dark = mat("CounterOakDark", "#4e331f", 0.65)
+    brass = mat("GildedBrass", "#d8b25a", 0.25, 0.95)
+    marble = mat("VeinedMarble", "#ece7de", 0.18)
+    W, D, H = 1.4, 0.7, 0.75
+    body = [polish(box("Body", (W - 0.06, D - 0.08, H - 0.12), (0, 0, 0.07 + (H - 0.12) / 2), oak), bevel=0.01)]
+    body.append(polish(box("Plinth", (W, D - 0.02, 0.08), (0, 0, 0.04), oak_dark), bevel=0.01))
+    body.append(polish(box("Cornice", (W + 0.02, D, 0.04), (0, 0, H - 0.07), oak_dark), bevel=0.008))
+    for side in (-1, 1):
+        y = side * (D / 2 - 0.035)
+        for k in range(3):
+            x = -0.44 + k * 0.44
+            body.append(box("Panel", (0.36, 0.02, 0.4), (x, y + side * 0.006, 0.37), oak_dark))
+            body.append(box("Raise", (0.28, 0.02, 0.32), (x, y + side * 0.014, 0.37), oak))
+    for x in (-W / 2 + 0.03, W / 2 - 0.03):
+        body.append(polish(box("Pilaster", (0.06, D - 0.02, H - 0.1), (x, 0, 0.05 + (H - 0.1) / 2), oak_dark), bevel=0.008))
+    out = [join(body, "Counter")]
+    top = [polish(box("Marble", (W + 0.04, D + 0.02, 0.035), (0, 0, H - 0.0175), marble), bevel=0.006)]
+    vein = mat("MarbleVein", "#b9b2a6", 0.25)
+    random.seed(141)
+    for k in range(6):
+        x0 = random.uniform(-0.6, 0.5)
+        top.append(tube("Vein", [(x0, -0.3, H + 0.0003), (x0 + 0.15, 0.0, H + 0.0003), (x0 + 0.1, 0.3, H + 0.0003)], 0.002, 0.001, vein, sides=3))
+    for y in (-(D / 2 + 0.012), D / 2 + 0.012):
+        top.append(box("Edge", (W + 0.05, 0.006, 0.02), (0, y, H - 0.02), brass))
+    out.append(join(top, "Top"))
+    pr = []
+    # The balance scale.
+    sx, sy = 0.45, -0.12
+    pr.append(lathe("Foot", [(0.06, H), (0.055, H + 0.01), (0.015, H + 0.02)], brass, segs=12, at=(sx, sy, 0)))
+    pr.append(tube("Post", [(sx, sy, H + 0.02), (sx, sy, H + 0.26)], 0.006, 0.006, brass, sides=6))
+    pr.append(tube("Beam", [(sx - 0.14, sy, H + 0.25), (sx + 0.14, sy, H + 0.25)], 0.004, 0.004, brass, sides=4))
+    for dx in (-0.14, 0.14):
+        for k in range(3):
+            a = 2 * math.pi * k / 3
+            pr.append(tube("Chain", [(sx + dx, sy, H + 0.25), (sx + dx + math.cos(a) * 0.045, sy + math.sin(a) * 0.045, H + 0.13)], 0.0012, 0.0012, brass, sides=3))
+        pr.append(lathe("Pan", [(0.0, H + 0.12), (0.05, H + 0.125), (0.055, H + 0.14)], brass, segs=12, bottom=False, at=(sx + dx, sy, 0)))
+    # The ledger, open, and a stack of registers.
+    page = mat("Parchment", "#efe2c4", 0.85)
+    leather = mat("LedgerLeather", "#5a2e22", 0.6)
+    pr.append(box("Ledger", (0.32, 0.22, 0.015), (0.05, 0.12, H + 0.0075), leather, rot=(0, 0, 0.12)))
+    for side in (-1, 1):
+        pr.append(box("Page", (0.15, 0.2, 0.012), (0.05 + side * 0.077, 0.12 + side * 0.009, H + 0.02), page, rot=(0, side * -0.05, 0.12)))
+    for k, colour in enumerate(("#2f4a3a", "#6a2e2a", "#3a3f5a")):
+        pr.append(polish(box("Register", (0.2, 0.15, 0.035), (-0.18, -0.2, H + 0.0175 + k * 0.036), mat("Register%d" % k, colour, 0.6), rot=(0, 0, 0.05 * k)),
+                         bevel=0.003))
+    out.append(join(pr, "Props"))
+    glass = mat("JarGlass", "#eef7f4", 0.03, alpha=0.25)
+    herbs = [mat("JarHerbGreen", "#5f8f3e", 0.8), mat("JarPetals", "#d97a8c", 0.7), mat("JarSeeds", "#b98a4a", 0.8)]
+    ja = []
+    for k, x in enumerate((-0.55, -0.43, -0.31)):
+        h = 0.16 + 0.03 * (k % 2)
+        ja.append(lathe("Jar", [(0.045, H), (0.05, H + 0.01), (0.05, H + h), (0.035, H + h + 0.015), (0.036, H + h + 0.03)], glass, segs=16, at=(x, 0.14, 0)))
+        ja.append(lathe("Fill", [(0.046, H + 0.005), (0.046, H + h * 0.6), (0.0, H + h * 0.62)], herbs[k], segs=12, at=(x, 0.14, 0)))
+        ja.append(lathe("Lid", [(0.038, H + h + 0.03), (0.04, H + h + 0.045), (0.0, H + h + 0.05)], brass, segs=12, at=(x, 0.14, 0)))
+    out.append(join(ja, "Jars"))
+    return out
+
+
+def build_shelf(m):
+    """The Urban Jungle wall shelf (replaces the shelf's boxes): a black
+    metal frame with oak planks, full of real plants: a Monstera with
+    split leaves, a Boston fern, trailing ivy spilling over the edges, a
+    potted snake plant and a row of books. Origin at the floor centre,
+    front -Y (Godot +Z). 1.6 x 0.5 m, 1.6 m tall, planks at 0.05, 0.6, 1.1
+    and the top at 1.6 (the game's shelf size). Objects "Frame", "Planks",
+    "Plants", "Books"."""
+    metal = m["black_metal"]
+    oak = mat("ShelfOak", "#a57a4c", 0.6)
+    W, D = 1.6, 0.48
+    fr = []
+    for x in (-W / 2 + 0.02, W / 2 - 0.02):
+        for y in (-D / 2 + 0.02, D / 2 - 0.02):
+            fr.append(box("Upright", (0.025, 0.025, 1.6), (x, y, 0.8), metal))
+        fr.append(box("Brace", (0.012, D, 0.012), (x, 0, 1.58), metal, rot=(0.0, 0, 0)))
+        fr.append(tube("Cross", [(x, -D / 2 + 0.02, 0.62), (x, D / 2 - 0.02, 1.08)], 0.005, 0.005, metal, sides=4))
+    out = [join(fr, "Frame")]
+    pl = []
+    for z in (0.05, 0.6, 1.1, 1.575):
+        pl.append(polish(box("Plank", (W - 0.02, D, 0.035), (0, 0, z), oak), bevel=0.005))
+    out.append(join(pl, "Planks"))
+    random.seed(151)
+    plants = []
+    # Pots.
+    for (x, z, r) in ((-0.5, 1.1175, 0.09), (0.45, 0.6175, 0.1), (0.1, 1.1175, 0.075), (-0.25, 0.0675, 0.11), (0.55, 1.1175, 0.07)):
+        plants.append(lathe("Pot", [(r * 0.7, z), (r, z + r * 0.2), (r, z + r * 1.1), (r * 0.92, z + r * 1.15)], m["terracotta"] if x < 0 else m["sage"],
+                            segs=12, at=(x, 0, 0)))
+    leafm = [m["leaf"], m["leaf_mid"], m["leaf_dark"]]
+    # Monstera with split leaves (fenestrated profile) on the top-left pot.
+    split = lambda u: max(0.05, math.sin(math.pi * u) ** 0.6) * (0.55 if int(u * 7) % 2 else 1.0)
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        base = (-0.5, 0, 1.2)
+        tip = (-0.5 + math.cos(a) * 0.2, math.sin(a) * 0.15, 1.38 + random.uniform(0, 0.12))
+        plants.append(tube("Stem", [base, tip], 0.005, 0.004, m["stem"], sides=3))
+        plants.append(leaf("Leaf", tip, a, 0.2, 0.15, split, [leafm[k % 3]], pitch=0.4, droop=0.6, fold=0.2, nu=7, nv=1))
+    # Boston fern on the middle plank.
+    for k in range(14):
+        plants.append(leaf("Frond", (0.45, 0, 0.73), 2 * math.pi * k / 14, 0.3, 0.05, lambda u: max(0.05, math.sin(math.pi * u) ** 0.5),
+                           [m["leaf_mid"] if k % 2 else m["leaf_light"]], pitch=0.9, droop=1.5, fold=0.4, nu=5, nv=1))
+    # Trailing ivy from two pots, spilling over the plank edges.
+    ivy = lambda u: max(0.05, (math.sin(math.pi * u) ** 0.6) * (0.75 + 0.25 * math.cos(u * 3 * math.pi)))
+    for (x, z) in ((0.1, 1.2), (0.55, 1.19)):
+        for k in range(3):
+            a = random.uniform(-1.2, 1.2)
+            pts = bezier((x, 0, z), (x + math.sin(a) * 0.15, -0.3, z + 0.02), (x + math.sin(a) * 0.25, -0.3, z - random.uniform(0.35, 0.55)), 6)
+            plants.append(tube("Vine", pts, 0.0025, 0.002, m["stem"], sides=3))
+            for q in pts[1::2]:
+                plants.append(leaf("Leaf", tuple(q), a + 1.4, 0.05, 0.045, ivy, [leafm[k % 3]], pitch=0.4, droop=0.6, fold=0.2, nu=2, nv=1))
+    # Snake plant on the bottom plank.
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        plants.append(leaf("Blade", (-0.25 + math.cos(a) * 0.03, math.sin(a) * 0.03, 0.18), a, 0.42, 0.05, lambda u: max(0.05, (1 - u) ** 0.5),
+                           [m["leaf_dark"]], pitch=1.35, droop=0.05, fold=0.3, nu=3, nv=1))
+    out.append(join(plants, "Plants"))
+    books = []
+    colours = ["#2f4a3a", "#6a2e2a", "#3a3f5a", "#8a6a2a", "#4a5a3a", "#6a4a6a"]
+    for k in range(9):
+        h = random.uniform(0.2, 0.27)
+        books.append(box("Book", (0.035, 0.18, h), (0.05 + k * 0.04, 0.02, 0.0675 + h / 2), mat("ShelfBook%d" % (k % 6), colours[k % 6], 0.65)))
+    out.append(join(books, "Books"))
+    return out
 
 
 BUILDERS = {
@@ -4408,6 +4547,8 @@ BUILDERS = {
     "runic_watering_can": ("props", build_runic_watering_can),
     "mother_tree": ("furniture", build_mother_tree),
     "terrarium_station": ("furniture", build_terrarium_station),
+    "desk": ("furniture", build_desk),
+    "shelf": ("furniture", build_shelf),
     "astrolabe": ("furniture", build_astrolabe),
     "moon_dial": ("furniture", build_moon_dial),
     "moon_orb": ("props", build_moon_orb),

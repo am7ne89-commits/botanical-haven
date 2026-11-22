@@ -71,6 +71,7 @@ var showcase_given := false
 var altar_given := false
 var tree_given := false
 var terrarium_station_given := false
+var lanterns_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -89,7 +90,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -119,6 +120,7 @@ func set_state(state: Dictionary) -> void:
 	altar_given = bool(state.get("altar_given", false))
 	tree_given = bool(state.get("tree_given", false))
 	terrarium_station_given = bool(state.get("terrarium_station_given", false))
+	lanterns_given = bool(state.get("lanterns_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -228,6 +230,9 @@ func rebuild() -> void:
 	if not canopy_given:
 		canopy_given = true
 		_hang_canopy.call_deferred()
+	if not lanterns_given:
+		lanterns_given = true
+		_hang_brass_lanterns.call_deferred()
 	if not terrarium_station_given:
 		terrarium_station_given = true
 		_place_once.call_deferred("terrarium_station", Vector3(room_builder.x_max() - 1.0, 0, room_builder.z_min + room_builder.depth * 0.25))
@@ -1122,6 +1127,25 @@ func _flat_to_wall(node: Node3D) -> void:
 	for item in on_top:
 		if is_instance_valid(item):
 			item.reparent(controller.plant_parent if controller.plant_parent else controller)
+
+
+## Four brass lanterns hung from the beams over the middle of the shop,
+## glowing warm gold.
+func _hang_brass_lanterns() -> void:
+	if controller == null or room_builder == null:
+		return
+	var centre := Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.5)
+	var hung := 0
+	for offset in [Vector3(-2.5, 0, -2.5), Vector3(2.5, 0, -2.5), Vector3(-2.5, 0, 2.5), Vector3(2.5, 0, 2.5), Vector3(0, 0, -4.0), Vector3(0, 0, 4.0)]:
+		if hung >= 4:
+			break
+		var spot: Vector3 = controller._snap_ceiling(centre + offset)
+		if not _ceiling_is_free(spot):
+			continue
+		_new_prop("brass_hanging_lantern").global_position = spot
+		hung += 1
+	print("🏮 %d lanternes en laiton suspendues" % hung)
+	controller.layout_changed.emit()
 
 
 ## The Mother Tree in the heart of the shop: the free spot closest to the
