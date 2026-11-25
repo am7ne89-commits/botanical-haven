@@ -9,6 +9,7 @@ class_name RoomLook
 
 const PARQUET := preload("res://shaders/parquet.gdshader")
 const BRICK := preload("res://shaders/painted_brick.gdshader")
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 
 
 static func dress(room: Node3D) -> void:
@@ -43,25 +44,14 @@ static func dress(room: Node3D) -> void:
 					instance.set_surface_override_material(i, _grained(source as StandardMaterial3D, 0.55, 0.6, true))
 					changed += 1
 				"Leaf", "LeafDeep":
-					# The room's own leaves sway in the breeze too.
-					var foliage := ShaderMaterial.new()
-					foliage.shader = _foliage_shader()
-					foliage.set_shader_parameter("albedo", (source as BaseMaterial3D).albedo_color if source is BaseMaterial3D else Color(0.3, 0.6, 0.3))
-					foliage.set_shader_parameter("backlight_color", Color(0.45, 0.65, 0.2))
-					foliage.set_shader_parameter("breeze", 0.5)
-					instance.set_surface_override_material(i, foliage)
+					# The room's own leaves sway in the breeze too (stylized foliage).
+					instance.set_surface_override_material(i, STYLIZED.foliage(source as BaseMaterial3D, 0.5))
+					changed += 1
+				"RoofGlass":
+					# The cathedral roof: clear straight on, a golden rim at grazing angles.
+					instance.set_surface_override_material(i, STYLIZED.glass(source as BaseMaterial3D))
 					changed += 1
 	print("🏠 Boutique : parquet satiné, briques vert sauge, pierre et poutres texturées (%d surfaces)" % changed)
-
-
-static var _foliage: Shader
-
-
-static func _foliage_shader() -> Shader:
-	if _foliage == null:
-		_foliage = Shader.new()
-		_foliage.code = preload("res://scripts/material_tuner.gd").FOLIAGE_SHADER.replace("SSS_LINE", "")
-	return _foliage
 
 
 ## A copy of a material with a procedural relief and roughness map.

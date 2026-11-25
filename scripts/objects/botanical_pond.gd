@@ -7,28 +7,7 @@ extends "res://scripts/objects/model_prop.gd"
 ## the surface, each lotus carries a little pink light that grows warmer in
 ## the evening, and tiny water spirits (turquoise motes) dance over it.
 
-const WATER_SHADER := """
-shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
-uniform vec4 deep : source_color = vec4(0.16, 0.42, 0.46, 0.82);
-uniform vec4 shallow : source_color = vec4(0.42, 0.72, 0.7, 0.6);
-uniform float glow = 0.0;
-void fragment() {
-	vec2 p = UV * 9.0;
-	float t = TIME * 0.6;
-	float w = sin(p.x * 1.7 + t) * 0.5 + sin(p.y * 2.3 - t * 1.3) * 0.5 + sin((p.x + p.y) * 1.1 + t * 0.7) * 0.4;
-	vec3 n = normalize(vec3(cos(p.x * 1.7 + t) * 0.18, 1.0, cos(p.y * 2.3 - t * 1.3) * 0.18));
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	vec4 c = mix(deep, shallow, 0.5 + 0.25 * w);
-	ALBEDO = c.rgb;
-	ALPHA = clamp(c.a + fresnel * 0.3, 0.0, 0.95);
-	ROUGHNESS = 0.04;
-	METALLIC = 0.1;
-	SPECULAR = 0.9;
-	EMISSION = vec3(0.25, 0.85, 0.8) * glow * (0.4 + 0.6 * smoothstep(0.6, 1.0, w));
-}
-"""
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 
 var _koi: Array[Node3D] = []
 var _water_material: ShaderMaterial
@@ -84,10 +63,10 @@ func _dress() -> void:
 	_dressed = true
 	var water := model.find_child("Water", true, false) as MeshInstance3D
 	if water:
-		var shader := Shader.new()
-		shader.code = WATER_SHADER
-		_water_material = ShaderMaterial.new()
-		_water_material.shader = shader
+		# The botanical water (shaders/botanical_water.gdshader), its own
+		# copy so its evening glow is the pond's alone.
+		_water_material = STYLIZED.water(null).duplicate() as ShaderMaterial
+		_water_material.set_shader_parameter("foam_width", 0.06)
 		water.material_override = _water_material
 		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 3:

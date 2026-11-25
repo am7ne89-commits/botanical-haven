@@ -4,12 +4,17 @@ extends Node
 ## and let light through (subsurface scattering and backlight, so they glow
 ## green against a window), ceramic and glazed pots a light gloss. Each material is tuned only once.
 ## The "Next-Gen Cozy" pass on top:
-##   - opaque leaves become a living foliage shader: light through the leaf
-##     (subsurface scattering, off in Basse, and backlight) and a soft
-##     breeze in the vertex shader, phase-shifted per plant;
-##   - glass gets crisp reflections (roughness 0.05, a clear Fresnel coat);
-##   - water (cascade, pools, streams) becomes an animated shader with
-##     ripples and glints;
+##   - opaque leaves become the stylized foliage shader
+##     (shaders/stylized_foliage.gdshader: wind anchored at the base,
+##     BACKLIGHT translucency instead of subsurface scattering, tonal
+##     variety); small leafy meshes stop casting shadows;
+##   - greenhouse panes (roof, greenhouse, glass office, terrarium) become
+##     the greenhouse glass (clear straight on, golden Fresnel rim), other
+##     glass gets crisp reflections (roughness 0.05, a clear Fresnel coat);
+##   - water (cascade, pools, streams) becomes the botanical water shader
+##     (two scrolling ripple maps, emerald-teal depth, shore foam);
+##   - runes, enchanted crystals, elixirs and the Mother Tree's blossoms
+##     pulse with the Magic Charm glow (emission 1.2 to 2.2);
 ##   - wood gets a procedural grain (NoiseTexture2D normal and roughness
 ##     maps, stretched along the grain), terracotta and ceramic a fine
 ##     handmade grain: no more smooth plastic.
@@ -22,71 +27,12 @@ const CERAMIC_NAMES := ["Ceramic", "Glaze", "Terracotta", "Clay"]
 const LEAF_NAMES := ["Leaf", "Calathea", "Snake", "StarFrond", "Succulent", "CactusGreen", "Fern", "Ivy", "Hearts", "Frond", "Monstera", "Pothos"]
 const WATER_NAMES := ["Water", "CascadeWater", "PoolWater", "StreamWater"]
 
-const FOLIAGE_SHADER := """
-shader_type spatial;
-render_mode cull_disabled;
-uniform vec4 albedo : source_color = vec4(0.3, 0.6, 0.3, 1.0);
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform bool use_tex = false;
-uniform vec4 backlight_color : source_color = vec4(0.45, 0.65, 0.2, 1.0);
-uniform float sss = 0.35;
-uniform float breeze = 1.0;
-void vertex() {
-	// A soft breeze: the higher the vertex, the more it moves; each plant
-	// sways with its own phase.
-	vec3 root = NODE_POSITION_WORLD;
-	float h = max(VERTEX.y, 0.0);
-	float t = TIME * 1.6 + root.x * 1.7 + root.z * 1.3;
-	VERTEX.x += sin(t + VERTEX.y * 2.0) * 0.012 * h * breeze;
-	VERTEX.z += cos(t * 0.8 + VERTEX.x * 2.5) * 0.009 * h * breeze;
-}
-void fragment() {
-	vec4 c = albedo;
-	if (use_tex) {
-		c *= texture(albedo_tex, UV);
-	}
-	ALBEDO = c.rgb;
-	ROUGHNESS = 0.42;
-	SPECULAR = 0.6;
-	CLEARCOAT = 0.3;
-	CLEARCOAT_ROUGHNESS = 0.35;
-	BACKLIGHT = backlight_color.rgb;
-	SSS_LINE
-}
-"""
-
-const WATER_SHADER := """
-shader_type spatial;
-render_mode cull_disabled, depth_draw_always;
-uniform vec4 colour : source_color = vec4(0.55, 0.8, 0.95, 0.7);
-uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform float glow = 0.15;
-varying vec3 world_pos;
-void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-void fragment() {
-	vec2 uv = world_pos.xz * 1.6 + vec2(0.0, world_pos.y * 1.6);
-	vec3 n1 = texture(ripples, uv + vec2(TIME * 0.05, TIME * 0.11)).rgb;
-	vec3 n2 = texture(ripples, uv * 1.7 - vec2(TIME * 0.08, TIME * 0.04)).rgb;
-	NORMAL_MAP = mix(n1, n2, 0.5);
-	NORMAL_MAP_DEPTH = 0.6;
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = colour.rgb;
-	ROUGHNESS = 0.04;
-	SPECULAR = 0.8;
-	METALLIC = 0.0;
-	EMISSION = colour.rgb * glow * (0.6 + 0.4 * sin(TIME * 2.0 + world_pos.x * 6.0));
-	ALPHA = clamp(colour.a + fres * 0.35, 0.0, 1.0);
-}
-"""
+## The Phase 2 stylized shaders (foliage, water, glass, Magic Charm glow).
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 
 var _foliage_cache := {}
-var _water_shader: Shader
-var _foliage_shaders := {}
 var _wood_cache: Array = []
 var _grain_cache: Array = []
-var _ripple_cache: NoiseTexture2D
 
 
 func _ready() -> void:
@@ -126,6 +72,9 @@ func _tune_mesh(mesh) -> void:
 			var living := _living_material(material, String(mesh.name))
 			if living:
 				mesh.set_surface_override_material(i, living)
+				# Small leafy pieces: no shadow (a cheap shadow pass).
+				if living.shader == STYLIZED.FOLIAGE and mesh.get_aabb().get_longest_axis_size() < 0.8:
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if material.has_meta("_tuned"):
 			continue
 		# The Blender models: tuned by what their material is made of.
@@ -149,8 +98,8 @@ func _tune_mesh(mesh) -> void:
 			material.rim_tint = 0.6
 			# Light passing through the leaf: soft inner scattering, and a warm
 			# green glow when the sun or a lamp is behind it.
-			material.subsurf_scatter_enabled = true
-			material.subsurf_scatter_strength = 0.35
+			# (Subsurface scattering off: its screen-space pass is too costly.)
+			material.subsurf_scatter_enabled = false
 			material.backlight_enabled = true
 			material.backlight = (material.albedo_color * 0.55).lerp(Color(0.55, 0.75, 0.25), 0.3)
 			# Fine veins and a soft waxy relief.
@@ -235,46 +184,28 @@ func _tune_by_name(material: StandardMaterial3D) -> bool:
 	return true
 
 
-## The foliage or water shader for a material, or null (cached).
+## The stylized material replacing this one (StylizedMaterials), or null:
+## water, greenhouse glass, Magic Charm glow or living foliage (cached per
+## source material, except the glow).
 func _living_material(material: StandardMaterial3D, part: String) -> ShaderMaterial:
 	var name := material.resource_name
-	if _contains_any(name, WATER_NAMES) and not name.begins_with("Rain"):
-		if _foliage_cache.has(material):
-			return _foliage_cache[material]
-		if _water_shader == null:
-			_water_shader = Shader.new()
-			_water_shader.code = WATER_SHADER
-		var water := ShaderMaterial.new()
-		water.shader = _water_shader
-		var c := material.albedo_color
-		water.set_shader_parameter("colour", Color(c.r, c.g, c.b, clampf(c.a, 0.45, 0.85)))
-		water.set_shader_parameter("ripples", _ripples())
-		_foliage_cache[material] = water
-		return water
-	var leafy := _contains_any(name, LEAF_NAMES) or (name == "" and _matches(part, ["Leaf", "Leaves", "Foliage", "Frond", "Vine"]))
-	if not leafy or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.emission_enabled:
-		return null
 	if _foliage_cache.has(material):
 		return _foliage_cache[material]
-	var foliage := ShaderMaterial.new()
-	foliage.shader = _foliage_shader(GraphicsQuality.level() != "low")
-	foliage.set_shader_parameter("albedo", material.albedo_color)
-	if material.albedo_texture:
-		foliage.set_shader_parameter("albedo_tex", material.albedo_texture)
-		foliage.set_shader_parameter("use_tex", true)
-	foliage.set_shader_parameter("backlight_color", (material.albedo_color * 0.55).lerp(Color(0.55, 0.75, 0.25), 0.3))
-	foliage.set_shader_parameter("sss", 0.35)
-	_foliage_cache[material] = foliage
-	return foliage
-
-
-## Subsurface scattering has a screen-space cost: left out in Basse.
-func _foliage_shader(with_sss: bool) -> Shader:
-	if not _foliage_shaders.has(with_sss):
-		var shader := Shader.new()
-		shader.code = FOLIAGE_SHADER.replace("SSS_LINE", "SSS_STRENGTH = sss;" if with_sss else "")
-		_foliage_shaders[with_sss] = shader
-	return _foliage_shaders[with_sss]
+	var living: ShaderMaterial = null
+	if _contains_any(name, WATER_NAMES) and not name.begins_with("Rain"):
+		living = STYLIZED.water(material)
+	elif STYLIZED.is_pane(name):
+		living = STYLIZED.glass(material)
+	elif STYLIZED.is_magic(material):
+		# Its own material: the pieces that breathe scale it themselves.
+		return STYLIZED.magic(material)
+	else:
+		var leafy := _contains_any(name, LEAF_NAMES) or (name == "" and _matches(part, ["Leaf", "Leaves", "Foliage", "Frond", "Vine"]))
+		if not leafy or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.emission_enabled:
+			return null
+		living = STYLIZED.foliage(material)
+	_foliage_cache[material] = living
+	return living
 
 
 func _contains_any(text: String, words: Array) -> bool:
@@ -332,21 +263,6 @@ func _grain(normal: bool) -> NoiseTexture2D:
 				texture.color_ramp = ramp
 			_grain_cache.append(texture)
 	return _grain_cache[1 if normal else 0]
-
-
-func _ripples() -> NoiseTexture2D:
-	if _ripple_cache == null:
-		var noise := FastNoiseLite.new()
-		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-		noise.frequency = 0.05
-		_ripple_cache = NoiseTexture2D.new()
-		_ripple_cache.width = 128
-		_ripple_cache.height = 128
-		_ripple_cache.seamless = true
-		_ripple_cache.as_normal_map = true
-		_ripple_cache.bump_strength = 5.0
-		_ripple_cache.noise = noise
-	return _ripple_cache
 
 
 func _wood_grain(material: StandardMaterial3D) -> void:

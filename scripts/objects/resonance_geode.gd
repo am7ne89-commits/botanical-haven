@@ -11,6 +11,7 @@ extends "res://scripts/objects/model_prop.gd"
 ## of different kinds visited in turn may be pollinated into a rare hybrid
 ## seed (Economy.add_hybrid). Saved with the object.
 
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 const SPIRIT_MODEL := "res://assets/models/props/winged_firefly_spirit.glb"
 const CHARGE_REACH := 3.0
 const CHARGE_PER_WATER := 0.25
@@ -65,13 +66,13 @@ func _process(delta: float) -> void:
 				for i in instance.mesh.get_surface_count():
 					var material := instance.mesh.surface_get_material(i) as StandardMaterial3D
 					if material and material.emission_enabled:
-						material = material.duplicate()
-						instance.set_surface_override_material(i, material)
-						material.set_meta("_base", material.emission_energy_multiplier)
-						_glows.append(material)
+						# The Magic Charm pulse (StylizedMaterials), scaled by the charge.
+						var glow_material: Material = STYLIZED.magic(material) if STYLIZED.is_magic(material) else material.duplicate()
+						instance.set_surface_override_material(i, glow_material)
+						_glows.append(glow_material)
 	var pulse := 0.85 + 0.15 * sin(_time * (2.0 + charge * 4.0))
 	for material in _glows:
-		material.emission_energy_multiplier = float(material.get_meta("_base")) * (0.3 + charge * 2.2) * pulse
+		STYLIZED.set_strength(material, (0.3 + charge * 2.2) * pulse)
 	_geode_light.light_energy = (0.1 + charge * 0.9) * pulse
 
 

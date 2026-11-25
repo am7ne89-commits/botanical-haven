@@ -16,6 +16,7 @@ const REACH := 2.5
 
 @export var kind := "growth"
 
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 var _liquid: Array = []
 var _time := randf() * 6.0
 var _layer: CanvasLayer
@@ -44,10 +45,10 @@ func _ready() -> void:
 				for i in instance.mesh.get_surface_count():
 					var material := instance.mesh.surface_get_material(i) as StandardMaterial3D
 					if material and material.emission_enabled:
-						material = material.duplicate()
-						instance.set_surface_override_material(i, material)
-						material.set_meta("_base", material.emission_energy_multiplier)
-						_liquid.append(material)
+						# The elixir's Magic Charm pulse (StylizedMaterials).
+						var glow_material: Material = STYLIZED.magic(material) if STYLIZED.is_magic(material) else material.duplicate()
+						instance.set_surface_override_material(i, glow_material)
+						_liquid.append(glow_material)
 	var glow := OmniLight3D.new()
 	glow.light_color = COLORS.get(kind, Color.WHITE)
 	glow.light_energy = 0.25
@@ -62,7 +63,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	var breathe := 0.8 + 0.2 * sin(_time * 1.6)
 	for material in _liquid:
-		material.emission_energy_multiplier = float(material.get_meta("_base")) * breathe
+		STYLIZED.set_strength(material, breathe)
 
 
 func _nearest_plant() -> Node3D:

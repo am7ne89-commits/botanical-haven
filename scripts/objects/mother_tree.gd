@@ -9,6 +9,7 @@ extends "res://scripts/objects/model_prop.gd"
 
 var vitality := 0.5
 
+const STYLIZED := preload("res://scripts/stylized_materials.gd")
 var _glows: Array = []
 var _tree_light: OmniLight3D
 var _petals: GPUParticles3D
@@ -42,7 +43,7 @@ func _process(delta: float) -> void:
 		_petals.amount_ratio = clampf(0.25 + vitality, 0.0, 1.0)
 	var breathe := 0.85 + 0.15 * sin(_time * 1.2)
 	for material in _glows:
-		material.emission_energy_multiplier = float(material.get_meta("_base")) * (0.3 + vitality * 2.2) * breathe
+		STYLIZED.set_strength(material, (0.3 + vitality * 2.2) * breathe)
 	_tree_light.light_energy = (0.3 + vitality * 1.4) * breathe
 
 
@@ -81,10 +82,11 @@ func _find_glows() -> void:
 			for i in instance.mesh.get_surface_count():
 				var material := instance.mesh.surface_get_material(i) as StandardMaterial3D
 				if material and material.emission_enabled:
-					material = material.duplicate()
-					instance.set_surface_override_material(i, material)
-					material.set_meta("_base", material.emission_energy_multiplier)
-					_glows.append(material)
+					# The blossoms' Magic Charm pulse (StylizedMaterials),
+					# scaled by the tree's vitality.
+					var glow_material: Material = STYLIZED.magic(material) if STYLIZED.is_magic(material) else material.duplicate()
+					instance.set_surface_override_material(i, glow_material)
+					_glows.append(glow_material)
 
 
 ## Glowing petals drifting down from the canopy.
