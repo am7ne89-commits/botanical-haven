@@ -1382,6 +1382,42 @@
 			"category": "decor"
 		},
 		{
+			"id": "hero_monstera",
+			"name": "Monstera vedette en terre cuite",
+			"scene": "res://scenes/decor/hero_monstera.tscn",
+			"icon": "res://assets/icons/monstera.svg",
+			"price": 180,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hero_calathea",
+			"name": "Calathea vedette, cache-pot cannelé",
+			"scene": "res://scenes/decor/hero_calathea.tscn",
+			"icon": "res://assets/icons/calathea.png",
+			"price": 150,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hero_lunar_fern",
+			"name": "Fougère lunaire en vasque de pierre",
+			"scene": "res://scenes/decor/hero_lunar_fern.tscn",
+			"icon": "res://assets/icons/fern.svg",
+			"price": 210,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "hanging_pothos_vine",
+			"name": "Pothos doré en macramé suspendu",
+			"scene": "res://scenes/decor/hanging_pothos_vine.tscn",
+			"icon": "res://assets/icons/hanging_plant.svg",
+			"price": 95,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

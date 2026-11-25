@@ -22,6 +22,11 @@ uniform float breeze = 1.0;
 // How far the colour drifts from plant to plant (0 = none).
 uniform float variation : hint_range(0.0, 0.3) = 0.1;
 uniform float roughness : hint_range(0.0, 1.0) = 0.45;
+// The Phase 3 hero plants carry their own sway weights in the vertex
+// colour (R: 0 at the stem, 1 at the leaf tips; G: base-to-tip), so even a
+// hanging vine sways from its tips: use_vertex_weights switches to them.
+uniform bool use_vertex_weights = false;
+uniform float vertex_weight_scale = 1.2;
 
 varying float tone;
 
@@ -31,6 +36,9 @@ void vertex() {
 	// Only above the base, and more the higher the vertex.
 	float h = max(VERTEX.y, 0.0);
 	float weight = min(h * h * 0.8 + h * 0.2, 3.0);
+	if (use_vertex_weights) {
+		weight = COLOR.r * vertex_weight_scale * (0.7 + 0.3 * COLOR.g);
+	}
 	float t = TIME * wind_speed + world_phase;
 	VERTEX.x += sin(t + VERTEX.y * 2.0) * 0.014 * weight * breeze;
 	VERTEX.z += sin(t * 0.83 + VERTEX.x * 2.5 + 1.3) * 0.010 * weight * breeze;

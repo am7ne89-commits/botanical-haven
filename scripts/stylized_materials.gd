@@ -44,8 +44,8 @@ static func is_magic(material: BaseMaterial3D) -> bool:
 	return name.contains("Crystal")
 
 
-static func foliage(source: BaseMaterial3D, breeze := 1.0) -> ShaderMaterial:
-	var key := ["foliage", source, breeze]
+static func foliage(source: BaseMaterial3D, breeze := 1.0, vertex_weights := 0.0) -> ShaderMaterial:
+	var key := ["foliage", source, breeze, vertex_weights]
 	if _cache.has(key):
 		return _cache[key]
 	var m := ShaderMaterial.new()
@@ -58,6 +58,9 @@ static func foliage(source: BaseMaterial3D, breeze := 1.0) -> ShaderMaterial:
 	# Warm lime-emerald light through the leaf, from the leaf's own green.
 	m.set_shader_parameter("backlight_color", (c * 0.55).lerp(Color(0.6, 0.8, 0.25), 0.35))
 	m.set_shader_parameter("breeze", breeze)
+	if vertex_weights > 0.0:
+		m.set_shader_parameter("use_vertex_weights", true)
+		m.set_shader_parameter("vertex_weight_scale", vertex_weights)
 	m.set_shader_parameter("roughness", clampf(source.roughness if source else 0.45, 0.35, 0.6))
 	_cache[key] = m
 	return m
@@ -122,6 +125,27 @@ static func set_strength(material: Material, value: float) -> void:
 		var base := float(material.get_meta("_base", (material as BaseMaterial3D).emission_energy_multiplier))
 		material.set_meta("_base", base)
 		(material as BaseMaterial3D).emission_energy_multiplier = base * value
+
+
+## The Phase 3 hero plants (assets/models/plants/hero_*.glb,
+## hanging_pothos_vine.glb, tools/blender_hero_plants.py): every surface
+## of their "Leaves" mesh (leaves and stems) gets the stylized foliage,
+## swaying by the weights painted in its vertex colours, and casts no
+## shadow (Intel UHD). True once done.
+static func dress_hero(model: Node, sway := 1.2) -> bool:
+	if model == null:
+		return false
+	var leaves := model.find_child("Leaves", true, false) as MeshInstance3D
+	if leaves == null or leaves.mesh == null:
+		return false
+	for i in leaves.mesh.get_surface_count():
+		var source := leaves.mesh.surface_get_material(i) as BaseMaterial3D
+		leaves.set_surface_override_material(i, foliage(source, 1.0, sway))
+	leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var glow := model.find_child("Glow", true, false) as GeometryInstance3D
+	if glow:
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return true
 
 
 ## Two different seamless ripple normal maps (for the two scrolling layers).

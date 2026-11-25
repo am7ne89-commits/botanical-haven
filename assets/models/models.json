@@ -997,6 +997,19 @@
 	"pond_bench": {
 		"fit": false
 	},
+	"hero_monstera": {
+		"fit": false
+	},
+	"hero_calathea": {
+		"fit": false
+	},
+	"hero_lunar_fern": {
+		"fit": false
+	},
+	"hanging_pothos_vine": {
+		"fit": false,
+		"keep_origin": true
+	},
 	"tea_cart": {
 		"fit": false
 	},

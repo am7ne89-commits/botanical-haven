@@ -73,6 +73,7 @@ var tree_given := false
 var terrarium_station_given := false
 var lanterns_given := false
 var xl_zones_given := false
+var hero_plants_given := false
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -91,7 +92,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "xl_zones_given": xl_zones_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "xl_zones_given": xl_zones_given, "hero_plants_given": hero_plants_given, "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -123,6 +124,7 @@ func set_state(state: Dictionary) -> void:
 	terrarium_station_given = bool(state.get("terrarium_station_given", false))
 	lanterns_given = bool(state.get("lanterns_given", false))
 	xl_zones_given = bool(state.get("xl_zones_given", false))
+	hero_plants_given = bool(state.get("hero_plants_given", false))
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -273,6 +275,11 @@ func rebuild() -> void:
 			style.set_walls(cream)
 		if controller:
 			controller.layout_changed.emit()
+	# The Phase 3 hero plants on the display tables and the beams, once
+	# (after the models are in, to tell the plain stand-ins apart).
+	if not hero_plants_given:
+		hero_plants_given = true
+		get_tree().create_timer(2.0).timeout.connect(_hero_plants)
 	# The big shop: its five areas once (after every placement above), then
 	# its signs, works in progress and butterflies on every load.
 	if float(room_builder.width) >= 24.0:
@@ -1183,6 +1190,78 @@ func _xl_zones() -> void:
 			moved += 1
 	print("🗺️ Grande boutique : %d meubles rangés en 5 pôles (place de l'Arbre-Mère, allée des plantes, alchimie, ateliers, accueil)" % moved)
 	controller.layout_changed.emit()
+
+
+## Phase 3 hero plants (tools/blender_hero_plants.py), set out once:
+## on each display table, a plain stand-in plant (no 3D model: shapes
+## built in code) goes back to the stock and a hero plant takes its spot;
+## free table spots get the rest, so every table shows them. Over the
+## plant alley (or the middle of a smaller shop), golden pothos vines hang
+## from the beams, replacing any plain hanging stand-in.
+const HERO_TABLE_PLANTS := ["hero_monstera", "hero_calathea", "hero_lunar_fern"]
+const HERO_TABLE_SPOTS := [Vector3(-0.6, 0, 0.0), Vector3(0.0, 0, 0.15), Vector3(0.6, 0, 0.0)]
+
+
+func _hero_plants() -> void:
+	if controller == null or room_builder == null or not is_inside_tree():
+		return
+	var placed := 0
+	var k := 0
+	for table in get_tree().get_nodes_in_group("draggable"):
+		if not (table is Node3D) or not table.scene_file_path.ends_with("display_table.tscn"):
+			continue
+		var rect := _rect_of(table).grow(0.05)
+		# Plain stand-ins on this table: swapped for hero plants.
+		var spots: Array[Vector3] = []
+		for node in get_tree().get_nodes_in_group("draggable"):
+			if not (node is Node3D) or node == table or node.global_position.y < 0.3:
+				continue
+			if not rect.has_point(Vector2(node.global_position.x, node.global_position.z)):
+				continue
+			if Catalog.is_plant(node) and not node.has_node("Model"):
+				spots.append(node.global_position)
+				var id := str(Catalog.by_scene(node.scene_file_path).get("id", ""))
+				if economy and id != "":
+					economy.stock[id] = economy.stock_of(id) + 1
+				node.queue_free()
+		# And the free spots of the table top.
+		for offset in HERO_TABLE_SPOTS:
+			var at: Vector3 = (table as Node3D).global_transform * offset
+			var top := PlantLayout.surface_height(get_world_3d(), at, table)
+			if top > 0.3 and top < 1.4 and _top_is_free(Vector3(at.x, top, at.z), table):
+				spots.append(Vector3(at.x, top, at.z))
+		for spot in spots.slice(0, 3):
+			var prop := _new_prop(HERO_TABLE_PLANTS[k % HERO_TABLE_PLANTS.size()])
+			prop.global_position = spot
+			prop.rotation.y = randf() * TAU
+			k += 1
+			placed += 1
+	# Golden pothos on the beams.
+	var hung := 0
+	for node in get_tree().get_nodes_in_group("ceiling_hung"):
+		if node is Node3D and not node.has_node("Model") and not node.is_in_group("canopy_shelf") and Catalog.by_scene(node.scene_file_path).get("category", "") == "plant":
+			var at: Vector3 = node.global_position
+			node.queue_free()
+			_new_prop("hanging_pothos_vine").global_position = at
+			hung += 1
+	var centre := Vector3(13.0, 0, 1.5) if float(room_builder.width) >= 24.0 else Vector3(room_builder.x_min + room_builder.width * 0.5, 0, room_builder.z_min + room_builder.depth * 0.35)
+	for offset in [Vector3(-2.0, 0, 0), Vector3(0, 0, 0), Vector3(2.0, 0, 0), Vector3(-1.0, 0, 1.5), Vector3(1.0, 0, 1.5)]:
+		if hung >= 3:
+			break
+		var spot: Vector3 = controller._snap_ceiling(centre + offset)
+		if _ceiling_is_free(spot):
+			_new_prop("hanging_pothos_vine").global_position = spot
+			hung += 1
+	print("🌿 Plantes vedettes : %d sur les tables, %d pothos suspendus aux poutres" % [placed, hung])
+	controller.layout_changed.emit()
+
+
+## No other piece already standing at this spot on a table top.
+func _top_is_free(spot: Vector3, table: Node3D) -> bool:
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if node is Node3D and node != table and absf(node.global_position.y - spot.y) < 0.3 				and Vector2(node.global_position.x - spot.x, node.global_position.z - spot.z).length() < 0.32:
+			return false
+	return true
 
 
 ## Wall pieces of the big shop: [id, near, wall (0 back, 1 left)].
