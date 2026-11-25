@@ -234,6 +234,11 @@ func _build_blender_room(role: String) -> void:
 	add_child(room)
 	# Real finishes on its floor, walls, stone and beams (RoomLook).
 	RoomLook.dress(room)
+	# Fake sunbeams through the big shop's cathedral glass roof.
+	if role == "office":
+		var beams: Node3D = preload("res://scripts/skylight_sunbeams.gd").new()
+		beams.set("room_builder", self)
+		add_child(beams)
 	for mesh in room.find_children("*", "MeshInstance3D", true, false):
 		var part_name := String(mesh.name)
 		if part_name.begins_with("Interact_") or part_name.begins_with("Plant_Slot_"):

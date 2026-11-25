@@ -7,14 +7,17 @@ extends Node
 ## also renders the 3D at a lower resolution and drops the glow and the
 ## tilt-shift; Haute turns everything on. Without a saved choice,
 ## integrated Intel graphics start on Basse, everything else on Moyenne.
-## The "Next-Gen Cozy" look, on every level, tuned for Intel UHD: a warm
-## golden sun with soft shadows, soft contact shadows (SSAO, lighter in
-## Basse), golden light rays in a light volumetric fog that only lives in
-## front of the windows (FogVolume boxes, Seasons), a restrained glow, the
-## ACES tonemap and a warm colour grade (blue-emerald shadows, golden
-## highlights).
+## The "Next-Gen Cozy" look, on every level, tuned for Intel UHD (Phase 1
+## lighting): ACES (exposure 1.03, white 6), a warm afternoon sun 38 degrees
+## high with two-split soft shadows on a 1024 map, a subtle glow on
+## emissive things only, a warm colour grade (blue-emerald shadows, golden
+## highlights). Fake additive sunbeams under the glass roof
+## (SkylightSunbeams) replace the volumetric fog; SSAO only in Haute, at
+## its lowest quality; no SSR, SDFGI, volumetric fog or depth of field.
 
 const LEVELS := ["low", "medium", "high"]
+## The sun's height above the horizon (Phase 1 lighting).
+const SUN_HEIGHT_DEGREES := 38.0
 const NAMES := {"low": "Basse", "medium": "Moyenne", "high": "Haute"}
 
 signal changed(level: String)
@@ -62,22 +65,20 @@ func cycle() -> void:
 ## (apply) and the intro's own (IntroSequence), for the quality level given.
 static func style_environment(env: Environment, current: String) -> void:
 	var high := current == "high"
-	var low := current == "low"
 	var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
-	# Screen-space reflections stay off: little to reflect, a high cost.
+	# Phase 1 (Intel UHD budget): no screen-space reflections, no SDFGI,
+	# no volumetric fog (the sunbeams are fake additive meshes,
+	# SkylightSunbeams), no bounce light.
 	env.ssr_enabled = false
-	# Haute: contact shadows (SSAO), bounce light (SSIL) and sunbeams in a
-	# light volumetric fog. Moyenne keeps SSAO and the glow. Basse keeps
-	# only the glow. (These exist in Forward+ only.)
-	# Soft contact shadows under every pot, table and character, on every
-	# level: half resolution and the lightest quality in Basse.
-	env.ssao_enabled = forward
+	env.sdfgi_enabled = false
+	env.ssil_enabled = false
+	# Ambient occlusion: off in Basse and Moyenne; in Haute only, at the
+	# very lowest quality and half resolution (Forward+ only).
+	env.ssao_enabled = forward and high
 	if forward:
-		RenderingServer.environment_set_ssao_quality(
-			RenderingServer.ENV_SSAO_QUALITY_MEDIUM if high else (RenderingServer.ENV_SSAO_QUALITY_VERY_LOW if low else RenderingServer.ENV_SSAO_QUALITY_LOW),
-			not high, 0.5, 2, 50.0, 300.0)
-	env.ssao_radius = 0.6
-	env.ssao_intensity = 1.8
+		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, 0.5, 2, 50.0, 300.0)
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 1.35
 	env.ssao_power = 1.5
 	env.ssao_detail = 0.5
 	env.ssao_horizon = 0.06
@@ -86,7 +87,7 @@ static func style_environment(env: Environment, current: String) -> void:
 	env.ssao_ao_channel_affect = 0.0
 	# ACES: deep, filmic contrast with gentle highlights.
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.08
+	env.tonemap_exposure = 1.03
 	env.tonemap_white = 6.0
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.12
@@ -94,34 +95,15 @@ static func style_environment(env: Environment, current: String) -> void:
 	env.adjustment_brightness = 1.0
 	# The warm grade: blue-emerald in the shadows, golden in the lights.
 	env.adjustment_color_correction = _grade()
-	# Glow only on what really shines (magic plants, lanterns, bulbs),
-	# lower than before so nothing turns into a milky haze.
+	# A subtle glow that only what really shines reaches (emissive magic
+	# plants, lanterns, bulbs: above 1.25 in HDR, no bloom of the rest).
 	env.glow_enabled = true
-	env.glow_intensity = 0.12
+	env.glow_intensity = 0.35
 	env.glow_strength = 0.8
 	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.8
+	env.glow_hdr_threshold = 1.25
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.ssil_enabled = false
-	# Golden light rays: a volumetric fog with no density of its own, made
-	# visible only by the FogVolume boxes in front of the windows
-	# (Seasons), and lit by the sun alone. Coarse froxels in Basse.
-	env.volumetric_fog_enabled = forward
-	if forward:
-		env.volumetric_fog_density = 0.0
-		env.volumetric_fog_albedo = Color(1.0, 0.93, 0.8)
-		env.volumetric_fog_emission_energy = 0.0
-		env.volumetric_fog_anisotropy = 0.65
-		env.volumetric_fog_length = 22.0
-		env.volumetric_fog_detail_spread = 2.0
-		env.volumetric_fog_gi_inject = 0.0
-		env.volumetric_fog_ambient_inject = 0.0
-		env.volumetric_fog_sky_affect = 0.0
-		env.volumetric_fog_temporal_reprojection_enabled = true
-		env.volumetric_fog_temporal_reprojection_amount = 0.9
-		var size := 96 if high else (48 if low else 64)
-		RenderingServer.environment_set_volumetric_fog_volume_size(size, 64 if high else (32 if low else 48))
-		RenderingServer.environment_set_volumetric_fog_filter_active(true)
+	env.volumetric_fog_enabled = false
 
 
 ## The colour grade: the screen's brightness mapped to a colour, from deep
@@ -186,7 +168,8 @@ func apply() -> void:
 		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if high else (RenderingServer.SHADOW_QUALITY_HARD if low else RenderingServer.SHADOW_QUALITY_SOFT_LOW))
 	RenderingServer.positional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if high else RenderingServer.SHADOW_QUALITY_HARD)
-	RenderingServer.directional_shadow_atlas_set_size(4096 if high else 2048, true)
+	# Sun shadow map about 1024 (2048 in Haute), two PSSM splits.
+	RenderingServer.directional_shadow_atlas_set_size(2048 if high else 1024, true)
 	# Crisp, economical sun shadows: only as far as the shop reaches.
 	var sun := get_tree().current_scene.find_child("SunLight", true, false) as DirectionalLight3D if get_tree().current_scene else null
 	if sun:
@@ -200,7 +183,10 @@ func apply() -> void:
 		sun.shadow_normal_bias = 1.0
 		sun.shadow_blur = 1.6 if not low else 1.2
 		sun.shadow_opacity = 0.85
-		sun.light_volumetric_fog_energy = 3.0
+		sun.light_volumetric_fog_energy = 0.0
+		# Warm afternoon sun about 38 degrees high through the glass roof
+		# (the weather only turns its heading through the day).
+		sun.rotation.x = deg_to_rad(-SUN_HEIGHT_DEGREES)
 	# The fill light brightens the shade but stays out of the fog.
 	var fill := get_tree().current_scene.find_child("FillLight", true, false) as DirectionalLight3D if get_tree().current_scene else null
 	if fill:

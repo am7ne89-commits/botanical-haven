@@ -87,6 +87,8 @@ var _game_lens: CameraAttributesPractical
 var _arm := -1.0
 const ARM_MASK := 1
 const ARM_MARGIN := 0.25
+## The game camera's depth of field (off: Phase 1 graphics budget).
+const GAME_DOF := false
 
 
 func _ready() -> void:
@@ -95,8 +97,9 @@ func _ready() -> void:
 	_target_size = size
 	_target_pivot = pivot
 	_game_lens = CameraAttributesPractical.new()
-	_game_lens.dof_blur_far_enabled = true
-	_game_lens.dof_blur_near_enabled = true
+	# Depth of field off in play (Phase 1 graphics: too costly on Intel UHD).
+	_game_lens.dof_blur_far_enabled = GAME_DOF
+	_game_lens.dof_blur_near_enabled = GAME_DOF
 	_game_lens.dof_blur_amount = 0.05
 	attributes = _game_lens
 	_apply()
@@ -105,7 +108,7 @@ func _ready() -> void:
 ## Keeps the sharp zone on the room: from a little before the pivot to a
 ## little after, wider when zoomed out.
 func _update_game_dof() -> void:
-	if _game_lens == null or attributes != _game_lens:
+	if not GAME_DOF or _game_lens == null or attributes != _game_lens:
 		return
 	var to_pivot := global_position.distance_to(pivot)
 	if interior:
