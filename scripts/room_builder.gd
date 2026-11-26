@@ -306,6 +306,11 @@ func build() -> void:
 	var atmosphere: Node = preload("res://scripts/atmosphere_particles.gd").new()
 	atmosphere.name = "AtmosphereParticles"
 	add_child(atmosphere)
+	# Release fix: nothing standing inside something else (LayoutTidy).
+	var tidy: Node = preload("res://scripts/layout_tidy.gd").new()
+	tidy.name = "LayoutTidy"
+	tidy.set("room_builder", self)
+	add_child(tidy)
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)

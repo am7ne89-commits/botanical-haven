@@ -61,7 +61,13 @@ const INTERIOR_FOV := 75.0
 const INTERIOR_CEILING := 2.75
 ## Inside, the view looks down this much by default (degrees): from high
 ## in a corner, across the whole room.
-const INTERIOR_PITCH := 20.0
+## Higher than before (20): the camera no longer skims the floor among the
+## furniture and the people.
+const INTERIOR_PITCH := 32.0
+## The camera never comes closer than this to what it looks at (zoom in,
+## focus on a station or a person): it used to end up inside desks and heads.
+const MIN_REACH := 2.4
+const MIN_FOCUS_SIZE := 5.0
 var _orbiting := false
 var _panning := false
 ## The work spot the camera is framing ("" = the whole room).
@@ -85,6 +91,9 @@ var _game_lens: CameraAttributesPractical
 ## The spring arm's current length (smoothed: it shortens at once, grows back
 ## gently).
 var _arm := -1.0
+## Furniture between the camera and what it looks at turns see-through
+## (instead of the camera jumping in front of it, into the clutter).
+var _faded: Array = []
 const ARM_MASK := 1
 const ARM_MARGIN := 0.25
 ## The game camera's depth of field (off: Phase 1 graphics budget).
@@ -158,7 +167,7 @@ signal inspection_ended
 ## smoothing in _process does the rest, no extra work per frame).
 func focus_on(name: String, point: Vector3, zoom: float) -> void:
 	focus = name
-	_animate_to(point, zoom, 0.0)
+	_animate_to(point, maxf(zoom, MIN_FOCUS_SIZE), 0.0)
 	focus_changed.emit(name)
 
 
@@ -189,8 +198,8 @@ func cinematic(point: Vector3, zoom: float, tilt := 24.0, yaw := -8.0, seconds :
 		_focus_tween.kill()
 	_focus_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_focus_tween.tween_property(self, "_target_pivot", point, seconds)
-	_focus_tween.tween_property(self, "_target_size", zoom, seconds)
-	_focus_tween.tween_property(self, "_target_pitch", clampf(tilt, min_pitch, max_pitch), seconds)
+	_focus_tween.tween_property(self, "_target_size", maxf(zoom, MIN_FOCUS_SIZE - 0.5), seconds)
+	_focus_tween.tween_property(self, "_target_pitch", clampf(maxf(tilt, 28.0), min_pitch, max_pitch), seconds)
 	_focus_tween.tween_property(self, "_target_yaw", yaw, seconds)
 	_focus_tween.tween_property(self, "_cine", 1.0, seconds)
 	focus_changed.emit(focus)
@@ -290,11 +299,11 @@ func _free_input(event: InputEvent) -> bool:
 			_panning = event.pressed
 			return true
 		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_target_size = clampf(_target_size - zoom_step, 2.5, max_size)
+			_target_size = clampf(_target_size - zoom_step, MIN_FOCUS_SIZE - 0.5, max_size)
 			moved.emit()
 			return true
 		if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_target_size = clampf(_target_size + zoom_step, 2.5, max_size)
+			_target_size = clampf(_target_size + zoom_step, MIN_FOCUS_SIZE - 0.5, max_size)
 			moved.emit()
 			return true
 	elif event is InputEventMouseMotion:
@@ -419,15 +428,59 @@ func _spring(target: Vector3, direction: Vector3, limit: float) -> float:
 	var reach := limit
 	if is_inside_tree():
 		var query := PhysicsRayQueryParameters3D.create(target, target + direction * limit, ARM_MASK)
-		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty() and not (hit.collider and hit.collider.is_in_group("people")):
+		var space := get_world_3d().direct_space_state
+		var occluders: Array = []
+		var skip: Array[RID] = []
+		for attempt in 4:
+			query.exclude = skip
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+			var piece := _furniture_of(hit.collider)
+			if piece != null or (hit.collider and hit.collider.is_in_group("people")):
+				# Furniture and people in the way: seen through, not dodged.
+				if piece != null:
+					occluders.append(piece)
+				skip.append(hit.rid)
+				continue
+			# A wall or the roof: the camera stays in front of it.
 			reach = maxf(0.5, target.distance_to(hit.position) - ARM_MARGIN)
+			break
+		_fade_occluders(occluders)
 	# Shorten at once (never clip into the obstacle), grow back smoothly.
 	if _arm < 0.0 or reach < _arm:
 		_arm = reach
 	else:
 		_arm = lerpf(_arm, reach, 0.12)
 	return _arm
+
+
+## The draggable piece of furniture a collider belongs to, or null.
+func _furniture_of(node) -> Node3D:
+	while node != null:
+		if node is Node3D and node.is_in_group("draggable"):
+			return node
+		node = node.get_parent()
+	return null
+
+
+## Pieces between the camera and the view fade to 35 %; the others come back.
+func _fade_occluders(occluders: Array) -> void:
+	for piece in _faded.duplicate():
+		if not is_instance_valid(piece):
+			_faded.erase(piece)
+		elif not occluders.has(piece):
+			_set_see_through(piece, false)
+			_faded.erase(piece)
+	for piece in occluders:
+		if not _faded.has(piece):
+			_set_see_through(piece, true)
+			_faded.append(piece)
+
+
+func _set_see_through(piece: Node3D, on: bool) -> void:
+	for mesh in piece.find_children("*", "GeometryInstance3D", true, false):
+		(mesh as GeometryInstance3D).transparency = 0.65 if on else 0.0
 
 
 func _apply() -> void:
@@ -465,7 +518,7 @@ func _apply_interior(direction: Vector3) -> void:
 			continue
 		var bound: float = box.end[axis] if d > 0.0 else box.position[axis]
 		reach = minf(reach, (bound - target[axis]) / d)
-	reach = maxf(reach, 0.8)
+	reach = maxf(reach, MIN_REACH)
 	# The spring arm: in front of any post, shelf or wall in between, sliding
 	# along it as the view turns.
 	reach = minf(reach, _spring(target, direction, reach))

@@ -189,13 +189,14 @@ func _build() -> void:
 	frame.content_margin_top = 4
 	frame.content_margin_bottom = 4
 	chip.add_theme_stylebox_override("panel", frame)
+	# The sage ribbon keeps its colour (BotanicalUI turns dark boxes to parchment).
+	chip.set_meta("no_parchment", true)
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chip.custom_minimum_size = Vector2(0, 30)
 	day_row.add_child(chip)
 	_day_label = Label.new()
 	_day_label.add_theme_font_size_override("font_size", 13)
 	_day_label.add_theme_color_override("font_color", Color("#F6EFE2"))
-	_day_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_day_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_day_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	chip.add_child(_day_label)
