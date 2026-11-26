@@ -46,6 +46,10 @@ static func density() -> float:
 
 func _ready() -> void:
 	add_to_group("graphics_quality")
+	# Phase 5: only the sun casts shadows (ShadowAudit).
+	var audit: Node = preload("res://scripts/shadow_audit.gd").new()
+	audit.name = "ShadowAudit"
+	add_child(audit)
 	apply()
 	print("✅ Refonte graphique activée sur la scène principale")
 	print("   (%s · qualité %s · %s)" % [get_tree().current_scene.scene_file_path if get_tree().current_scene else "?", level(),

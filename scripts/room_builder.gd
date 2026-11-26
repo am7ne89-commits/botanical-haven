@@ -302,6 +302,10 @@ func build() -> void:
 	var contact_shadows := preload("res://scripts/contact_shadows.gd").new()
 	contact_shadows.name = "ContactShadows"
 	add_child(contact_shadows)
+	# Phase 5: pollen in the sunbeams, fireflies, steam (AtmosphereParticles).
+	var atmosphere: Node = preload("res://scripts/atmosphere_particles.gd").new()
+	atmosphere.name = "AtmosphereParticles"
+	add_child(atmosphere)
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)

@@ -80,6 +80,8 @@ static func calms(tree: SceneTree, at: Vector3) -> bool:
 ## Casts a charm (the price is paid by the caller).
 static func cast(plant: Node3D, id: String) -> void:
 	var tree := plant.get_tree()
+	# A ring of rising rune sparkles where the charm lands (Phase 5).
+	preload("res://scripts/atmosphere_particles.gd").charm_burst(plant)
 	var state := RoomState.plant(plant)
 	var manager := tree.get_first_node_in_group("plant_manager")
 	var target := int(state.stage)
