@@ -113,7 +113,9 @@ func _process(delta: float) -> void:
 			_clear_badges()
 		var camera := get_viewport().get_camera_3d()
 		if _panel:
-			_panel.visible = not (camera and bool(camera.get("inspecting")))
+			# Hidden in inspect mode and while a window hides the HUD (UIManager).
+			var inspecting: bool = camera != null and camera.get("inspecting") == true
+			_panel.visible = not inspecting and not bool(Engine.get_meta("hud_hidden", false))
 	if not _active:
 		return
 	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
