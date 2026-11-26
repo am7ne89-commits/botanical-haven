@@ -84,6 +84,19 @@ static func _outline(object: Node3D, on: bool) -> void:
 		shader.code = HOVER_SHADER
 		_hover_material = ShaderMaterial.new()
 		_hover_material.shader = shader
+	# Off: back to the always-on accessibility glow if it is enabled.
+	var rest: Material = null
+	if not on and bool(object.get_meta("_a11y_outline", false)):
+		rest = load("res://scripts/accessibility.gd").outline_material
 	for node in object.find_children("*", "GeometryInstance3D", true, false):
 		if node is MeshInstance3D and node.visible:
-			(node as MeshInstance3D).material_overlay = _hover_material if on else null
+			(node as MeshInstance3D).material_overlay = _hover_material if on else rest
+	# A gentle 4 % lift under the mouse, back to its own scale after.
+	if object.is_inside_tree():
+		if on and not object.has_meta("_hover_rest"):
+			object.set_meta("_hover_rest", object.scale)
+		var rest_scale: Vector3 = object.get_meta("_hover_rest", object.scale)
+		if not on:
+			object.remove_meta("_hover_rest")
+		var tween := object.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(object, "scale", rest_scale * (1.04 if on else 1.0), 0.16)

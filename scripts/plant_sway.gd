@@ -16,6 +16,9 @@ const LEAF_PREFIXES := ["Leaf", "Leaves", "Foliage", "Vine", "Stem"]
 @export var default_pivot := Vector3(0, 0.3, 0)
 
 var _time := 0.0
+## The swaying objects, listed again once a second (not searched every frame).
+var _objects: Array = []
+var _list_tick := 0.0
 
 
 func _process(delta: float) -> void:
@@ -25,8 +28,12 @@ func _process(delta: float) -> void:
 	var gust := (0.7 + 0.3 * sin(_time * 0.37) * sin(_time * 0.23 + 1.0)) * (0.6 + wind * 1.4)
 	# Stronger wind also shakes things a little faster.
 	_time += delta * wind * 0.8
-	for object in get_tree().get_nodes_in_group("draggable"):
-		if object is Node3D:
+	_list_tick -= delta
+	if _list_tick <= 0.0:
+		_list_tick = 1.0
+		_objects = get_tree().get_nodes_in_group("draggable").filter(func(o): return o is Node3D and not _parts(o).is_empty())
+	for object in _objects:
+		if is_instance_valid(object):
 			_sway(object, gust)
 
 

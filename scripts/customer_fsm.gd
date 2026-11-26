@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 		left += Vector2(_points[i].x - _points[i - 1].x, _points[i].z - _points[i - 1].z).length()
 	var heading := atan2(to.x, to.z)
 	var turn := absf(wrapf(heading - _npc.rotation.y, -PI, PI))
-	_npc.rotation.y = rotate_toward(_npc.rotation.y, heading, TURN_RATE * delta)
+	_npc.rotation.y = lerp_angle(_npc.rotation.y, heading, clampf(delta * 8.0, 0.0, 1.0))
 	# Facing away: turn on the spot first; in a bend, slow down.
 	var wanted := 0.0 if turn > 1.4 else speed * clampf(1.0 - turn / PI * 1.3, 0.35, 1.0)
 	wanted = minf(wanted, sqrt(2.0 * DECEL * left) + 0.15)

@@ -22,6 +22,10 @@ const GEAR_ICON := preload("res://assets/icons/gear.svg")
 @export var achievements: Node
 
 var _gear: Button
+var _text_button: Button
+var _outline_button: Button
+var _camera_button: Button
+var _edge_button: Button
 var _drawer: PanelContainer
 var _room_section: VBoxContainer
 var _floor_button: Button
@@ -103,6 +107,29 @@ func _ready() -> void:
 	_ambient_button.pressed.connect(_toggle_ambient)
 	audio_section.add_child(_ambient_button)
 
+	# Accessibility (Accessibility autoload): large text, outlines, camera.
+	var a11y := get_node_or_null("/root/Accessibility")
+	if a11y:
+		var access_section := _section(rows, "Accessibilité")
+		_text_button = _make_button("")
+		_text_button.pressed.connect(Callable(a11y, "cycle_text_scale"))
+		_outline_button = _make_button("")
+		_outline_button.pressed.connect(Callable(a11y, "toggle_outlines"))
+		_camera_button = _make_button("")
+		_camera_button.pressed.connect(Callable(a11y, "cycle_camera_speed"))
+		_edge_button = _make_button("")
+		_edge_button.pressed.connect(Callable(a11y, "toggle_edge_pan"))
+		for button in [_text_button, _outline_button, _camera_button, _edge_button]:
+			access_section.add_child(button)
+		var keys := Label.new()
+		keys.text = tr("Clavier : Tab = station suivante · Espace / Entrée = utiliser · 1-4 = sorts · Q/E = tourner")
+		keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		keys.custom_minimum_size = Vector2(220, 0)
+		keys.add_theme_font_size_override("font_size", 12)
+		access_section.add_child(keys)
+		a11y.connect("changed", _refresh_access)
+		_refresh_access()
+
 	var menu_button := _make_button("Retour à la devanture")
 	menu_button.pressed.connect(go_to_main_menu)
 	rows.add_child(menu_button)
@@ -177,6 +204,16 @@ func _refresh() -> void:
 	_weather_button.text = tr("Météo : %s") % tr(weather.mode_name())
 	_auto_button.text = tr("Météo dynamique : %s") % tr("oui" if weather.auto_weather else "non")
 	_cycle_button.text = tr("Cycle jour/nuit : %s") % ((tr("oui") + " · %s" % weather.clock_text()) if weather.day_cycle else tr("non"))
+
+
+func _refresh_access() -> void:
+	var a11y := get_node_or_null("/root/Accessibility")
+	if a11y == null or _text_button == null:
+		return
+	_text_button.text = tr("Taille du texte : %d %%") % roundi(a11y.text_scale() * 100.0)
+	_outline_button.text = tr("Contours des stations : %s") % (tr("toujours visibles") if a11y.outlines_on() else tr("au survol"))
+	_camera_button.text = tr("Vitesse de la caméra : %s") % (str(a11y.camera_speed()) + "×")
+	_edge_button.text = tr("Défilement aux bords : %s") % (tr("oui") if a11y.edge_pan() else tr("non"))
 
 
 func _toggle_ambient() -> void:

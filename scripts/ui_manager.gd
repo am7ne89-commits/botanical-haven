@@ -45,12 +45,34 @@ func _process(delta: float) -> void:
 	if _list_tick <= 0.0:
 		_list_tick = 2.0
 		_panels = get_tree().current_scene.find_children("*", "PanelContainer", true, false) if get_tree().current_scene else []
+		# Release polish: a window opens with a soft scale-and-fade (Juice).
+		for panel in _panels:
+			if is_instance_valid(panel) and not panel.has_meta("_juice_hooked"):
+				panel.set_meta("_juice_hooked", true)
+				panel.visibility_changed.connect(_on_panel_shown.bind(panel))
 	var modal := _any_modal()
 	var drawer := false
 	for node in get_tree().get_nodes_in_group("hud_drawer"):
 		if node.has_method("is_open") and node.is_open():
 			drawer = true
 	_set_state(modal, modal or drawer)
+
+
+func _on_panel_shown(panel: Control) -> void:
+	if not is_instance_valid(panel) or not panel.visible or not _is_window(panel):
+		return
+	var juice := get_node_or_null("/root/Juice")
+	if juice:
+		juice.call_deferred("open_panel", panel)
+
+
+## A panel big enough and central enough to be a window over the shop.
+func _is_window(control: Control) -> bool:
+	if control.is_in_group("hud_drawer") or control.is_in_group("hud_top_stack") or control.is_in_group("hud_left_stack") or control.is_in_group("hud_top_band") or control.is_in_group("hud_floating"):
+		return false
+	var viewport := get_viewport().get_visible_rect().size
+	var rect := control.get_global_rect()
+	return rect.get_area() >= viewport.x * viewport.y * MIN_SHARE and Rect2(viewport * 0.2, viewport * 0.6).has_point(rect.get_center())
 
 
 func _any_modal() -> bool:

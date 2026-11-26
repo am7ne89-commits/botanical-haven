@@ -161,19 +161,17 @@ func apply() -> void:
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	# Forward+: AMD FSR upscaling renders the 3D a little smaller and sharpens
 	# it back (Basse 75 %, Moyenne 85 %, Haute full size).
-	if RenderingServer.get_current_rendering_method() == "forward_plus":
-		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-		viewport.scaling_3d_scale = 0.75 if low else (1.0 if high else 0.85)
-	else:
-		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-		viewport.scaling_3d_scale = 0.75 if low else 1.0
+	# Release pass: plain bilinear scaling (crisp UI, no FSR sharpening
+	# artefacts), 85 % in Basse (Intel UHD), full size above, FXAA on top.
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_scale = 0.85 if low else 1.0
 	# Soft Medium (PCF) shadows in Haute, Soft Low in Moyenne, hard in Basse.
 	RenderingServer.directional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if high else (RenderingServer.SHADOW_QUALITY_HARD if low else RenderingServer.SHADOW_QUALITY_SOFT_LOW))
 	RenderingServer.positional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if high else RenderingServer.SHADOW_QUALITY_HARD)
 	# Sun shadow map about 1024 (2048 in Haute), two PSSM splits.
-	RenderingServer.directional_shadow_atlas_set_size(2048 if high else 1024, true)
+	RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	# Crisp, economical sun shadows: only as far as the shop reaches.
 	var sun := get_tree().current_scene.find_child("SunLight", true, false) as DirectionalLight3D if get_tree().current_scene else null
 	if sun:

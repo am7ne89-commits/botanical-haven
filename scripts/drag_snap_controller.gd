@@ -731,12 +731,55 @@ func _wiggle(object: Node3D) -> void:
 
 
 func _object_under(screen_pos: Vector2) -> Node3D:
+	var result := _pick_hit(screen_pos)
+	return null if result.is_empty() else _find_draggable(result.collider)
+
+
+## The click/hover ray, on the interaction layer only (pick_mask = layer 2:
+## stations, plants, pots, crates; never walls, glass, beams or sunbeams).
+## A big piece of furniture has a tall box that also covers what stands on
+## it: when the ray first meets such a box and, within PICK_DEPTH behind,
+## a smaller interactive thing (a plant, a pot, a potion on the table), the
+## smaller one wins, so the click lands on what the eye is pointing at.
+const PICK_DEPTH := 0.9
+const BIG_FOOTPRINT := 0.9
+
+
+func _pick_hit(screen_pos: Vector2) -> Dictionary:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
-		return null
+		return {}
 	var from := camera.project_ray_origin(screen_pos)
-	var result := _raycast(from, from + camera.project_ray_normal(screen_pos) * 1000.0, pick_mask)
-	return null if result.is_empty() else _find_draggable(result.collider)
+	var to := from + camera.project_ray_normal(screen_pos) * 1000.0
+	var query := PhysicsRayQueryParameters3D.create(from, to, pick_mask)
+	var space := get_world_3d().direct_space_state
+	var first := {}
+	var skip: Array[RID] = []
+	for attempt in 4:
+		query.exclude = skip
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		if first.is_empty():
+			first = hit
+			var piece := _find_draggable(hit.collider)
+			if piece == null or not _is_big(piece):
+				return hit
+		elif from.distance_to(hit.position) - from.distance_to(first.position) > PICK_DEPTH:
+			break
+		else:
+			var piece := _find_draggable(hit.collider)
+			if piece == null or not _is_big(piece):
+				return hit
+		skip.append(hit.rid)
+	return first
+
+
+func _is_big(object: Node3D) -> bool:
+	if Catalog.is_plant(object):
+		return false
+	var size := _footprint(object)
+	return maxf(size.x, size.y) >= BIG_FOOTPRINT
 
 
 ## The person (customer, visitor, staff) whose click box is under the
@@ -760,11 +803,7 @@ func _customer_under(screen_pos: Vector2) -> Node:
 
 ## A clickable object that isn't draggable, such as the string lights.
 func _interactive_under(screen_pos: Vector2) -> Node:
-	var camera := get_viewport().get_camera_3d()
-	if camera == null:
-		return null
-	var from := camera.project_ray_origin(screen_pos)
-	var result := _raycast(from, from + camera.project_ray_normal(screen_pos) * 1000.0, pick_mask)
+	var result := _pick_hit(screen_pos)
 	var node: Node = null if result.is_empty() else result.collider
 	while node != null and not node.has_method("interact"):
 		node = node.get_parent()

@@ -296,7 +296,7 @@ func _process(delta: float) -> void:
 				rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
 				for i in _legs.size():
 					_legs[i].rotation.x = sin(_time * 10.0 + (PI if i % 2 else 0.0)) * 0.6
-				_body.position.y = 0.18 + absf(sin(_time * 10.0)) * 0.015
+				_body.position.y = 0.18 + (0.5 - 0.5 * cos(_time * 20.0)) * 0.01
 				_tail.rotation.y = sin(_time * 3.0) * 0.3
 	if _model:
 		var tail := _model.find_child("Tail", true, false) as Node3D
@@ -311,7 +311,8 @@ func _process(delta: float) -> void:
 				_model.scale = Vector3(1.0, 0.94 + sin(_time * 1.6) * 0.04, 1.0)
 			State.WALK:
 				_model.scale = Vector3.ONE
-				_model.position.y = absf(sin(_time * 9.0)) * 0.05
+				# A soft stride, no hopping.
+				_model.position.y = (0.5 - 0.5 * cos(_time * 18.0)) * 0.012
 			_:
 				_model.scale = Vector3.ONE
 				_model.position.y = 0.0

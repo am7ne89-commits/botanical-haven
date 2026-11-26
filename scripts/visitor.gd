@@ -362,12 +362,13 @@ func _walk(delta: float) -> void:
 	# ever walk through one another or stand in the same spot.
 	global_position += _keep_apart() * delta
 	global_position.y = 0
-	rotation.y = rotate_toward(rotation.y, heading, 6.0 * delta)
+	rotation.y = lerp_angle(rotation.y, heading, clampf(delta * 8.0, 0.0, 1.0))
 	var swing := sin(_time * 8.0) * 0.5 * clampf(_pace / maxf(walk_speed, 0.1), 0.0, 1.0)
 	for i in _legs.size():
 		_legs[i].rotation.x = swing * (1 if i == 0 else -1)
 		_arms[i].rotation.x = -swing * 0.7 * (1 if i == 0 else -1)
-	_body.position.y = absf(sin(_time * 8.0)) * 0.02
+	# A subtle stride (at most 1.5 cm, smooth), no bounce.
+	_body.position.y = (0.5 - 0.5 * cos(_time * 16.0)) * 0.015 * clampf(_pace / maxf(walk_speed, 0.1), 0.0, 1.0)
 	_head.rotation.y = lerpf(_head.rotation.y, 0.0, 0.1)
 
 

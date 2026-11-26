@@ -209,6 +209,9 @@ func _dewburst() -> bool:
 			if state.has("humidity"):
 				state.humidity = maxf(float(state.humidity), 0.9)
 			watered += 1
+			_glow(plant, Color(0.35, 0.9, 1.0))
+	_spray(centre + Vector3(0, 0.3, 0), Color(0.45, 0.9, 1.0), RADIUS * 0.5)
+	_chime("sparkle")
 	_toast(tr("Vague de rosée : %d plante(s) arrosée(s)") % watered)
 	return true
 
@@ -260,6 +263,10 @@ func _sunbeam() -> bool:
 		state.sun_kissed = true
 		state.value_bonus = float(state.get("value_bonus", 0.0)) + SUN_KISSED
 	EventBus.plant_cared.emit(plant, "sunbeam")
+	_ring(plant.global_position, Color(1.0, 0.8, 0.35), 1.3)
+	_spray(plant.global_position + Vector3(0, 0.5, 0), Color(1.0, 0.85, 0.4), 0.4)
+	_glow(plant, Color(1.0, 0.82, 0.35), 2.2)
+	_chime("harp")
 	_toast(tr("Rayon de soleil : %s grandit et fleurit%s") % [_name_of(plant), tr(" · Sun-Kissed +20 % de valeur") if kissed else ""])
 	return true
 
@@ -286,6 +293,8 @@ func _lure() -> bool:
 		if is_instance_valid(holder):
 			get_tree().create_timer(6.5).timeout.connect(holder.queue_free))
 	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
+	_ring(at, Color(1.0, 0.78, 0.3), 2.2)
+	_chime("crystal_bell")
 	_toast(tr("Leurre de lucioles : 20 s sans perte de patience, pourboires +25 %"))
 	return true
 
@@ -311,6 +320,9 @@ func _sight() -> bool:
 		plant.add_child(badge)
 		badge.position = Vector3(0, manager._top_of(plant) + 0.55, 0)
 		_badges.append(badge)
+		_glow(plant, info[1], 2.5)
+	_ring(_view_point(), Color(0.55, 1.0, 0.65), 6.0)
+	_chime("chime")
 	_sight_until = Time.get_ticks_msec() + int(SIGHT_SECONDS * 1000.0)
 	_toast(tr("Vue botanique : %d plante(s) diagnostiquée(s)") % _badges.size())
 	return true
@@ -328,6 +340,60 @@ func _diagnose(manager: Node, plant: Node3D) -> Array:
 	if float(state.get("health", 1.0)) < 0.5 and str(state.get("spell", "")) == "":
 		return [tr("Charme"), Color(0.75, 0.55, 1.0)]
 	return [tr("En forme"), Color(0.45, 0.95, 0.5)]
+
+
+# ---------------------------------------------------------------- effects --
+
+## An expanding ring of light on the floor (shaders/dew_ring.gdshader).
+func _ring(at: Vector3, color: Color, radius: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(radius * 2.0, radius * 2.0)
+	var material := ShaderMaterial.new()
+	material.shader = RING_SHADER
+	material.set_shader_parameter("color", color)
+	quad.material = material
+	ring.mesh = quad
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scene.add_child(ring)
+	ring.global_position = Vector3(at.x, 0.035, at.z)
+	var tween := ring.create_tween()
+	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, 1.0).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(ring.queue_free)
+
+
+## A sparkling one-shot burst of the spell's colour.
+func _spray(at: Vector3, color: Color, radius: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var holder := Node3D.new()
+	scene.add_child(holder)
+	holder.global_position = at
+	ATMOSPHERE.charm_burst(holder)
+	var burst := holder.get_node_or_null("CharmBurst") as GPUParticles3D
+	if burst:
+		var process := burst.process_material as ParticleProcessMaterial
+		process.color_initial_ramp = null
+		process.color = color
+		process.emission_ring_radius = radius
+		process.emission_ring_inner_radius = radius * 0.7
+		burst.finished.connect(holder.queue_free)
+	else:
+		holder.queue_free()
+
+
+func _glow(plant: Node3D, color: Color, seconds := 1.4) -> void:
+	var juice := get_node_or_null("/root/Juice")
+	if juice:
+		juice.glow(plant, color, seconds)
+
+
+func _chime(sound: String) -> void:
+	Sfx.play(sound, -5.0)
 
 
 func _clear_badges() -> void:

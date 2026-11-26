@@ -337,7 +337,22 @@ func _keyboard_pan(delta: float) -> void:
 			wish.y -= 1.0
 		if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
 			wish.y += 1.0
-	var goal := wish.normalized() * pan_speed * (size / 10.0)
+	# Accessibility: edge panning (the mouse at a screen edge) and the speed.
+	var a11y := get_node_or_null("/root/Accessibility")
+	if a11y and a11y.edge_pan() and not typing and get_viewport().gui_get_hovered_control() == null and not bool(Engine.get_meta("modal_open", false)):
+		var mouse := get_viewport().get_mouse_position()
+		var view := get_viewport().get_visible_rect().size
+		var margin := 14.0
+		if mouse.x <= margin:
+			wish.x -= 1.0
+		elif mouse.x >= view.x - margin:
+			wish.x += 1.0
+		if mouse.y <= margin:
+			wish.y -= 1.0
+		elif mouse.y >= view.y - margin:
+			wish.y += 1.0
+	var speed_factor: float = a11y.camera_speed() if a11y else 1.0
+	var goal := wish.normalized() * pan_speed * speed_factor * (size / 10.0)
 	_pan_velocity = _pan_velocity.lerp(goal, clampf((pan_damping if wish == Vector2.ZERO else pan_damping * 1.5) * delta, 0.0, 1.0))
 	if _pan_velocity.length() < 0.01:
 		_pan_velocity = Vector2.ZERO
