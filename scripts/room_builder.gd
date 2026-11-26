@@ -239,6 +239,10 @@ func _build_blender_room(role: String) -> void:
 		var beams: Node3D = preload("res://scripts/skylight_sunbeams.gd").new()
 		beams.set("room_builder", self)
 		add_child(beams)
+		# Phase 4: oak and iron roof trusses, brass trims along the aisles.
+		var architecture: Node3D = preload("res://scripts/greenhouse_architecture.gd").new()
+		architecture.set("room_builder", self)
+		add_child(architecture)
 	for mesh in room.find_children("*", "MeshInstance3D", true, false):
 		var part_name := String(mesh.name)
 		if part_name.begins_with("Interact_") or part_name.begins_with("Plant_Slot_"):
@@ -294,6 +298,10 @@ func build() -> void:
 	_frosted_materials.clear()
 	door = {}
 	_door_pivot = null
+	# Phase 4: soft contact shadows under the pots, tables and stations.
+	var contact_shadows := preload("res://scripts/contact_shadows.gd").new()
+	contact_shadows.name = "ContactShadows"
+	add_child(contact_shadows)
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)

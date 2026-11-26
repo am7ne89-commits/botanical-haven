@@ -1010,6 +1010,15 @@
 		"fit": false,
 		"keep_origin": true
 	},
+	"terracotta_pot_stack": {
+		"fit": false
+	},
+	"brass_hose_coil": {
+		"fit": false
+	},
+	"botanical_journal": {
+		"fit": false
+	},
 	"tea_cart": {
 		"fit": false
 	},

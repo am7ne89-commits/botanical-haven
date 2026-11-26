@@ -170,6 +170,14 @@ vec4 floor_style(int style, vec2 p) {
 }
 
 uniform float relief = 0.9;
+// Phase 4 PBR detail (RoomLook): a seamless NoiseTexture2D normal map and a
+// roughness map, stretched along the planks, so the satin wood (about 0.34)
+// shows fine grain and soft wear instead of a flat sheen. Unset = no detail.
+uniform sampler2D detail_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D detail_roughness : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float detail_strength = 0.0;
+uniform vec2 detail_scale = vec2(0.45, 2.2);
+uniform float wood_roughness = -1.0;
 
 void fragment() {
 	vec4 a = floor_style(previous_pattern, world_pos.xz);
@@ -190,7 +198,8 @@ void fragment() {
 		CLEARCOAT = 0.1;
 		SPECULAR = 0.3;
 	}
-	ROUGHNESS = glazed ? c.a * 0.7 : c.a;
+	float rough = glazed ? c.a * 0.7 : c.a;
+	ROUGHNESS = rough;
 	// Relief: darker parts (seams, grout, grain) sit lower. The slope of that
 	// height across the floor bends the normal, so light catches every plank
 	// edge and tile joint.
@@ -199,5 +208,18 @@ void fragment() {
 	float hx = dot(floor_style(pattern, world_pos.xz + vec2(e, 0.0)).rgb, vec3(0.333));
 	float hz = dot(floor_style(pattern, world_pos.xz + vec2(0.0, e)).rgb, vec3(0.333));
 	vec3 n = normalize(vec3(-(hx - h) / e * relief * 0.02, 1.0, -(hz - h) / e * relief * 0.02));
+	if (detail_strength > 0.0) {
+		vec2 uv = world_pos.xz * detail_scale;
+		vec3 dn = texture(detail_normal, uv).rgb * 2.0 - 1.0;
+		n = normalize(n + vec3(dn.x, 0.0, dn.y) * detail_strength);
+		// RoomLook's roughness map spans 0.85-1.0: back to 0-1.
+		float wear = clamp((texture(detail_roughness, uv * 0.5).r - 0.85) / 0.15, 0.0, 1.0);
+		if (wood && wood_roughness >= 0.0) {
+			// Satin varnish, a little duller between the boards' sheen.
+			ROUGHNESS = clamp(wood_roughness * mix(0.85, 1.25, wear) + (c.a - 0.6) * 0.3, 0.2, 0.9);
+		} else {
+			ROUGHNESS = clamp(rough * mix(0.85, 1.15, wear), 0.05, 1.0);
+		}
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

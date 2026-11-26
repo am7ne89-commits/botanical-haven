@@ -1418,6 +1418,33 @@
 			"category": "decor"
 		},
 		{
+			"id": "terracotta_pot_stack",
+			"name": "Pile de pots en terre cuite",
+			"scene": "res://scenes/decor/terracotta_pot_stack.tscn",
+			"icon": "res://assets/icons/terracotta_pot.webp",
+			"price": 25,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "brass_hose_coil",
+			"name": "Tuyau d'arrosage enroulé, lance en laiton",
+			"scene": "res://scenes/decor/brass_hose_coil.tscn",
+			"icon": "res://assets/icons/watering_can.svg",
+			"price": 30,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
+			"id": "botanical_journal",
+			"name": "Carnet botanique relié cuir",
+			"scene": "res://scenes/decor/botanical_journal.tscn",
+			"icon": "res://assets/icons/grimoire_lectern.svg",
+			"price": 35,
+			"rarity": "Mobilier",
+			"category": "decor"
+		},
+		{
 			"id": "tea_cart",
 			"name": "Desserte de tisanerie",
 			"scene": "res://scenes/decor/tea_cart.tscn",

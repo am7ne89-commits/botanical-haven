@@ -74,6 +74,8 @@ var terrarium_station_given := false
 var lanterns_given := false
 var xl_zones_given := false
 var hero_plants_given := false
+## Zones whose potting and alchemy tables got the Phase 4 storytelling props.
+var story_props_zones: Array = []
 var town_given := false
 const CENTRE_PLANTS := ["monstera", "ficus_lyrata", "monstera", "ficus_lyrata"]
 const WIZARD_DECOR := ["wizard_potion_emerald.tscn", "arcane_crystal_cluster.tscn", "potion_"]
@@ -92,7 +94,7 @@ func _ready() -> void:
 func get_state() -> Dictionary:
 	return {"styled": styled, "table_given": table_given, "bricks": bricks, "potions_given": potions_given, "apothecary": apothecary, "flasks_given": flasks_given, "lounge_given": lounge_given, "station_given": station_given, "big_loft": big_loft,
 		"plants_arranged": plants_arranged, "nursery_arranged": nursery_arranged,
-		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "xl_zones_given": xl_zones_given, "hero_plants_given": hero_plants_given, "town_given": town_given}
+		"props_office": props_office, "props_nursery": props_nursery, "potion_set": potion_set, "hero_props": hero_props, "jungle_centre": jungle_centre, "bonsai_given": bonsai_given, "bar_given": bar_given, "greenhouse_given": greenhouse_given, "basket_given": basket_given, "tea_given": tea_given, "potting_given": potting_given, "canopy_given": canopy_given, "craft_given": craft_given, "guide_given": guide_given, "lights_given": lights_given, "prestige_given": prestige_given, "magic_given": magic_given, "showcase_given": showcase_given, "altar_given": altar_given, "tree_given": tree_given, "terrarium_station_given": terrarium_station_given, "lanterns_given": lanterns_given, "xl_zones_given": xl_zones_given, "hero_plants_given": hero_plants_given, "story_props_zones": story_props_zones.duplicate(), "town_given": town_given}
 
 
 func set_state(state: Dictionary) -> void:
@@ -125,6 +127,7 @@ func set_state(state: Dictionary) -> void:
 	lanterns_given = bool(state.get("lanterns_given", false))
 	xl_zones_given = bool(state.get("xl_zones_given", false))
 	hero_plants_given = bool(state.get("hero_plants_given", false))
+	story_props_zones = state.get("story_props_zones", []) if state.get("story_props_zones") is Array else []
 	town_given = bool(state.get("town_given", false))
 	plants_arranged = bool(state.get("plants_arranged", false))
 	nursery_arranged = bool(state.get("nursery_arranged", false))
@@ -280,6 +283,10 @@ func rebuild() -> void:
 	if not hero_plants_given:
 		hero_plants_given = true
 		get_tree().create_timer(2.0).timeout.connect(_hero_plants)
+	# Phase 4 storytelling props on this zone's potting and alchemy tables, once.
+	if room_save and not story_props_zones.has(room_save.current_zone):
+		story_props_zones.append(room_save.current_zone)
+		get_tree().create_timer(2.5).timeout.connect(_story_props.bind(room_save.current_zone))
 	# The big shop: its five areas once (after every placement above), then
 	# its signs, works in progress and butterflies on every load.
 	if float(room_builder.width) >= 24.0:
@@ -1253,6 +1260,45 @@ func _hero_plants() -> void:
 			_new_prop("hanging_pothos_vine").global_position = spot
 			hung += 1
 	print("🌿 Plantes vedettes : %d sur les tables, %d pothos suspendus aux poutres" % [placed, hung])
+	controller.layout_changed.emit()
+
+
+## Phase 4 storytelling props (tools/blender_greenhouse_arch.py): on every
+## potting and alchemy table of the zone, a free spot of its top gets an open
+## leather-bound botanical journal, a stack of terracotta pots or a coiled
+## hose with its brass nozzle, in turn. A zone with no such table is tried
+## again on the next visit.
+const STORY_PROPS := ["botanical_journal", "terracotta_pot_stack", "brass_hose_coil"]
+const STORY_TABLES := ["potting_table.tscn", "artisan_potting_bench.tscn", "craft_table.tscn", "herb_mortar_station.tscn", "botanist_table.tscn"]
+const STORY_SPOTS := [Vector3(-0.42, 0, 0.12), Vector3(0.42, 0, 0.1), Vector3(0.0, 0, 0.14), Vector3(-0.42, 0, -0.1), Vector3(0.42, 0, -0.12)]
+
+
+func _story_props(zone_id: String) -> void:
+	if controller == null or not is_inside_tree() or room_save == null or room_save.current_zone != zone_id:
+		story_props_zones.erase(zone_id)
+		return
+	var placed := 0
+	for table in get_tree().get_nodes_in_group("draggable"):
+		if not (table is Node3D) or table.is_queued_for_deletion():
+			continue
+		var is_table := false
+		for suffix in STORY_TABLES:
+			is_table = is_table or table.scene_file_path.ends_with(suffix)
+		if not is_table:
+			continue
+		for offset in STORY_SPOTS:
+			var at: Vector3 = (table as Node3D).global_transform * offset
+			var top := PlantLayout.surface_height(get_world_3d(), at, table)
+			if top > 0.3 and top < 1.4 and _top_is_free(Vector3(at.x, top, at.z), table):
+				var prop := _new_prop(STORY_PROPS[placed % STORY_PROPS.size()])
+				prop.global_position = Vector3(at.x, top, at.z)
+				prop.rotation.y = (table as Node3D).rotation.y + randf_range(-0.4, 0.4)
+				placed += 1
+				break
+	if placed == 0:
+		story_props_zones.erase(zone_id)
+		return
+	print("📓 Accessoires d'histoire : %d sur les tables de rempotage et d'alchimie" % placed)
 	controller.layout_changed.emit()
 
 
