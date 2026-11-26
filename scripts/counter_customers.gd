@@ -1368,6 +1368,10 @@ func _tick() -> void:
 	if current.is_empty():
 		_patience.stop()
 		return
+	# The Firefly Lure (NatureMagic): no patience lost while it lasts.
+	var magic := get_tree().get_first_node_in_group("nature_magic")
+	if magic and magic.lure_active():
+		return
 	# A cosy shop (Harmony): now and then a second of patience is spared.
 	_harmony_tick += 1
 	var skip := Harmony.patience_skip()
@@ -1880,6 +1884,10 @@ func _give_plant() -> void:
 func _pay(amount: int, reputation: int) -> void:
 	# A cosy, charming shop earns bigger tips (Harmony).
 	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor() * float(current.get("tea", 1.0)))
+	# Under the Firefly Lure (NatureMagic): tips +25 %.
+	var magic := get_tree().get_first_node_in_group("nature_magic")
+	if magic:
+		amount = roundi(amount * float(magic.tip_factor()))
 	# A finished craft from the floral workshop goes with the order (CraftTable).
 	var craft := get_tree().get_first_node_in_group("craft_table")
 	if craft and amount > 0:

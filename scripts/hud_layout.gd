@@ -142,6 +142,9 @@ func _scan_labels() -> void:
 	for label in scene.find_children("*", "Label3D", true, false):
 		if not label.no_depth_test and label.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
 			continue
+		# Badges meant to stay on screen (NatureMagic's Botanical Sight).
+		if label.has_meta("hud_keep"):
+			continue
 		if not label.has_meta("_compact"):
 			label.set_meta("_compact", true)
 			label.font_size = mini(label.font_size, LABEL_MAX_FONT)

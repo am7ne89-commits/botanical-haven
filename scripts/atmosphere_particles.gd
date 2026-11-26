@@ -141,7 +141,7 @@ func _make_pollen() -> GPUParticles3D:
 
 # -------------------------------------------------------------- fireflies --
 
-func _make_fireflies(radius: float) -> GPUParticles3D:
+static func _make_fireflies(radius: float) -> GPUParticles3D:
 	var p := _emitter(24, 6.0)
 	p.local_coords = true
 	var process := p.process_material as ParticleProcessMaterial
