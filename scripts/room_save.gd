@@ -10,6 +10,11 @@ signal zone_changed(zone_id: String)
 signal zones_unlocked_changed
 
 const SAVE_PATH := "user://save_game.json"
+## Phase 7 progress file, written with every save: coins, reputation tier
+## (1-5 stars), unlocked plants, recipes and zones, stock and the furniture
+## layout of every zone. The full game state stays in SAVE_PATH (loaded from
+## there), so existing saves keep working.
+const DATA_PATH := "user://save_data.json"
 ## Older builds saved here; it is moved to SAVE_PATH on first load.
 const LEGACY_SAVE_PATH := "user://room_layout.json"
 const QUARTER_TURN := PI / 2.0
@@ -188,6 +193,7 @@ func save_layout() -> void:
 		"photos": PhotoStudio.get_state(),
 		"courier": Courier.get_state(),
 		"lunar": LunarCycle.get_state(),
+		"day_ledger": get_node("/root/DayLedger").get_state() if has_node("/root/DayLedger") else {},
 		# Volumes and display, also kept in user://settings.cfg for the menu.
 		"settings": {
 			"music_volume": GameSettings.music_volume(),
@@ -205,6 +211,38 @@ func save_layout() -> void:
 		push_warning("Could not write %s: %s" % [SAVE_PATH, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	_save_progress(all_zones)
+
+
+## The compact progress file (DATA_PATH).
+func _save_progress(all_zones: Dictionary) -> void:
+	var unlocked_plants := []
+	for item in Catalog.items():
+		if str(item.get("category", "")) == "plant" and economy and not economy.is_locked(item):
+			unlocked_plants.append(item.id)
+	var codex: Dictionary = encyclopedia.get_state() if encyclopedia else {}
+	var progress := {
+		"version": 1,
+		"saved_at": Time.get_datetime_string_from_system(),
+		"coins": int(economy.money) if economy else 0,
+		"reputation": int(economy.reputation) if economy else 0,
+		"reputation_tier": int(economy.stars()) if economy else 1,
+		"stock": economy.stock.duplicate() if economy else {},
+		"unlocked": {
+			"plants": unlocked_plants,
+			"recipes": codex.get("hybrid_recipes", []),
+			"species": codex.get("species", []),
+			"zones": unlocked_zones.duplicate(),
+		},
+		"current_zone": current_zone,
+		"layout": all_zones,
+	}
+	var out := FileAccess.open(DATA_PATH, FileAccess.WRITE)
+	if out == null:
+		push_warning("Could not write %s: %s" % [DATA_PATH, error_string(FileAccess.get_open_error())])
+		return
+	out.store_string(JSON.stringify(progress))
 
 
 ## Restores everything, if a save exists. Saves from before zones existed
@@ -267,6 +305,8 @@ func load_layout() -> void:
 		maintenance.set_state(data.maintenance)
 	if data.get("propagation") is Dictionary:
 		Propagation.set_state(data.propagation)
+	if data.get("day_ledger") is Dictionary and has_node("/root/DayLedger"):
+		get_node("/root/DayLedger").set_state(data.day_ledger)
 	if data.get("brewing") is Dictionary:
 		Brewing.set_state(data.brewing)
 	if data.get("signage") is Dictionary:

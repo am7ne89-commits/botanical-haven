@@ -146,7 +146,8 @@ func _show_chip() -> void:
 				_layer = CanvasLayer.new()
 				add_child(_layer)
 			_layer.add_child(_chip)
-	_chip.visible = true
+	# Phase 7: shown in the HUD's top-left pill instead, when it exists.
+	_chip.visible = get_tree().get_first_node_in_group("hud_harmony_pill") == null
 	_chip.text = "✦ %s : %d · %s" % [tr("Harmonie & Charme"), score, level_name()]
 	var color := Color(0.95, 0.75, 0.35) if score >= 70 else (Color(0.55, 0.8, 0.5) if score >= 45 else Color(0.8, 0.6, 0.55))
 	_chip.add_theme_color_override("font_color", color)

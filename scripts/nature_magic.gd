@@ -35,13 +35,13 @@ const TIP_BONUS := 1.25
 const SUN_KISSED := 0.2
 
 const ABILITIES := [
-	{"id": "dew", "key": KEY_1, "name": "Vague de rosée", "icon": "💧", "cost": 25.0,
+	{"id": "dew", "key": KEY_1, "name": "Vague de rosée", "icon": "Rosée", "cost": 25.0,
 		"tip": "Arrose toutes les plantes à 4,5 m autour de la vue."},
-	{"id": "sun", "key": KEY_2, "name": "Rayon de soleil", "icon": "☀", "cost": 35.0,
+	{"id": "sun", "key": KEY_2, "name": "Rayon de soleil", "icon": "Soleil", "cost": 35.0,
 		"tip": "Sur la plante survolée : un stade de croissance, la floraison et +20 % de valeur."},
-	{"id": "lure", "key": KEY_3, "name": "Leurre de lucioles", "icon": "✨", "cost": 40.0,
+	{"id": "lure", "key": KEY_3, "name": "Leurre de lucioles", "icon": "Lucioles", "cost": 40.0,
 		"tip": "20 s : les clients ne perdent plus patience, pourboires +25 %."},
-	{"id": "sight", "key": KEY_4, "name": "Vue botanique", "icon": "👁", "cost": 20.0,
+	{"id": "sight", "key": KEY_4, "name": "Vue botanique", "icon": "Vue", "cost": 20.0,
 		"tip": "12 s : un badge de soin au-dessus de chaque plante."},
 ]
 
@@ -207,7 +207,7 @@ func _dewburst() -> bool:
 			if state.has("humidity"):
 				state.humidity = maxf(float(state.humidity), 0.9)
 			watered += 1
-	_toast(tr("💧 Vague de rosée : %d plante(s) arrosée(s)") % watered)
+	_toast(tr("Vague de rosée : %d plante(s) arrosée(s)") % watered)
 	return true
 
 
@@ -258,7 +258,7 @@ func _sunbeam() -> bool:
 		state.sun_kissed = true
 		state.value_bonus = float(state.get("value_bonus", 0.0)) + SUN_KISSED
 	EventBus.plant_cared.emit(plant, "sunbeam")
-	_toast(tr("☀ Rayon de soleil : %s grandit et fleurit%s") % [_name_of(plant), tr(" · Sun-Kissed +20 % de valeur") if kissed else ""])
+	_toast(tr("Rayon de soleil : %s grandit et fleurit%s") % [_name_of(plant), tr(" · Sun-Kissed +20 % de valeur") if kissed else ""])
 	return true
 
 
@@ -284,7 +284,7 @@ func _lure() -> bool:
 		if is_instance_valid(holder):
 			get_tree().create_timer(6.5).timeout.connect(holder.queue_free))
 	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
-	_toast(tr("✨ Leurre de lucioles : 20 s sans perte de patience, pourboires +25 %"))
+	_toast(tr("Leurre de lucioles : 20 s sans perte de patience, pourboires +25 %"))
 	return true
 
 
@@ -310,7 +310,7 @@ func _sight() -> bool:
 		badge.position = Vector3(0, manager._top_of(plant) + 0.55, 0)
 		_badges.append(badge)
 	_sight_until = Time.get_ticks_msec() + int(SIGHT_SECONDS * 1000.0)
-	_toast(tr("👁 Vue botanique : %d plante(s) diagnostiquée(s)") % _badges.size())
+	_toast(tr("Vue botanique : %d plante(s) diagnostiquée(s)") % _badges.size())
 	return true
 
 
@@ -318,14 +318,14 @@ func _sight() -> bool:
 func _diagnose(manager: Node, plant: Node3D) -> Array:
 	var state := RoomState.plant(plant)
 	if float(state.get("pests", 0.0)) > 0.0:
-		return [tr("🐛 Parasites"), Color(1.0, 0.35, 0.3)]
+		return [tr("Parasites"), Color(1.0, 0.35, 0.3)]
 	if float(state.water) < float(manager.get("thirsty_level")):
-		return [tr("💧 Eau"), Color(0.35, 0.7, 1.0)]
+		return [tr("Eau"), Color(0.35, 0.7, 1.0)]
 	if int(state.get("dead_leaves", 0)) > 0:
-		return [tr("✂ Taille"), Color(1.0, 0.62, 0.25)]
+		return [tr("Taille"), Color(1.0, 0.62, 0.25)]
 	if float(state.get("health", 1.0)) < 0.5 and str(state.get("spell", "")) == "":
-		return [tr("✦ Charme"), Color(0.75, 0.55, 1.0)]
-	return [tr("✓ En forme"), Color(0.45, 0.95, 0.5)]
+		return [tr("Charme"), Color(0.75, 0.55, 1.0)]
+	return [tr("En forme"), Color(0.45, 0.95, 0.5)]
 
 
 func _clear_badges() -> void:
@@ -356,13 +356,15 @@ func _build_hud() -> void:
 	_layer.layer = 5
 	add_child(_layer)
 	_panel = PanelContainer.new()
-	var glass := StyleBoxFlat.new()
-	glass.bg_color = Color(0.1, 0.13, 0.11, 0.72)
-	glass.border_color = Color(0.85, 0.72, 0.45, 0.6)
-	glass.set_border_width_all(1)
-	glass.set_corner_radius_all(14)
-	glass.set_content_margin_all(8)
-	_panel.add_theme_stylebox_override("panel", glass)
+	# The botanical theme's parchment (BotanicalUI), a little tighter.
+	var page := StyleBoxFlat.new()
+	page.bg_color = Color("#F6EFE2")
+	page.border_color = Color("#B5894C")
+	page.set_border_width_all(2)
+	page.set_corner_radius_all(12)
+	page.set_content_margin_all(10)
+	_panel.add_theme_stylebox_override("panel", page)
+	_panel.add_to_group("hud_floating")
 	_layer.add_child(_panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
@@ -372,7 +374,7 @@ func _build_hud() -> void:
 	column.add_child(top)
 	_bar_label = Label.new()
 	_bar_label.add_theme_font_size_override("font_size", 13)
-	_bar_label.add_theme_color_override("font_color", Color(0.85, 0.95, 0.82))
+	_bar_label.add_theme_color_override("font_color", Color("#2B2620"))
 	_bar_label.custom_minimum_size = Vector2(150, 0)
 	top.add_child(_bar_label)
 	_bar = ProgressBar.new()
@@ -382,10 +384,10 @@ func _build_hud() -> void:
 	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.05, 0.08, 0.06, 0.8)
+	back.bg_color = Color("#EAE0CE")
 	back.set_corner_radius_all(6)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.36, 0.82, 0.5)
+	fill.bg_color = Color("#3E6B48")
 	fill.set_corner_radius_all(6)
 	_bar.add_theme_stylebox_override("background", back)
 	_bar.add_theme_stylebox_override("fill", fill)
@@ -400,7 +402,7 @@ func _build_hud() -> void:
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.custom_minimum_size = Vector2(76, 48)
 		slot.add_theme_font_size_override("font_size", 13)
-		slot.text = "%d  %s\n%d ✦" % [i + 1, ability.icon, int(ability.cost)]
+		slot.text = "%d · %s\n%d" % [i + 1, tr(str(ability.icon)), int(ability.cost)]
 		slot.tooltip_text = "[%d] %s (%d)\n%s" % [i + 1, tr(str(ability.name)), int(ability.cost), tr(str(ability.tip))]
 		slot.pressed.connect(cast.bind(i))
 		row.add_child(slot)
@@ -415,7 +417,7 @@ func _refresh() -> void:
 	if _bar == null:
 		return
 	_bar.value = energy
-	_bar_label.text = tr("🌿 Énergie de la nature %d / %d") % [int(energy), int(MAX_ENERGY)]
+	_bar_label.text = tr("Énergie de la nature %d / %d") % [int(energy), int(MAX_ENERGY)]
 	for i in _slots.size():
 		_slots[i].disabled = energy < float(ABILITIES[i].cost)
 

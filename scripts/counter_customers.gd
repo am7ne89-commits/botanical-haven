@@ -15,6 +15,11 @@ const FIRST_DELAY := 12.0
 const DELAY := Vector2(45.0, 90.0)
 ## Share of magical customers (and never two ordinary ones in a row).
 const MAGIC_SHARE := 0.85
+## Phase 7: walk-in shoppers, who pick a ready item from the stock and pay
+## at the counter at once (no ticket, no consultation).
+const WALKIN_SHARE := 0.65
+## Their tip on a fast checkout.
+const WALKIN_TIP := 0.1
 const DRAGON_SCRIPT := preload("res://scripts/dragon_creature.gd")
 const PATIENCE := 240.0
 const EXTRACT_PRICE := 15
@@ -366,8 +371,13 @@ func _try_arrival() -> void:
 	var seat := _free_seat()
 	var is_busy := false
 	var previous := current
+	# Phase 7: about two visitors in three are walk-in shoppers, buying
+	# something ready from the stock; the others come for a consultation.
+	var walkin := _walkin_pick() if randf() < WALKIN_SHARE else ""
+	if walkin != "":
+		current = {"kind": "classic", "walkin": true, "index": randi() % CLASSIC_PEOPLE.size(), "item": walkin, "left": int(PATIENCE)}
 	# At least one magical customer in two: never two ordinary ones in a row.
-	if _last_kind == "strange" and randf() > MAGIC_SHARE:
+	elif _last_kind == "strange" and randf() > MAGIC_SHARE:
 		var wants_pot := randf() < 0.3
 		current = {"kind": "classic", "index": randi() % CLASSIC_PEOPLE.size(),
 			"item": "pot" if wants_pot else CLASSIC_PLANTS[randi() % CLASSIC_PLANTS.size()], "left": int(PATIENCE)}
@@ -460,7 +470,7 @@ func _try_arrival() -> void:
 	# illustrated ticket (OrderTicket): express (the plant) or custom (+ pot,
 	# elixir, charm).
 	if current.kind == "classic" and str(Catalog.get_item(str(current.get("item", ""))).get("category", "")) == "plant" \
-			and not current.has("regular") and not current.has("night"):
+			and not current.has("regular") and not current.has("night") and not current.has("walkin"):
 		current["order"] = OrderTicket.make(str(current.item))
 	# Magical customers first settle in the lounge (and anyone does when the
 	# counter is busy); they come to the counter when Inès is free.
@@ -742,7 +752,7 @@ func _spawn(at_counter: bool) -> void:
 		# Some customers stroll past the plants first (a few classic ones
 		# fall for one and ask for it).
 		var browse: Array = net.browse_points() if net else []
-		var chance := 0.65 if current.get("kind", "") == "classic" else 0.25
+		var chance := 1.0 if current.get("walkin", false) else (0.65 if current.get("kind", "") == "classic" else 0.25)
 		if not browse.is_empty() and randf() < chance:
 			var spot_marker: Marker3D = browse[randi() % browse.size()]
 			_browse(npc, fsm, spot_marker, counter)
@@ -760,7 +770,9 @@ func _browse(npc: Node3D, fsm: CustomerFSM, spot_marker: Marker3D, counter: Node
 		if is_instance_valid(plant):
 			fsm.face(plant.global_position)
 		npc.set_expression("smile")
-		var crush: bool = current.get("kind", "") == "classic" and is_instance_valid(plant) and randf() < 0.45
+		var crush: bool = current.get("kind", "") == "classic" and not current.get("walkin", false) and is_instance_valid(plant) and randf() < 0.45
+		if current.get("walkin", false):
+			npc.say(tr("Parfait, je prends ça !"), 2.4)
 		if crush:
 			var id := str(Catalog.by_scene(plant.scene_file_path).get("id", ""))
 			if id != "" and Catalog.get_item(id).get("category", "") == "plant":
@@ -903,9 +915,45 @@ func _on_arrived(counter: Node3D) -> void:
 		_npc.set_expression("sick")
 		CharacterLook.react(get_tree(), "sad", 2.5)
 		_npc.say(tr(_strange()[int(current.index)].say), 4.0)
+	elif current.get("walkin", false):
+		# Walk-in shopper: a quick word, then a fast checkout.
+		_npc.set_expression("smile")
+		_npc.say(tr("Juste ceci, s'il vous plaît !"), 2.0)
+		get_tree().create_timer(1.4).timeout.connect(_walkin_checkout)
 	else:
 		_npc.set_expression("smile")
 		_npc.say(_classic_line(), 3.5)
+
+
+## A ready item a walk-in shopper can take: a plant or an elixir in stock.
+func _walkin_pick() -> String:
+	if economy == null:
+		return ""
+	var ready := []
+	for id in economy.stock:
+		if int(economy.stock[id]) <= 0 or str(id) == "terrarium":
+			continue
+		var category := str(Catalog.get_item(str(id)).get("category", ""))
+		if category == "plant" or category == "potion":
+			ready.append(str(id))
+	return ready[randi() % ready.size()] if not ready.is_empty() else ""
+
+
+## Fast checkout: the walk-in shopper pays for their item, plus a tip.
+func _walkin_checkout() -> void:
+	if current.is_empty() or not current.get("walkin", false) or not is_instance_valid(_npc):
+		return
+	var item := str(current.item)
+	if economy == null or economy.stock_of(item) <= 0:
+		_leave(false, tr("%s repart : plus de %s en stock.") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item)))])
+		return
+	var price := _classic_price()
+	var tip := roundi(price * WALKIN_TIP)
+	economy.stock[item] = economy.stock_of(item) - 1
+	economy.stock_changed.emit()
+	_pay(price + tip, 0)
+	_gold_burst(_npc, price + tip)
+	_leave(true, tr("Vente rapide à %s : %s · +%d $ (pourboire %d $)") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item))), price + tip, tip])
 
 
 ## The customer's odd object, set down on the counter (clickable for a
@@ -1892,6 +1940,10 @@ func _pay(amount: int, reputation: int) -> void:
 	var craft := get_tree().get_first_node_in_group("craft_table")
 	if craft and amount > 0:
 		amount += int(craft.sell_one())
+	# The evening ledger (DayLedger): walk-in sales apart from consultations.
+	var day_ledger := get_node_or_null("/root/DayLedger")
+	if day_ledger and amount > 0:
+		day_ledger.note("walkin" if current.get("walkin", false) else "consult", amount)
 	if economy:
 		economy.add_money(amount)
 		EventBus.sale_made.emit(amount)

@@ -27,6 +27,10 @@ var _hidden_by_me: Array = []
 
 func _ready() -> void:
 	add_to_group("ui_manager")
+	# Phase 7: the botanical apothecary theme and field-journal pages.
+	var look: Node = preload("res://scripts/botanical_ui.gd").new()
+	look.name = "BotanicalUI"
+	add_child(look)
 	Engine.set_meta("modal_open", false)
 	Engine.set_meta("hud_hidden", false)
 	print("🪟 UIManager prêt : badges masqués et clics 3D bloqués derrière les fenêtres")
@@ -73,6 +77,10 @@ func _set_state(modal: bool, hide_hud: bool) -> void:
 	if hide_hud:
 		# Hide (again, if their owner showed them meanwhile) the floating HUD.
 		var floating: Array = get_tree().get_nodes_in_group("hud_floating") + get_tree().get_nodes_in_group("hud_top_container")
+		# Phase 7: behind a modal page the HUD pills (top bar, zone ribbon) hide too.
+		if modal:
+			# (A pressed toggle such as the settings gear stays, to close its panel.)
+			floating += get_tree().get_nodes_in_group("hud_top_band").filter(func(n): return not (n is BaseButton and n.toggle_mode and n.button_pressed))
 		for node in floating:
 			if node is CanvasItem and (node as CanvasItem).visible:
 				(node as CanvasItem).visible = false

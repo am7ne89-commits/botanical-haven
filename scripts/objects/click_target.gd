@@ -113,6 +113,20 @@ func _build_beacon() -> void:
 
 
 func _build_box() -> void:
+	# The Phase 7 wooden supply crate (Blender), else the plain cardboard box.
+	var crate_path := "res://assets/models/props/supply_crate.glb"
+	if ResourceLoader.exists(crate_path):
+		add_child((load(crate_path) as PackedScene).instantiate())
+		var tag := Label3D.new()
+		tag.text = "Livraison"
+		tag.font_size = 48
+		tag.pixel_size = 0.004
+		tag.position = Vector3(0, 0.3, 0.24)
+		add_child(tag)
+		_shape(Vector3(0.62, 0.5, 0.48), 0.25)
+		scale = Vector3.ONE * 0.2
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(self, "scale", Vector3.ONE, 0.5)
+		return
 	var cardboard := StandardMaterial3D.new()
 	cardboard.albedo_color = Color(0.72, 0.55, 0.36)
 	cardboard.roughness = 0.95

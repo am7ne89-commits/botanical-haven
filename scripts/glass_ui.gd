@@ -11,6 +11,10 @@ var _material: ShaderMaterial
 
 
 func _ready() -> void:
+	# Phase 7: the opaque parchment pages of the botanical theme
+	# (BotanicalUI) replace the frosted glass.
+	if ResourceLoader.exists("res://ui/botanical_theme.tres"):
+		return
 	_material = ShaderMaterial.new()
 	_material.shader = GLASS_SHADER
 	if ui_root:

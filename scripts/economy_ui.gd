@@ -39,6 +39,8 @@ var _map_cards: HBoxContainer
 var _fade: ColorRect
 var _mode_button: Button
 var _reputation_label: Label
+## Phase 7: the harmony in the top-left pill.
+var _harmony_pill: Button
 var _steps_player: AudioStreamPlayer
 ## The row of buttons at the top left; other panels can add their own. It
 ## wraps into a second row before reaching the zone buttons (HudLayout).
@@ -150,6 +152,12 @@ func _on_money_changed(amount: int, delta: int) -> void:
 	tween.chain().tween_callback(pop.queue_free)
 
 
+func _refresh_harmony() -> void:
+	var harmony := get_node_or_null("/root/Harmony")
+	if _harmony_pill and harmony:
+		_harmony_pill.text = tr("Harmonie %d %%") % int(harmony.score)
+
+
 func _refresh_money() -> void:
 	_money_label.text = "%d $" % roundi(_shown_money)
 	_money_label.modulate.a = 0.5 if economy.sandbox else 1.0
@@ -234,8 +242,26 @@ func _build_top_bar() -> void:
 	_reputation_label.tooltip_text = "Réputation, gagnée en livrant les commandes des visiteurs"
 	_reputation_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(_reputation_label)
+	# Phase 7: the Mother Tree's harmony in the same pill (click: the details).
+	_harmony_pill = Button.new()
+	_harmony_pill.flat = true
+	_harmony_pill.focus_mode = Control.FOCUS_NONE
+	_harmony_pill.add_theme_font_size_override("font_size", 14)
+	_harmony_pill.add_theme_color_override("font_color", Color("#3E6B48"))
+	_harmony_pill.tooltip_text = tr("Harmonie de l'Arbre-Mère (clic : le détail)")
+	_harmony_pill.add_to_group("hud_harmony_pill")
+	_harmony_pill.pressed.connect(func():
+		var harmony := get_node_or_null("/root/Harmony")
+		if harmony and harmony.has_method("_explain"):
+			harmony._explain())
+	row.add_child(_harmony_pill)
 	wallet.add_child(row)
 	bar.add_child(wallet)
+	var pill_timer := Timer.new()
+	pill_timer.wait_time = 1.0
+	pill_timer.autostart = true
+	pill_timer.timeout.connect(_refresh_harmony)
+	add_child(pill_timer)
 
 	var map_button := Button.new()
 	map_button.text = tr("Carte")

@@ -33,6 +33,7 @@ LunarCycle="*res://scripts/lunar_cycle.gd"
 Seasons="*res://scripts/seasons.gd"
 Prestige="*res://scripts/prestige.gd"
 NatureMagic="*res://scripts/nature_magic.gd"
+DayLedger="*res://scripts/day_ledger.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

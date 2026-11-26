@@ -3,8 +3,9 @@ extends Control
 ## "Commande en ligne": rare seeds (plants), fertilizer and decor at web
 ## prices (20 % below the shop), some reserved to the shop's best ratings
 ## (see Economy.is_locked). An order arrives DELIVERY_SECONDS later as a
-## cardboard box by the front door; click the box to unpack it into the
-## inventory. Orders placed while a delivery is on its way join it.
+## wooden supply crate: the delivery truck (DeliveryVan) drives up and
+## parks, and the crates appear on its loading dock by the front door;
+## click a crate to unpack it into the inventory. Orders placed while a delivery is on its way join it.
 ## Everything is event-driven: one one-shot Timer for the next arrival.
 
 const CLICK_TARGET := preload("res://scripts/objects/click_target.gd")
@@ -137,9 +138,16 @@ func _on_delivery_due() -> void:
 		_player.volume_db = -4.0 + GameSettings.effects_db()
 		_player.play()
 	var at_door: bool = room_builder != null and not room_builder.door.is_empty()
-	economy_ui.show_message(tr("📦 Livraison arrivée ! %s") % ("Le carton t'attend devant la porte." if at_door else "Elle t'attend devant la porte du bureau ou d'un loft."))
-	_refresh_world()
 	_schedule()
+	# The truck drives up with it (Phase 7), then the crates appear on the dock.
+	var van := get_tree().get_first_node_in_group("delivery_van")
+	var arrived := func():
+		economy_ui.show_message(tr("Livraison arrivée ! %s") % (tr("Les caisses t'attendent sur le quai, près de la porte.") if at_door else tr("Elle t'attend devant la porte du bureau ou d'un loft.")))
+		_refresh_world()
+	if van and at_door:
+		van.supply_drop(arrived)
+	else:
+		arrived.call()
 
 
 ## Unpacks an arrived delivery into the inventory.
@@ -227,8 +235,12 @@ func _place_boxes() -> void:
 		box.clicked.connect(func(_b): unpack(delivery))
 		var parent: Node = get_tree().current_scene if get_tree().current_scene else self
 		parent.add_child(box)
-		var inside: Vector3 = room_builder.door.inside
-		box.global_position = inside + Vector3(0.4 + index * 0.65, 0, 0.7)
+		# On the truck's loading dock (near row), else just inside the door.
+		var van := get_tree().get_first_node_in_group("delivery_van")
+		if van and index < 4 and van.has_dock():
+			box.global_position = van.dock_point(index)
+		else:
+			box.global_position = room_builder.door.inside + Vector3(0.4 + index * 0.65, 0, 0.7)
 		box.rotation.y = randf_range(-0.3, 0.3)
 		_boxes.append(box)
 		index += 1

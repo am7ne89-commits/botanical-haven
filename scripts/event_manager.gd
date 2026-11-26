@@ -174,6 +174,13 @@ func end_day() -> void:
 	ledger.clear()
 	EventBus.day_ended.emit(day, summary)
 	var text := []
+	# The field-journal ledger of the day (Phase 7, DayLedger).
+	var day_ledger := get_node_or_null("/root/DayLedger")
+	if day_ledger:
+		text.append(tr("— Registre du jour —"))
+		text.append_array(day_ledger.lines(economy))
+		text.append("")
+		text.append(tr("— Projets de décoration —"))
 	if lines.is_empty():
 		text.append("Aucun projet livré aujourd'hui.")
 	text.append_array(lines)
@@ -192,7 +199,7 @@ func end_day() -> void:
 	var customers := _customers()
 	var cured := int(customers.served) - _day_served if customers and _day_served >= 0 else 0
 	_tomorrow = _roll_event()
-	_summary_title.text = tr("Édition du soir · Jour %d · %s") % [day, tr(season_name())]
+	_summary_title.text = tr("Carnet de terrain · Jour %d · %s") % [day, tr(season_name())]
 	_stat_gold.text = "%+d $" % gold
 	_stat_healed.text = str(maxi(cured, 0))
 	_stat_finds.text = str(discoveries.size())
