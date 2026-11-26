@@ -176,6 +176,26 @@ static func _play(model: Node, wanted: String, blend := 0.25) -> void:
 			return
 
 
+## Natural walking: the walk cycle plays at the pace the person really
+## moves (speed / the model's "stride" in models.json, 1.0 m/s by default),
+## so the feet no longer slide while starting, slowing or turning. A model
+## with no walk cycle of its own ("walk": "Idle") gets a soft hop instead.
+static func sync_walk(node: Node, speed: float, time: float) -> void:
+	var model := node.get_node_or_null("Model") as Node3D
+	if model == null:
+		return
+	var config := settings(str(model.get_meta("model_id", "")))
+	var anims: Dictionary = config.get("anims", {})
+	var cycle := str(anims.get("walk", "walk")).to_lower()
+	var moving := speed > 0.05
+	for player in model.find_children("*", "AnimationPlayer", true, false):
+		(player as AnimationPlayer).speed_scale = clampf(speed / float(config.get("stride", 1.0)), 0.45, 1.5) if moving and cycle != "idle" else 1.0
+	if cycle == "idle":
+		var base: Vector3 = model.get_meta("base_position", model.position)
+		var hop := absf(sin(time * 9.0)) * 0.035 * clampf(speed, 0.0, 1.0)
+		model.position.y = base.y + hop
+
+
 ## Recolours a node's model (one model for many variants of a creature).
 ## `hue`: the coloured parts take the colour's hue and saturation (a green
 ## gargoyle turns to grey stone) while eyes and teeth stay as they are;

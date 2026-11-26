@@ -39,6 +39,8 @@ var _target := Vector3.ZERO
 var _via: Array = []
 var _timer := 0.0
 var _time := 0.0
+## Current walking pace (eases in and out; see _walk).
+var _pace := 0.0
 var _blink := 3.0
 var _seat: Node3D
 ## Waiting gestures of a seated customer with a model (SitGestures).
@@ -344,14 +346,24 @@ func _walk(delta: float) -> void:
 			return
 		_arrived()
 		return
-	var step := to.normalized() * walk_speed * delta
+	# Natural walking: speed up and slow down, turn before setting off, and
+	# a walk cycle at the real pace (ModelLibrary.sync_walk).
+	var heading := atan2(to.x, to.z)
+	var turn := absf(wrapf(heading - rotation.y, -PI, PI))
+	var wanted := 0.0 if turn > 1.4 else walk_speed * clampf(1.0 - turn / PI * 1.3, 0.35, 1.0)
+	if _route.is_empty():
+		wanted = minf(wanted, sqrt(2.8 * to.length()) + 0.15)
+	_pace = move_toward(_pace, wanted, (1.8 if wanted > _pace else 2.8) * delta)
+	if _has_model:
+		ModelLibrary.sync_walk(self, _pace, _time)
+	var step := to.normalized() * _pace * delta
 	global_position += step if step.length() < to.length() else to
 	# Personal space: people gently step aside from each other, so no two
 	# ever walk through one another or stand in the same spot.
 	global_position += _keep_apart() * delta
 	global_position.y = 0
-	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
-	var swing := sin(_time * 8.0) * 0.5
+	rotation.y = rotate_toward(rotation.y, heading, 6.0 * delta)
+	var swing := sin(_time * 8.0) * 0.5 * clampf(_pace / maxf(walk_speed, 0.1), 0.0, 1.0)
 	for i in _legs.size():
 		_legs[i].rotation.x = swing * (1 if i == 0 else -1)
 		_arms[i].rotation.x = -swing * 0.7 * (1 if i == 0 else -1)
@@ -361,6 +373,10 @@ func _walk(delta: float) -> void:
 
 func _idle(_delta: float) -> void:
 	_anim_to("idle")
+	if _pace > 0.0:
+		_pace = 0.0
+		if _has_model:
+			ModelLibrary.sync_walk(self, 0.0, 0.0)
 	for i in _legs.size():
 		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, 0.0, 0.2)
 		if not gesturing:

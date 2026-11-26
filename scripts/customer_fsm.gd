@@ -21,6 +21,15 @@ signal walk_finished(state: int)
 
 var state := State.ENTERING
 var speed := 1.05
+## Natural walking: it speeds up and slows down (m/s^2), turns on the spot
+## before setting off in a new direction, slows in sharp turns, rounds the
+## corners of its path, and the walk cycle follows its real pace.
+const ACCEL := 1.8
+const DECEL := 1.4
+const TURN_RATE := 6.0
+const CORNER := 0.35
+var _speed := 0.0
+var _time := 0.0
 var _npc: Node3D
 var _points: Array = []
 var _done := Callable()
@@ -95,20 +104,40 @@ func _process(delta: float) -> void:
 	if _points.is_empty():
 		_finish()
 		return
+	_time += delta
 	var target: Vector3 = _points[0]
 	var to := Vector3(target.x - _npc.global_position.x, 0, target.z - _npc.global_position.z)
-	var step := speed * delta
+	# Round the corners: head for the next point a little before this one.
+	if _points.size() > 1 and to.length() < CORNER:
+		_points.pop_front()
+		return
+	# Distance still to walk (to slow down smoothly before the end).
+	var left := to.length()
+	for i in range(1, _points.size()):
+		left += Vector2(_points[i].x - _points[i - 1].x, _points[i].z - _points[i - 1].z).length()
+	var heading := atan2(to.x, to.z)
+	var turn := absf(wrapf(heading - _npc.rotation.y, -PI, PI))
+	_npc.rotation.y = rotate_toward(_npc.rotation.y, heading, TURN_RATE * delta)
+	# Facing away: turn on the spot first; in a bend, slow down.
+	var wanted := 0.0 if turn > 1.4 else speed * clampf(1.0 - turn / PI * 1.3, 0.35, 1.0)
+	wanted = minf(wanted, sqrt(2.0 * DECEL * left) + 0.15)
+	_speed = move_toward(_speed, wanted, (ACCEL if wanted > _speed else DECEL * 2.0) * delta)
+	var step := _speed * delta
 	if to.length() <= step:
 		_npc.global_position = Vector3(target.x, 0.0, target.z)
 		_points.pop_front()
-		return
-	_npc.global_position += to.normalized() * step
-	_npc.global_position.y = 0.0
-	_npc.rotation.y = lerp_angle(_npc.rotation.y, atan2(to.x, to.z), clampf(delta * 9.0, 0.0, 1.0))
+	else:
+		_npc.global_position += to.normalized() * step
+		_npc.global_position.y = 0.0
+	if _npc.get("_has_model"):
+		ModelLibrary.sync_walk(_npc, _speed, _time)
 
 
 func _finish() -> void:
 	_walking = false
+	_speed = 0.0
+	if _npc.get("_has_model"):
+		ModelLibrary.sync_walk(_npc, 0.0, 0.0)
 	_npc.set("scripted", false)
 	_play("idle")
 	walk_finished.emit(state)
