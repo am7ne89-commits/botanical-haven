@@ -89,7 +89,7 @@ func _is_night() -> bool:
 ## the beam mesh is stretched along its Y axis to its length).
 func _follow_beams() -> void:
 	var builder := get_parent()
-	var beams := builder.get_node_or_null("SkylightSunbeams") if builder else null
+	var beams: Node = builder.get_node_or_null("SkylightSunbeams") if builder else null
 	if beams == null:
 		return
 	var tubes := beams.find_children("*", "MeshInstance3D", false, false)
@@ -109,7 +109,9 @@ func _follow_beams() -> void:
 		process.emission_box_extents = Vector3(radius * 0.45, length * 0.42, radius * 0.45)
 		_pollen[i].visible = tube.visible
 		# As many motes as the beam is bright (few in the rain, none at night).
-		var shader := (tube.mesh as PrimitiveMesh).material as ShaderMaterial if tube.mesh is PrimitiveMesh else null
+		var shader: ShaderMaterial = null
+		if tube.mesh is PrimitiveMesh:
+			shader = (tube.mesh as PrimitiveMesh).material as ShaderMaterial
 		var strength = shader.get_shader_parameter("intensity") if shader else null
 		if strength != null:
 			_pollen[i].amount_ratio = clampf(float(strength) / 0.14, 0.0, 1.0)

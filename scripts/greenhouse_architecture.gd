@@ -56,7 +56,7 @@ func _trim_transforms() -> Array[Transform3D]:
 			var count := ceili(length / TRIM_LENGTH)
 			var step := length / count
 			for side in [-1.0, 1.0]:
-				var across := centre + side * AISLE_HALF_WIDTH
+				var across: float = centre + float(side) * AISLE_HALF_WIDTH
 				for k in count:
 					var along: float = run[0] + step * (k + 0.5)
 					var stretch := Basis.from_scale(Vector3(step / TRIM_LENGTH, 1, 1))
