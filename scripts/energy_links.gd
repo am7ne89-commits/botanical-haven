@@ -2,7 +2,7 @@ extends Node3D
 ## Table placement synergies with visible energy links: two plants of
 ## complementary elements set side by side on the same display table
 ## (Lunar / Water next to Solar / Fire, under LINK_REACH apart, same height
-## within 15 cm, both raised off the floor) are joined by a glowing arc of
+## within 15 cm, on a table or side by side on the floor) are joined by a glowing arc of
 ## energy between their pots, flowing from moon-blue to sun-amber.
 ##   - both plants earn +30 % (value_factor(), PlantManager.income_of);
 ##   - every link feeds the Mother Tree SAP_PER_LINK sap every SAP_EVERY s.
@@ -85,7 +85,7 @@ func _rebuild() -> void:
 	var solar := []
 	if manager:
 		for plant in manager.plants():
-			if not plant.is_inside_tree() or (plant as Node3D).global_position.y < 0.3:
+			if not plant.is_inside_tree():
 				continue
 			match element_of(str(Catalog.by_scene(plant.scene_file_path).get("id", ""))):
 				"lunar":

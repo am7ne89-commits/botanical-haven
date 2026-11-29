@@ -56,7 +56,10 @@ func _ready() -> void:
 	_timer.start(FIRST_BAKE)
 	var controller := get_tree().get_first_node_in_group("drag_controller")
 	if controller and controller.has_signal("layout_changed"):
-		controller.layout_changed.connect(func(): _timer.start(REBAKE))
+		# This region may be out of the tree (the room rebuilt meanwhile).
+		controller.layout_changed.connect(func():
+			if is_inside_tree() and _timer.is_inside_tree():
+				_timer.start(REBAKE))
 
 
 func ready_for_paths() -> bool:
