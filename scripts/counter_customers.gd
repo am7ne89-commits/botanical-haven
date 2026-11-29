@@ -760,6 +760,10 @@ func _spawn(at_counter: bool) -> void:
 		var chance := 1.0 if current.get("walkin", false) else (0.65 if current.get("kind", "") == "classic" else 0.25)
 		if not browse.is_empty() and randf() < chance:
 			var spot_marker: Marker3D = browse[randi() % browse.size()]
+			# A singing plant draws the shoppers to its aisle (LivingPlants).
+			var song = LIVING.song_spot()
+			if song is Vector3 and randf() < 0.7:
+				spot_marker = LIVING.nearest(browse, song)
 			# Step 4: a walk-in shopper heads for the shelf with their item.
 			if current.get("walkin", false) and not current.get("riddle", false):
 				for marker in browse:
@@ -968,6 +972,7 @@ const INFUSED := {
 
 
 const COMPENDIUM := preload("res://scripts/field_compendium.gd")
+const LIVING := preload("res://scripts/living_plants.gd")
 const RIDDLE_SHARE := 0.3
 const RIDDLE_BONUS := 2.5
 
@@ -1664,6 +1669,13 @@ func _tick() -> void:
 		if _comfort_skip:
 			return
 	current.left = int(current.left) - 1
+	# A thirsty grumpy plant nearby (LivingPlants): patience runs twice as fast.
+	if is_instance_valid(_npc) and LIVING.grumpy_near(_npc.global_position):
+		current.left = int(current.left) - 1
+		if not current.get("_grumbled", false):
+			current["_grumbled"] = true
+			_npc.set_expression("sad")
+			_npc.say(tr("Cette plante grogne… elle a soif, non ?"), 2.5)
 	# Kept waiting too long: the customer frowns (once).
 	if int(current.left) < PATIENCE * 0.3 and not current.get("_frowned", false) and is_instance_valid(_npc):
 		current["_frowned"] = true

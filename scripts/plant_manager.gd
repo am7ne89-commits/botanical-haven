@@ -398,6 +398,9 @@ func humidity_score(plant: Node3D) -> float:
 	return clampf(float(RoomState.plant(plant).humidity) / 0.5, 0.0, 1.0)
 
 
+const LIVING := preload("res://scripts/living_plants.gd")
+
+
 ## Dollars per production cycle right now (0 when thirsty or sick).
 func income_of(plant: Node3D) -> int:
 	var state := RoomState.plant(plant)
@@ -527,7 +530,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state) * Spells.growth_factor(plant) * PlantAuras.sun_factor(plant)
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state) * Spells.growth_factor(plant) * PlantAuras.sun_factor(plant) * LIVING.growth_factor(plant)
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1
