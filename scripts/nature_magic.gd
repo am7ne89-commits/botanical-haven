@@ -1,26 +1,30 @@
 extends Node
-## Phase 6: Nature Energy and four botanical-magic abilities (autoload
-## NatureMagic, active only in a scene with a PlantManager).
+## Step 3: the four Botanical Apothecary Powers, powered by the Mother Tree's
+## sap (autoload NatureMagic, active only in a scene with a PlantManager).
 ##
-## Energy: 0 to MAX_ENERGY. +4/s while the view rests near the Mother Tree
+## Sap: 0 to MAX_ENERGY. +4/s while the view rests near the Mother Tree
 ## (the isometric camera's pivot is the player's presence in the shop),
 ## +SALE_ENERGY for each sale (EventBus.sale_made) and each signed
 ## consultation or settled order. Starts full.
 ##
-## The quick-bar at the bottom centre of the HUD: the energy bar and four
+## The quick-bar at the bottom centre of the HUD: the sap bar and four
 ## slots, keys 1-4 or a click:
-##   [1] Dewburst Wave (25)    an emerald-blue ring of dew (shaders/
-##       dew_ring.gdshader) spreads RADIUS m around the view: every plant
-##       inside is watered (PlantManager.water: droplets) and its air moistened.
-##   [2] Sunbeam Focus (35)    a warm golden beam on the hovered plant (or the
-##       last one hovered): one growth stage on, in bloom, and once per plant
-##       "Sun-Kissed": +20 % value (RoomState value_bonus).
-##   [3] Firefly Lure (40)     golden fireflies round the customer (else the
-##       view) for 20 s: waiting customers lose no patience, tips +25 %
-##       (CounterCustomers asks lure_active() / tip_factor()).
-##   [4] Botanical Sight (20)  for 12 s, a colour-coded badge over every plant
-##       of the zone: water (blue), pruning (orange), charm (violet: weak and
-##       uncharmed), pests (red), or all well (green).
+##   [1] Root-Weave Vision (20)   emerald pulses run along the floor from the
+##       Mother Tree to every pot; for 12 s each plant shows its soil
+##       hydration, growth stage and aura synergy (and its most urgent care).
+##   [2] Chlorophyll Chorus (30)  a golden-green harmonic wave spreads RADIUS m
+##       around the view: the soil is watered, wilting leaves heal (health,
+##       dead leaves), flowers bloom, and each plant reached gains quality
+##       once: +10 % sale value (RoomState value_bonus "chorus").
+##   [3] Grafting & Infusion (40) at a workbench, alembic or potting bench
+##       (the one hovered or the nearest within 4 m of the view): one plant
+##       from the stock is infused with sap into a living enchanted specimen
+##       (Moon-Glow Fern, Levitating Bonsai or a Starlight Elixir) that goes
+##       to the inventory, under a floating rune ring and fireflies.
+##   [4] Serenity Bloom Aura (35) for 25 s, the enchanted plants (rare,
+##       exotic, charmed) release calming pollen: waiting customers lose no
+##       patience, smile, and tips are +30 % (CounterCustomers asks
+##       lure_active() / tip_factor()).
 
 signal energy_changed(value: float)
 
@@ -29,25 +33,31 @@ const TREE_REGEN := 4.0
 const TREE_RADIUS := 5.5
 const SALE_ENERGY := 12.0
 const RADIUS := 4.5
-const LURE_SECONDS := 20.0
+const LURE_SECONDS := 25.0
 const SIGHT_SECONDS := 12.0
-const TIP_BONUS := 1.25
-const SUN_KISSED := 0.2
+const TIP_BONUS := 1.3
+const CHORUS_VALUE := 0.1
+## Stations where grafting and infusion work (scene file endings).
+const GRAFT_STATIONS := ["craft_table.tscn", "copper_alembic.tscn", "alchemical_alembic.tscn", "potting_table.tscn",
+	"artisan_potting_bench.tscn", "botanist_table.tscn", "herb_mortar_station.tscn"]
+## What an infusion makes: [stock item id, name shown].
+const SPECIMENS := [["glow_fern", "Fougère Lune-Lumière"], ["bonsai", "Bonsaï lévitant"], ["elixir_stars", "Élixir de lumière d'étoiles"]]
 
 const ABILITIES := [
-	{"id": "dew", "key": KEY_1, "name": "Vague de rosée", "icon": "Rosée", "cost": 25.0,
-		"tip": "Arrose toutes les plantes à 4,5 m autour de la vue."},
-	{"id": "sun", "key": KEY_2, "name": "Rayon de soleil", "icon": "Soleil", "cost": 35.0,
-		"tip": "Sur la plante survolée : un stade de croissance, la floraison et +20 % de valeur."},
-	{"id": "lure", "key": KEY_3, "name": "Leurre de lucioles", "icon": "Lucioles", "cost": 40.0,
-		"tip": "20 s : les clients ne perdent plus patience, pourboires +25 %."},
-	{"id": "sight", "key": KEY_4, "name": "Vue botanique", "icon": "Vue", "cost": 20.0,
-		"tip": "12 s : un badge de soin au-dessus de chaque plante."},
+	{"id": "roots", "key": KEY_1, "name": "Vision des racines", "icon": "Racines", "cost": 20.0,
+		"tip": "Des pulsations partent de l'Arbre-Mère vers chaque pot : eau du sol, stade et synergie de chaque plante pendant 12 s."},
+	{"id": "chorus", "key": KEY_2, "name": "Chœur chlorophylle", "icon": "Chœur", "cost": 30.0,
+		"tip": "Une onde dorée à 4,5 m : arrose, soigne les feuilles fanées, fait fleurir, +10 % de valeur."},
+	{"id": "graft", "key": KEY_3, "name": "Greffe et infusion", "icon": "Greffe", "cost": 40.0,
+		"tip": "À un établi ou un alambic : une plante du stock devient un spécimen enchanté."},
+	{"id": "serenity", "key": KEY_4, "name": "Floraison sereine", "icon": "Sérénité", "cost": 35.0,
+		"tip": "25 s : les plantes enchantées apaisent les clients, sans perte de patience, pourboires +30 %."},
 ]
 
 const RING_SHADER := preload("res://shaders/dew_ring.gdshader")
 const BEAM_SHADER := preload("res://shaders/fake_sunbeam.gdshader")
 const ATMOSPHERE := preload("res://scripts/atmosphere_particles.gd")
+const SPELL_FX := preload("res://scripts/objects/spell_fx.gd")
 
 var energy := MAX_ENERGY
 var _active := false
@@ -162,18 +172,18 @@ func cast(index: int) -> void:
 	var ability: Dictionary = ABILITIES[index]
 	var cost := float(ability.cost)
 	if energy < cost:
-		_toast(tr("Pas assez d'énergie de la nature (%d / %d)") % [int(energy), int(cost)])
+		_toast(tr("Pas assez de sève de l'Arbre-Mère (%d / %d)") % [int(energy), int(cost)])
 		return
 	var done := false
 	match str(ability.id):
-		"dew":
-			done = _dewburst()
-		"sun":
-			done = _sunbeam()
-		"lure":
-			done = _lure()
-		"sight":
-			done = _sight()
+		"roots":
+			done = _root_weave()
+		"chorus":
+			done = _chorus()
+		"graft":
+			done = _graft()
+		"serenity":
+			done = _serenity()
 	if done:
 		add_energy(-cost)
 		_pulse(index)
@@ -181,135 +191,27 @@ func cast(index: int) -> void:
 
 # --------------------------------------------------------------- abilities --
 
-func _dewburst() -> bool:
-	var manager := _manager()
-	var centre := _view_point()
-	var scene := get_tree().current_scene as Node
-	if manager == null or scene == null:
-		return false
-	var ring := MeshInstance3D.new()
-	var quad := PlaneMesh.new()
-	quad.size = Vector2(RADIUS * 2.0, RADIUS * 2.0)
-	var material := ShaderMaterial.new()
-	material.shader = RING_SHADER
-	quad.material = material
-	ring.mesh = quad
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	scene.add_child(ring)
-	ring.global_position = centre + Vector3(0, 0.03, 0)
-	var tween := ring.create_tween()
-	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, 1.1)
-	tween.tween_callback(ring.queue_free)
-	var watered := 0
-	for plant in manager.plants():
-		var at: Vector3 = plant.global_position
-		if Vector2(at.x - centre.x, at.z - centre.z).length() <= RADIUS:
-			manager.water(plant)
-			var state := RoomState.plant(plant)
-			if state.has("humidity"):
-				state.humidity = maxf(float(state.humidity), 0.9)
-			watered += 1
-			_glow(plant, Color(0.35, 0.9, 1.0))
-	_spray(centre + Vector3(0, 0.3, 0), Color(0.45, 0.9, 1.0), RADIUS * 0.5)
-	_chime("sparkle")
-	_toast(tr("Vague de rosée : %d plante(s) arrosée(s)") % watered)
-	return true
-
-
-func _sunbeam() -> bool:
-	var plant: Node3D = null
-	if is_instance_valid(_last_plant) and Time.get_ticks_msec() - _last_plant_at < 4000:
-		plant = _last_plant
-	var manager := _manager()
-	if plant == null or manager == null:
-		_toast(tr("Survole une plante, puis lance le Rayon de soleil (2)."))
-		return false
-	# The golden beam, from high above onto the plant, fading out.
-	var beam := MeshInstance3D.new()
-	var tube := CylinderMesh.new()
-	tube.top_radius = 0.35
-	tube.bottom_radius = 0.55
-	tube.height = 4.0
-	tube.cap_top = false
-	tube.cap_bottom = false
-	tube.radial_segments = 12
-	tube.rings = 1
-	var material := ShaderMaterial.new()
-	material.shader = BEAM_SHADER
-	material.set_shader_parameter("tint", Color(1.0, 0.78, 0.35, 1.0))
-	material.set_shader_parameter("intensity", 0.0)
-	tube.material = material
-	beam.mesh = tube
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	plant.add_child(beam)
-	beam.position = Vector3(0, 2.0, 0)
-	var tween := beam.create_tween()
-	tween.tween_method(func(v: float): material.set_shader_parameter("intensity", v), 0.0, 0.45, 0.35)
-	tween.tween_interval(0.9)
-	tween.tween_method(func(v: float): material.set_shader_parameter("intensity", v), 0.45, 0.0, 0.8)
-	tween.tween_callback(beam.queue_free)
-	# One stage on, in bloom, and Sun-Kissed once.
-	var state := RoomState.plant(plant)
-	if int(state.stage) < 3:
-		state.stage = int(state.stage) + 1
-		state.growth = 0.0
-		manager._apply_stage_look(plant, true)
-		manager.plant_grew.emit(plant, int(state.stage))
-	if not bool(state.get("rare_bloom", false)):
-		state.rare_bloom = true
-		CareEvents.show_bloom(manager, plant, true)
-	var kissed := not bool(state.get("sun_kissed", false))
-	if kissed:
-		state.sun_kissed = true
-		state.value_bonus = float(state.get("value_bonus", 0.0)) + SUN_KISSED
-	EventBus.plant_cared.emit(plant, "sunbeam")
-	_ring(plant.global_position, Color(1.0, 0.8, 0.35), 1.3)
-	_spray(plant.global_position + Vector3(0, 0.5, 0), Color(1.0, 0.85, 0.4), 0.4)
-	_glow(plant, Color(1.0, 0.82, 0.35), 2.2)
-	_chime("harp")
-	_toast(tr("Rayon de soleil : %s grandit et fleurit%s") % [_name_of(plant), tr(" · Sun-Kissed +20 % de valeur") if kissed else ""])
-	return true
-
-
-func _lure() -> bool:
-	var scene := get_tree().current_scene as Node
-	if scene == null:
-		return false
-	var counter := get_tree().get_first_node_in_group("counter_customers")
-	var npc = counter.get("_npc") if counter else null
-	var at: Vector3 = (npc as Node3D).global_position if npc is Node3D and is_instance_valid(npc) else _view_point()
-	var flies: GPUParticles3D = ATMOSPHERE._make_fireflies(1.4)
-	flies.name = "FireflyLure"
-	flies.amount = 24
-	var holder := Node3D.new()
-	scene.add_child(holder)
-	holder.global_position = at + Vector3(0, 1.1, 0)
-	holder.add_child(flies)
-	var spin := holder.create_tween().set_loops(int(LURE_SECONDS / 4.0))
-	spin.tween_property(holder, "rotation:y", TAU, 4.0).as_relative()
-	get_tree().create_timer(LURE_SECONDS).timeout.connect(func():
-		if is_instance_valid(flies):
-			flies.emitting = false
-		if is_instance_valid(holder):
-			get_tree().create_timer(6.5).timeout.connect(holder.queue_free))
-	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
-	_ring(at, Color(1.0, 0.78, 0.3), 2.2)
-	_chime("crystal_bell")
-	_toast(tr("Leurre de lucioles : 20 s sans perte de patience, pourboires +25 %"))
-	return true
-
-
-func _sight() -> bool:
+## [1] Emerald pulses from the Mother Tree to every pot, then the readings.
+func _root_weave() -> bool:
 	var manager := _manager()
 	if manager == null:
 		return false
 	_clear_badges()
-	for plant in manager.plants():
+	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
+	var source: Vector3 = tree.global_position if tree else _view_point()
+	var plants: Array = manager.plants()
+	for i in plants.size():
+		var plant: Node3D = plants[i]
+		if i < 24:
+			_floor_pulse(source, plant.global_position, i * 0.04)
 		var badge := Label3D.new()
 		var info := _diagnose(manager, plant)
-		badge.text = info[0]
+		var state := RoomState.plant(plant)
+		var synergy := (float(Synergy.factor(plant, "income")) - 1.0) * 100.0
+		badge.text = "%s\n%s · %s%s" % [info[0], tr("Eau %d %%") % roundi(float(state.get("water", 1.0)) * 100.0),
+			tr(RoomState.STAGE_NAMES[clampi(int(state.get("stage", 0)), 0, 3)]), (tr(" · synergie %+d %%") % roundi(synergy)) if absf(synergy) >= 1.0 else ""]
 		badge.modulate = info[1]
-		badge.font_size = 44
+		badge.font_size = 38
 		badge.pixel_size = 0.004
 		badge.outline_size = 10
 		badge.outline_modulate = Color(0.05, 0.08, 0.06, 0.9)
@@ -318,13 +220,206 @@ func _sight() -> bool:
 		badge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		badge.set_meta("hud_keep", true)
 		plant.add_child(badge)
-		badge.position = Vector3(0, manager._top_of(plant) + 0.55, 0)
+		badge.position = Vector3(0, manager._top_of(plant) + 0.6, 0)
 		_badges.append(badge)
-		_glow(plant, info[1], 2.5)
-	_ring(_view_point(), Color(0.55, 1.0, 0.65), 6.0)
+		_glow(plant, Color(0.3, 1.0, 0.6), 2.0)
+	_ring(source, Color(0.3, 1.0, 0.55), 3.0)
 	_chime("chime")
 	_sight_until = Time.get_ticks_msec() + int(SIGHT_SECONDS * 1000.0)
-	_toast(tr("Vue botanique : %d plante(s) diagnostiquée(s)") % _badges.size())
+	_toast(tr("Vision des racines : %d plante(s) lues par l'Arbre-Mère") % plants.size())
+	return true
+
+
+## A glowing emerald dot running along the floor from one point to another.
+func _floor_pulse(from: Vector3, to: Vector3, delay: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var dot := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.22, 0.22)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.albedo_color = Color(0.35, 1.0, 0.6)
+	material.albedo_texture = SPELL_FX.soft_dot()
+	material.no_depth_test = true
+	quad.material = material
+	dot.mesh = quad
+	dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scene.add_child(dot)
+	dot.global_position = Vector3(from.x, 0.08, from.z)
+	dot.visible = false
+	var tween := dot.create_tween()
+	tween.tween_interval(delay)
+	tween.tween_callback(func(): dot.visible = true)
+	tween.tween_property(dot, "global_position", Vector3(to.x, 0.08, to.z), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(dot, "scale", Vector3.ONE * 2.2, 0.25)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.25)
+	tween.tween_callback(dot.queue_free)
+
+
+## [2] The golden-green wave: water, heal, bloom, quality.
+func _chorus() -> bool:
+	var manager := _manager()
+	var centre := _view_point()
+	if manager == null or get_tree().current_scene == null:
+		return false
+	_ring(centre, Color(0.75, 1.0, 0.35), RADIUS)
+	var reached := 0
+	for plant in manager.plants():
+		var at: Vector3 = plant.global_position
+		if Vector2(at.x - centre.x, at.z - centre.z).length() > RADIUS:
+			continue
+		reached += 1
+		manager.water(plant)
+		var state := RoomState.plant(plant)
+		state.health = minf(1.0, float(state.get("health", 1.0)) + 0.3)
+		if int(state.get("dead_leaves", 0)) > 0:
+			state.dead_leaves = 0
+		if state.has("humidity"):
+			state.humidity = maxf(float(state.humidity), 0.85)
+		if not bool(state.get("rare_bloom", false)) and int(state.get("stage", 0)) >= 2:
+			state.rare_bloom = true
+			CareEvents.show_bloom(manager, plant, true)
+		if not bool(state.get("chorus", false)):
+			state.chorus = true
+			state.value_bonus = float(state.get("value_bonus", 0.0)) + CHORUS_VALUE
+		_glow(plant, Color(0.85, 1.0, 0.4), 1.8)
+	_spray(centre + Vector3(0, 0.4, 0), Color(0.8, 1.0, 0.45), RADIUS * 0.45)
+	_chime("harp")
+	_toast(tr("Chœur chlorophylle : %d plante(s) arrosées, soignées et en fleurs") % reached)
+	return true
+
+
+## [3] At a workbench or alembic: one plant from the stock becomes an
+## enchanted specimen.
+func _graft() -> bool:
+	var station := _graft_station()
+	if station == null:
+		_toast(tr("Greffe et infusion : place la vue près d'un établi, d'un alambic ou d'une table de rempotage."))
+		return false
+	var economy := get_tree().get_first_node_in_group("economy")
+	if economy == null:
+		return false
+	var source := ""
+	for id in economy.stock:
+		if int(economy.stock[id]) > 0 and str(Catalog.get_item(str(id)).get("category", "")) == "plant":
+			source = str(id)
+			break
+	if source == "":
+		_toast(tr("Greffe et infusion : il faut au moins une plante en stock (achète-la au Marché)."))
+		return false
+	var made: Array = SPECIMENS[randi() % SPECIMENS.size()]
+	if Catalog.get_item(str(made[0])).is_empty():
+		made = SPECIMENS[0]
+	economy.stock[source] = int(economy.stock[source]) - 1
+	economy.stock[made[0]] = economy.stock_of(made[0]) + 1
+	economy.stock_changed.emit()
+	# The infusion: a rune ring rising over the station, fireflies, a glow.
+	var top: Vector3 = station.global_position + Vector3(0, 1.0, 0)
+	_rune_ring(top)
+	var flies: GPUParticles3D = ATMOSPHERE._make_fireflies(0.6)
+	station.add_child(flies)
+	flies.position = Vector3(0, 1.1, 0)
+	get_tree().create_timer(6.0).timeout.connect(func():
+		if is_instance_valid(flies):
+			flies.emitting = false
+			get_tree().create_timer(6.0).timeout.connect(flies.queue_free))
+	_spray(top, Color(0.75, 0.6, 1.0), 0.35)
+	_glow(station, Color(0.7, 0.55, 1.0), 2.5)
+	_chime("crystal_bell")
+	_toast(tr("Greffe et infusion : %s → %s (dans ton inventaire)") % [tr(str(Catalog.get_item(source).get("name", source))), tr(str(made[1]))])
+	return true
+
+
+## The station hovered, else the nearest one within 4 m of the view.
+func _graft_station() -> Node3D:
+	var hovered = null
+	var controller := get_tree().get_first_node_in_group("drag_controller")
+	if controller and controller.has_meta("_hovered"):
+		hovered = controller.get_meta("_hovered")
+	var best: Node3D = null
+	var best_d := 4.0
+	var view := _view_point()
+	for node in get_tree().get_nodes_in_group("draggable"):
+		if not (node is Node3D):
+			continue
+		var station := false
+		for suffix in GRAFT_STATIONS:
+			station = station or node.scene_file_path.ends_with(suffix)
+		if not station:
+			continue
+		if node == hovered:
+			return node
+		var d: float = Vector2(node.global_position.x - view.x, node.global_position.z - view.z).length()
+		if d < best_d:
+			best_d = d
+			best = node
+	return best
+
+
+## A ring of light rising and fading over a point (the infusion's runes).
+func _rune_ring(at: Vector3) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(1.2, 1.2)
+	var material := ShaderMaterial.new()
+	material.shader = RING_SHADER
+	material.set_shader_parameter("color", Color(0.7, 0.55, 1.0))
+	material.set_shader_parameter("progress", 0.6)
+	quad.material = material
+	ring.mesh = quad
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scene.add_child(ring)
+	ring.global_position = at
+	var tween := ring.create_tween().set_parallel()
+	tween.tween_property(ring, "global_position:y", at.y + 0.8, 2.4).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "rotation:y", TAU, 2.4)
+	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.55, 0.95, 2.4)
+	tween.chain().tween_callback(ring.queue_free)
+
+
+## [4] Calming pollen from the enchanted plants: patience frozen, tips +30 %.
+func _serenity() -> bool:
+	var manager := _manager()
+	if manager == null:
+		return false
+	var enchanted := []
+	for plant in manager.plants():
+		var item := Catalog.by_scene(plant.scene_file_path)
+		var rarity := str(item.get("rarity", ""))
+		if rarity == "Rare" or rarity == "Exotique" or str(RoomState.plant(plant).get("spell", "")) != "":
+			enchanted.append(plant)
+	if enchanted.is_empty():
+		_toast(tr("Floraison sereine : il faut au moins une plante rare, exotique ou charmée dans la boutique."))
+		return false
+	for plant in enchanted.slice(0, 8):
+		var holder := Node3D.new()
+		plant.add_child(holder)
+		holder.position = Vector3(0, manager._top_of(plant), 0)
+		var flies: GPUParticles3D = ATMOSPHERE._make_fireflies(0.5)
+		flies.amount = 12
+		holder.add_child(flies)
+		get_tree().create_timer(LURE_SECONDS).timeout.connect(func():
+			if is_instance_valid(flies):
+				flies.emitting = false
+			if is_instance_valid(holder):
+				get_tree().create_timer(6.5).timeout.connect(holder.queue_free))
+		_glow(plant, Color(1.0, 0.85, 0.55), 2.0)
+	var counter := get_tree().get_first_node_in_group("counter_customers")
+	var npc = counter.get("_npc") if counter else null
+	if npc is Node3D and is_instance_valid(npc) and npc.has_method("set_expression"):
+		npc.set_expression("smile")
+	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
+	_ring(_view_point(), Color(1.0, 0.85, 0.5), 3.0)
+	_chime("crystal_bell")
+	_toast(tr("Floraison sereine : 25 s de calme, pas de perte de patience, pourboires +30 %"))
 	return true
 
 
@@ -334,11 +429,11 @@ func _diagnose(manager: Node, plant: Node3D) -> Array:
 	if float(state.get("pests", 0.0)) > 0.0:
 		return [tr("Parasites"), Color(1.0, 0.35, 0.3)]
 	if float(state.water) < float(manager.get("thirsty_level")):
-		return [tr("Eau"), Color(0.35, 0.7, 1.0)]
+		return [tr("Soif"), Color(0.35, 0.7, 1.0)]
 	if int(state.get("dead_leaves", 0)) > 0:
-		return [tr("Taille"), Color(1.0, 0.62, 0.25)]
+		return [tr("À tailler"), Color(1.0, 0.62, 0.25)]
 	if float(state.get("health", 1.0)) < 0.5 and str(state.get("spell", "")) == "":
-		return [tr("Charme"), Color(0.75, 0.55, 1.0)]
+		return [tr("Faible"), Color(0.75, 0.55, 1.0)]
 	return [tr("En forme"), Color(0.45, 0.95, 0.5)]
 
 
@@ -485,7 +580,7 @@ func _refresh() -> void:
 	if _bar == null:
 		return
 	_bar.value = energy
-	_bar_label.text = tr("Énergie de la nature %d / %d") % [int(energy), int(MAX_ENERGY)]
+	_bar_label.text = tr("Sève de l'Arbre-Mère %d / %d") % [int(energy), int(MAX_ENERGY)]
 	for i in _slots.size():
 		_slots[i].disabled = energy < float(ABILITIES[i].cost)
 
