@@ -73,7 +73,9 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 ## Trimesh collisions (NAV_LAYER only: clicks and the camera ignore them) on
 ## the fixed parts of a Blender room: walls, hearth, gallery posts, stairs.
 func _add_room_obstacles() -> void:
-	if room_builder == null:
+	# The room may have been rebuilt meanwhile: this region is then out of
+	# the tree, waiting to be freed (no tree, no transforms).
+	if room_builder == null or not is_inside_tree() or not room_builder.is_inside_tree():
 		return
 	room_builder.add_to_group("nav_source")
 	var scene := get_tree().current_scene
