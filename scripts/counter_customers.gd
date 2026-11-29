@@ -995,6 +995,8 @@ func _walkin_checkout() -> void:
 	var price := _classic_price()
 	var tip := roundi(price * WALKIN_TIP)
 	economy.stock[item] = economy.stock_of(item) - 1
+	if item == "hybrid":
+		economy.take_hybrid()
 	economy.stock_changed.emit()
 	_pay(price + tip, 0)
 	_gold_burst(_npc, price + tip)
@@ -1650,6 +1652,12 @@ func recipe_name(id: String) -> String:
 func _classic_price() -> int:
 	if current.item == "pot":
 		return POT_PRICE
+	# Feature 1: a hybrid sells for 2.5 x its parents' average price.
+	if current.item == "hybrid" and economy and not economy.hybrid_queue.is_empty():
+		var info: Dictionary = economy.hybrid_queue[0]
+		var pa := float(Catalog.get_item(str(info.get("a", ""))).get("price", 60))
+		var pb := float(Catalog.get_item(str(info.get("b", ""))).get("price", 60))
+		return roundi((pa + pb) * 0.5 * 2.5)
 	if current.item == "terrarium":
 		return Terrarium.BASE_PRICE
 	# Night collectors pay a high price for luminous specimens.
@@ -1867,6 +1875,8 @@ func _sell_classic() -> void:
 		if economy.stock_of(current.item) <= 0:
 			return
 		economy.stock[current.item] = economy.stock_of(current.item) - 1
+		if current.item == "hybrid":
+			economy.take_hybrid()
 		economy.stock_changed.emit()
 	_pay(price, 1 if str(current.item) == Signage.plant_of_day else 0)
 	_regular_done(true)

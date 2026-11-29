@@ -8,6 +8,12 @@ extends "res://scripts/objects/model_prop.gd"
 ## hybrid seed forms, with a trait of its own: variegated two-tone leaves,
 ## bioluminescent petals or a magic scent. Gather it from the greenhouse:
 ## it goes to the inventory as a hybrid. Saved with the object.
+## Feature 1 (gameplay expansion): no need to wait for the night, infusing
+## the pair with Mother Tree sap (SAP_COST, NatureMagic) forms the seed at
+## once (still one cross a day). A hybrid sells for 2.5 x its parents'
+## average price (CounterCustomers) and is recorded in the Compendium.
+
+const SAP_COST := 30.0
 
 const TRAITS := {
 	"variegated": {"name": "panachée", "label": "Feuillage panaché bicolore"},
@@ -92,6 +98,19 @@ func set_parent(slot: int, id: String) -> void:
 
 
 ## The two pollens mingle under the bell: a hybrid seed with a trait.
+## Sap infusion: the seed forms now instead of tonight.
+func _infuse() -> void:
+	var magic := get_node_or_null("/root/NatureMagic")
+	if magic == null or float(magic.energy) < SAP_COST or not ripe.is_empty() or crossed_day == _today():
+		return
+	magic.add_energy(-SAP_COST)
+	var juice := get_node_or_null("/root/Juice")
+	if juice:
+		juice.glow(self, Color(0.4, 1.0, 0.6), 2.0)
+	_cross()
+	_refresh()
+
+
 func _cross() -> void:
 	crossed_day = _today()
 	var traits := TRAITS.keys()
@@ -236,6 +255,14 @@ func _refresh() -> void:
 		_body.add_child(gather_button)
 	elif parents[0] != "" and parents[1] != "":
 		_body.add_child(_label(tr("Les pollens se mêleront cette nuit.") if crossed_day != _today() else tr("Un croisement par nuit : reviens demain soir."), 14, Color(0.4, 0.35, 0.5)))
+		if crossed_day != _today():
+			var magic := get_node_or_null("/root/NatureMagic")
+			var infuse := Button.new()
+			infuse.text = tr("Infuser à la sève de l'Arbre-Mère (%d) : la graine tout de suite") % int(SAP_COST)
+			infuse.focus_mode = Control.FOCUS_NONE
+			infuse.disabled = magic == null or float(magic.energy) < SAP_COST
+			infuse.pressed.connect(_infuse)
+			_body.add_child(infuse)
 	var close := Button.new()
 	close.text = tr("Fermer")
 	close.focus_mode = Control.FOCUS_NONE
