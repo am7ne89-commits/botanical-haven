@@ -315,6 +315,8 @@ func build() -> void:
 	var navigation: NavigationRegion3D = preload("res://scripts/shop_navigation.gd").new()
 	navigation.set("room_builder", self)
 	add_child(navigation)
+	# Feature 3: the Moss-Wisp familiar (awake from 50 % harmony).
+	add_child(preload("res://scripts/moss_wisp.gd").new())
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)

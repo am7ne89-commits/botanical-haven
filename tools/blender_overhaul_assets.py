@@ -32,7 +32,7 @@ from mathutils import Vector  # noqa: E402
 BUDGET = 2900
 FOLDERS = {"apothecary_counter": "furniture", "display_table_tiered": "furniture", "mother_tree_hero": "furniture",
            "plant_monstera_fluted": "plants", "plant_bonsai_ceramic": "plants", "plant_glow_fern": "plants",
-           "plant_crystal_rose": "plants"}
+           "plant_crystal_rose": "plants", "moss_wisp": "props"}
 
 
 def M():
@@ -213,7 +213,25 @@ def build_plant_crystal_rose(m):
     return [uj.join(pot, "Pot"), uj.join(stems, "Leaves"), uj.join(glow, "Glow")]
 
 
+def build_moss_wisp(m):
+    """The Moss-Wisp familiar: a soft ball of moss with a glowing heart, two
+    leaf wings and a sprout on top ("Glow": the heart). About 25 cm, centred
+    on its origin (it flies)."""
+    body = [uj.blob("Moss", (0, 0, 0), (0.1, 0.1, 0.09), m["moss"], segs=10, rings=7)]
+    for side in (-1, 1):
+        body.append(uj.leaf("Wing", (side * 0.07, 0, 0.03), side * 1.57, 0.12, 0.05, lambda u: math.sin(math.pi * u) ** 0.7,
+                            [m["leaf_light"]], pitch=0.3, droop=0.5, fold=0.25, nu=5, nv=3))
+    body.append(uj.tube("Sprout", [(0, 0, 0.08), (0.01, 0, 0.13), (0.03, 0, 0.16)], 0.006, 0.003, m["stem"], sides=4))
+    body.append(uj.leaf("SproutLeaf", (0.03, 0, 0.16), 0.4, 0.05, 0.025, lambda u: math.sin(math.pi * u), [m["leaf_mid"]],
+                        pitch=0.4, droop=0.4, fold=0.2, nu=4, nv=2))
+    for side in (-1, 1):
+        body.append(uj.blob("Eye", (side * 0.035, -0.088, 0.02), (0.012, 0.008, 0.016), uj.mat("WispEye", "#1c2a1e", 0.4), segs=6, rings=4))
+    heart = uj.blob("Glow", (0, 0, 0), (0.05, 0.05, 0.05), m["fern_glow"], segs=8, rings=5)
+    return [uj.join(body, "Body"), heart]
+
+
 BUILDERS = {
+    "moss_wisp": build_moss_wisp,
     "apothecary_counter": build_apothecary_counter, "display_table_tiered": build_display_table_tiered,
     "mother_tree_hero": build_mother_tree_hero, "plant_monstera_fluted": build_plant_monstera_fluted,
     "plant_bonsai_ceramic": build_plant_bonsai_ceramic, "plant_glow_fern": build_plant_glow_fern,
