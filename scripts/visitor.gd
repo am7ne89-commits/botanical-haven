@@ -550,31 +550,14 @@ func _build() -> void:
 	var shoes := _material(Color(0.22, 0.18, 0.16), 0.6)
 	_body = Node3D.new()
 	add_child(_body)
-	# Torso, neck, legs with shoes, arms with hands.
-	_body.add_child(_part(_capsule(0.17, 0.62), shirt, Vector3(0, 0.98, 0)))
-	_body.add_child(_part(_capsule(0.05, 0.14), skin, Vector3(0, 1.3, 0)))
-	for side in [-1, 1]:
-		var leg := Node3D.new()
-		_body.add_child(leg)
-		leg.position = Vector3(side * 0.08, 0.7, 0)
-		leg.add_child(_part(_capsule(0.065, 0.66), trousers, Vector3(0, -0.32, 0)))
-		leg.add_child(_part(_sphere(0.06), shoes, Vector3(0, -0.66, 0.03), Vector3(1.0, 0.6, 1.5)))
-		_legs.append(leg)
-		var arm := Node3D.new()
-		_body.add_child(arm)
-		arm.position = Vector3(side * 0.22, 1.2, 0)
-		arm.add_child(_part(_capsule(0.05, 0.46), shirt, Vector3(0, -0.2, 0)))
-		arm.add_child(_part(_sphere(0.045), skin, Vector3(0, -0.46, 0)))
-		_arms.append(arm)
-
-	# Head and face, all facing +Z.
-	_head = Node3D.new()
-	_body.add_child(_head)
-	_head.position = Vector3(0, 1.48, 0)
-	_head.add_child(_part(_sphere(0.15), skin, Vector3.ZERO, Vector3(1.0, 1.08, 1.0)))
-	for side in [-1, 1]:
-		_head.add_child(_part(_sphere(0.035), skin, Vector3(side * 0.15, -0.005, 0)))
-	_head.add_child(_part(_sphere(0.022), _material(skin_color.darkened(0.08), 0.7), Vector3(0, -0.025, 0.15)))
+	# Sculpted Blender characters (tools/blender_stylized_characters.py):
+	# the same pivots (hips, shoulders, neck) with modelled parts instead of
+	# capsules; the face (eyes, brows, mouth) stays this script's own.
+	var kit := _character_kit()
+	if kit != "":
+		_build_from_kit(kit)
+	else:
+		_build_primitive_body(shirt, trousers, skin, shoes, skin_color)
 	var white := _material(Color(0.98, 0.98, 0.97), 0.3)
 	var iris := _material(info.get("eyes", Color(0.35, 0.25, 0.15)), 0.3)
 	var dark := _material(Color(0.08, 0.06, 0.06), 0.2)
@@ -606,7 +589,9 @@ func _build() -> void:
 		_head.add_child(dot)
 		_mouth.append(dot)
 	set_expression("neutral")
-	_build_hair(hair)
+	# The sculpted heads have their own hair and hat.
+	if not _head.has_meta("kit"):
+		_build_hair(hair)
 
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -653,6 +638,95 @@ func _build() -> void:
 	_bubble.position = Vector3(0, 2.15, 0)
 	_bubble.visible = false
 	add_child(_bubble)
+
+
+## Which sculpted character this person is ("" = the old rounded shapes):
+## info "archetype", else one of the three customers chosen by their name.
+const KITS := ["customer_villager", "customer_scholar", "customer_collector"]
+const KIT_DIR := "res://assets/models/characters/%s.glb"
+
+
+func _character_kit() -> String:
+	var wanted := str(info.get("archetype", ""))
+	if wanted == "":
+		wanted = KITS[absi(hash(str(info.get("name", info.get("who", "?"))))) % KITS.size()]
+	return wanted if ResourceLoader.exists(KIT_DIR % wanted) else ""
+
+
+## The sculpted parts on the Visitor's pivots, recoloured for this person
+## (materials "Shirt", "Hair", "Skin").
+func _build_from_kit(kit: String) -> void:
+	var scene := (load(KIT_DIR % kit) as PackedScene).instantiate() as Node3D
+	var colours := {"Shirt": info.get("shirt", null), "Hair": info.get("hair", null), "Skin": info.get("skin", null)}
+	var pivots := {}
+	for part_name in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]:
+		var part := scene.find_child(part_name, true, false) as Node3D
+		if part == null:
+			continue
+		var pivot := Node3D.new()
+		pivot.name = part_name + "Pivot"
+		_body.add_child(pivot)
+		pivot.position = part.position
+		part.get_parent().remove_child(part)
+		pivot.add_child(part)
+		part.transform = Transform3D.IDENTITY
+		pivots[part_name] = pivot
+		var meshes: Array = part.find_children("*", "MeshInstance3D", true, false)
+		if part is MeshInstance3D:
+			meshes.append(part)
+		for mesh in meshes:
+			var instance := mesh as MeshInstance3D
+			if instance.mesh == null:
+				continue
+			for i in instance.mesh.get_surface_count():
+				var source := instance.mesh.surface_get_material(i) as BaseMaterial3D
+				if source and colours.get(source.resource_name) is Color:
+					var tinted := source.duplicate() as BaseMaterial3D
+					tinted.albedo_color = colours[source.resource_name]
+					instance.set_surface_override_material(i, tinted)
+	scene.free()
+	for key in ["LegL", "LegR"]:
+		if pivots.has(key):
+			_legs.append(pivots[key])
+	for key in ["ArmL", "ArmR"]:
+		if pivots.has(key):
+			_arms.append(pivots[key])
+	if pivots.has("Head"):
+		_head = pivots["Head"]
+	else:
+		_head = Node3D.new()
+		_body.add_child(_head)
+		_head.position = Vector3(0, 1.48, 0)
+	_head.set_meta("kit", true)
+
+
+## The old rounded body (capsules and spheres), when no character model exists.
+func _build_primitive_body(shirt: Material, trousers: Material, skin: Material, shoes: Material, skin_color: Color) -> void:
+	# Torso, neck, legs with shoes, arms with hands.
+	_body.add_child(_part(_capsule(0.17, 0.62), shirt, Vector3(0, 0.98, 0)))
+	_body.add_child(_part(_capsule(0.05, 0.14), skin, Vector3(0, 1.3, 0)))
+	for side in [-1, 1]:
+		var leg := Node3D.new()
+		_body.add_child(leg)
+		leg.position = Vector3(side * 0.08, 0.7, 0)
+		leg.add_child(_part(_capsule(0.065, 0.66), trousers, Vector3(0, -0.32, 0)))
+		leg.add_child(_part(_sphere(0.06), shoes, Vector3(0, -0.66, 0.03), Vector3(1.0, 0.6, 1.5)))
+		_legs.append(leg)
+		var arm := Node3D.new()
+		_body.add_child(arm)
+		arm.position = Vector3(side * 0.22, 1.2, 0)
+		arm.add_child(_part(_capsule(0.05, 0.46), shirt, Vector3(0, -0.2, 0)))
+		arm.add_child(_part(_sphere(0.045), skin, Vector3(0, -0.46, 0)))
+		_arms.append(arm)
+
+	# Head and face, all facing +Z.
+	_head = Node3D.new()
+	_body.add_child(_head)
+	_head.position = Vector3(0, 1.48, 0)
+	_head.add_child(_part(_sphere(0.15), skin, Vector3.ZERO, Vector3(1.0, 1.08, 1.0)))
+	for side in [-1, 1]:
+		_head.add_child(_part(_sphere(0.035), skin, Vector3(side * 0.15, -0.005, 0)))
+	_head.add_child(_part(_sphere(0.022), _material(skin_color.darkened(0.08), 0.7), Vector3(0, -0.025, 0.15)))
 
 
 ## Five hairstyles built from a few rounded shapes.
