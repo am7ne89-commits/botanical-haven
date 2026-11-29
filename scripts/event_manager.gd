@@ -19,6 +19,13 @@ extends Control
 ##               shadow potions (invisibility, consistency) pay more
 ##   rush        Wizard Tournament: wizards and familiars back-to-back
 ##   window      the stained glass glows in this colour all day
+##   dew         Sun-Shower Morning: dew sparkles on every plant's leaves
+##   lantern_boost  Starlight Night Market: the lanterns glow brighter
+##   collectors  nocturnal collectors: walk-in shoppers seek luminous plants
+##   sap_rate    the Mother Tree's sap comes back faster (NatureMagic)
+##   inspection  Botanist Guild Inspection: a judge grades plant health,
+##               cleanliness and harmony around midday; 70+ earns a
+##               reputation star and a rare seed (Crystal Rose)
 ## Every 7th day ends with the weekly botanical contest: a judge visits the
 ## room you're in, scores it, and awards a 3D trophy and prize money.
 
@@ -290,6 +297,13 @@ func _apply_event(fresh: bool) -> void:
 				plant_care.infest(plants[i])
 	if weather and event.has("weather"):
 		weather.set_mode(int(event.weather))
+	# Gameplay expansion events.
+	if plant_care and bool(event.get("dew", false)) and fresh and plant_care.has_method("_show_dew"):
+		for plant in plant_care.plants():
+			plant_care._show_dew(plant, true)
+	_boost_lanterns(float(event.get("lantern_boost", 1.0)))
+	if bool(event.get("inspection", false)) and fresh:
+		get_tree().create_timer(40.0).timeout.connect(_guild_inspection)
 	# The stained glass takes the day's colour (white: as usual).
 	var builder := get_tree().current_scene.find_child("RoomBuilder", true, false) if get_tree().current_scene else null
 	if builder and builder.has_method("set_event_tint"):
@@ -299,6 +313,49 @@ func _apply_event(fresh: bool) -> void:
 		_start_counts.call_deferred()
 	EventBus.day_started.emit(day, event)
 	_show_banner(tr("Jour %d") % day + " · " + tr(str(event.get("name", ""))), tr(str(event.get("text", ""))))
+
+
+## Starlight Night Market: every lantern light of the room a little brighter
+## (back to normal on other days).
+func _boost_lanterns(factor: float) -> void:
+	var builder := get_tree().current_scene.find_child("RoomBuilder", true, false) if get_tree().current_scene else null
+	if builder == null:
+		return
+	for light in builder.find_children("*", "OmniLight3D", true, false):
+		var base := float(light.get_meta("_base_energy", light.light_energy))
+		light.set_meta("_base_energy", base)
+		light.light_energy = base * factor
+
+
+## The Guild judge's visit: plant health, cleanliness and harmony, out of 100.
+func _guild_inspection() -> void:
+	if not is_inside_tree() or not bool(event.get("inspection", false)):
+		return
+	var health := 0.0
+	var plants: Array = plant_care.plants() if plant_care else []
+	for plant in plants:
+		health += float(RoomState.plant(plant).get("health", 1.0))
+	health = health / maxf(plants.size(), 1.0) if not plants.is_empty() else 0.5
+	var maintenance := get_tree().get_first_node_in_group("maintenance")
+	var clean := float(maintenance.cleanliness()) / 100.0 if maintenance and maintenance.has_method("cleanliness") else 0.8
+	var harmony_node := get_node_or_null("/root/Harmony")
+	var harmony := float(harmony_node.score) / 100.0 if harmony_node else 0.5
+	var score := roundi((health * 0.4 + clean * 0.3 + harmony * 0.3) * 100.0)
+	var text := ""
+	if score >= 70 and economy:
+		var to_next := int(economy.points_to_next_star())
+		economy.add_reputation(maxi(to_next, 2))
+		economy.stock["crystal_rose"] = economy.stock_of("crystal_rose") + 1
+		economy.stock_changed.emit()
+		text = tr("Inspection de la Guilde : %d / 100. Le juge décerne une étoile de réputation et une graine rare (Rose de cristal) !") % score
+		Sfx.play("chord", -3.0)
+	else:
+		if economy:
+			economy.add_reputation(1)
+		text = tr("Inspection de la Guilde : %d / 100 (santé %d %%, propreté %d %%, harmonie %d %%). Encore un effort : 70 pour l'étoile.") % [
+			score, roundi(health * 100.0), roundi(clean * 100.0), roundi(harmony * 100.0)]
+	note_discovery(text)
+	_show_banner(tr("Inspection de la Guilde"), text)
 
 
 func day_label() -> String:

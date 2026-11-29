@@ -130,7 +130,10 @@ func _process(delta: float) -> void:
 		return
 	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
 	if tree and energy < MAX_ENERGY and _view_point().distance_to(Vector3(tree.global_position.x, 0, tree.global_position.z)) < TREE_RADIUS:
-		add_energy(TREE_REGEN * delta)
+		# The Starlight Night Market: the sap comes back 50 % faster.
+		var calendar := get_tree().get_first_node_in_group("event_manager")
+		var rate := float(calendar.event.get("sap_rate", 1.0)) if calendar and calendar.get("event") is Dictionary else 1.0
+		add_energy(TREE_REGEN * rate * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -944,6 +944,11 @@ func _walkin_pick() -> String:
 		var category := str(Catalog.get_item(str(id)).get("category", ""))
 		if category == "plant" or category == "potion":
 			ready.append(str(id))
+	# The Starlight Night Market: nocturnal collectors seek luminous plants.
+	if bool(_event().get("collectors", false)):
+		var luminous := ready.filter(func(i): return i in ["glow_fern", "glow_calathea", "star_fern", "moon_flower", "crystal_rose", "floating_fern", "moon_lavender"])
+		if not luminous.is_empty() and randf() < 0.7:
+			return luminous[randi() % luminous.size()]
 	return ready[randi() % ready.size()] if not ready.is_empty() else ""
 
 

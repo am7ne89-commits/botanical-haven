@@ -87,6 +87,46 @@
 				1.0
 			],
 			"weight": 2
+		},
+		{
+			"id": "sun_shower",
+			"name": "Averse ensoleillée",
+			"text": "Une pluie fine sous le soleil : les plantes poussent deux fois plus vite et la rosée scintille sur les feuilles.",
+			"growth_rate": 2.0,
+			"dew": true,
+			"window": [
+				0.85,
+				1.0,
+				0.9
+			],
+			"weight": 2
+		},
+		{
+			"id": "starlight_market",
+			"name": "Marché nocturne aux étoiles",
+			"text": "Les lanternes brillent plus fort, des collectionneurs nocturnes cherchent des plantes lumineuses, et la sève de l'Arbre-Mère revient 50 % plus vite.",
+			"weather": 2,
+			"lantern_boost": 1.6,
+			"collectors": true,
+			"sap_rate": 1.5,
+			"window": [
+				0.6,
+				0.65,
+				1.0
+			],
+			"weight": 2
+		},
+		{
+			"id": "guild_inspection",
+			"name": "Inspection de la Guilde des Botanistes",
+			"text": "Un juge de la Guilde passe aujourd'hui : santé des plantes, propreté et harmonie seront notées. Une belle note rapporte une étoile de réputation et une graine rare.",
+			"inspection": true,
+			"window": [
+				1.0,
+				0.92,
+				0.7
+			],
+			"weight": 1
 		}
 	]
 }
