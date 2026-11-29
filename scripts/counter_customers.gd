@@ -755,6 +755,13 @@ func _spawn(at_counter: bool) -> void:
 		var chance := 1.0 if current.get("walkin", false) else (0.65 if current.get("kind", "") == "classic" else 0.25)
 		if not browse.is_empty() and randf() < chance:
 			var spot_marker: Marker3D = browse[randi() % browse.size()]
+			# Step 4: a walk-in shopper heads for the shelf with their item.
+			if current.get("walkin", false):
+				for marker in browse:
+					var shown = marker.get_meta("plant") if marker.has_meta("plant") else null
+					if is_instance_valid(shown) and str(Catalog.by_scene(shown.scene_file_path).get("id", "")) == str(current.get("item", "")):
+						spot_marker = marker
+						break
 			_browse(npc, fsm, spot_marker, counter)
 		else:
 			_walk_to_counter(npc, counter))
@@ -773,6 +780,7 @@ func _browse(npc: Node3D, fsm: CustomerFSM, spot_marker: Marker3D, counter: Node
 		var crush: bool = current.get("kind", "") == "classic" and not current.get("walkin", false) and is_instance_valid(plant) and randf() < 0.45
 		if current.get("walkin", false):
 			npc.say(tr("Parfait, je prends ça !"), 2.4)
+			_carry(npc, str(current.get("item", "")))
 		if crush:
 			var id := str(Catalog.by_scene(plant.scene_file_path).get("id", ""))
 			if id != "" and Catalog.get_item(id).get("category", "") == "plant":
@@ -939,12 +947,49 @@ func _walkin_pick() -> String:
 	return ready[randi() % ready.size()] if not ready.is_empty() else ""
 
 
+## Step 4: the shopper takes the item off the shelf and carries it in
+## front of them (its 3D model, about 30 cm, else its picture) to the
+## counter and out of the shop.
+func _carry(npc: Node3D, item_id: String) -> void:
+	if not is_instance_valid(npc) or npc.has_node("Carried") or item_id == "":
+		return
+	var holder := Node3D.new()
+	holder.name = "Carried"
+	npc.add_child(holder)
+	holder.position = Vector3(0, 0.95, 0.3)
+	var path := ModelLibrary.path_for(item_id)
+	var model: Node3D = null
+	if path != "":
+		var scene := load(path) as PackedScene
+		model = scene.instantiate() as Node3D if scene else null
+	if model:
+		holder.add_child(model)
+		var box := ModelLibrary._bounds(model)
+		var tallest := maxf(box.size.y, maxf(box.size.x, box.size.z))
+		model.scale = Vector3.ONE * clampf(0.3 / maxf(tallest, 0.01), 0.05, 1.0)
+		for mesh in model.find_children("*", "GeometryInstance3D", true, false):
+			(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		var icon_path := str(Catalog.get_item(item_id).get("icon", ""))
+		if icon_path != "" and ResourceLoader.exists(icon_path):
+			var sprite := Sprite3D.new()
+			sprite.texture = load(icon_path)
+			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sprite.pixel_size = 0.25 / maxf(float(sprite.texture.get_width()), 1.0)
+			holder.add_child(sprite)
+	holder.scale = Vector3.ONE * 0.2
+	holder.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(holder, "scale", Vector3.ONE, 0.35)
+
+
 ## Fast checkout: the walk-in shopper pays for their item, plus a tip.
 func _walkin_checkout() -> void:
 	if current.is_empty() or not current.get("walkin", false) or not is_instance_valid(_npc):
 		return
 	var item := str(current.item)
 	if economy == null or economy.stock_of(item) <= 0:
+		var carried := _npc.get_node_or_null("Carried")
+		if carried:
+			carried.queue_free()
 		_leave(false, tr("%s repart : plus de %s en stock.") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item)))])
 		return
 	var price := _classic_price()
@@ -2693,7 +2738,18 @@ func _set_badge(npc: Node3D, customer: Dictionary = {}) -> void:
 		bob.tween_property(badge, "position:y", 2.27, 0.9)
 		bob.tween_property(badge, "position:y", 2.2, 0.9)
 	badge.texture = load(BADGE_ICONS[kind])
+	badge.pixel_size = 0.0028
 	badge.set_meta("kind", kind)
+	# Step 4: what they want, readable at a glance: the item's own picture
+	# in their thought bubble (a plant, an elixir, a terrarium...).
+	var wanted := str(customer.get("item", ""))
+	var icon_path := str(Catalog.get_item(wanted).get("icon", "")) if wanted != "" and wanted != "pot" else ""
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		var icon := load(icon_path) as Texture2D
+		if icon:
+			badge.texture = icon
+			badge.pixel_size = 0.34 / maxf(float(maxi(icon.get_width(), icon.get_height())), 1.0)
+	badge.set_meta("hud_keep", true)
 
 
 func _open_ticket() -> void:
