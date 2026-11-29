@@ -302,6 +302,7 @@ func _apply_event(fresh: bool) -> void:
 		for plant in plant_care.plants():
 			plant_care._show_dew(plant, true)
 	_boost_lanterns(float(event.get("lantern_boost", 1.0)))
+	_golden_rain(str(event.get("id", "")) == "sun_shower")
 	if bool(event.get("inspection", false)) and fresh:
 		get_tree().create_timer(40.0).timeout.connect(_guild_inspection)
 	# The stained glass takes the day's colour (white: as usual).
@@ -313,6 +314,61 @@ func _apply_event(fresh: bool) -> void:
 		_start_counts.call_deferred()
 	EventBus.day_started.emit(day, event)
 	_show_banner(tr("Jour %d") % day + " · " + tr(str(event.get("name", ""))), tr(str(event.get("text", ""))))
+
+
+## Sun-Shower Morning: light golden rain streaks just under the glass roof
+## (one GPUParticles3D, 36 translucent particles, no shadow); removed on
+## any other day.
+func _golden_rain(on: bool) -> void:
+	var builder := get_tree().current_scene.find_child("RoomBuilder", true, false) as Node3D if get_tree().current_scene else null
+	if builder == null:
+		return
+	var rain := builder.get_node_or_null("GoldenRain") as GPUParticles3D
+	if not on:
+		if rain:
+			rain.queue_free()
+		return
+	if rain:
+		return
+	var width := float(builder.get("width"))
+	var depth := float(builder.get("depth"))
+	var top := 4.4 if width >= 24.0 else 3.4
+	rain = GPUParticles3D.new()
+	rain.name = "GoldenRain"
+	rain.amount = 36
+	rain.lifetime = 0.6
+	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(width * 0.45, 0.1, depth * 0.45)
+	process.direction = Vector3(0.15, -1, 0)
+	process.spread = 4.0
+	process.initial_velocity_min = 2.2
+	process.initial_velocity_max = 2.8
+	process.gravity = Vector3(0, -1.5, 0)
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	process.color_ramp = ramp
+	rain.process_material = process
+	var streak := QuadMesh.new()
+	streak.size = Vector2(0.012, 0.32)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.billboard_keep_scale = true
+	material.vertex_color_use_as_albedo = true
+	material.albedo_color = Color(1.0, 0.82, 0.4, 0.35)
+	material.disable_receive_shadows = true
+	streak.material = material
+	rain.draw_pass_1 = streak
+	rain.visibility_aabb = AABB(Vector3(-width * 0.5 - 1.0, -2.5, -depth * 0.5 - 1.0), Vector3(width + 2.0, 3.0, depth + 2.0))
+	builder.add_child(rain)
+	rain.position = Vector3(float(builder.get("x_min")) + width * 0.5, top, float(builder.get("z_min")) + depth * 0.5)
 
 
 ## Starlight Night Market: every lantern light of the room a little brighter
