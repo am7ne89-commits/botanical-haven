@@ -399,6 +399,7 @@ func humidity_score(plant: Node3D) -> float:
 
 
 const LIVING := preload("res://scripts/living_plants.gd")
+const LINKS := preload("res://scripts/energy_links.gd")
 
 
 ## Dollars per production cycle right now (0 when thirsty or sick).
@@ -426,6 +427,8 @@ func income_of(plant: Node3D) -> int:
 	boost *= 1.0 + Spells.income_bonus(plant)
 	# A blooming Sun-Amber Bonsai nearby (PlantAuras): +25 %.
 	boost *= PlantAuras.sun_factor(plant)
+	# Linked to a complementary plant on its table (EnergyLinks): +30 %.
+	boost *= LINKS.value_factor(plant)
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
 
 
