@@ -994,13 +994,49 @@ func _walkin_checkout() -> void:
 		return
 	var price := _classic_price()
 	var tip := roundi(price * WALKIN_TIP)
+	# Feature 2: the market board's trend and the shelf markup, and how the
+	# shopper takes it (a heart, a doubt, or leaving at collector prices).
+	var signage := get_node_or_null("/root/Signage")
+	var rare := str(Catalog.get_item(item).get("rarity", "")) in ["Rare", "Exotique"]
+	if signage:
+		price = roundi(price * float(signage.price_factor(item)))
+		tip = roundi(tip * float(signage.tip_factor(item)))
+		var level := int(signage.markup)
+		if level == 2 and not rare and randf() < 0.35:
+			_npc.set_expression("sad")
+			_npc.say(tr("Trop cher pour moi…"), 2.5)
+			var carried_back := _npc.get_node_or_null("Carried")
+			if carried_back:
+				carried_back.queue_free()
+			_leave(false, tr("%s trouve les prix « collection » trop élevés et repart sans rien.") % tr(_who()))
+			return
+		if level == 0:
+			Emotes.heart(_npc)
+		elif level == 1:
+			Emotes.question(_npc)
+	# A gift set: a plant with a matching elixir from the stock, at a margin.
+	var gift := ""
+	if str(Catalog.get_item(item).get("category", "")) == "plant":
+		for id in economy.stock:
+			if int(economy.stock[id]) > 0 and str(Catalog.get_item(str(id)).get("category", "")) == "potion":
+				gift = str(id)
+				break
+	if gift != "" and randf() < 0.4:
+		economy.stock[gift] = economy.stock_of(gift) - 1
+		var elixir := float(Catalog.get_item(gift).get("price", 60))
+		price = roundi((price + elixir) * (float(signage.gift_factor()) if signage else 1.15))
+	else:
+		gift = ""
 	economy.stock[item] = economy.stock_of(item) - 1
 	if item == "hybrid":
 		economy.take_hybrid()
 	economy.stock_changed.emit()
 	_pay(price + tip, 0)
 	_gold_burst(_npc, price + tip)
-	_leave(true, tr("Vente rapide à %s : %s · +%d $ (pourboire %d $)") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item))), price + tip, tip])
+	var what := tr(str(Catalog.get_item(item).get("name", item)))
+	if gift != "":
+		what = tr("coffret cadeau %s + %s") % [what, tr(str(Catalog.get_item(gift).get("name", gift)))]
+	_leave(true, tr("Vente rapide à %s : %s · +%d $ (pourboire %d $)") % [tr(_who()), what, price + tip, tip])
 
 
 ## The customer's odd object, set down on the counter (clickable for a

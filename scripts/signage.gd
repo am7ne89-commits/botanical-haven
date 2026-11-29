@@ -6,6 +6,14 @@ extends Node
 ##   - the day's goal: serve a number of happy customers, for a small reward
 ## The board itself (assets/models/props/chalkboard.glb) stands on the floor
 ## beside the counter, written on in chalk (Label3D). Saved ("signage").
+## Feature 2, the Daily Market Board:
+##   - the day's market trend (TRENDS, drawn each morning; rain brings the
+##     rainy-day one): some plants or elixirs sell for more, or tip more;
+##   - the shelf markup, changed by clicking the board: Standard, Artisan
+##     +20 %, Rare Collector +45 %. Walk-in shoppers react: a heart at
+##     Standard, a doubt at Artisan, and at Collector some leave without
+##     buying an ordinary plant (CounterCustomers).
+##   price_factor(id) and tip_factor(id) give CounterCustomers the numbers.
 
 const MODEL := "res://assets/models/props/chalkboard.glb"
 const BONUS := 1.3
@@ -17,6 +25,19 @@ const CANDIDATES := ["bush", "cactus", "mini_cactus", "fern", "pothos", "ivy", "
 
 var plant_of_day := ""
 var day := -1
+## The shelf markup: 0 Standard, 1 Artisan, 2 Rare Collector.
+var markup := 0
+## Today's market trend (an id of TRENDS).
+var trend := ""
+const MARKUPS := [{"name": "Standard", "factor": 1.0}, {"name": "Artisan +20 %", "factor": 1.2}, {"name": "Collection rare +45 %", "factor": 1.45}]
+## match: item ids, or "potion" (every elixir), "rare" (Rare and Exotic plants).
+const TRENDS := {
+	"rainy": {"name": "Jour de pluie : fougères et élixirs +40 %", "match": ["fern", "boston_fern", "glow_fern", "star_fern", "floating_fern", "potion"], "value": 1.4},
+	"festival": {"name": "Veille de fête : spécimens enchantés, pourboires +50 %", "match": ["rare"], "tips": 1.5},
+	"succulents": {"name": "Folie des cactus : cactus et succulentes +30 %", "match": ["cactus", "mini_cactus", "star_cactus", "sansevieria"], "value": 1.3},
+	"jungle": {"name": "Esprit jungle : monstera, palmier et ficus +35 %", "match": ["monstera", "palm", "ficus_lyrata", "hero_monstera"], "value": 1.35},
+	"gifts": {"name": "Saison des cadeaux : coffrets plante + élixir +25 %", "match": [], "gift": 1.25},
+}
 var served := 0
 var goal_done := false
 
@@ -30,7 +51,7 @@ func _ready() -> void:
 
 
 func get_state() -> Dictionary:
-	return {"plant": plant_of_day, "day": day, "served": served, "done": goal_done}
+	return {"plant": plant_of_day, "day": day, "served": served, "done": goal_done, "markup": markup, "trend": trend}
 
 
 func set_state(state: Dictionary) -> void:
@@ -38,6 +59,8 @@ func set_state(state: Dictionary) -> void:
 	day = int(state.get("day", -1))
 	served = int(state.get("served", 0))
 	goal_done = bool(state.get("done", false))
+	markup = clampi(int(state.get("markup", 0)), 0, MARKUPS.size() - 1)
+	trend = str(state.get("trend", ""))
 	_write()
 
 
@@ -48,9 +71,53 @@ func _new_day(new_day: int) -> void:
 	var options := CANDIDATES.duplicate()
 	options.erase(plant_of_day)
 	plant_of_day = str(options[randi() % options.size()])
+	# The market trend: rain brings the rainy-day one, else any other.
+	var weather := get_tree().get_first_node_in_group("weather")
+	var raining: bool = weather != null and int(weather.get("mode")) == 1
+	var trends := TRENDS.keys().filter(func(t): return t != "rainy")
+	trend = "rainy" if raining or randf() < 0.15 else str(trends[randi() % trends.size()])
 	served = 0
 	goal_done = false
 	_write()
+
+
+## Clicking the board: the next shelf markup.
+func cycle_markup() -> void:
+	markup = (markup + 1) % MARKUPS.size()
+	Sfx.play("clink", -6.0)
+	var ui := get_tree().current_scene.find_child("EconomyUI", true, false) if get_tree().current_scene else null
+	if ui and ui.has_method("show_message"):
+		ui.show_message(tr("Prix en rayon : %s (clique le tableau pour changer)") % tr(str(MARKUPS[markup].name)))
+	_write()
+
+
+func _trend_matches(item_id: String) -> bool:
+	if trend == "" or not TRENDS.has(trend):
+		return false
+	var item := Catalog.get_item(item_id)
+	for key in TRENDS[trend].match:
+		if key == item_id or (key == "potion" and str(item.get("category", "")) == "potion") \
+				or (key == "rare" and str(item.get("rarity", "")) in ["Rare", "Exotique"]):
+			return true
+	return false
+
+
+## The price multiplier for an item today: the trend and the shelf markup.
+func price_factor(item_id: String) -> float:
+	var factor := float(MARKUPS[markup].factor)
+	if _trend_matches(item_id):
+		factor *= float(TRENDS[trend].get("value", 1.0))
+	return factor
+
+
+## The tip multiplier for an item today (the festival trend).
+func tip_factor(item_id: String) -> float:
+	return float(TRENDS[trend].get("tips", 1.0)) if _trend_matches(item_id) else 1.0
+
+
+## The gift-set margin today (gift-season trend: more).
+func gift_factor() -> float:
+	return float(TRENDS[trend].get("gift", 1.15)) if TRENDS.has(trend) and TRENDS[trend].has("gift") else 1.15
 
 
 func customer_served() -> void:
@@ -92,6 +159,7 @@ func _place_board() -> void:
 	if desk == null or not ResourceLoader.exists(MODEL):
 		return
 	_board = StaticBody3D.new()
+	_board.set_script(preload("res://scripts/objects/market_board.gd"))
 	_board.name = "Chalkboard"
 	_board.collision_layer = 2
 	_board.collision_mask = 0
@@ -126,5 +194,6 @@ func _write() -> void:
 		return
 	var name := tr(str(Catalog.get_item(plant_of_day).get("name", plant_of_day)))
 	var goal := tr("Objectif atteint !") if goal_done else "%d / %d" % [served, GOAL]
-	_text.text = "%s\n%s\n+30 %% %s\n\n%s\n%s : %s" % [tr("Plante du jour"), name, tr("d'or et de réputation"), tr("Objectif du jour"),
-		tr("clients ravis"), goal]
+	var trend_line := tr(str(TRENDS[trend].name)) if TRENDS.has(trend) else ""
+	_text.text = "%s\n%s · +30 %%\n\n%s\n%s\n\n%s : %s\n%s : %s" % [tr("Plante du jour"), name, tr("Tendance du marché"), trend_line,
+		tr("Prix en rayon"), tr(str(MARKUPS[markup].name)), tr("clients ravis"), goal]
