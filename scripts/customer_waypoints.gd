@@ -200,6 +200,19 @@ func _nearest_free(p: Vector3, radius := 2.5, min_dist := 0.0) -> Vector3:
 ## then the corners only (line of sight). Points outside the room (the
 ## street) are joined straight.
 func path(from: Vector3, to: Vector3) -> Array:
+	# Step 1: the baked NavigationMesh (ShopNavigation) once it is ready; the
+	# grid below stays as the fallback. Points outside the walkable area (the
+	# street beyond the door) are reached in a straight line from its edge.
+	var nav := get_tree().get_first_node_in_group("shop_navigation")
+	if nav and nav.ready_for_paths():
+		var points: PackedVector3Array = nav.path(from, to)
+		if points.size() >= 2:
+			var out := []
+			for i in range(1, points.size()):
+				out.append(Vector3(points[i].x, 0.0, points[i].z))
+			if Vector2(out[-1].x - to.x, out[-1].z - to.z).length() > 0.25:
+				out.append(to)
+			return out
 	_ensure()
 	if _cells.is_empty() or _clear(from, to):
 		return [to]

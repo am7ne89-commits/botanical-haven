@@ -34,6 +34,17 @@ var _npc: Node3D
 var _points: Array = []
 var _done := Callable()
 var _walking := false
+## Step 1: with the baked NavigationMesh (ShopNavigation), each leg of the
+## walk (door, shelf, queue...) is followed with a NavigationAgent3D
+## (get_next_path_position) and RVO avoidance (radius 0.42 m, max speed
+## 2.2 m/s), so customers walk around the furniture and around each other.
+## Without it (room still baking), the waypoint grid path is followed.
+const AGENT_RADIUS := 0.42
+const AGENT_MAX_SPEED := 2.2
+var _agent: NavigationAgent3D
+var _use_agent := false
+var _safe := Vector3.ZERO
+var _lean := 0.0
 
 
 static func attach(npc: Node3D) -> CustomerFSM:
@@ -49,6 +60,21 @@ static func attach(npc: Node3D) -> CustomerFSM:
 func _ready() -> void:
 	_npc = get_parent() as Node3D
 	_hold_still()
+	_agent = _npc.get_node_or_null("NavAgent") as NavigationAgent3D
+	if _agent == null:
+		_agent = NavigationAgent3D.new()
+		_agent.name = "NavAgent"
+		_agent.radius = AGENT_RADIUS
+		_agent.height = 1.7
+		_agent.max_speed = AGENT_MAX_SPEED
+		_agent.neighbor_distance = 3.0
+		_agent.max_neighbors = 6
+		_agent.time_horizon_agents = 1.2
+		_agent.path_desired_distance = 0.35
+		_agent.target_desired_distance = 0.3
+		_agent.avoidance_enabled = true
+		_npc.add_child(_agent)
+	_agent.velocity_computed.connect(func(safe: Vector3): _safe = safe)
 
 
 ## The visitor's own behaviour off: it stays in a waiting idle until told.
@@ -73,13 +99,22 @@ func walk(new_state: int, goal: Vector3, done := Callable(), via: Array = []) ->
 	set_state(new_state)
 	_points.clear()
 	var net := CustomerWaypoints.of(get_tree())
+	var nav := get_tree().get_first_node_in_group("shop_navigation")
+	_use_agent = _agent != null and nav != null and nav.ready_for_paths()
 	var at := _npc.global_position
 	for point in via + [goal]:
 		if point == Vector3.INF:
 			continue
-		var leg: Array = net.path(at, point) if net else [point]
-		_points.append_array(leg)
+		if _use_agent:
+			# One leg per stop: the agent finds the way around the furniture.
+			_points.append(Vector3(point.x, 0.0, point.z))
+		else:
+			var leg: Array = net.path(at, point) if net else [point]
+			_points.append_array(leg)
 		at = point
+	_safe = Vector3.ZERO
+	if _use_agent and not _points.is_empty():
+		_agent.target_position = _points[0]
 	_done = done
 	_walking = true
 	_hold_still()
@@ -92,6 +127,8 @@ func walk(new_state: int, goal: Vector3, done := Callable(), via: Array = []) ->
 func stop() -> void:
 	_walking = false
 	_points.clear()
+	if _agent:
+		_agent.velocity = Vector3.ZERO
 	if _npc:
 		_npc.set("scripted", false)
 
@@ -105,37 +142,67 @@ func _process(delta: float) -> void:
 		_finish()
 		return
 	_time += delta
-	var target: Vector3 = _points[0]
+	var leg_goal: Vector3 = _points[0]
+	var to_leg := Vector3(leg_goal.x - _npc.global_position.x, 0, leg_goal.z - _npc.global_position.z)
+	var target := leg_goal
+	if _use_agent:
+		# This stop reached (or the agent at the edge of the walkable area
+		# and the stop just beyond, like the street): on to the next.
+		if to_leg.length() < (0.3 if _points.size() > 1 else 0.12):
+			_points.pop_front()
+			if not _points.is_empty():
+				_agent.target_position = _points[0]
+			return
+		if not _agent.is_navigation_finished():
+			target = _agent.get_next_path_position()
 	var to := Vector3(target.x - _npc.global_position.x, 0, target.z - _npc.global_position.z)
 	# Round the corners: head for the next point a little before this one.
-	if _points.size() > 1 and to.length() < CORNER:
+	if not _use_agent and _points.size() > 1 and to.length() < CORNER:
 		_points.pop_front()
 		return
 	# Distance still to walk (to slow down smoothly before the end).
-	var left := to.length()
+	var left := to_leg.length() if _use_agent else to.length()
 	for i in range(1, _points.size()):
 		left += Vector2(_points[i].x - _points[i - 1].x, _points[i].z - _points[i - 1].z).length()
 	var heading := atan2(to.x, to.z)
-	var turn := absf(wrapf(heading - _npc.rotation.y, -PI, PI))
+	var signed_turn := wrapf(heading - _npc.rotation.y, -PI, PI)
+	var turn := absf(signed_turn)
 	_npc.rotation.y = lerp_angle(_npc.rotation.y, heading, clampf(delta * 8.0, 0.0, 1.0))
+	# A slight lean into the turn, as people do.
+	_lean = lerpf(_lean, clampf(-signed_turn * 0.12, -0.08, 0.08), clampf(delta * 6.0, 0.0, 1.0))
 	# Facing away: turn on the spot first; in a bend, slow down.
 	var wanted := 0.0 if turn > 1.4 else speed * clampf(1.0 - turn / PI * 1.3, 0.35, 1.0)
 	wanted = minf(wanted, sqrt(2.0 * DECEL * left) + 0.15)
 	_speed = move_toward(_speed, wanted, (ACCEL if wanted > _speed else DECEL * 2.0) * delta)
 	var step := _speed * delta
-	if to.length() <= step:
+	if _use_agent:
+		# RVO: the agent turns the wished velocity into one that keeps clear
+		# of the other people (applied from its last computed answer).
+		var wish := to.normalized() * _speed if to.length() > 0.001 else Vector3.ZERO
+		_agent.velocity = wish
+		var move := _safe if _safe.length() > 0.001 or wish.length() < 0.001 else wish
+		move.y = 0.0
+		if move.length() * delta > to.length() and to.length() < 0.2:
+			move = to / maxf(delta, 0.0001)
+		_npc.global_position += move * delta
+		_npc.global_position.y = 0.0
+	elif to.length() <= step:
 		_npc.global_position = Vector3(target.x, 0.0, target.z)
 		_points.pop_front()
 	else:
 		_npc.global_position += to.normalized() * step
 		_npc.global_position.y = 0.0
 	if _npc.get("_has_model"):
-		ModelLibrary.sync_walk(_npc, _speed, _time)
+		ModelLibrary.sync_walk(_npc, _speed, _time, _lean)
 
 
 func _finish() -> void:
 	_walking = false
 	_speed = 0.0
+	_lean = 0.0
+	_safe = Vector3.ZERO
+	if _agent:
+		_agent.velocity = Vector3.ZERO
 	if _npc.get("_has_model"):
 		ModelLibrary.sync_walk(_npc, 0.0, 0.0)
 	_npc.set("scripted", false)

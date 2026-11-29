@@ -31,6 +31,12 @@ func _ready() -> void:
 	var look: Node = preload("res://scripts/botanical_ui.gd").new()
 	look.name = "BotanicalUI"
 	add_child(look)
+	# The "Que faire maintenant ?" guide, also when the editor dropped its
+	# autoload line from project.godot.
+	if get_node_or_null("/root/NextSteps") == null:
+		var guide: Node = preload("res://scripts/next_steps.gd").new()
+		guide.name = "NextSteps"
+		add_child(guide)
 	Engine.set_meta("modal_open", false)
 	Engine.set_meta("hud_hidden", false)
 	print("🪟 UIManager prêt : badges masqués et clics 3D bloqués derrière les fenêtres")

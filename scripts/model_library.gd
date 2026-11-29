@@ -181,10 +181,13 @@ static func _play(model: Node, wanted: String, blend := 0.25) -> void:
 ## so the feet no longer slide while starting, slowing or turning. A model
 ## with no walk cycle of its own ("walk": "Idle") gets only a gentle side
 ## sway and a stride lift of at most 1.5 cm (no hopping).
-static func sync_walk(node: Node, speed: float, time: float) -> void:
+static func sync_walk(node: Node, speed: float, time: float, lean := 0.0) -> void:
 	var model := node.get_node_or_null("Model") as Node3D
 	if model == null:
 		return
+	# Leaning into the turns (CustomerFSM), the model only, the body stays upright.
+	model.rotation.x = 0.0
+	model.rotation.z = lean
 	var config := settings(str(model.get_meta("model_id", "")))
 	var anims: Dictionary = config.get("anims", {})
 	var cycle := str(anims.get("walk", "walk")).to_lower()
@@ -196,7 +199,7 @@ static func sync_walk(node: Node, speed: float, time: float) -> void:
 		var amount := clampf(speed, 0.0, 1.0)
 		# A smooth sine (never an abs() bounce): up to 1.5 cm, and a slight sway.
 		model.position.y = base.y + (0.5 - 0.5 * cos(time * 9.0)) * 0.015 * amount
-		model.rotation.z = sin(time * 4.5) * 0.03 * amount
+		model.rotation.z = lean + sin(time * 4.5) * 0.03 * amount
 
 
 ## Recolours a node's model (one model for many variants of a creature).

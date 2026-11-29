@@ -311,6 +311,10 @@ func build() -> void:
 	tidy.name = "LayoutTidy"
 	tidy.set("room_builder", self)
 	add_child(tidy)
+	# Step 1: the baked walkable area, around every piece of furniture.
+	var navigation: NavigationRegion3D = preload("res://scripts/shop_navigation.gd").new()
+	navigation.set("room_builder", self)
+	add_child(navigation)
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)

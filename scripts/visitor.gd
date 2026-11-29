@@ -358,6 +358,17 @@ func _walk(delta: float) -> void:
 		ModelLibrary.sync_walk(self, _pace, _time)
 	var step := to.normalized() * _pace * delta
 	global_position += step if step.length() < to.length() else to
+	# Step 1: staff and visitors walking on their own tell the RVO avoidance
+	# where they go, so customers (CustomerFSM agents) step around them.
+	var agent := get_node_or_null("NavAgent") as NavigationAgent3D
+	if agent == null:
+		agent = NavigationAgent3D.new()
+		agent.name = "NavAgent"
+		agent.radius = 0.42
+		agent.max_speed = 2.2
+		agent.avoidance_enabled = true
+		add_child(agent)
+	agent.velocity = to.normalized() * _pace
 	# Personal space: people gently step aside from each other, so no two
 	# ever walk through one another or stand in the same spot.
 	global_position += _keep_apart() * delta
@@ -374,6 +385,9 @@ func _walk(delta: float) -> void:
 
 func _idle(_delta: float) -> void:
 	_anim_to("idle")
+	var agent := get_node_or_null("NavAgent") as NavigationAgent3D
+	if agent and agent.velocity != Vector3.ZERO and not get("scripted"):
+		agent.velocity = Vector3.ZERO
 	if _pace > 0.0:
 		_pace = 0.0
 		if _has_model:
