@@ -34,9 +34,13 @@ func _ready() -> void:
 		queue_free()
 		return
 	shown = true
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Full screen (offsets too: under a CanvasLayer the anchors alone leave it 0 x 0),
+	# in the botanical parchment-and-brass theme.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = preload("res://ui/botanical_theme.tres")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
+	_hide_hud.call_deferred()
 	_timer = Timer.new()
 	_timer.wait_time = STOP
 	_timer.timeout.connect(_next_stop)
@@ -56,18 +60,18 @@ func _start_path() -> void:
 ## Sunbeams, the koi pond, a few plants on display, then the Mother Tree.
 func _waypoints() -> Array:
 	var points := []
-	for landing in [Vector3(6.0, 0.6, 2.5), Vector3(10.5, 0.6, 1.2)]:
-		points.append([landing, 4.8, 26.0, -18.0])
+	for landing in [Vector3(6.0, 1.2, 2.5), Vector3(10.5, 1.2, 1.2)]:
+		points.append([landing, 8.0, 30.0, -18.0])
 	for node in get_tree().get_nodes_in_group("draggable"):
 		if node is Node3D and node.scene_file_path.ends_with("botanical_pond.tscn"):
-			points.append([(node as Node3D).global_position + Vector3(0, 0.5, 0), 4.6, 30.0, 12.0])
+			points.append([(node as Node3D).global_position + Vector3(0, 0.8, 0), 7.0, 32.0, 12.0])
 			break
 	var plants := get_tree().get_nodes_in_group("hero_plant")
 	for i in mini(2, plants.size()):
-		points.append([(plants[i] as Node3D).global_position + Vector3(0, 0.6, 0), 4.5, 24.0, -8.0 + i * 20.0])
+		points.append([(plants[i] as Node3D).global_position + Vector3(0, 0.8, 0), 6.0, 28.0, -8.0 + i * 20.0])
 	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
 	if tree:
-		points.append([tree.global_position + Vector3(0, 1.4, 0), 5.5, 22.0, 6.0])
+		points.append([tree.global_position + Vector3(0, 1.6, 0), 8.5, 26.0, 6.0])
 	return points
 
 
@@ -91,15 +95,32 @@ func _enter() -> void:
 		camera.end_cinematic(GLIDE)
 	var fade := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	fade.tween_property(_panel, "modulate:a", 0.0, 0.6)
+	for child in get_children():
+		if child is ColorRect:
+			fade.parallel().tween_property(child, "modulate:a", 0.0, 0.6)
 	fade.tween_callback(func():
 		_panel.visible = false
 		mouse_filter = Control.MOUSE_FILTER_IGNORE)
 	get_tree().create_timer(GLIDE * 0.8).timeout.connect(_arrive)
 
 
+const HUD_GROUPS := ["hud_top_band", "hud_left_stack", "hud_floating", "hud_drawer", "hud_top_stack"]
+
+
+## While the title shows: the HUD hidden (also what appears a little later).
+func _hide_hud() -> void:
+	if _leaving or not is_inside_tree():
+		return
+	for group in HUD_GROUPS:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is CanvasItem:
+				(node as CanvasItem).modulate.a = 0.0
+	get_tree().create_timer(0.3).timeout.connect(_hide_hud)
+
+
 ## The HUD fades in and the counter welcomes the morning.
 func _arrive() -> void:
-	for group in ["hud_top_band", "hud_left_stack", "hud_floating"]:
+	for group in HUD_GROUPS:
 		for node in get_tree().get_nodes_in_group(group):
 			if node is CanvasItem:
 				(node as CanvasItem).modulate.a = 0.0
@@ -179,12 +200,22 @@ func _build() -> void:
 		column.add_child(_button(tr("Nouvelle partie"), _new_game))
 	column.add_child(_button(tr("Paramètres"), _settings))
 	column.add_child(_button(tr("Quitter"), func(): get_tree().quit()))
-	# A third of the way across, centred vertically (still a window for UIManager).
-	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.anchor_left = 0.36
-	_panel.anchor_right = 0.36
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# A soft dark veil on the left so the parchment reads over the scene.
+	var veil := ColorRect.new()
+	veil.color = Color(0.1, 0.08, 0.06, 0.35)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.anchor_right = 0.5
+	veil.anchor_bottom = 1.0
+	add_child(veil)
+	move_child(veil, 0)
+	# The panel: left third of the screen, centred vertically.
+	_panel.anchor_left = 0.08
+	_panel.anchor_right = 0.08
+	_panel.anchor_top = 0.5
+	_panel.anchor_bottom = 0.5
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_panel.offset_left = 0.0
+	_panel.offset_right = 420.0
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 1.2).set_delay(0.6)
 

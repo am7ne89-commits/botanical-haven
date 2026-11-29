@@ -437,6 +437,11 @@ func _spring(target: Vector3, direction: Vector3, limit: float) -> float:
 			if hit.is_empty():
 				break
 			var piece := _furniture_of(hit.collider)
+			# What the camera looks at (the Mother Tree in the middle) never fades.
+			if piece != null and Vector2(piece.global_position.x - target.x, piece.global_position.z - target.z).length() < 2.0:
+				piece = null
+				skip.append(hit.rid)
+				continue
 			if piece != null or (hit.collider and hit.collider.is_in_group("people")):
 				# Furniture and people in the way: seen through, not dodged.
 				if piece != null:

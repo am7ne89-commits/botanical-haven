@@ -78,7 +78,11 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 0
 	_build()
-	if ModelLibrary.apply(self, str(info.get("model", "")), Vector2.ZERO):
+	# The new sculpted characters replace every human model (staff and
+	# customers); creatures keep their own models.
+	var model_id := str(info.get("model", ""))
+	var human_kit := _head != null and _head.has_meta("kit") and not model_id.begins_with("creature")
+	if not human_kit and ModelLibrary.apply(self, model_id, Vector2.ZERO):
 		_has_model = true
 		_body.visible = false
 		var settings := ModelLibrary.settings(str(info.model))
@@ -383,6 +387,19 @@ func _walk(delta: float) -> void:
 	_head.rotation.y = lerpf(_head.rotation.y, 0.0, 0.1)
 
 
+## Leg and arm swing at a walking pace (CustomerFSM moves the sculpted
+## characters itself and calls this; 0 = standing).
+func stride(pace: float) -> void:
+	var amount := clampf(pace / maxf(walk_speed, 0.1), 0.0, 1.0)
+	var swing := sin(_time * 8.0) * 0.5 * amount
+	for i in _legs.size():
+		_legs[i].rotation.x = swing * (1 if i == 0 else -1)
+	for i in _arms.size():
+		if not gesturing:
+			_arms[i].rotation.x = -swing * 0.7 * (1 if i == 0 else -1)
+	_body.position.y = (0.5 - 0.5 * cos(_time * 16.0)) * 0.015 * amount
+
+
 func _idle(_delta: float) -> void:
 	_anim_to("idle")
 	var agent := get_node_or_null("NavAgent") as NavigationAgent3D
@@ -648,6 +665,12 @@ const KIT_DIR := "res://assets/models/characters/%s.glb"
 
 func _character_kit() -> String:
 	var wanted := str(info.get("archetype", ""))
+	var model_id := str(info.get("model", ""))
+	if model_id.begins_with("creature"):
+		return ""
+	# The shop's own people wear the botanist's apron.
+	if wanted == "" and (model_id.contains("seller") or model_id.contains("shopkeeper")):
+		wanted = "player_botanist"
 	if wanted == "":
 		wanted = KITS[absi(hash(str(info.get("name", info.get("who", "?"))))) % KITS.size()]
 	return wanted if ResourceLoader.exists(KIT_DIR % wanted) else ""
@@ -667,6 +690,9 @@ func _build_from_kit(kit: String) -> void:
 		pivot.name = part_name + "Pivot"
 		_body.add_child(pivot)
 		pivot.position = part.position
+		part.owner = null
+		for child in part.find_children("*", "", true, false):
+			child.owner = null
 		part.get_parent().remove_child(part)
 		pivot.add_child(part)
 		part.transform = Transform3D.IDENTITY

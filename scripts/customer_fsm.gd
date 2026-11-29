@@ -194,6 +194,8 @@ func _process(delta: float) -> void:
 		_npc.global_position.y = 0.0
 	if _npc.get("_has_model"):
 		ModelLibrary.sync_walk(_npc, _speed, _time, _lean)
+	elif _npc.has_method("stride"):
+		_npc.stride(_speed)
 
 
 func _finish() -> void:
@@ -205,6 +207,8 @@ func _finish() -> void:
 		_agent.velocity = Vector3.ZERO
 	if _npc.get("_has_model"):
 		ModelLibrary.sync_walk(_npc, 0.0, 0.0)
+	elif _npc.has_method("stride"):
+		_npc.stride(0.0)
 	_npc.set("scripted", false)
 	_play("idle")
 	walk_finished.emit(state)
