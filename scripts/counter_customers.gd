@@ -2046,9 +2046,8 @@ func _pay(amount: int, reputation: int) -> void:
 		if reputation > 0:
 			# Challenge: higher stakes, twice the reputation.
 			economy.add_reputation(reputation * (2 if GameState.is_challenge() else 1))
-	if coin_sound:
-		_player.volume_db = -6.0 + GameSettings.effects_db()
-		_player.play()
+	# The register: a wooden drawer and warm brass coins.
+	Sfx.play("register", -5.0)
 
 
 func _leave(happy: bool, message: String) -> void:

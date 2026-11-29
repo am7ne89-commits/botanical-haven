@@ -8,9 +8,19 @@ class_name AudioManager
 ##     (AudioManager.play_scene_music, called by those scenes);
 ##   - a "Son" button in the top bar opens a little panel: mute, and the
 ##     overall volume. Kept in the settings (GameSettings), for every scene.
+## Cozy acoustic overhaul (tools/generate_cozy_audio.py, default_bus_layout.tres):
+##   - the shop plays the felt-piano / music-box loop in F Lydian, its softer
+##     starlight version after dark (crossfaded);
+##   - every music player goes to the "Music" bus (soft reverb, warm
+##     low-pass at 2,200 Hz), every other sound to "SFX";
+##   - buttons answer with a soft wooden tap on hover and a parchment rustle
+##     when pressed.
 ## Created by economy_ui.
 
-const SHOP_MUSIC := "res://assets/audio/music_magic_charm_day.wav"
+const SHOP_MUSIC := "res://assets/audio/music_felt_day.wav"
+const SHOP_NIGHT_MUSIC := "res://assets/audio/music_felt_night.wav"
+## Streams that count as music (the rest goes to the SFX bus).
+const MUSIC_WORDS := ["music", "lofi", "lute", "celesta", "chimes_loop"]
 const FIREPLACE := "res://assets/audio/fireplace_loop.wav"
 
 var economy_ui: Control
@@ -24,6 +34,14 @@ var _slider: HSlider
 
 func _ready() -> void:
 	apply_saved()
+	get_tree().node_added.connect(func(node): _route.call_deferred(node))
+	for node in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		_route(node)
+	var watch := Timer.new()
+	watch.wait_time = 12.0
+	watch.autostart = true
+	watch.timeout.connect(_day_or_night)
+	add_child(watch)
 	_swap_shop_music.call_deferred()
 	_fire = _loop_player(load(FIREPLACE), -20.0)
 	add_child(_fire)
@@ -41,12 +59,56 @@ static func apply_saved() -> void:
 	AudioServer.set_bus_mute(bus, bool(GameSettings.get_value("muted", false)))
 
 
+## Music to the "Music" bus, other sounds to "SFX"; buttons get their foley.
+func _route(node) -> void:
+	if not is_instance_valid(node):
+		return
+	if node is BaseButton:
+		if not node.has_meta("_foley"):
+			node.set_meta("_foley", true)
+			node.mouse_entered.connect(func(): Sfx.play("tap", -22.0))
+			node.pressed.connect(func(): Sfx.play("rustle", -14.0))
+		return
+	if not (node is AudioStreamPlayer or node is AudioStreamPlayer3D):
+		return
+	if node.bus != &"Master":
+		return
+	var path := str(node.stream.resource_path) if node.stream else ""
+	var is_music := false
+	for word in MUSIC_WORDS:
+		is_music = is_music or path.contains(word)
+	var bus := "Music" if is_music else "SFX"
+	if AudioServer.get_bus_index(bus) >= 0:
+		node.bus = bus
+
+
+## The shop's felt-piano loop: its starlight version at night (crossfade).
+func _day_or_night() -> void:
+	var weather := get_tree().get_first_node_in_group("weather")
+	var night: bool = weather != null and (int(weather.get("mode")) == 2 or (weather.has_method("is_night_time") and weather.is_night_time()))
+	var wanted := SHOP_NIGHT_MUSIC if night else SHOP_MUSIC
+	for node in get_tree().get_nodes_in_group("audio_volume"):
+		var player = node.get("_music_player")
+		if player is AudioStreamPlayer and player.stream and player.stream.resource_path in [SHOP_MUSIC, SHOP_NIGHT_MUSIC] \
+				and player.stream.resource_path != wanted and ResourceLoader.exists(wanted):
+			var base: float = player.volume_db
+			var fade := create_tween()
+			fade.tween_property(player, "volume_db", base - 24.0, 2.0)
+			fade.tween_callback(func():
+				player.stream = load(wanted)
+				player.play())
+			fade.tween_property(player, "volume_db", base, 2.5)
+			return
+
+
 ## A looping music player for a scene of its own (market, forest).
 static func play_scene_music(parent: Node, path: String, volume_db := -10.0) -> AudioStreamPlayer:
 	apply_saved()
 	if not ResourceLoader.exists(path):
 		return null
 	var player := _loop_player(load(path), volume_db + GameSettings.music_db())
+	if AudioServer.get_bus_index("Music") >= 0:
+		player.bus = &"Music"
 	parent.add_child(player)
 	player.volume_db = -40.0
 	player.play()

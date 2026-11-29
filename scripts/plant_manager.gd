@@ -153,6 +153,7 @@ func water(plant: Node3D) -> void:
 			plant_grew.emit(plant, int(state.stage))
 	_update_icons(plant)
 	_droplets(plant)
+	Sfx.play("water", -6.0)
 	EventBus.plant_cared.emit(plant, "water")
 
 

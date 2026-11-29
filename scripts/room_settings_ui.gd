@@ -101,7 +101,8 @@ func _ready() -> void:
 	_language_button.pressed.connect(_cycle_language)
 	_room_section.add_child(_language_button)
 	var audio_section := _section(rows, "Audio")
-	audio_section.add_child(_volume_slider("Musique lofi", "music_volume", GameSettings.music_volume()))
+	audio_section.add_child(_volume_slider("Volume général", "master_volume", float(GameSettings.get_value("master_volume", 1.0))))
+	audio_section.add_child(_volume_slider("Musique", "music_volume", GameSettings.music_volume()))
 	audio_section.add_child(_volume_slider("Effets sonores", "effects_volume", GameSettings.effects_volume()))
 	_ambient_button = _make_button("")
 	_ambient_button.pressed.connect(_toggle_ambient)
@@ -282,6 +283,8 @@ func _volume_slider(title: String, key: String, value: float) -> Control:
 func _on_volume(value: float, key: String) -> void:
 	GameSettings.set_value(key, value)
 	get_tree().call_group("audio_volume", "refresh_volumes")
+	# The overall volume is the Master bus (AudioManager).
+	AudioManager.apply_saved()
 	# Kept in save_game.json too.
 	_save_now()
 

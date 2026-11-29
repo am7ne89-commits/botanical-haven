@@ -104,6 +104,7 @@ func _infuse() -> void:
 	if magic == null or float(magic.energy) < SAP_COST or not ripe.is_empty() or crossed_day == _today():
 		return
 	magic.add_energy(-SAP_COST)
+	Sfx.play("harp_lydian", -4.0)
 	var juice := get_node_or_null("/root/Juice")
 	if juice:
 		juice.glow(self, Color(0.4, 1.0, 0.6), 2.0)

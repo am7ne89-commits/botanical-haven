@@ -144,6 +144,7 @@ func supply_drop(parked: Callable) -> void:
 		parked.call()
 		return
 	_driving = true
+	Sfx.play("truck", -6.0)
 	_van.global_position = _home + Vector3(0, 0, STREET)
 	_van.rotation.y = PI
 	_van.set_driving(true, 6.0)
@@ -153,6 +154,7 @@ func supply_drop(parked: Callable) -> void:
 		_van.rotation.y = 0.0
 		_van.set_driving(false)
 		_driving = false
+		Sfx.play("crate", -4.0)
 		parked.call())
 
 
@@ -198,6 +200,7 @@ func dispatch() -> void:
 	if room_save:
 		room_save.save_layout()
 	_driving = true
+	Sfx.play("truck", -6.0)
 	_van.set_driving(true, 6.0)
 	var tween := _van.create_tween().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_van, "global_position", _home + Vector3(0, 0, STREET), 1.8).set_ease(Tween.EASE_IN)
@@ -218,6 +221,7 @@ func _paid(shipment: Array) -> void:
 	var total := 0
 	for order in shipment:
 		total += int(order.pay)
+	Sfx.play("register", -4.0)
 	if economy:
 		economy.add_money(total)
 		economy.add_reputation(shipment.size())

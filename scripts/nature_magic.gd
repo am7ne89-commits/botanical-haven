@@ -504,8 +504,10 @@ func _glow(plant: Node3D, color: Color, seconds := 1.4) -> void:
 		juice.glow(plant, color, seconds)
 
 
+## Every power answers with the harp arpeggio in F Lydian, and its own accent.
 func _chime(sound: String) -> void:
-	Sfx.play(sound, -5.0)
+	Sfx.play("harp_lydian", -4.0)
+	Sfx.play(sound, -12.0)
 
 
 func _clear_badges() -> void:
