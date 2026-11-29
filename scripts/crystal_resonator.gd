@@ -162,6 +162,8 @@ func _pulse() -> void:
 			state.water = maxf(float(state.water), 1.0)
 			manager._show_pests(plant)
 			manager._update_icons(plant)
+	# Shadow-Spores too (ShadowOutbreak).
+	get_tree().call_group("shadow_outbreak", "purify_area", global_position, 999.0)
 	var magic := get_tree().get_first_node_in_group("nature_magic")
 	if magic:
 		magic._chime("chord")

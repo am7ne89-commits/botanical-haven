@@ -305,6 +305,8 @@ func mist(plant: Node3D) -> void:
 	state.dust = maxf(0.0, float(state.dust) - 0.35)
 	_mist_effect(plant)
 	_play(mist_sound)
+	# The Herbal Mist cleanses Shadow-Spores (ShadowOutbreak).
+	get_tree().call_group("shadow_outbreak", "purify", plant)
 	_update_icons(plant)
 	EventBus.plant_cared.emit(plant, "mist")
 

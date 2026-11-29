@@ -285,6 +285,8 @@ func _chorus() -> bool:
 		return false
 	_ring(centre, Color(0.75, 1.0, 0.35), RADIUS)
 	_water_dome(centre, RADIUS)
+	# The wave cleanses the Shadow-Spores (ShadowOutbreak).
+	get_tree().call_group("shadow_outbreak", "purify_area", centre, RADIUS)
 	_spray(centre + Vector3(0, 0.15, 0), Color(0.75, 0.95, 1.0), RADIUS * 0.8)
 	var reached := 0
 	for plant in manager.plants():
