@@ -855,6 +855,8 @@ func _enter(with_glide: bool) -> void:
 	if _setup:
 		_setup.visible = false
 	GameSettings.set_value("intro_arrival", with_glide)
+	# The shop's live title screen (LiveTitle) is skipped after this opening.
+	Engine.set_meta("came_from_intro", true)
 	if not with_glide:
 		_go(GAME_SCENE)
 		return

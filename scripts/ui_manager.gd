@@ -33,6 +33,13 @@ func _ready() -> void:
 	add_child(look)
 	# The "Que faire maintenant ?" guide, also when the editor dropped its
 	# autoload line from project.godot.
+	# The live greenhouse title screen, over everything, once per launch.
+	var title_layer := CanvasLayer.new()
+	title_layer.layer = 20
+	add_child(title_layer)
+	var title: Control = preload("res://scripts/live_title.gd").new()
+	title.name = "LiveTitle"
+	title_layer.add_child(title)
 	if get_node_or_null("/root/NextSteps") == null:
 		var guide: Node = preload("res://scripts/next_steps.gd").new()
 		guide.name = "NextSteps"
