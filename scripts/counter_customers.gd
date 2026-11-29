@@ -638,17 +638,14 @@ func _sit_npc(npc: Node3D, seat: Transform3D, animate := false) -> void:
 	else:
 		npc.global_transform = Transform3D(seat.basis, seat.origin + Vector3(0, -0.22, 0))
 	npc.set_expression("smile")
-	var legs: Array = npc.get("_legs")
 	if not animate:
-		for leg in legs:
-			leg.rotation.x = -1.45
+		npc.seat_pose(true)
 		return
 	var goal: Transform3D = npc.global_transform
 	npc.global_transform = start
 	var tween := npc.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(npc, "global_transform", goal, 0.6)
-	for leg in legs:
-		tween.tween_property(leg, "rotation:x", -1.45, 0.5)
+	npc.seat_pose(true, tween)
 
 
 ## Switches a customer's collision off while seated, and back on.
@@ -710,8 +707,7 @@ func _promote() -> void:
 	# Up from the seat (collision back on), then QUEUING_AT_COUNTER to the
 	# service spot, around the furniture, and RECEIVING_ORDER there.
 	set_npc_collision(npc, true)
-	for leg in npc.get("_legs"):
-		leg.rotation.x = 0.0
+	npc.seat_pose(false)
 	npc.remove_meta("seat_anchor")
 	npc.state = npc.State.WAIT
 	npc.global_position = Vector3(npc.global_position.x, 0, npc.global_position.z) + npc.global_basis.z * 0.5

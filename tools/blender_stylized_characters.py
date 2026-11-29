@@ -142,12 +142,17 @@ def arm(m, side):
 
 
 def leg(m, side):
+    """Thigh ("LegL"/"LegR", pivot at the hip) and shin with its boot
+    ("ShinL"/"ShinR", pivot at the knee), so a seated character bends
+    its knees and puts its feet on the floor."""
     sx = side * 0.08
-    parts = [limb("Thigh", G(sx, 0.7, 0), G(sx, 0.36, 0), 0.07, 0.06, m["trousers"]),
-             limb("Shin", G(sx, 0.36, 0), G(sx, 0.1, 0), 0.058, 0.05, m["trousers"]),
-             ball("Boot", G(sx, 0.05, 0.03), (0.06, 0.055, 0.1), m["boots"], segs=10, rings=6),
-             uj.lathe("BootCuff", [(0.056, 0.0), (0.06, 0.06)], m["boots"], segs=8, bottom=False, at=(sx, 0, 0.1))]
-    return uj.join(parts, "LegL" if side < 0 else "LegR")
+    thigh = [limb("Thigh", G(sx, 0.7, 0), G(sx, 0.34, 0), 0.07, 0.06, m["trousers"]),
+             ball("Knee", G(sx, 0.36, 0), (0.06, 0.06, 0.06), m["trousers"], segs=8, rings=5)]
+    shin = [limb("Shin", G(sx, 0.38, 0), G(sx, 0.1, 0), 0.058, 0.05, m["trousers"]),
+            ball("Boot", G(sx, 0.05, 0.03), (0.06, 0.055, 0.1), m["boots"], segs=10, rings=6),
+            uj.lathe("BootCuff", [(0.056, 0.0), (0.06, 0.06)], m["boots"], segs=8, bottom=False, at=(sx, 0, 0.1))]
+    suffix = "L" if side < 0 else "R"
+    return [uj.join(thigh, "Leg" + suffix), uj.join(shin, "Shin" + suffix)]
 
 
 STYLES = {
@@ -161,7 +166,8 @@ STYLES = {
                            "prop": "satchel", "hair_style": "fringe", "hat": "bowler"},
 }
 
-PIVOTS = {"Torso": (0, 0, 0), "Head": (0, 1.48, 0), "ArmL": (-0.22, 1.2, 0), "ArmR": (0.22, 1.2, 0), "LegL": (-0.08, 0.7, 0), "LegR": (0.08, 0.7, 0)}
+PIVOTS = {"Torso": (0, 0, 0), "Head": (0, 1.48, 0), "ArmL": (-0.22, 1.2, 0), "ArmR": (0.22, 1.2, 0), "LegL": (-0.08, 0.7, 0), "LegR": (0.08, 0.7, 0),
+          "ShinL": (-0.08, 0.36, 0), "ShinR": (0.08, 0.36, 0)}
 
 
 def tris_of(obj):
@@ -172,7 +178,7 @@ def build(asset_id):
     uj.new_scene()
     style = STYLES[asset_id]
     m = mats(style)
-    objs = [body(m, style), head(m, style), arm(m, -1), arm(m, 1), leg(m, -1), leg(m, 1)]
+    objs = [body(m, style), head(m, style), arm(m, -1), arm(m, 1)] + leg(m, -1) + leg(m, 1)
     total = sum(tris_of(o) for o in objs)
     for o in objs:
         if total > BUDGET:

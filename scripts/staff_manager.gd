@@ -489,8 +489,7 @@ func _sit(npc: Node3D) -> void:
 	npc.state = npc.State.SIT
 	npc.set("_stay", true)
 	npc.set("_timer", INF)
-	for leg in npc.get("_legs"):
-		leg.rotation.x = -1.45
+	npc.seat_pose(true)
 
 
 ## Inès on her stool: taps the till now and then, glances at the seed stand.

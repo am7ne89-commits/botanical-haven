@@ -50,6 +50,8 @@ var _stay := false
 var _body: Node3D
 var _head: Node3D
 var _legs: Array[Node3D] = []
+## Sculpted characters: the shins (knee pivots), bent when seated.
+var _shins: Array[Node3D] = []
 var _arms: Array[Node3D] = []
 var _eyes: Array[Node3D] = []
 var _brows: Array[Node3D] = []
@@ -488,6 +490,24 @@ func place_on_seat(anchor: Transform3D, legacy: Transform3D) -> void:
 		global_transform = legacy
 
 
+## The seated legs: thighs forward, and for a sculpted character knees
+## bent so the shins drop and the feet rest on the floor. With a tween,
+## animated over 0.5 s. seated = false straightens them.
+func seat_pose(seated: bool, tween: Tween = null) -> void:
+	var hip := (-1.2 if not _shins.is_empty() else -1.45) if seated else 0.0
+	var knee := 1.2 if seated else 0.0
+	for leg in _legs:
+		if tween:
+			tween.tween_property(leg, "rotation:x", hip, 0.5)
+		else:
+			leg.rotation.x = hip
+	for shin in _shins:
+		if tween:
+			tween.tween_property(shin, "rotation:x", knee, 0.5)
+		else:
+			shin.rotation.x = knee
+
+
 func is_seated() -> bool:
 	return state == State.SIT
 
@@ -511,8 +531,7 @@ func _sit_down() -> void:
 	global_transform = start
 	var glide := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	glide.tween_property(self, "global_transform", goal, 0.6)
-	for leg in _legs:
-		glide.tween_property(leg, "rotation:x", -1.4, 0.5)
+	seat_pose(true, glide)
 	for arm in _arms:
 		arm.rotation.x = -0.3
 	set_expression("smile")
@@ -532,8 +551,7 @@ func _set_standing() -> void:
 		global_position = Vector3(seat_pos.x, 0, seat_pos.z) + global_basis.z * 0.7
 	if is_instance_valid(_seat):
 		_seat.remove_meta("_occupied")
-	for leg in _legs:
-		leg.rotation.x = 0.0
+	seat_pose(false)
 
 
 func _face_nearest_plant() -> bool:
@@ -682,14 +700,20 @@ func _build_from_kit(kit: String) -> void:
 	var scene := (load(KIT_DIR % kit) as PackedScene).instantiate() as Node3D
 	var colours := {"Shirt": info.get("shirt", null), "Hair": info.get("hair", null), "Skin": info.get("skin", null)}
 	var pivots := {}
-	for part_name in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]:
+	for part_name in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR", "ShinL", "ShinR"]:
 		var part := scene.find_child(part_name, true, false) as Node3D
 		if part == null:
 			continue
 		var pivot := Node3D.new()
 		pivot.name = part_name + "Pivot"
-		_body.add_child(pivot)
-		pivot.position = part.position
+		# A shin hangs from its thigh, pivoting at the knee.
+		var thigh: String = ("Leg" + part_name.substr(4)) if part_name.begins_with("Shin") else ""
+		if thigh != "" and pivots.has(thigh):
+			(pivots[thigh] as Node3D).add_child(pivot)
+			pivot.position = part.position - (pivots[thigh] as Node3D).position
+		else:
+			_body.add_child(pivot)
+			pivot.position = part.position
 		part.owner = null
 		for child in part.find_children("*", "", true, false):
 			child.owner = null
@@ -717,6 +741,9 @@ func _build_from_kit(kit: String) -> void:
 	for key in ["ArmL", "ArmR"]:
 		if pivots.has(key):
 			_arms.append(pivots[key])
+	for key in ["ShinL", "ShinR"]:
+		if pivots.has(key):
+			_shins.append(pivots[key])
 	if pivots.has("Head"):
 		_head = pivots["Head"]
 	else:
