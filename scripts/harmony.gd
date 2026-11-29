@@ -94,7 +94,7 @@ func _compute() -> void:
 		vines += float(trellis.get("growth"))
 	# The hanging canopy over the customers' heads (CanopyHanger): up to +8.
 	var canopy := minf(get_tree().get_nodes_in_group("canopy").size() * 2.0, 8.0)
-	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic + minf(vines * 4.0, 10.0) + canopy), 0, 100)
+	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic + minf(vines * 4.0, 10.0) + canopy + PlantAuras.harmony_bonus()), 0, 100)
 
 
 ## Tips: up to +30 % in a very cosy shop.

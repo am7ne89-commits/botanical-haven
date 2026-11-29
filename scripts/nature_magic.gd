@@ -84,6 +84,12 @@ func _ready() -> void:
 
 func add_energy(amount: float) -> void:
 	var before := energy
+	# What overflows the gauge goes into the Crystal Resonator.
+	var overflow := energy + amount - MAX_ENERGY
+	if overflow > 0.0:
+		var resonator := get_tree().get_first_node_in_group("crystal_resonator")
+		if resonator:
+			resonator.store(overflow)
 	energy = clampf(energy + amount, 0.0, MAX_ENERGY)
 	if energy != before:
 		energy_changed.emit(energy)
@@ -129,6 +135,11 @@ func _process(delta: float) -> void:
 	if not _active:
 		return
 	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
+	if tree and energy >= MAX_ENERGY and _view_point().distance_to(Vector3(tree.global_position.x, 0, tree.global_position.z)) < TREE_RADIUS:
+		# Gauge full: the Mother Tree's sap trickles into the resonator (half rate).
+		var resonator := get_tree().get_first_node_in_group("crystal_resonator")
+		if resonator:
+			resonator.store(TREE_REGEN * 0.5 * delta)
 	if tree and energy < MAX_ENERGY and _view_point().distance_to(Vector3(tree.global_position.x, 0, tree.global_position.z)) < TREE_RADIUS:
 		# The Starlight Night Market: the sap comes back 50 % faster.
 		var calendar := get_tree().get_first_node_in_group("event_manager")

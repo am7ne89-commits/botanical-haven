@@ -376,6 +376,8 @@ func _try_arrival() -> void:
 	var walkin := _walkin_pick() if randf() < WALKIN_SHARE else ""
 	if walkin != "":
 		current = {"kind": "classic", "walkin": true, "index": randi() % CLASSIC_PEOPLE.size(), "item": walkin, "left": int(PATIENCE)}
+		if _infusable(walkin) and randf() < INFUSED_SHARE:
+			current["infused"] = true
 	# At least one magical customer in two: never two ordinary ones in a row.
 	elif _last_kind == "strange" and randf() > MAGIC_SHARE:
 		var wants_pot := randf() < 0.3
@@ -926,14 +928,46 @@ func _on_arrived(counter: Node3D) -> void:
 	elif current.get("walkin", false):
 		# Walk-in shopper: a quick word, then a fast checkout.
 		_npc.set_expression("smile")
-		_npc.say(tr("Juste ceci, s'il vous plaît !"), 2.0)
-		get_tree().create_timer(1.4).timeout.connect(_walkin_checkout)
+		if current.get("infused", false):
+			_npc.say(tr("Un(e) %s, s'il vous plaît : infusé(e) de magie !") % _infused_name(str(current.item)), 3.0)
+			if economy_ui:
+				economy_ui.show_message(tr("✦ Commande infusée : %s demande un(e) %s (%d de sève pour l'infuser au comptoir).") % [tr(_who()), _infused_name(str(current.item)), int(INFUSE_SAP)])
+			get_tree().create_timer(2.6).timeout.connect(_walkin_checkout)
+		else:
+			_npc.say(tr("Juste ceci, s'il vous plaît !"), 2.0)
+			get_tree().create_timer(1.4).timeout.connect(_walkin_checkout)
 	else:
 		_npc.set_expression("smile")
 		_npc.say(_classic_line(), 3.5)
 
 
 ## A ready item a walk-in shopper can take: a plant or an elixir in stock.
+## Spell-infused orders: some walk-in shoppers want their specimen infused
+## with magic at the counter (INFUSE_SAP of the sap gauge, NatureMagic).
+## Fulfilled: double coins, an alchemy essence (Brewing) and a harmony
+## bonus (PlantAuras.add_harmony); without the sap, a plain sale.
+const INFUSED_SHARE := 0.3
+const INFUSE_SAP := 15.0
+const INFUSED := {
+	"monstera": ["Monstera Baisée-de-Soleil", "golden_petal"],
+	"hero_monstera": ["Monstera Baisée-de-Soleil", "golden_petal"],
+	"bonsai": ["Bonsaï Ambre-Soleil", "golden_petal"],
+	"glow_fern": ["Fougère Infusée de Lune", "moon_mint"],
+	"crystal_rose": ["Rose Infusée d'Étoiles", "moon_mint"],
+	"elixir_stars": ["Élixir Infusé de Lune", "moon_mint"],
+}
+
+
+func _infused_name(item: String) -> String:
+	if INFUSED.has(item):
+		return tr(str(INFUSED[item][0]))
+	return tr("%s infusé(e) de lune") % tr(str(Catalog.get_item(item).get("name", item)))
+
+
+func _infusable(item: String) -> bool:
+	return INFUSED.has(item) or str(Catalog.get_item(item).get("category", "")) == "potion"
+
+
 func _walkin_pick() -> String:
 	if economy == null:
 		return ""
@@ -1036,12 +1070,48 @@ func _walkin_checkout() -> void:
 	if item == "hybrid":
 		economy.take_hybrid()
 	economy.stock_changed.emit()
-	_pay(price + tip, 0)
+	# A spell-infused order: infused with sap at the counter, double coins.
+	var infused := ""
+	if current.get("infused", false):
+		infused = _infuse(item)
+		if infused != "":
+			price *= 2
+			tip *= 2
+	_pay(price + tip, 1 if infused != "" else 0)
 	_gold_burst(_npc, price + tip)
 	var what := tr(str(Catalog.get_item(item).get("name", item)))
+	if infused != "":
+		_leave(true, tr("✦ Commande infusée pour %s : %s · +%d $ (pièces ×2), +1 %s, harmonie +4") % [tr(_who()), _infused_name(item), price + tip, infused])
+		return
 	if gift != "":
 		what = tr("coffret cadeau %s + %s") % [what, tr(str(Catalog.get_item(gift).get("name", gift)))]
 	_leave(true, tr("Vente rapide à %s : %s · +%d $ (pourboire %d $)") % [tr(_who()), what, price + tip, tip])
+
+
+## Infuses the walk-in's specimen with sap at the counter: rune rings, the
+## harp, an essence for the alchemy stock. Returns the essence's name (""
+## without enough sap: the shopper takes it plain, a little disappointed).
+func _infuse(item: String) -> String:
+	var magic := get_tree().get_first_node_in_group("nature_magic")
+	if magic == null or float(magic.energy) < INFUSE_SAP:
+		if is_instance_valid(_npc):
+			_npc.set_expression("sad")
+			_npc.say(tr("Pas assez de sève pour l'infuser… tant pis, je le prends tel quel."), 3.0)
+		return ""
+	magic.add_energy(-INFUSE_SAP)
+	var essence := str(INFUSED[item][1]) if INFUSED.has(item) else "moon_mint"
+	Brewing.add(essence)
+	PlantAuras.add_harmony(4.0)
+	if is_instance_valid(_npc):
+		var at := _npc.global_position
+		var tint := Color(1.0, 0.78, 0.35) if essence == "golden_petal" else Color(0.6, 0.8, 1.0)
+		magic._rune_ring(at + Vector3(0, 0.9, 0))
+		magic._ring(at, tint, 1.6)
+		magic._spray(at + Vector3(0, 1.0, 0.3), tint, 0.3)
+		magic._chime("chord")
+		Emotes.heart(_npc)
+		_npc.say(tr("Magnifique, il scintille !"), 2.4)
+	return tr("pétale doré") if essence == "golden_petal" else tr("menthe lunaire")
 
 
 ## The customer's odd object, set down on the counter (clickable for a
@@ -1523,6 +1593,9 @@ func _tick() -> void:
 		return
 	# Near a plant under the Charm of Serenity (Spells): one second in two is free.
 	if is_instance_valid(_npc) and _harmony_tick % 2 == 0 and Spells.calms(get_tree(), _npc.global_position):
+		return
+	# Near a blooming Starlight Rose (PlantAuras): one second in three is free.
+	if is_instance_valid(_npc) and _harmony_tick % 3 == 1 and PlantAuras.calms(_npc.global_position):
 		return
 	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
 	if Time.get_ticks_msec() < comfort_until:
@@ -2032,6 +2105,11 @@ func _pay(amount: int, reputation: int) -> void:
 	var magic := get_tree().get_first_node_in_group("nature_magic")
 	if magic:
 		amount = roundi(amount * float(magic.tip_factor()))
+	# A Starlight Rose's calm (PlantAuras) and the Crystal Resonator's
+	# Magic Delight after a Harmonic Pulse: +15 % each.
+	if is_instance_valid(_npc):
+		amount = roundi(amount * PlantAuras.tip_factor(_npc.global_position))
+	amount = roundi(amount * CrystalResonator.delight_factor())
 	# A finished craft from the floral workshop goes with the order (CraftTable).
 	var craft := get_tree().get_first_node_in_group("craft_table")
 	if craft and amount > 0:

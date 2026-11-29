@@ -32,7 +32,7 @@ from mathutils import Vector  # noqa: E402
 BUDGET = 2900
 FOLDERS = {"apothecary_counter": "furniture", "display_table_tiered": "furniture", "mother_tree_hero": "furniture",
            "plant_monstera_fluted": "plants", "plant_bonsai_ceramic": "plants", "plant_glow_fern": "plants",
-           "plant_crystal_rose": "plants", "moss_wisp": "props"}
+           "plant_crystal_rose": "plants", "moss_wisp": "props", "crystal_resonator": "props"}
 
 
 def M():
@@ -230,7 +230,43 @@ def build_moss_wisp(m):
     return [uj.join(body, "Body"), heart]
 
 
+def build_crystal_resonator(m):
+    """The Botanical Crystal Resonator: a runic stone pedestal with brass
+    bands, a floating amethyst-and-emerald crystal cluster on top
+    ("Glow": emissive, pulsed by crystal_resonator.gd as the sap fills it)
+    and three small crystals round its foot. About 0.5 m wide, 1.25 m tall."""
+    random.seed(7)
+    stone = [uj.lathe("Pedestal", [(0.26, 0.0), (0.27, 0.06), (0.2, 0.1), (0.13, 0.16), (0.11, 0.62), (0.15, 0.7),
+                                   (0.22, 0.76), (0.2, 0.8)], m["stone"], segs=12, top=True)]
+    brass = [uj.ring_tube("Band", 0.125, 0.012, m["brass"], centre=(0, 0, 0.22), sides=5, segs=20),
+             uj.ring_tube("Band", 0.118, 0.012, m["brass"], centre=(0, 0, 0.56), sides=5, segs=20),
+             uj.ring_tube("Cradle", 0.19, 0.014, m["brass"], centre=(0, 0, 0.84), sides=5, segs=24)]
+    for k in range(3):
+        a = k * 2.094
+        brass.append(uj.tube("Prong", [(math.cos(a) * 0.19, math.sin(a) * 0.19, 0.78), (math.cos(a) * 0.17, math.sin(a) * 0.17, 0.88),
+                                       (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.95)], 0.012, 0.006, m["brass"], sides=4))
+    # Runes carved round the shaft: small glowing slabs.
+    glow = []
+    rune = uj.mat("RuneGlow", "#5a3f8a", 0.5, emit="#c59bff", strength=1.6)
+    for k in range(6):
+        a = k * 1.047
+        glow.append(uj.box("Rune", (0.012, 0.03, 0.05), (math.cos(a) * 0.112, math.sin(a) * 0.112, 0.39), rune, rot=(0, 0, a)))
+    crystal = uj.mat("ResonatorCrystal", "#b98cff", 0.08, emit="#d9b8ff", strength=1.8)
+    emerald = uj.mat("ResonatorEmerald", "#6fe0b0", 0.1, emit="#7fffd0", strength=1.4)
+    uj.crystal_point(glow, (0, 0, 0.9), (0, 0, 1), 0.34, 0.07, crystal)
+    for k in range(5):
+        a = k * 1.2566 + 0.3
+        uj.crystal_point(glow, (math.cos(a) * 0.05, math.sin(a) * 0.05, 0.9), (math.cos(a) * 0.5, math.sin(a) * 0.5, 1),
+                         0.16 + random.uniform(0, 0.06), 0.035, emerald if k % 2 else crystal)
+    foot = []
+    for k in range(3):
+        a = k * 2.094 + 0.9
+        uj.crystal_point(foot, (math.cos(a) * 0.3, math.sin(a) * 0.3, 0.0), (math.cos(a) * 0.4, math.sin(a) * 0.4, 1), 0.14, 0.035, emerald)
+    return [uj.join(stone, "Stone"), uj.join(brass, "Brass"), uj.join(glow + foot, "Glow")]
+
+
 BUILDERS = {
+    "crystal_resonator": build_crystal_resonator,
     "moss_wisp": build_moss_wisp,
     "apothecary_counter": build_apothecary_counter, "display_table_tiered": build_display_table_tiered,
     "mother_tree_hero": build_mother_tree_hero, "plant_monstera_fluted": build_plant_monstera_fluted,

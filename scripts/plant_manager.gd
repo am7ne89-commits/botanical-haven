@@ -421,6 +421,8 @@ func income_of(plant: Node3D) -> int:
 	# Its pot and charm from the pot workshop (PotWorkshop).
 	boost *= 1.0 + PotWorkshop.bonus(state) + SoilMixes.value(state)
 	boost *= 1.0 + Spells.income_bonus(plant)
+	# A blooming Sun-Amber Bonsai nearby (PlantAuras): +25 %.
+	boost *= PlantAuras.sun_factor(plant)
 	return maxi(1, roundi(base * (0.5 + 0.5 * float(state.health)) * stage_bonus * boost))
 
 
@@ -483,7 +485,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	var raining: bool = weather != null and int(weather.mode) == 1
 	# Water and air.
 	# The anti-wilt dew (Brewing): plants drink half as fast.
-	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration * (0.5 if Brewing.active("anti_wilt") else 1.0) * Seasons.water_factor())
+	state.water = maxf(0.0, float(state.water) - dt * water_rate / water_duration * (0.5 if Brewing.active("anti_wilt") else 1.0) * Seasons.water_factor() * PlantAuras.water_factor(plant))
 	var neighbours := _neighbours(plant)
 	var misted := _misted(plant)
 	# Plant synergies (Synergy): worked out here, once a second.
@@ -525,7 +527,7 @@ func _simulate(plant: Node3D, dt: float) -> void:
 	# Growth while healthy.
 	if float(state.health) > 0.6 and int(state.stage) < 3:
 		# Moist air from a humidifier makes plants grow 60 % faster.
-		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state) * Spells.growth_factor(plant)
+		state.growth = float(state.growth) + dt / stage_duration * (float(state.health) - 0.4) / 0.6 * (1.6 if misted else 1.0) * growth_rate * _weather_growth(plant) * Synergy.factor(plant, "growth") * (Exposure.IDEAL_GROWTH if plant.get_meta("_ideal_light", false) else 1.0) * Brewing.growth_factor() * CareEvents.growth_factor(state) * SoilMixes.growth_factor(plant, state) * Soundscape.growth_factor() * Balcony.growth_factor(plant) * PlantSong.growth_factor(plant, state) * Spells.growth_factor(plant) * PlantAuras.sun_factor(plant)
 		if float(state.growth) >= 1.0:
 			state.growth = 0.0
 			state.stage = int(state.stage) + 1
