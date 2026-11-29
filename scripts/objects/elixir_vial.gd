@@ -15,6 +15,8 @@ const GIFT_PRICE := {"growth": 160, "harmony": 190, "stars": 220}
 const REACH := 2.5
 
 @export var kind := "growth"
+## Pure-Grade (the alembic's heat gauge): twice the value, a golden aura.
+@export var pure := false
 
 const STYLIZED := preload("res://scripts/stylized_materials.gd")
 var _liquid: Array = []
@@ -57,6 +59,56 @@ func _ready() -> void:
 	glow.position.y = 0.08
 	glow.set_meta("own_evening", true)
 	add_child(glow)
+	if pure:
+		_pure_aura()
+
+
+func get_state() -> Dictionary:
+	return {"pure": pure}
+
+
+func set_state(state: Dictionary) -> void:
+	pure = bool(state.get("pure", false))
+	if pure and is_inside_tree() and not has_node("PureAura"):
+		_pure_aura()
+
+
+func _display_name() -> String:
+	return (tr("✦ %s (Pure)") % tr(str(NAMES[kind]))) if pure else tr(str(NAMES[kind]))
+
+
+func _gift_price() -> int:
+	return int(GIFT_PRICE.get(kind, 150)) * (2 if pure else 1)
+
+
+## A slowly turning golden ring and a warm halo round a Pure-Grade vial.
+func _pure_aura() -> void:
+	var aura := Node3D.new()
+	aura.name = "PureAura"
+	add_child(aura)
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(0.36, 0.36)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/dew_ring.gdshader")
+	material.set_shader_parameter("color", Color(1.0, 0.8, 0.35, 0.9))
+	material.set_shader_parameter("progress", 0.7)
+	material.set_shader_parameter("width", 0.1)
+	quad.material = material
+	ring.mesh = quad
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position.y = 0.01
+	aura.add_child(ring)
+	var spin := ring.create_tween().set_loops()
+	spin.tween_property(ring, "rotation:y", TAU, 6.0).from(0.0)
+	var halo := OmniLight3D.new()
+	halo.light_color = Color(1.0, 0.8, 0.4)
+	halo.light_energy = 0.5
+	halo.omni_range = 0.7
+	halo.shadow_enabled = false
+	halo.position.y = 0.25
+	halo.set_meta("own_evening", true)
+	aura.add_child(halo)
 
 
 func _process(delta: float) -> void:
@@ -144,9 +196,9 @@ func pour(plant: Node3D) -> void:
 func sell_gift() -> void:
 	var economy := get_tree().get_first_node_in_group("economy")
 	if economy:
-		economy.add_money(int(GIFT_PRICE.get(kind, 150)))
+		economy.add_money(_gift_price())
 	Sfx.play("coin", -4.0)
-	_toast(tr("Coffret magique vendu : %s, +%d $") % [tr(str(NAMES[kind])), int(GIFT_PRICE.get(kind, 150))])
+	_toast(tr("Coffret magique vendu : %s, +%d $") % [_display_name(), _gift_price()])
 	_layer.visible = false
 	_used()
 
@@ -188,7 +240,7 @@ func _refresh() -> void:
 	for child in _body.get_children():
 		child.queue_free()
 	var title := Label.new()
-	title.text = tr(str(NAMES[kind]))
+	title.text = _display_name()
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", COLORS.get(kind, Color.WHITE).darkened(0.35))
 	_body.add_child(title)
@@ -204,7 +256,7 @@ func _refresh() -> void:
 	_body.add_child(pour_button)
 	var sell := Button.new()
 	sell.focus_mode = Control.FOCUS_NONE
-	sell.text = tr("Vendre en coffret magique · %d $") % int(GIFT_PRICE.get(kind, 150))
+	sell.text = tr("Vendre en coffret magique · %d $") % _gift_price()
 	sell.pressed.connect(sell_gift)
 	_body.add_child(sell)
 	var close := Button.new()

@@ -159,6 +159,7 @@ func distill() -> bool:
 	_pending = {"plants": ids}
 	_running = SECONDS
 	_start_effects()
+	_heat_game()
 	Sfx.play("glug", -4.0, 0.9)
 	_refresh()
 	return true
@@ -185,10 +186,27 @@ func brew(kind: String) -> bool:
 	_pending = {"recipe": kind}
 	_running = SECONDS
 	_start_effects()
+	_heat_game()
 	_flow(true)
 	Sfx.play("glug", -4.0, 0.9)
 	_refresh()
 	return true
+
+
+## The tactile heat-balancing gauge (HeatGauge) during the first seconds of
+## the run: kept in the golden zone, the batch comes out Pure-Grade.
+func _heat_game() -> void:
+	if _layer:
+		_layer.visible = false
+	var batch := _pending
+	preload("res://scripts/heat_gauge.gd").run(self, func(pure: bool, _score: float):
+		if is_instance_valid(self) and batch == _pending and not _pending.is_empty():
+			_pending["pure"] = pure
+			if pure and _flame:
+				_flame.create_tween().tween_property(_flame, "scale", Vector3.ONE * 1.8, 0.4)
+				var juice := get_node_or_null("/root/Juice")
+				if juice:
+					juice.glow(self, Color(1.0, 0.8, 0.35), 2.0))
 
 
 ## The coil: moving bands of liquid while it distils, plain afterwards.
@@ -321,6 +339,11 @@ func _finish() -> void:
 	var color: Color = _colors[0].lerp(_colors[1], 0.5)
 	var elixir := {"name": signature_name(ids[0], ids[1]), "plants": ids, "color": [color.r, color.g, color.b],
 		"value": signature_value(ids[0], ids[1])}
+	# Pure-Grade (HeatGauge): twice the value.
+	if bool(_pending.get("pure", false)):
+		elixir.name = tr("✦ %s (Pure)") % str(elixir.name)
+		elixir.value = int(elixir.value) * 2
+		elixir["pure"] = true
 	elixirs.append(elixir)
 	_pending = {}
 	for p in [_bubbles, _vapour]:
@@ -336,6 +359,7 @@ func _finish() -> void:
 
 
 func _finish_vial(kind: String) -> void:
+	var pure := bool(_pending.get("pure", false))
 	_pending = {}
 	_flow(false)
 	for p in [_bubbles, _vapour]:
@@ -345,6 +369,7 @@ func _finish_vial(kind: String) -> void:
 	if _flame:
 		_flame.create_tween().tween_property(_flame, "scale", Vector3.ONE, 1.0)
 	var vial := (load(VIAL_SCENES[kind]) as PackedScene).instantiate() as Node3D
+	vial.set("pure", pure)
 	var controller := get_tree().get_first_node_in_group("drag_controller")
 	var parent: Node = controller.plant_parent if controller and controller.plant_parent else get_parent()
 	parent.add_child(vial)
