@@ -1,5 +1,4 @@
 extends Node3D
-class_name PlantAuras
 ## Enchanted Plant Auras: a blooming (stage 3, Floraison) enchanted plant
 ## spreads a passive aura over its neighbours, shown as a slowly turning
 ## rune ring on the floor and a few drifting pollen motes (no shadows):

@@ -958,7 +958,7 @@ func _on_arrived(counter: Node3D) -> void:
 ## Spell-infused orders: some walk-in shoppers want their specimen infused
 ## with magic at the counter (INFUSE_SAP of the sap gauge, NatureMagic).
 ## Fulfilled: double coins, an alchemy essence (Brewing) and a harmony
-## bonus (PlantAuras.add_harmony); without the sap, a plain sale.
+## bonus (AURAS.add_harmony); without the sap, a plain sale.
 const INFUSED_SHARE := 0.3
 const INFUSE_SAP := 15.0
 const INFUSED := {
@@ -972,6 +972,8 @@ const INFUSED := {
 
 
 const COMPENDIUM := preload("res://scripts/field_compendium.gd")
+const AURAS := preload("res://scripts/plant_auras.gd")
+const RESONATOR := preload("res://scripts/crystal_resonator.gd")
 const LIVING := preload("res://scripts/living_plants.gd")
 const RIDDLE_SHARE := 0.3
 const RIDDLE_BONUS := 2.5
@@ -1167,7 +1169,7 @@ func _infuse(item: String) -> String:
 	magic.add_energy(-INFUSE_SAP)
 	var essence := str(INFUSED[item][1]) if INFUSED.has(item) else "moon_mint"
 	Brewing.add(essence)
-	PlantAuras.add_harmony(4.0)
+	AURAS.add_harmony(4.0)
 	if is_instance_valid(_npc):
 		var at := _npc.global_position
 		var tint := Color(1.0, 0.78, 0.35) if essence == "golden_petal" else Color(0.6, 0.8, 1.0)
@@ -1661,7 +1663,7 @@ func _tick() -> void:
 	if is_instance_valid(_npc) and _harmony_tick % 2 == 0 and Spells.calms(get_tree(), _npc.global_position):
 		return
 	# Near a blooming Starlight Rose (PlantAuras): one second in three is free.
-	if is_instance_valid(_npc) and _harmony_tick % 3 == 1 and PlantAuras.calms(_npc.global_position):
+	if is_instance_valid(_npc) and _harmony_tick % 3 == 1 and AURAS.calms(_npc.global_position):
 		return
 	# Soothed by the leaf spirit (LeafSpirit): one second in two is free.
 	if Time.get_ticks_msec() < comfort_until:
@@ -2181,8 +2183,8 @@ func _pay(amount: int, reputation: int) -> void:
 	# A Starlight Rose's calm (PlantAuras) and the Crystal Resonator's
 	# Magic Delight after a Harmonic Pulse: +15 % each.
 	if is_instance_valid(_npc):
-		amount = roundi(amount * PlantAuras.tip_factor(_npc.global_position))
-	amount = roundi(amount * CrystalResonator.delight_factor())
+		amount = roundi(amount * AURAS.tip_factor(_npc.global_position))
+	amount = roundi(amount * RESONATOR.delight_factor())
 	# A finished craft from the floral workshop goes with the order (CraftTable).
 	var craft := get_tree().get_first_node_in_group("craft_table")
 	if craft and amount > 0:

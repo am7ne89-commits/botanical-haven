@@ -1,5 +1,4 @@
 extends StaticBody3D
-class_name CrystalResonator
 ## The Botanical Crystal Resonator (assets/models/props/crystal_resonator.glb,
 ## tools/blender_overhaul_assets.py, 2,194 triangles): a runic stone pedestal
 ## beside the Mother Tree, crowned with a floating crystal cluster.

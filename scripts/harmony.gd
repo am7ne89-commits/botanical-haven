@@ -16,6 +16,7 @@ const MAGIC_DECOR := ["crystal_ball", "raw_crystal", "arcane_crystal_cluster", "
 const LIGHT_ACTIONS := ["garland", "candle_lantern", "glow_lantern", "candles"]
 const FIREFLIES_FROM := 70
 
+const AURAS := preload("res://scripts/plant_auras.gd")
 var score := 0
 var parts := {"variety": 0.0, "tidy": 0.0, "ambience": 0.0, "magic": 0.0}
 
@@ -94,7 +95,7 @@ func _compute() -> void:
 		vines += float(trellis.get("growth"))
 	# The hanging canopy over the customers' heads (CanopyHanger): up to +8.
 	var canopy := minf(get_tree().get_nodes_in_group("canopy").size() * 2.0, 8.0)
-	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic + minf(vines * 4.0, 10.0) + canopy + PlantAuras.harmony_bonus()), 0, 100)
+	score = clampi(roundi(parts.variety + parts.tidy + parts.ambience + parts.magic + minf(vines * 4.0, 10.0) + canopy + AURAS.harmony_bonus()), 0, 100)
 
 
 ## Tips: up to +30 % in a very cosy shop.
