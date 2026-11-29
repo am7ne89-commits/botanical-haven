@@ -378,6 +378,9 @@ func _try_arrival() -> void:
 		current = {"kind": "classic", "walkin": true, "index": randi() % CLASSIC_PEOPLE.size(), "item": walkin, "left": int(PATIENCE)}
 		if _infusable(walkin) and randf() < INFUSED_SHARE:
 			current["infused"] = true
+		# A mystery client: a riddle instead of the plant's name (FieldCompendium).
+		elif COMPENDIUM.has_riddle(walkin) and randf() < RIDDLE_SHARE:
+			current["riddle"] = true
 	# At least one magical customer in two: never two ordinary ones in a row.
 	elif _last_kind == "strange" and randf() > MAGIC_SHARE:
 		var wants_pot := randf() < 0.3
@@ -758,7 +761,7 @@ func _spawn(at_counter: bool) -> void:
 		if not browse.is_empty() and randf() < chance:
 			var spot_marker: Marker3D = browse[randi() % browse.size()]
 			# Step 4: a walk-in shopper heads for the shelf with their item.
-			if current.get("walkin", false):
+			if current.get("walkin", false) and not current.get("riddle", false):
 				for marker in browse:
 					var shown = marker.get_meta("plant") if marker.has_meta("plant") else null
 					if is_instance_valid(shown) and str(Catalog.by_scene(shown.scene_file_path).get("id", "")) == str(current.get("item", "")):
@@ -780,7 +783,9 @@ func _browse(npc: Node3D, fsm: CustomerFSM, spot_marker: Marker3D, counter: Node
 			fsm.face(plant.global_position)
 		npc.set_expression("smile")
 		var crush: bool = current.get("kind", "") == "classic" and not current.get("walkin", false) and is_instance_valid(plant) and randf() < 0.45
-		if current.get("walkin", false):
+		if current.get("riddle", false):
+			npc.say(tr("Hmm… laquelle pourrait-ce être ?"), 2.4)
+		elif current.get("walkin", false):
 			npc.say(tr("Parfait, je prends ça !"), 2.4)
 			_carry(npc, str(current.get("item", "")))
 		if crush:
@@ -928,7 +933,11 @@ func _on_arrived(counter: Node3D) -> void:
 	elif current.get("walkin", false):
 		# Walk-in shopper: a quick word, then a fast checkout.
 		_npc.set_expression("smile")
-		if current.get("infused", false):
+		if current.get("riddle", false):
+			_npc.set_expression("surprised")
+			_npc.say(tr("J'ai une énigme pour vous…"), 2.5)
+			get_tree().create_timer(1.2).timeout.connect(reopen_riddle)
+		elif current.get("infused", false):
 			_npc.say(tr("Un(e) %s, s'il vous plaît : infusé(e) de magie !") % _infused_name(str(current.item)), 3.0)
 			if economy_ui:
 				economy_ui.show_message(tr("✦ Commande infusée : %s demande un(e) %s (%d de sève pour l'infuser au comptoir).") % [tr(_who()), _infused_name(str(current.item)), int(INFUSE_SAP)])
@@ -956,6 +965,58 @@ const INFUSED := {
 	"crystal_rose": ["Rose Infusée d'Étoiles", "moon_mint"],
 	"elixir_stars": ["Élixir Infusé de Lune", "moon_mint"],
 }
+
+
+const COMPENDIUM := preload("res://scripts/field_compendium.gd")
+const RIDDLE_SHARE := 0.3
+const RIDDLE_BONUS := 2.5
+
+
+## A mystery client is waiting at the counter for their riddle's answer.
+func riddle_waiting() -> bool:
+	return not current.is_empty() and current.get("riddle", false) and is_instance_valid(_npc)
+
+
+## Opens the Field Compendium on the waiting client's riddle.
+func reopen_riddle() -> void:
+	if not riddle_waiting():
+		return
+	var book := get_tree().get_first_node_in_group("field_compendium")
+	if book:
+		book.open_riddle(self, COMPENDIUM.riddle_of(str(current.item)), _riddle_answer)
+	if is_instance_valid(_npc):
+		_npc.say(tr(COMPENDIUM.riddle_of(str(current.item))), 6.0)
+
+
+## The specimen handed over: the right one pays RIDDLE_BONUS times, plus
+## reputation and sap; the wrong one sends the client away.
+func _riddle_answer(id: String) -> void:
+	if not riddle_waiting():
+		return
+	var item := str(current.item)
+	if id != item:
+		_npc.set_expression("sad")
+		_npc.say(tr("Non… ce n'est pas la plante de mon énigme."), 3.0)
+		_leave(false, tr("%s repart déçu(e). La réponse était : %s.") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item)))])
+		return
+	if economy == null or economy.stock_of(item) <= 0:
+		_leave(false, tr("%s repart : plus de %s en stock.") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item)))])
+		return
+	economy.stock[item] = economy.stock_of(item) - 1
+	economy.stock_changed.emit()
+	var price := roundi(_classic_price() * RIDDLE_BONUS)
+	_pay(price, 3)
+	_gold_burst(_npc, price)
+	_carry(_npc, item)
+	Emotes.heart(_npc)
+	_npc.say(tr("C'est exactement elle ! Vous êtes un(e) vrai(e) botaniste !"), 3.0)
+	COMPENDIUM.note_solved()
+	var magic := get_tree().get_first_node_in_group("nature_magic")
+	if magic:
+		magic.add_energy(10.0)
+		magic._ring(_npc.global_position, Color(0.85, 0.75, 0.4), 1.8)
+	Sfx.play("chord", -6.0)
+	_leave(true, tr("✦ Énigme résolue pour %s : %s · +%d $ (×%.1f), +3 réputation, +10 sève") % [tr(_who()), tr(str(Catalog.get_item(item).get("name", item))), price, RIDDLE_BONUS])
 
 
 func _infused_name(item: String) -> String:
@@ -2870,7 +2931,8 @@ func _set_badge(npc: Node3D, customer: Dictionary = {}) -> void:
 	badge.set_meta("kind", kind)
 	# Step 4: what they want, readable at a glance: the item's own picture
 	# in their thought bubble (a plant, an elixir, a terrarium...).
-	var wanted := str(customer.get("item", ""))
+	# A mystery client keeps their wish a riddle: no picture.
+	var wanted := "" if customer.get("riddle", false) else str(customer.get("item", ""))
 	var icon_path := str(Catalog.get_item(wanted).get("icon", "")) if wanted != "" and wanted != "pot" else ""
 	if icon_path != "" and ResourceLoader.exists(icon_path):
 		var icon := load(icon_path) as Texture2D

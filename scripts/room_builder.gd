@@ -320,6 +320,8 @@ func build() -> void:
 	# Botanical magic: the blooming plants' auras and the Crystal Resonator.
 	add_child(preload("res://scripts/plant_auras.gd").new())
 	add_child(preload("res://scripts/crystal_resonator.gd").new())
+	# Mystery clients' riddles and the illustrated Field Compendium (key K).
+	add_child(preload("res://scripts/field_compendium.gd").new())
 	var room_save_node := get_tree().get_first_node_in_group("room_save") if is_inside_tree() else null
 	var room_role := str(room_save_node.zone_info(room_save_node.current_zone).get("role", "")) if room_save_node else ""
 	blender_room = _blender_room_for(room_role)
