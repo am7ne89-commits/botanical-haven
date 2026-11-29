@@ -207,6 +207,7 @@ func _root_weave() -> bool:
 		var plant: Node3D = plants[i]
 		if i < 24:
 			_floor_pulse(source, plant.global_position, i * 0.04)
+			_root_vein(source, plant.global_position, i * 0.04)
 		var badge := Label3D.new()
 		var info := _diagnose(manager, plant)
 		var state := RoomState.plant(plant)
@@ -226,6 +227,7 @@ func _root_weave() -> bool:
 		badge.position = Vector3(0, manager._top_of(plant) + 0.6, 0)
 		_badges.append(badge)
 		_glow(plant, Color(0.3, 1.0, 0.6), 2.0)
+		_aura_ring(plant, info[1], 0.42, SIGHT_SECONDS)
 	_ring(source, Color(0.3, 1.0, 0.55), 3.0)
 	_chime("chime")
 	_sight_until = Time.get_ticks_msec() + int(SIGHT_SECONDS * 1000.0)
@@ -271,6 +273,8 @@ func _chorus() -> bool:
 	if manager == null or get_tree().current_scene == null:
 		return false
 	_ring(centre, Color(0.75, 1.0, 0.35), RADIUS)
+	_water_dome(centre, RADIUS)
+	_spray(centre + Vector3(0, 0.15, 0), Color(0.75, 0.95, 1.0), RADIUS * 0.8)
 	var reached := 0
 	for plant in manager.plants():
 		var at: Vector3 = plant.global_position
@@ -291,7 +295,11 @@ func _chorus() -> bool:
 			state.chorus = true
 			state.value_bonus = float(state.get("value_bonus", 0.0)) + CHORUS_VALUE
 		_glow(plant, Color(0.85, 1.0, 0.4), 1.8)
+		_bloom_buds(plant, manager._top_of(plant), reached * 0.05)
 	_spray(centre + Vector3(0, 0.4, 0), Color(0.8, 1.0, 0.45), RADIUS * 0.45)
+	# The plant under the mouse gets the golden skylight shaft and rises.
+	if is_instance_valid(_last_plant) and Time.get_ticks_msec() - _last_plant_at < 4000:
+		_golden_shaft(_last_plant)
 	_chime("harp")
 	_toast(tr("Chœur chlorophylle : %d plante(s) arrosées, soignées et en fleurs") % reached)
 	return true
@@ -324,6 +332,7 @@ func _graft() -> bool:
 	# The infusion: a rune ring rising over the station, fireflies, a glow.
 	var top: Vector3 = station.global_position + Vector3(0, 1.0, 0)
 	_rune_ring(top)
+	_rune_ring(top + Vector3(0, 0.25, 0))
 	var flies: GPUParticles3D = ATMOSPHERE._make_fireflies(0.6)
 	station.add_child(flies)
 	flies.position = Vector3(0, 1.1, 0)
@@ -435,6 +444,11 @@ func _serenity() -> bool:
 		_toast(tr("Floraison sereine : %d plante(s) purifiées des spores d'acarien de l'ombre (+%d sève)") % [cleansed, 5 * cleansed])
 	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
 	_ring(_view_point(), Color(1.0, 0.85, 0.5), 3.0)
+	var visitors := get_tree().get_first_node_in_group("visitor_manager")
+	for person in [npc, visitors.get("visitor") if visitors else null]:
+		if person is Node3D and is_instance_valid(person):
+			_firefly_ribbon(person, LURE_SECONDS)
+			_aura_ring(person, Color(1.0, 0.8, 0.4), 0.6, LURE_SECONDS)
 	_chime("crystal_bell")
 	_toast(tr("Floraison sereine : 25 s de calme, pas de perte de patience, pourboires +30 %"))
 	return true
@@ -455,6 +469,206 @@ func _diagnose(manager: Node, plant: Node3D) -> Array:
 
 
 # ---------------------------------------------------------------- effects --
+
+const DOME_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform vec4 color : source_color = vec4(0.45, 0.85, 1.0, 1.0);
+uniform float fade = 1.0;
+void fragment() {
+	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.2);
+	float ripple = 0.5 + 0.5 * sin(UV.y * 40.0 - TIME * 6.0);
+	float a = (rim * 0.8 + ripple * 0.08) * fade;
+	ALBEDO = color.rgb * a;
+	ALPHA = a;
+}
+"""
+static var _dome_shader: Shader
+
+
+## [Chorus] A translucent rippling water dome swelling over the area.
+func _water_dome(centre: Vector3, radius: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	if _dome_shader == null:
+		_dome_shader = Shader.new()
+		_dome_shader.code = DOME_SHADER
+	var dome := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 1.0
+	sphere.is_hemisphere = true
+	sphere.radial_segments = 24
+	sphere.rings = 8
+	var material := ShaderMaterial.new()
+	material.shader = _dome_shader
+	sphere.material = material
+	dome.mesh = sphere
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scene.add_child(dome)
+	dome.global_position = Vector3(centre.x, 0.02, centre.z)
+	dome.scale = Vector3.ONE * 0.2
+	var tween := dome.create_tween()
+	tween.tween_property(dome, "scale", Vector3(radius, radius * 0.55, radius), 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(v: float): material.set_shader_parameter("fade", v), 1.0, 0.0, 0.7)
+	tween.tween_callback(dome.queue_free)
+
+
+## [Chorus] Little flower buds popping open around the top of a pot.
+func _bloom_buds(plant: Node3D, top: float, delay: float) -> void:
+	var colours := [Color(1.0, 0.7, 0.8), Color(1.0, 0.9, 0.5), Color(0.85, 0.7, 1.0), Color(1.0, 1.0, 0.95)]
+	for k in 5:
+		var bud := Sprite3D.new()
+		bud.texture = SPELL_FX.soft_dot()
+		bud.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		bud.modulate = colours[k % colours.size()]
+		bud.pixel_size = 0.0022
+		bud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		plant.add_child(bud)
+		var a := k * TAU / 5.0 + randf() * 0.4
+		bud.position = Vector3(cos(a) * 0.16, top * 0.8 + randf() * 0.12, sin(a) * 0.16)
+		bud.scale = Vector3.ONE * 0.01
+		var tween := bud.create_tween()
+		tween.tween_interval(delay + k * 0.06)
+		tween.tween_property(bud, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(2.2)
+		tween.tween_property(bud, "modulate:a", 0.0, 0.6)
+		tween.tween_callback(bud.queue_free)
+
+
+## [Chorus] A golden skylight shaft, two rune rings turning round the pot,
+## the plant rising a little while it swells, and golden leaves.
+func _golden_shaft(plant: Node3D) -> void:
+	var beam := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.35
+	tube.bottom_radius = 0.6
+	tube.height = 4.5
+	tube.cap_top = false
+	tube.cap_bottom = false
+	tube.radial_segments = 14
+	tube.rings = 1
+	var material := ShaderMaterial.new()
+	material.shader = BEAM_SHADER
+	material.set_shader_parameter("tint", Color(1.0, 0.8, 0.35, 1.0))
+	material.set_shader_parameter("intensity", 0.0)
+	tube.material = material
+	beam.mesh = tube
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plant.add_child(beam)
+	beam.position = Vector3(0, 2.25, 0)
+	var light := beam.create_tween()
+	light.tween_method(func(v: float): material.set_shader_parameter("intensity", v), 0.0, 0.55, 0.35)
+	light.tween_interval(1.4)
+	light.tween_method(func(v: float): material.set_shader_parameter("intensity", v), 0.55, 0.0, 0.8)
+	light.tween_callback(beam.queue_free)
+	for k in 2:
+		_turning_ring(plant, Vector3(0, 0.25 + k * 0.45, 0), 0.5 - k * 0.12, Color(1.0, 0.82, 0.4), 2.4, 1.0 if k == 0 else -1.0)
+	var rest := plant.position
+	var rest_scale := plant.scale
+	var lift := plant.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	lift.tween_property(plant, "position:y", rest.y + 0.14, 0.6)
+	lift.parallel().tween_property(plant, "scale", rest_scale * 1.12, 0.6).set_trans(Tween.TRANS_BACK)
+	lift.tween_interval(0.8)
+	lift.tween_property(plant, "position:y", rest.y, 0.6)
+	lift.parallel().tween_property(plant, "scale", rest_scale, 0.5)
+	_spray(plant.global_position + Vector3(0, 0.6, 0), Color(1.0, 0.82, 0.3), 0.45)
+
+
+## A rune ring standing round a node, turning, for a while.
+func _turning_ring(node: Node3D, offset: Vector3, radius: float, color: Color, seconds: float, direction: float) -> void:
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(radius * 2.0, radius * 2.0)
+	var material := ShaderMaterial.new()
+	material.shader = RING_SHADER
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("progress", 0.85)
+	material.set_shader_parameter("width", 0.08)
+	quad.material = material
+	ring.mesh = quad
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(ring)
+	ring.position = offset
+	var tween := ring.create_tween().set_parallel()
+	tween.tween_property(ring, "rotation:y", TAU * direction, seconds)
+	tween.tween_property(ring, "position:y", offset.y + 0.2, seconds)
+	tween.chain().tween_callback(ring.queue_free)
+
+
+## A glowing ring on the floor round a node (colour-coded), pulsing.
+func _aura_ring(node: Node3D, color: Color, radius: float, seconds: float) -> void:
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(radius * 2.0, radius * 2.0)
+	var material := ShaderMaterial.new()
+	material.shader = RING_SHADER
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("width", 0.07)
+	quad.material = material
+	ring.mesh = quad
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(ring)
+	ring.position = Vector3(0, 0.03, 0)
+	var pulse := ring.create_tween().set_loops(int(seconds / 1.2))
+	pulse.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.62, 0.74, 0.6)
+	pulse.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.74, 0.62, 0.6)
+	get_tree().create_timer(seconds).timeout.connect(func():
+		if is_instance_valid(ring):
+			ring.queue_free())
+
+
+## [Root-Weave] A glowing emerald root vein growing over the floorboards.
+func _root_vein(from: Vector3, to: Vector3, delay: float) -> void:
+	var scene := get_tree().current_scene
+	var flat := Vector3(to.x - from.x, 0, to.z - from.z)
+	if scene == null or flat.length() < 0.3:
+		return
+	var holder := Node3D.new()
+	scene.add_child(holder)
+	holder.global_position = Vector3(from.x, 0.025, from.z)
+	holder.rotation.y = atan2(flat.x, flat.z)
+	var vein := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(0.06, flat.length())
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.3, 1.0, 0.55, 0.8)
+	quad.material = material
+	vein.mesh = quad
+	vein.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(vein)
+	vein.position = Vector3(0, 0, flat.length() * 0.5)
+	holder.scale = Vector3(1, 1, 0.01)
+	var tween := holder.create_tween()
+	tween.tween_interval(delay)
+	tween.tween_property(holder, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(SIGHT_SECONDS - 2.0)
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.8)
+	tween.tween_callback(holder.queue_free)
+
+
+## [Serenity] A spiral ribbon of 35 amber and emerald fireflies round someone.
+func _firefly_ribbon(person: Node3D, seconds: float) -> void:
+	var holder := Node3D.new()
+	person.add_child(holder)
+	holder.position = Vector3(0, 1.0, 0)
+	var flies: GPUParticles3D = ATMOSPHERE._make_fireflies(0.75)
+	flies.amount = 35
+	var process := flies.process_material as ParticleProcessMaterial
+	process.emission_ring_height = 1.4
+	process.emission_ring_inner_radius = 0.6
+	holder.add_child(flies)
+	var spin := holder.create_tween().set_loops(int(seconds / 3.0))
+	spin.tween_property(holder, "rotation:y", TAU, 3.0).as_relative()
+	get_tree().create_timer(seconds).timeout.connect(func():
+		if is_instance_valid(flies):
+			flies.emitting = false
+		if is_instance_valid(holder):
+			get_tree().create_timer(6.5).timeout.connect(holder.queue_free))
 
 ## An expanding ring of light on the floor (shaders/dew_ring.gdshader).
 func _ring(at: Vector3, color: Color, radius: float) -> void:
