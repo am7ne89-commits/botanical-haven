@@ -154,6 +154,8 @@ func _arrive() -> void:
 
 
 func _new_game() -> void:
+	# The guild-letter opening runs only when asked for from here.
+	Engine.set_meta("intro_new_game", true)
 	get_tree().change_scene_to_file(NEW_GAME_SCENE)
 
 

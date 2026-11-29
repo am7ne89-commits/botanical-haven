@@ -7,7 +7,8 @@ extends VBoxContainer
 ##   Ambiance : weather and dynamic weather
 ##   Menu principal (also Esc)
 
-const MAIN_MENU := "res://scenes/intro_sequence.tscn"
+## Back to the start: the shop's live cinematic title screen (LiveTitle).
+const MAIN_MENU := "res://scenes/main.tscn"
 const GEAR_ICON := preload("res://assets/icons/gear.svg")
 
 @export var style: Node
@@ -155,6 +156,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func go_to_main_menu() -> void:
 	if room_save:
 		room_save.save_layout()
+	# The live title shows again (it shows once per launch otherwise).
+	preload("res://scripts/live_title.gd").shown = false
+	Engine.remove_meta("came_from_intro")
 	get_tree().change_scene_to_file(MAIN_MENU)
 
 

@@ -53,6 +53,14 @@ const MODE_TEXTS := {
 
 
 func _ready() -> void:
+	# Legacy opening: only "Nouvelle partie" on the live title screen comes
+	# here now. Launched any other way (an editor still starting this old
+	# scene, F6 on it...), it hands over at once to the shop and its live
+	# cinematic title (LiveTitle).
+	if not Engine.has_meta("intro_new_game"):
+		get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
+		return
+	Engine.remove_meta("intro_new_game")
 	print("✅ Refonte graphique activée sur la scène principale")
 	print("   (%s · qualité %s · %s)" % [scene_file_path, GraphicsQuality.level(), RenderingServer.get_current_rendering_method()])
 	AudioManager.apply_saved()
