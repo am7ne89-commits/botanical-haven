@@ -419,6 +419,20 @@ func _serenity() -> bool:
 	var npc = counter.get("_npc") if counter else null
 	if npc is Node3D and is_instance_valid(npc) and npc.has_method("set_expression"):
 		npc.set_expression("smile")
+	# Feature 5: the calming pollen also cleanses the shadow-mite spores
+	# (pests) of every plant; each one cleansed gives back a little sap.
+	var cleansed := 0
+	for plant in manager.plants():
+		var state := RoomState.plant(plant)
+		if float(state.get("pests", 0.0)) > 0.0:
+			state.pests = 0.0
+			plant.set_meta("_protected_until", Time.get_ticks_msec() + 120000)
+			manager._show_pests(plant)
+			manager._update_icons(plant)
+			cleansed += 1
+	if cleansed > 0:
+		add_energy(5.0 * cleansed)
+		_toast(tr("Floraison sereine : %d plante(s) purifiées des spores d'acarien de l'ombre (+%d sève)") % [cleansed, 5 * cleansed])
 	_lure_until = Time.get_ticks_msec() + int(LURE_SECONDS * 1000.0)
 	_ring(_view_point(), Color(1.0, 0.85, 0.5), 3.0)
 	_chime("crystal_bell")

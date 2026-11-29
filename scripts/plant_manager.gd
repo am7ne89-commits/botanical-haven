@@ -276,6 +276,11 @@ func prune(plant: Node3D) -> void:
 			_play(snip_sound)
 		return
 	state.health = minf(1.0, float(state.health) + 0.05 * int(state.dead_leaves))
+	# Feature 5: trimming an overgrown plant also gives a fresh cutting for
+	# the alembic / infusion corner (Brewing).
+	var cutting := Brewing.harvest_from(plant)
+	if cutting != "":
+		_say(plant, "Bouture fraîche récoltée")
 	# The yellowed leaves go to the compost (CareEvents).
 	CareEvents.on_prune(self, plant, state, int(state.dead_leaves))
 	state.dead_leaves = 0
@@ -1013,11 +1018,40 @@ func _top_of(plant: Node3D) -> float:
 	return 0.8
 
 
+## Feature 5: dry soil you can see. Under the thirsty level the soil of the
+## pot turns pale and cracked-looking (an overlay on the meshes and
+## materials called "Soil"), and gets its colour back once watered.
+static var _dry_soil: StandardMaterial3D
+
+
+func _soil_look(plant: Node3D, dry: bool) -> void:
+	if bool(plant.get_meta("_dry_soil", false)) == dry:
+		return
+	plant.set_meta("_dry_soil", dry)
+	if _dry_soil == null:
+		_dry_soil = StandardMaterial3D.new()
+		_dry_soil.albedo_color = Color(0.86, 0.74, 0.55, 0.55)
+		_dry_soil.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_dry_soil.roughness = 1.0
+	for mesh in plant.find_children("*", "MeshInstance3D", true, false):
+		var instance := mesh as MeshInstance3D
+		var soil := String(instance.name).contains("Soil")
+		if not soil and instance.mesh:
+			for i in instance.mesh.get_surface_count():
+				var material := instance.mesh.surface_get_material(i)
+				if material and material.resource_name.contains("Soil"):
+					soil = true
+					break
+		if soil:
+			instance.material_overlay = _dry_soil if dry else null
+
+
 ## A small row of icons above the plant for whatever it needs right now.
 func _update_icons(plant: Node3D) -> void:
 	if plant.scale.x < 0.05:
 		return
 	var state := RoomState.plant(plant)
+	_soil_look(plant, float(state.water) < thirsty_level)
 	var wanted := []
 	if float(state.water) < thirsty_level and drop_icon:
 		wanted.append(drop_icon)
