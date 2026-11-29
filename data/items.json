@@ -418,6 +418,35 @@
 			"min_stars": 3
 		},
 		{
+			"id": "glow_fern",
+			"name": "Fougère bioluminescente",
+			"scene": "res://scenes/plants/glow_fern.tscn",
+			"icon": "res://assets/icons/fern.svg",
+			"price": 160,
+			"rarity": "Rare",
+			"category": "plant",
+			"income": 15,
+			"needs": {
+				"light": "shade",
+				"humid": true
+			}
+		},
+		{
+			"id": "crystal_rose",
+			"name": "Rose de cristal",
+			"scene": "res://scenes/plants/crystal_rose.tscn",
+			"icon": "res://assets/icons/orchid.svg",
+			"price": 260,
+			"rarity": "Exotique",
+			"category": "plant",
+			"income": 22,
+			"needs": {
+				"light": "sun",
+				"humid": false
+			},
+			"min_stars": 3
+		},
+		{
 			"id": "bonsai",
 			"name": "Bonsaï",
 			"scene": "res://scenes/plants/bonsai.tscn",

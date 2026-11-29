@@ -37,10 +37,13 @@ static func path_for(id: String) -> String:
 		return ""
 	if _paths.has(id):
 		return _paths[id]
+	# "model" in models.json: this item shows another model file (the Step 2
+	# overhaul assets: the desk is the apothecary counter, and so on).
+	var file_id := str(settings(id).get("model", id))
 	var found := ""
 	for folder in FOLDERS:
 		for extension in EXTENSIONS:
-			var candidate := "%s%s%s.%s" % [ROOT, (folder + "/") if folder != "" else "", id, extension]
+			var candidate := "%s%s%s.%s" % [ROOT, (folder + "/") if folder != "" else "", file_id, extension]
 			if ResourceLoader.exists(candidate):
 				found = candidate
 				break

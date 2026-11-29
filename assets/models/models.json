@@ -250,7 +250,8 @@
 		}
 	},
 	"display_table": {
-		"yaw": 90
+		"model": "display_table_tiered",
+		"yaw": 0
 	},
 	"lamp": {
 		"scale": 0.42,
@@ -797,7 +798,8 @@
 		"cozy": true
 	},
 	"monstera": {
-		"fit": false
+		"fit": false,
+		"model": "plant_monstera_fluted"
 	},
 	"ficus_lyrata": {
 		"fit": false
@@ -980,13 +982,15 @@
 		"fit": false
 	},
 	"mother_tree": {
-		"fit": false
+		"fit": false,
+		"model": "mother_tree_hero"
 	},
 	"terrarium_station": {
 		"fit": false
 	},
 	"desk": {
-		"fit": false
+		"fit": false,
+		"model": "apothecary_counter"
 	},
 	"shelf": {
 		"fit": false
@@ -1036,5 +1040,17 @@
 	},
 	"delivery_crate": {
 		"fit": false
+	},
+	"bonsai": {
+		"fit": false,
+		"model": "plant_bonsai_ceramic"
+	},
+	"glow_fern": {
+		"fit": false,
+		"model": "plant_glow_fern"
+	},
+	"crystal_rose": {
+		"fit": false,
+		"model": "plant_crystal_rose"
 	}
 }
