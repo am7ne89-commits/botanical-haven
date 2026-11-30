@@ -3,8 +3,8 @@ extends Control
 ## main.tscn). Once per launch:
 ##   - a parchment cover hides the first frames while the room loads (no
 ##     grey screen), then fades away on the sunlit shop seen from the usual
-##     3/4 game angle, the camera slowly swaying left and right (no
-##     cinematic path: never inside a wall nor above the roof);
+##     3/4 game angle (no cinematic path: never inside a wall nor above
+##     the roof);
 ##   - the HUD stays hidden (the title panel counts as a window for
 ##     UIManager, which also blocks clicks in the room);
 ##   - a parchment and brass panel shows the "Botanical Haven" crest with
@@ -36,6 +36,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	shown = true
+	Engine.set_meta("title_open", true)
 	# Full screen (offsets too: under a CanvasLayer the anchors alone leave it 0 x 0),
 	# in the botanical parchment-and-brass theme.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -60,7 +61,8 @@ func _reveal() -> void:
 	await get_tree().create_timer(0.4).timeout
 	if not is_inside_tree():
 		return
-	_start_sway()
+	# The plain game view, untouched: turning it walks the camera arm into
+	# the furniture (close-ups of a desk), so the title keeps it still.
 	var fade := _cover.create_tween()
 	fade.tween_property(_cover, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_SINE)
 	fade.tween_callback(_cover.queue_free)
@@ -73,7 +75,11 @@ func _start_sway() -> void:
 		return
 	var size_now = camera.get("_default_size")
 	if size_now != null:
-		camera.set("_target_size", float(size_now) * 0.85)
+		# A little further out and higher than in play: the whole room in view.
+		camera.set("_target_size", float(size_now) * 1.15)
+	var high = camera.get("max_pitch")
+	if high != null:
+		camera.set("_target_pitch", float(high) - 6.0)
 	_sway = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_sway.tween_method(func(v: float): camera.set("_target_yaw", v), 0.0, SWAY, SWAY_SECONDS * 0.5)
 	_sway.tween_method(func(v: float): camera.set("_target_yaw", v), SWAY, -SWAY, SWAY_SECONDS)
@@ -102,6 +108,7 @@ func _enter() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	Engine.set_meta("title_open", false)
 	if _sway:
 		_sway.kill()
 	if is_instance_valid(_cover):
@@ -113,6 +120,8 @@ func _enter() -> void:
 		var glide := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		glide.tween_method(func(v: float): camera.set("_target_yaw", v), float(camera.get("_target_yaw")), 0.0, GLIDE)
 		glide.tween_method(func(v: float): camera.set("_target_size", v), float(camera.get("_target_size")), float(camera.get("_default_size")), GLIDE)
+		var play_pitch: float = float(camera.get("INTERIOR_PITCH")) if camera.get("interior") else float(camera.get("pitch"))
+		glide.tween_method(func(v: float): camera.set("_target_pitch", v), float(camera.get("_target_pitch")), play_pitch, GLIDE)
 	var fade := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	fade.tween_property(_panel, "modulate:a", 0.0, 0.6)
 	for child in get_children():

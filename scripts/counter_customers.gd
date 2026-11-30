@@ -1232,7 +1232,8 @@ func _place_patient(counter: Node3D) -> void:
 	if staff_node and staff_node.has_method("join_consultation"):
 		staff_node.join_consultation(spot, _npc.global_position)
 	var camera := get_viewport().get_camera_3d()
-	if camera and camera.has_method("cinematic"):
+	# Not under the title screen (LiveTitle): the shop stays in its 3/4 view.
+	if camera and camera.has_method("cinematic") and not bool(Engine.get_meta("title_open", false)):
 		var middle := (spot + _npc.global_position + Vector3(0, 1.15, 0)) * 0.5
 		camera.cinematic(middle, 2.7)
 	if economy_ui:
