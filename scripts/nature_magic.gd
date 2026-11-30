@@ -44,13 +44,13 @@ const GRAFT_STATIONS := ["craft_table.tscn", "copper_alembic.tscn", "alchemical_
 const SPECIMENS := [["glow_fern", "Fougère Lune-Lumière"], ["bonsai", "Bonsaï lévitant"], ["elixir_stars", "Élixir de lumière d'étoiles"]]
 
 const ABILITIES := [
-	{"id": "roots", "key": KEY_1, "name": "Vision des racines", "icon": "Racines", "cost": 20.0,
+	{"id": "roots", "key": KEY_1, "name": "Vision des Racines", "icon": "Vision des Racines", "cost": 20.0,
 		"tip": "Des pulsations partent de l'Arbre-Mère vers chaque pot : eau du sol, stade et synergie de chaque plante pendant 12 s."},
-	{"id": "chorus", "key": KEY_2, "name": "Chœur chlorophylle", "icon": "Chœur", "cost": 30.0,
+	{"id": "chorus", "key": KEY_2, "name": "Chœur Chlorophylle", "icon": "Chœur Chlorophylle", "cost": 30.0,
 		"tip": "Une onde dorée à 4,5 m : arrose, soigne les feuilles fanées, fait fleurir, +10 % de valeur."},
-	{"id": "graft", "key": KEY_3, "name": "Greffe et infusion", "icon": "Greffe", "cost": 40.0,
+	{"id": "graft", "key": KEY_3, "name": "Infusion Alchimique", "icon": "Infusion Alchimique", "cost": 40.0,
 		"tip": "À un établi ou un alambic : une plante du stock devient un spécimen enchanté."},
-	{"id": "serenity", "key": KEY_4, "name": "Floraison sereine", "icon": "Sérénité", "cost": 35.0,
+	{"id": "serenity", "key": KEY_4, "name": "Floraison Sereine", "icon": "Floraison Sereine", "cost": 35.0,
 		"tip": "25 s : les plantes enchantées apaisent les clients, sans perte de patience, pourboires +30 %."},
 ]
 
@@ -809,9 +809,9 @@ func _build_hud() -> void:
 		var ability: Dictionary = ABILITIES[i]
 		var slot := Button.new()
 		slot.focus_mode = Control.FOCUS_NONE
-		slot.custom_minimum_size = Vector2(76, 48)
+		slot.custom_minimum_size = Vector2(132, 50)
 		slot.add_theme_font_size_override("font_size", 13)
-		slot.text = "%d · %s\n%d" % [i + 1, tr(str(ability.icon)), int(ability.cost)]
+		slot.text = "[%d] %s\n%d %s" % [i + 1, tr(str(ability.icon)), int(ability.cost), tr("sève")]
 		slot.tooltip_text = "[%d] %s (%d)\n%s" % [i + 1, tr(str(ability.name)), int(ability.cost), tr(str(ability.tip))]
 		slot.pressed.connect(cast.bind(i))
 		row.add_child(slot)
