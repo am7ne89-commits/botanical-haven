@@ -124,6 +124,18 @@ func walk(new_state: int, goal: Vector3, done := Callable(), via: Array = []) ->
 	_play("walk")
 
 
+## True when furniture (layer 1) stands between the visitor and `goal`.
+func _blocked(goal: Vector3) -> bool:
+	var from := _npc.global_position + Vector3(0, 0.5, 0)
+	var to := Vector3(goal.x, 0.5, goal.z)
+	if from.distance_to(to) < 0.3:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	if _npc is CollisionObject3D:
+		query.exclude = [(_npc as CollisionObject3D).get_rid()]
+	return not _npc.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
 func stop() -> void:
 	_walking = false
 	_points.clear()
@@ -155,6 +167,14 @@ func _process(delta: float) -> void:
 			return
 		if not _agent.is_navigation_finished():
 			target = _agent.get_next_path_position()
+		elif _blocked(leg_goal):
+			# The path ends at the edge of the walkable area and the stop lies
+			# inside a piece of furniture (the counter, a desk): stay at the
+			# edge, in front of it, instead of walking straight through.
+			_points.pop_front()
+			if not _points.is_empty():
+				_agent.target_position = _points[0]
+			return
 	var to := Vector3(target.x - _npc.global_position.x, 0, target.z - _npc.global_position.z)
 	# Round the corners: head for the next point a little before this one.
 	if not _use_agent and _points.size() > 1 and to.length() < CORNER:
