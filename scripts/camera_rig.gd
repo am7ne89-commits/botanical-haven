@@ -249,6 +249,16 @@ func set_free_view(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if inspecting or bool(Engine.get_meta("modal_open", false)):
 		return
+	# Double-click on the floor (or F over it): glide there and zoom in a
+	# little, keeping the current angle.
+	if (event is InputEventMouseButton and event.double_click and event.button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F):
+		var spot := _floor_under(get_viewport().get_mouse_position())
+		if spot != Vector3.INF:
+			_animate_to(_clamp_to_room(Vector3(spot.x, _target_pivot.y, spot.z)), clampf(_target_size * 0.8, MIN_FOCUS_SIZE, max_size), _target_yaw)
+			focus = "free"
+			moved.emit()
+			return
 	if free_view and _free_input(event):
 		_apply()
 		return
@@ -287,6 +297,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_yaw = 0.0
 				_target_pitch = INTERIOR_PITCH if interior else pitch
 				_target_size = _default_size
+
+
+## Where the mouse points on the floor plane (INF when it points above).
+func _floor_under(screen: Vector2) -> Vector3:
+	var origin := project_ray_origin(screen)
+	var direction := project_ray_normal(screen)
+	if absf(direction.y) < 0.001:
+		return Vector3.INF
+	var t := -origin.y / direction.y
+	return origin + direction * t if t > 0.0 else Vector3.INF
 
 
 ## Free-view controls; true when the event was used.
