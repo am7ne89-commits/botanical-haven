@@ -118,9 +118,24 @@ func toggle() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(_close)
 	box.add_child(close)
+	# Centred on screen (anchors), growing both ways from the centre, and
+	# re-centred once the wrapped texts know their height: nothing clipped.
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_recenter.call_deferred(panel)
+
+
+func _recenter(panel: Control) -> void:
+	if not is_instance_valid(panel):
+		return
 	panel.reset_size()
 	var screen := get_viewport().get_visible_rect().size
-	panel.position = (screen - panel.get_combined_minimum_size()) * 0.5
+	var wanted := panel.get_combined_minimum_size()
+	# Too tall for a small window: scaled down to fit, with a margin.
+	var fit := minf(1.0, minf((screen.x - 40.0) / wanted.x, (screen.y - 40.0) / wanted.y))
+	panel.scale = Vector2.ONE * fit
+	panel.position = (screen - wanted * fit) * 0.5
 
 
 func _adopt(id: String) -> void:

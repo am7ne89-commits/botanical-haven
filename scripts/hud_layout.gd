@@ -70,7 +70,9 @@ func _stack_left(band: float) -> void:
 	var y := (top_bar.get_global_rect().end.y if top_bar else band) + 4.0
 	for control in _ordered("hud_left_stack"):
 		control.global_position.y = y
-		y += control.size.y + 4.0
+		# A label not yet resized (new text) still reports its old height:
+		# its minimum size is the real one, so nothing below overlaps it.
+		y += maxf(control.size.y, control.get_combined_minimum_size().y) + 6.0
 	# The catalogue drawer starts under them (never lower than mid-screen).
 	var limit := get_viewport().get_visible_rect().size.y * 0.45
 	for drawer in get_tree().get_nodes_in_group("hud_drawer"):

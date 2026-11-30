@@ -123,8 +123,16 @@ func _process(delta: float) -> void:
 
 func show_message(text: String) -> void:
 	_toast.text = text
+	# Top-centre under the HUD bar (HudLayout), at most TOAST_WIDTH wide:
+	# a long message wraps onto more lines instead of running off.
+	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_toast.custom_minimum_size = Vector2.ZERO
 	_toast.reset_size()
-	_toast.position = Vector2((size.x - _toast.size.x) * 0.5, 84)
+	if _toast.get_combined_minimum_size().x > TOAST_WIDTH:
+		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_toast.custom_minimum_size = Vector2(TOAST_WIDTH, 0)
+		_toast.reset_size()
+	_toast.position = Vector2((size.x - _toast.size.x) * 0.5, 75)
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast.modulate.a = 1.0
@@ -321,6 +329,9 @@ func _build_status_panel() -> void:
 	add_child(_status_panel)
 
 
+const TOAST_WIDTH := 640.0
+
+
 func _build_toast() -> void:
 	_toast = Label.new()
 	_toast.modulate.a = 0.0
@@ -331,6 +342,7 @@ func _build_toast() -> void:
 	style.set_content_margin_all(10)
 	_toast.add_theme_stylebox_override("normal", style)
 	_toast.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_to_group("hud_top_stack")
 	_toast.set_meta("hud_order", 40)
 	_toast.set_meta("hud_fade", true)

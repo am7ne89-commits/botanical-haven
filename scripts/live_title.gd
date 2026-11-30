@@ -1,29 +1,31 @@
 extends Control
 ## Live greenhouse title screen (the game now starts straight in the shop,
 ## main.tscn). Once per launch:
+##   - a parchment cover hides the first frames while the room loads (no
+##     grey screen), then fades away on the sunlit shop seen from the usual
+##     3/4 game angle, the camera slowly swaying left and right (no
+##     cinematic path: never inside a wall nor above the roof);
 ##   - the HUD stays hidden (the title panel counts as a window for
-##     UIManager, which also blocks clicks in the room) while the camera
-##     glides on a slow cinematic path past the sunbeams, the koi pond and
-##     the plants towards the Mother Tree (CameraRig.cinematic), looping;
+##     UIManager, which also blocks clicks in the room);
 ##   - a parchment and brass panel shows the "Botanical Haven" crest with
 ##     "Ouvrir la serre" (or "Continuer" when a save exists), "Nouvelle
 ##     partie" (the guild-letter opening, intro_sequence.tscn), "Paramètres"
 ##     and "Quitter";
-##   - entering glides the camera back to the game view (2 s, cubic ease in
+##   - "Jouer" glides the camera back to the game view (1.2 s, cubic ease in
 ##     and out), fades the HUD in, and the counter glows with a welcome note
 ##     for the morning's first customer.
 ## Created by UIManager.
 
 const NEW_GAME_SCENE := "res://scenes/intro_sequence.tscn"
-const GLIDE := 2.0
-const STOP := 6.5
+const GLIDE := 1.2
+const SWAY := 18.0
+const SWAY_SECONDS := 7.0
 
 static var shown := false
 
 var _panel: PanelContainer
-var _path: Array = []
-var _stop := 0
-var _timer: Timer
+var _sway: Tween
+var _cover: Control
 var _leaving := false
 
 
@@ -40,59 +42,77 @@ func _ready() -> void:
 	theme = preload("res://ui/botanical_theme.tres")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
+	_build_cover()
 	_hide_hud.call_deferred()
-	_timer = Timer.new()
-	_timer.wait_time = STOP
-	_timer.timeout.connect(_next_stop)
-	add_child(_timer)
-	# Let the room and its pieces load, then start the glide.
-	get_tree().create_timer(1.2).timeout.connect(_start_path)
+	# Let the room and its pieces load under the cover, then reveal the
+	# shop and start the slow sway.
+	_reveal()
 
 
-func _start_path() -> void:
-	if _leaving:
+func _reveal() -> void:
+	# A few frames for the room, the Mother Tree and the first shaders.
+	for i in 6:
+		await get_tree().process_frame
+	var waited := 0.0
+	while get_tree().get_first_node_in_group("mother_tree") == null and waited < 3.0:
+		await get_tree().create_timer(0.2).timeout
+		waited += 0.2
+	await get_tree().create_timer(0.4).timeout
+	if not is_inside_tree():
 		return
-	_path = _waypoints()
-	_next_stop()
-	_timer.start()
+	_start_sway()
+	var fade := _cover.create_tween()
+	fade.tween_property(_cover, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_SINE)
+	fade.tween_callback(_cover.queue_free)
 
 
-## Sunbeams, the koi pond, a few plants on display, then the Mother Tree.
-func _waypoints() -> Array:
-	var points := []
-	for landing in [Vector3(6.0, 1.2, 2.5), Vector3(10.5, 1.2, 1.2)]:
-		points.append([landing, 8.0, 30.0, -18.0])
-	for node in get_tree().get_nodes_in_group("draggable"):
-		if node is Node3D and node.scene_file_path.ends_with("botanical_pond.tscn"):
-			points.append([(node as Node3D).global_position + Vector3(0, 0.8, 0), 7.0, 32.0, 12.0])
-			break
-	var plants := get_tree().get_nodes_in_group("hero_plant")
-	for i in mini(2, plants.size()):
-		points.append([(plants[i] as Node3D).global_position + Vector3(0, 0.8, 0), 6.0, 28.0, -8.0 + i * 20.0])
-	var tree := get_tree().get_first_node_in_group("mother_tree") as Node3D
-	if tree:
-		points.append([tree.global_position + Vector3(0, 1.6, 0), 8.5, 26.0, 6.0])
-	return points
-
-
-func _next_stop() -> void:
+## The usual 3/4 game view, a little closer, swaying slowly left and right.
+func _start_sway() -> void:
 	var camera := get_viewport().get_camera_3d()
-	if _leaving or _path.is_empty() or camera == null or not camera.has_method("cinematic"):
+	if _leaving or camera == null or camera.get("_target_yaw") == null:
 		return
-	var stop: Array = _path[_stop % _path.size()]
-	_stop += 1
-	camera.cinematic(stop[0], float(stop[1]), float(stop[2]), float(stop[3]), STOP)
+	var size_now = camera.get("_default_size")
+	if size_now != null:
+		camera.set("_target_size", float(size_now) * 0.85)
+	_sway = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sway.tween_method(func(v: float): camera.set("_target_yaw", v), 0.0, SWAY, SWAY_SECONDS * 0.5)
+	_sway.tween_method(func(v: float): camera.set("_target_yaw", v), SWAY, -SWAY, SWAY_SECONDS)
+	_sway.tween_method(func(v: float): camera.set("_target_yaw", v), -SWAY, 0.0, SWAY_SECONDS * 0.5)
+
+
+## A parchment cover with the title, over everything while the room loads.
+func _build_cover() -> void:
+	_cover = ColorRect.new()
+	(_cover as ColorRect).color = Color("#F3EAD7")
+	_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cover)
+	var label := Label.new()
+	label.text = "❦  Botanical Haven  ❦
+" + tr("La serre s'éveille…")
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", Color("#3E6B48"))
+	_cover.add_child(label)
 
 
 func _enter() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	_timer.stop()
+	if _sway:
+		_sway.kill()
+	if is_instance_valid(_cover):
+		_cover.queue_free()
 	Sfx.play("chord", -6.0)
+	# Back to the game view: straight on, the usual zoom, in GLIDE seconds.
 	var camera := get_viewport().get_camera_3d()
-	if camera and camera.has_method("end_cinematic"):
-		camera.end_cinematic(GLIDE)
+	if camera and camera.get("_target_yaw") != null:
+		var glide := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		glide.tween_method(func(v: float): camera.set("_target_yaw", v), float(camera.get("_target_yaw")), 0.0, GLIDE)
+		glide.tween_method(func(v: float): camera.set("_target_size", v), float(camera.get("_target_size")), float(camera.get("_default_size")), GLIDE)
 	var fade := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	fade.tween_property(_panel, "modulate:a", 0.0, 0.6)
 	for child in get_children():
@@ -197,7 +217,7 @@ func _build() -> void:
 	rule.custom_minimum_size = Vector2(0, 2)
 	column.add_child(rule)
 	var has_save := FileAccess.file_exists("user://save_game.json") or FileAccess.file_exists("user://save_data.json")
-	column.add_child(_button(tr("Continuer") if has_save else tr("Ouvrir la serre"), _enter, true))
+	column.add_child(_button(tr("Continuer") if has_save else tr("Jouer"), _enter, true))
 	if has_save:
 		column.add_child(_button(tr("Nouvelle partie"), _new_game))
 	column.add_child(_button(tr("Paramètres"), _settings))
