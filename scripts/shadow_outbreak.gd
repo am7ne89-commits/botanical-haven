@@ -183,24 +183,24 @@ func _show(plant: Node3D, on: bool) -> void:
 	holder.name = "ShadowSpores"
 	plant.add_child(holder)
 	var wisps := CPUParticles3D.new()
-	wisps.amount = 14
+	wisps.amount = 36
 	wisps.lifetime = 2.2
 	wisps.local_coords = false
 	wisps.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	wisps.emission_sphere_radius = 0.16
+	wisps.emission_sphere_radius = 0.25
 	wisps.direction = Vector3.UP
 	wisps.spread = 25.0
 	wisps.initial_velocity_min = 0.08
 	wisps.initial_velocity_max = 0.18
 	wisps.gravity = Vector3(0, 0.05, 0)
-	wisps.scale_amount_min = 0.6
-	wisps.scale_amount_max = 1.3
+	wisps.scale_amount_min = 0.8
+	wisps.scale_amount_max = 1.8
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.22, 0.05, 0.28, 0.85))
+	ramp.set_color(0, Color(0.32, 0.06, 0.42, 0.95))
 	ramp.set_color(1, Color(0.05, 0.02, 0.08, 0.0))
 	wisps.color_ramp = ramp
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.07, 0.07)
+	quad.size = Vector2(0.15, 0.15)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -210,18 +210,18 @@ func _show(plant: Node3D, on: bool) -> void:
 	quad.material = material
 	wisps.mesh = quad
 	wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wisps.position = Vector3(0, 0.3, 0)
+	wisps.position = Vector3(0, 0.45, 0)
 	holder.add_child(wisps)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.2
-	torus.outer_radius = 0.27
+	torus.inner_radius = 0.38
+	torus.outer_radius = 0.5
 	torus.rings = 20
 	torus.ring_segments = 4
 	var dark := StandardMaterial3D.new()
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dark.albedo_color = Color(0.2, 0.04, 0.26, 0.6)
+	dark.albedo_color = Color(0.3, 0.05, 0.4, 0.85)
 	torus.material = dark
 	ring.mesh = torus
 	ring.scale = Vector3(1, 0.1, 1)
@@ -229,8 +229,23 @@ func _show(plant: Node3D, on: bool) -> void:
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(ring)
 	var pulse := ring.create_tween().set_loops()
-	pulse.tween_property(dark, "albedo_color:a", 0.25, 1.0)
-	pulse.tween_property(dark, "albedo_color:a", 0.6, 1.0)
+	pulse.tween_property(dark, "albedo_color:a", 0.4, 1.0)
+	pulse.tween_property(dark, "albedo_color:a", 0.85, 1.0)
+	# A warning badge over the pot, readable from the shop view.
+	var badge := Label3D.new()
+	badge.text = tr("☠ Spores d'ombre")
+	badge.font_size = 44
+	badge.pixel_size = 0.004
+	badge.outline_size = 12
+	badge.modulate = Color("#E9D2F5")
+	badge.outline_modulate = Color("#2B1830")
+	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	badge.no_depth_test = true
+	badge.position = Vector3(0, 1.45, 0)
+	holder.add_child(badge)
+	var bob := badge.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	bob.tween_property(badge, "position:y", 1.55, 0.9)
+	bob.tween_property(badge, "position:y", 1.45, 0.9)
 
 
 func _name(plant: Node3D) -> String:

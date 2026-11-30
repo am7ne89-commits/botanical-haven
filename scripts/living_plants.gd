@@ -131,9 +131,17 @@ func _refresh() -> void:
 
 ## A ring of musical sparkles and a note drifting up.
 func _sing(plant: Node3D) -> void:
-	_floor_ring(plant.global_position, Color(0.75, 1.0, 0.6, 0.9), 1.6, 1.6)
-	var note := _float_label(plant, ["♪", "♫", "♬"][randi() % 3], Color("#F6EFE2"), Color("#3E6B48"), 64)
-	note.global_position.x += randf_range(-0.15, 0.15)
+	# Two rings of light (bright enough over the pale floorboards) and two notes.
+	_floor_ring(plant.global_position, Color(1.0, 0.85, 0.3, 1.0), 1.8, 1.6, 0.16)
+	get_tree().create_timer(0.35).timeout.connect(func():
+		if is_instance_valid(plant):
+			_floor_ring(plant.global_position, Color(0.6, 1.0, 0.55, 1.0), 1.2, 1.4, 0.14))
+	for i in 2:
+		var note := _float_label(plant, ["♪", "♫", "♬"][randi() % 3], Color("#FFE9A8"), Color("#3E6B48"), 110)
+		note.global_position += Vector3(randf_range(-0.25, 0.25), 0.3 + i * 0.25, randf_range(-0.1, 0.1))
+	var sparks := get_node_or_null("/root/NatureMagic")
+	if sparks:
+		sparks._spray(plant.global_position + Vector3(0, 0.9, 0), Color(1.0, 0.9, 0.45), 0.35)
 
 
 ## Dark ripples (blended over the floor, not added) and a grumble.
@@ -199,8 +207,9 @@ func _land(plant: Node3D) -> void:
 		ring.queue_free()
 
 
-func _floor_ring(at: Vector3, color: Color, radius: float, seconds: float) -> void:
+func _floor_ring(at: Vector3, color: Color, radius: float, seconds: float, width := 0.08) -> void:
 	var ring := _ring_mesh(radius, color, 0.0)
+	((ring.mesh as PlaneMesh).material as ShaderMaterial).set_shader_parameter("width", width)
 	add_child(ring)
 	ring.global_position = Vector3(at.x, at.y + 0.03, at.z)
 	var material := (ring.mesh as PlaneMesh).material as ShaderMaterial
