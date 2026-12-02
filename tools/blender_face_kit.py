@@ -50,6 +50,66 @@ def smooth(obj):
     return obj
 
 
+def iris_texture(size=256):
+    """A detailed iris, white-based so the game tints it per person: dark
+    pupil, a warm gradient with fine radial fibres, a darker limbal ring."""
+    import numpy as np
+    c = (np.arange(size) + 0.5) / size * 2.0 - 1.0
+    X, Y = np.meshgrid(c, c)
+    r = np.sqrt(X * X + Y * Y)
+    a = np.arctan2(Y, X)
+    fibres = 0.08 * np.sin(a * 38.0) + 0.05 * np.sin(a * 17.0 + r * 9.0)
+    tone = 0.55 + 0.45 * np.clip((r - 0.3) / 0.45, 0, 1) + fibres
+    tone = np.where(r > 0.82, tone * (1.0 - (r - 0.82) / 0.18 * 0.65), tone)   # limbal ring
+    tone = np.where(r < 0.34, 0.03, tone)                                   # pupil
+    tone = np.where((r >= 0.34) & (r < 0.4), tone * 0.55, tone)              # pupil edge
+    tone = np.clip(tone, 0, 1)
+    rgba = np.ones((size, size, 4), dtype=np.float32)
+    rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = tone
+    img = bpy.data.images.new("IrisPaint", size, size, alpha=False)
+    img.pixels.foreach_set(rgba.ravel())
+    img.file_format = "PNG"
+    img.pack()
+    return img
+
+
+def textured(material, image):
+    bsdf = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = material.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    material.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    return material
+
+
+def almond(name, rx, ry, depth, material, segs=24, rings=6, uv=False):
+    """A shallow almond-shaped dome facing Godot +Z (pointed corners)."""
+    verts, faces, uvs = [], [], []
+    verts.append(G(0, 0, depth))
+    uvs.append((0.5, 0.5))
+    for i in range(1, rings + 1):
+        t = i / rings
+        for k in range(segs):
+            a = 2 * math.pi * k / segs
+            x = math.cos(a) * rx * t
+            y = math.sin(a) * ry * t * (1.0 - 0.45 * math.cos(a) ** 2)
+            z = depth * math.sqrt(max(0.0, 1.0 - t * t))
+            verts.append(G(x, y, z))
+            uvs.append((0.5 + math.cos(a) * t * 0.5, 0.5 + math.sin(a) * t * 0.5))
+    for k in range(segs):
+        faces.append((0, 1 + k, 1 + (k + 1) % segs))
+    for i in range(rings - 1):
+        for k in range(segs):
+            a0 = 1 + i * segs + k
+            b0 = 1 + i * segs + (k + 1) % segs
+            faces.append((a0, a0 + segs, b0 + segs, b0))
+    obj = uj.mesh(name, verts, faces, [material])
+    if uv:
+        layer = obj.data.uv_layers.new(name="UVMap")
+        for loop in obj.data.loops:
+            layer.data[loop.index].uv = uvs[loop.vertex_index]
+    return obj
+
+
 def build():
     uj.new_scene()
     white = uj.mat("EyeWhite", "#fbf8f2", 0.18)
@@ -63,15 +123,20 @@ def build():
     lips = uj.mat("Lips", "#b9585a", 0.4)
     blush = uj.mat("Blush", "#ff8c8c", 0.9, alpha=0.4)
 
-    # The eye: a flattened glossy white, the iris and pupil domed on its
-    # front, catch-lights, a fine dark rim round the edge.
-    eye = [ellipsoid("White", (0, 0, 0), (0.03, 0.034, 0.016), white),
-           ellipsoid("Iris", (0, -0.002, 0.012), (0.019, 0.021, 0.006), iris),
-           ellipsoid("Pupil", (0, -0.002, 0.0165), (0.0095, 0.0105, 0.0035), pupil, segs=14, rings=8),
-           ellipsoid("Shine", (0.008, 0.008, 0.0195), (0.0045, 0.0045, 0.0018), shine, segs=10, rings=6),
-           ellipsoid("Shine2", (-0.006, -0.009, 0.019), (0.0022, 0.0022, 0.001), shine, segs=8, rings=4)]
-    ring = [(math.cos(a) * 0.0305, math.sin(a) * 0.0345, 0.004) for a in (i / 24 * math.tau for i in range(25))]
-    eye.append(arc("Rim", ring, 0.0016, 0.0016, rim, sides=5))
+    # The eye: a large almond, gently domed, set into the socket; a painted
+    # iris (pupil, warm gradient, fibres, limbal ring) domed on its front,
+    # the upper lid's soft shadow across the top, and two catch-lights.
+    textured(iris, iris_texture())
+    shade = uj.mat("LidShade", "#3a2418", 0.8, alpha=0.38)
+    eye = [almond("White", 0.034, 0.03, 0.014, white),
+           almond("Iris", 0.019, 0.022, 0.004, iris, uv=True),
+           almond("LidShadow", 0.033, 0.011, 0.002, shade, segs=20, rings=3),
+           ellipsoid("Shine", (0.008, 0.009, 0.0205), (0.0048, 0.0048, 0.0016), shine, segs=10, rings=6),
+           ellipsoid("Shine2", (-0.007, -0.008, 0.0195), (0.0022, 0.0022, 0.001), shine, segs=8, rings=4)]
+    eye[1].location = G(0, -0.002, 0.0125)
+    eye[2].location = G(0, 0.017, 0.0135)
+    ring = [(math.cos(a) * 0.034, math.sin(a) * 0.03 * (1.0 - 0.45 * math.cos(a) ** 2), 0.002) for a in (i / 28 * math.tau for i in range(29))]
+    eye.append(arc("Rim", ring, 0.0014, 0.0014, rim, sides=5))
     smooth(uj.join(eye, "Eye"))
 
     # The upper lid: a skin crescent over the top of the eye, the lash line

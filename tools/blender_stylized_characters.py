@@ -25,8 +25,8 @@ import blender_urban_jungle as uj  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
-# Faces in close-up: rounder heads (about 1,800 triangles for the head).
-BUDGET = 4600
+# Sculpted heads (about 3,500 triangles each) on a light body.
+BUDGET = 6000
 OUT = os.path.join(uj.MODELS, "characters")
 
 
@@ -96,21 +96,211 @@ def body(m, style):
     return uj.join(parts, "Torso")
 
 
-def head(m, style):
-    parts = [ball("Skull", G(0, 1.48, 0), (0.15, 0.15, 0.162), m["skin"], segs=26, rings=16)]
+# ------------------------------------------------------------ the head ---
+# Pixar / Ghibli / Sandrock inspired: a soft pear-shaped skull with round
+# cheeks, a gentle jaw, recessed eye sockets, a small nose with a bridge,
+# and a painted skin texture (shading and rosy cheeks, white-based so the
+# game tints it with each person's skin tone: material "SkinFace").
+
+HEAD_RADII = (0.15, 0.162, 0.155)
+EYE_DIRS = [(-0.36, 0.13, 0.92), (0.36, 0.13, 0.92)]
+
+
+def _unit(v):
+    n = math.sqrt(sum(c * c for c in v)) or 1.0
+    return tuple(c / n for c in v)
+
+
+def _gauss(sx, sy, sz, centre, sigma):
+    c = _unit(centre)
+    d2 = (sx - c[0]) ** 2 + (sy - c[1]) ** 2 + (sz - c[2]) ** 2
+    return math.exp(-d2 / (2.0 * sigma * sigma))
+
+
+def _smooth(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _uv_mapping(obj):
+    """How the sphere's UVs follow longitude / latitude (sign and offset)."""
+    me = obj.data
+    uv = me.uv_layers.active.data
+    samples = []
+    for loop in me.loops:
+        co = me.vertices[loop.vertex_index].co
+        n = co.length or 1.0
+        if abs(co.z / n) > 0.85:
+            continue
+        lon = (math.atan2(co.y, co.x) / (2 * math.pi)) % 1.0
+        lat = (math.asin(max(-1.0, min(1.0, co.z / n))) + math.pi / 2) / math.pi
+        samples.append((uv[loop.index].uv.x, uv[loop.index].uv.y, lon, lat))
+    best = None
+    for sgn in (1.0, -1.0):
+        ang = [2 * math.pi * ((u - sgn * lo) % 1.0) for u, v, lo, la in samples]
+        c = math.atan2(sum(math.sin(a) for a in ang), sum(math.cos(a) for a in ang)) / (2 * math.pi) % 1.0
+        err = sum(min(abs((u - sgn * lo - c) % 1.0), 1 - abs((u - sgn * lo - c) % 1.0)) for u, v, lo, la in samples)
+        if best is None or err < best[0]:
+            best = (err, sgn, c)
+    corr = sum((v - 0.5) * (la - 0.5) for u, v, lo, la in samples)
+    return best[1], best[2], (1.0 if corr >= 0 else -1.0)
+
+
+def _skin_colour(gx, gy, gz):
+    """White-based painted skin at a direction on the head (Godot axes)."""
+    r = g = b = 1.0
+    shade = 1.0
+    shade *= 1.0 - 0.2 * _smooth(-0.55, -0.92, gy)                     # under the chin
+    for ex, ey, ez in EYE_DIRS:
+        shade *= 1.0 - 0.07 * _gauss(gx, gy, gz, (ex, ey + 0.13, ez), 0.12)   # under the brow arch
+        shade *= 1.0 - 0.06 * _gauss(gx, gy, gz, (ex, ey, ez), 0.1)            # eye socket
+    shade *= 1.0 - 0.05 * _smooth(0.0, -0.6, gz)                         # sides and back
+    blush = 0.0
     for side in (-1, 1):
-        parts.append(ball("Ear", G(side * 0.15, 1.475, 0), (0.026, 0.034, 0.03), m["skin"], segs=10, rings=7))
-    # A small soft button nose, sunk a little into the face.
-    parts.append(ball("Nose", G(0, 1.452, 0.142), (0.017, 0.016, 0.016), m["skin"], segs=12, rings=8))
-    # Hair cap, then the archetype's hair and hat.
-    parts.append(ball("HairCap", G(0, 1.525, -0.012), (0.157, 0.157, 0.138), m["hair"], segs=26, rings=14))
+        blush += 0.55 * _gauss(gx, gy, gz, (side * 0.5, -0.2, 0.84), 0.16)  # cheeks
+    blush += 0.4 * _gauss(gx, gy, gz, (0.0, -0.1, 1.0), 0.08)              # nose tip
+    blush += 0.3 * _gauss(gx, gy, gz, (0.0, -0.45, 0.89), 0.1)             # round the lips
+    blush = min(blush, 0.75)
+    r = shade * (1.0 - blush * 0.0)
+    g = shade * (1.0 - blush * 0.24) * 0.985
+    b = shade * (1.0 - blush * 0.26) * 0.972
+    return r, g, b
+
+
+def skin_texture(obj, size=1024):
+    """The painted face texture, in the sphere's UV layout (numpy)."""
+    import numpy as np
+    sgn, off, sv = _uv_mapping(obj)
+    u = (np.arange(size) + 0.5) / size
+    U, V = np.meshgrid(u, u)
+    lon = ((sgn * (U - off)) % 1.0) * 2 * np.pi
+    latn = V if sv > 0 else 1.0 - V
+    lat = latn * np.pi - np.pi / 2
+    bx, by, bz = np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)
+    gx, gy, gz = bx, bz, -by
+
+    def gauss(c, sigma):
+        cx, cy, cz = _unit(c)
+        return np.exp(-((gx - cx) ** 2 + (gy - cy) ** 2 + (gz - cz) ** 2) / (2 * sigma * sigma))
+
+    def smooth(a, b_, x):
+        t = np.clip((x - a) / (b_ - a), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    shade = 1.0 - 0.2 * smooth(-0.55, -0.92, gy)
+    for ex, ey, ez in EYE_DIRS:
+        shade = shade * (1.0 - 0.07 * gauss((ex, ey + 0.13, ez), 0.12)) * (1.0 - 0.06 * gauss((ex, ey, ez), 0.1))
+    shade = shade * (1.0 - 0.05 * smooth(0.0, -0.6, gz))
+    blush = 0.55 * gauss((-0.5, -0.2, 0.84), 0.16) + 0.55 * gauss((0.5, -0.2, 0.84), 0.16)
+    blush = blush + 0.4 * gauss((0.0, -0.1, 1.0), 0.08) + 0.3 * gauss((0.0, -0.45, 0.89), 0.1)
+    blush = np.minimum(blush, 0.75)
+    # A faint mottled warmth, so the skin is never one flat colour.
+    rng = np.random.default_rng(7)
+    grain = 1.0 + (rng.random((size, size)) - 0.5) * 0.02
+    rgba = np.ones((size, size, 4), dtype=np.float32)
+    rgba[..., 0] = np.clip(shade * grain, 0, 1)
+    rgba[..., 1] = np.clip(shade * (1.0 - blush * 0.24) * 0.985 * grain, 0, 1)
+    rgba[..., 2] = np.clip(shade * (1.0 - blush * 0.26) * 0.972 * grain, 0, 1)
+    img = bpy.data.images.new("SkinFacePaint", size, size, alpha=False)
+    img.pixels.foreach_set(rgba.ravel())
+    img.file_format = "PNG"
+    img.pack()
+    return img
+
+
+def sculpted_skull(m):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=12, radius=1.0, location=(0, 0, 0))
+    obj = bpy.context.active_object
+    obj.name = "Skull"
+    img = skin_texture(obj)
+    sub = obj.modifiers.new("Soft", "SUBSURF")
+    sub.levels = 1
+    sub.render_levels = 1
+    bpy.ops.object.modifier_apply(modifier=sub.name)
+    rx, ry, rz = HEAD_RADII
+    for v in obj.data.vertices:
+        n = v.co.length or 1.0
+        # Blender (x, y, z) -> Godot direction (x, z, -y).
+        sx, sy, sz = v.co.x / n, v.co.z / n, -v.co.y / n
+        px, py, pz = sx * rx, sy * ry, sz * rz
+        jaw = _smooth(-0.2, -1.0, sy)                                      # a gentle jaw
+        px *= 1.0 - 0.22 * jaw
+        pz *= 1.0 - 0.08 * jaw
+        chin = _gauss(sx, sy, sz, (0, -0.85, 0.5), 0.25)
+        pz += 0.012 * chin
+        py -= 0.005 * chin
+        if sz < 0.0:                                                         # rounder back of the skull
+            k = 1.0 + 0.05 * _smooth(0.1, 0.8, sy)
+            pz *= k
+        push = 0.0
+        for side in (-1, 1):
+            push += 0.009 * _gauss(sx, sy, sz, (side * 0.55, -0.25, 0.75), 0.24)    # round cheeks
+            push -= 0.012 * _gauss(sx, sy, sz, EYE_DIRS[0 if side < 0 else 1], 0.15)  # eye sockets
+            push += 0.004 * _gauss(sx, sy, sz, (side * 0.33, 0.32, 0.88), 0.17)     # brow ridge
+        px += sx * push
+        py += sy * push
+        pz += sz * push
+        # The nose: a soft bridge and a rounded tip.
+        bridge = math.exp(-((sx / 0.09) ** 2 + ((sy - 0.0) / 0.2) ** 2) / 2.0) if sz > 0.6 else 0.0
+        tip = _gauss(sx, sy, sz, (0, -0.12, 0.99), 0.11)
+        pz += 0.008 * bridge + 0.022 * tip
+        py += 0.004 * tip
+        # Godot point -> Blender, centred on the head pivot.
+        v.co = Vector((px, -pz, py))
+    for poly in obj.data.polygons:
+        poly.use_smooth = True
+    face = uj.mat("SkinFace", "#ffffff", 0.68)
+    bsdf = next(n for n in face.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = face.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    face.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    obj.data.materials.clear()
+    obj.data.materials.append(face)
+    obj.location = G(0, 1.48, 0)
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+    return obj
+
+
+def lock(name, root, mid, tip, r0, r1, material):
+    """A sculpted lock of hair: a tapered curl through three points."""
+    return uj.tube(name, uj.bezier(G(*root), G(*mid), G(*tip), 5), r0, r1, material, sides=6, cap=True)
+
+
+def hair_locks(m, style):
+    parts = []
+    if style["hat"] != "hood":
+        # Bangs over the forehead, parted a little off centre.
+        for x in (-0.085, -0.04, 0.005, 0.05, 0.092):
+            parts.append(lock("Bang", (x * 0.5, 1.645, 0.03), (x, 1.61, 0.14), (x * 1.12, 1.552 - abs(x) * 0.25, 0.158),
+                              0.034, 0.017, m["hair"]))
+        # Sideburns at the temples.
+        for side in (-1, 1):
+            parts.append(lock("Sideburn", (side * 0.125, 1.57, 0.03), (side * 0.152, 1.5, 0.055), (side * 0.146, 1.43, 0.07),
+                              0.022, 0.005, m["hair"]))
+    # Volume round the back of the head.
+    for x in (-0.11, -0.04, 0.04, 0.11):
+        parts.append(lock("BackLock", (x * 0.6, 1.66, -0.04), (x * 1.15, 1.56, -0.15), (x * 1.2, 1.42, -0.14),
+                          0.036, 0.01, m["hair"]))
+    return parts
+
+
+def head(m, style):
+    parts = [sculpted_skull(m)]
+    for side in (-1, 1):
+        # Sculpted ears: a flattened shell with a rim, tilted back a little.
+        parts.append(ball("Ear", G(side * 0.146, 1.47, -0.008), (0.018, 0.036, 0.028), m["skin"], segs=10, rings=7))
+        parts.append(uj.tube("EarRim", [G(side * 0.158, 1.448, -0.004), G(side * 0.163, 1.49, -0.012), G(side * 0.156, 1.506, -0.03)],
+                             0.006, 0.004, m["skin"], sides=5))
+    # Hair cap, sculpted locks, then the archetype's hair and hat.
+    parts.append(ball("HairCap", G(0, 1.53, -0.018), (0.158, 0.155, 0.14), m["hair"], segs=20, rings=10))
+    parts += hair_locks(m, style)
     hair = style["hair_style"]
     if hair == "bun":
         parts.append(ball("Bun", G(0, 1.64, -0.09), (0.07, 0.07, 0.07), m["hair"], segs=16, rings=10))
     elif hair == "long":
         parts.append(ball("Long", G(0, 1.38, -0.08), (0.15, 0.06, 0.2), m["hair"], segs=18, rings=10))
     elif hair == "fringe":
-        parts.append(ball("Fringe", G(0, 1.565, 0.095), (0.13, 0.038, 0.05), m["hair"], segs=18, rings=8))
+        pass  # the bangs (hair_locks) make the fringe
     hat = style["hat"]
     if hat == "sun":
         parts.append(uj.lathe("SunHat", [(0.0, 1.66), (0.12, 1.66), (0.14, 1.6), (0.15, 1.58), (0.3, 1.565), (0.31, 1.555), (0.0, 1.555)],
@@ -197,10 +387,11 @@ def build(asset_id):
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
-        bpy.ops.object.mode_set(mode="OBJECT")
+        if o.name != "Head":
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
+            bpy.ops.object.mode_set(mode="OBJECT")
         try:
             # Smooth skin and hair (no facets on the faces), crisp hat brims.
             bpy.ops.object.shade_smooth_by_angle(angle=math.radians(70 if o.name == "Head" else 40))
@@ -209,7 +400,8 @@ def build(asset_id):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, asset_id + ".glb")
     options = {"filepath": path, "export_format": "GLB", "use_selection": False, "export_apply": True, "export_yup": True,
-               "export_animations": False, "export_texcoords": True, "export_normals": True, "export_materials": "EXPORT"}
+               "export_animations": False, "export_texcoords": True, "export_normals": True, "export_materials": "EXPORT",
+               "export_image_format": "AUTO"}
     known = bpy.ops.export_scene.gltf.get_rna_type().properties.keys()
     bpy.ops.export_scene.gltf(**{k: v for k, v in options.items() if k in known})
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]

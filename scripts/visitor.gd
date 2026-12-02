@@ -705,7 +705,7 @@ func _character_kit() -> String:
 ## (materials "Shirt", "Hair", "Skin").
 func _build_from_kit(kit: String) -> void:
 	var scene := (load(KIT_DIR % kit) as PackedScene).instantiate() as Node3D
-	var colours := {"Shirt": info.get("shirt", null), "Hair": info.get("hair", null), "Skin": info.get("skin", null)}
+	var colours := {"Shirt": info.get("shirt", null), "Hair": info.get("hair", null), "Skin": info.get("skin", Color("#f1c8a6"))}
 	var pivots := {}
 	for part_name in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR", "ShinL", "ShinR"]:
 		var part := scene.find_child(part_name, true, false) as Node3D
@@ -737,9 +737,11 @@ func _build_from_kit(kit: String) -> void:
 				continue
 			for i in instance.mesh.get_surface_count():
 				var source := instance.mesh.surface_get_material(i) as BaseMaterial3D
-				if source and colours.get(source.resource_name) is Color:
+				# "SkinFace" (the painted face texture) takes the skin tone too.
+				var key: String = "Skin" if source and source.resource_name.begins_with("Skin") else (source.resource_name if source else "")
+				if source and colours.get(key) is Color:
 					var tinted := source.duplicate() as BaseMaterial3D
-					tinted.albedo_color = colours[source.resource_name]
+					tinted.albedo_color = colours[key]
 					instance.set_surface_override_material(i, tinted)
 	scene.free()
 	for key in ["LegL", "LegR"]:
