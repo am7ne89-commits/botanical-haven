@@ -22,9 +22,9 @@ const SAVE_PATH := "user://save_game.json"
 const FAMILIARS := {
 	"cat": {"name": "Chat botanique", "model": "botanical_cat", "patience": 1.15, "tips": 1.10,
 		"text": "Un chat roux au collier de laiton et à la feuille dorée. Il ronronne au soleil et rassure les clients."},
-	"dragon": {"name": "Gecko de braise de poche", "model": "creature_ember_gecko_hq", "patience": 1.05, "tips": 1.20,
-		"text": "Un petit gecko dont la queue porte une flamme dorée. Les clients, attendris, donnent plus."},
-	"owl": {"name": "Chouette effraie stellaire", "model": "creature_owl", "patience": 1.25, "tips": 1.05,
+	"dragon": {"name": "Dragon de braise", "model": "familiar_dragon", "patience": 1.05, "tips": 1.20,
+		"text": "Un jeune dragon aux ailes de braise et aux cornes dorées. Sa queue porte une flamme douce ; les clients, émerveillés, donnent plus."},
+	"owl": {"name": "Chouette effraie stellaire", "model": "familiar_owl", "patience": 1.25, "tips": 1.05,
 		"text": "Une chouette au plumage semé d'étoiles. Sa sérénité rend les créatures bien plus patientes."},
 }
 
@@ -188,15 +188,21 @@ func _dress() -> void:
 		var model := _model.get_node_or_null("Model") as Node3D
 		if model:
 			var box := ModelLibrary._bounds(_model)
-			var height := 0.34 if kind == "dragon" else (0.32 if model_id == SHOP_CAT_MODEL else 0.3)
+			# The dragon stands tall (about a metre with its wings up).
+			var height := 0.6 if kind == "dragon" else (0.32 if model_id == SHOP_CAT_MODEL else 0.32)
 			if box.size.y > 0.001:
 				model.scale *= height / box.size.y
 				# Feet on the floor.
 				model.position.y -= ModelLibrary._bounds(_model).position.y
 				# The owl's idle pose sits lower than its rest pose.
-				if kind == "owl":
-					model.position.y += 0.12
 				model.set_meta("base_position", model.position)
+		if kind == "dragon":
+			# Its wings beat slowly (the Blender model's "Wings" piece).
+			var wings := _model.find_child("Wings", true, false) as Node3D
+			if wings:
+				var flap := wings.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+				flap.tween_property(wings, "scale", Vector3(0.82, 1.08, 1.0), 0.7)
+				flap.tween_property(wings, "scale", Vector3.ONE, 0.7)
 		if kind == "owl":
 			ModelLibrary.tint_model(_model, Color(0.85, 0.78, 0.95), 0.12, true)
 			# Starlight in its feathers.

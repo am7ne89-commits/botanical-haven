@@ -1,6 +1,6 @@
 extends Node
 ## The familiar's adoption window, in the botanical parchment theme: three
-## illustrated cards side by side (Chat botanique, Gecko de braise, Chouette
+## illustrated cards side by side (Chat botanique, Dragon de braise, Chouette
 ## effraie), each with a live 3D portrait of the companion turning on a
 ## little plinth, its words, its two bonuses as chips and an "Adopter"
 ## button in its colour. The companion already adopted shows a gold
@@ -18,8 +18,8 @@ const SAGE := Color("#3E6B48")
 const BRASS := Color("#B5894C")
 const ACCENTS := {"cat": Color("#C9773A"), "dragon": Color("#D0532B"), "owl": Color("#4F6FB0")}
 const MODELS := {"cat": "res://assets/models/creatures/botanical_cat.glb",
-	"dragon": "res://assets/models/creatures/creature_ember_gecko_hq.glb",
-	"owl": "res://assets/models/creatures/creature_owl.glb"}
+	"dragon": "res://assets/models/creatures/familiar_dragon.glb",
+	"owl": "res://assets/models/creatures/familiar_owl.glb"}
 
 var _layer: CanvasLayer
 var _turntables: Array[Node3D] = []
