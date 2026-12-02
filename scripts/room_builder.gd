@@ -328,6 +328,8 @@ func build() -> void:
 	add_child(preload("res://scripts/energy_links.gd").new())
 	# Shadow-Spore outbreaks to purify with magic.
 	add_child(preload("res://scripts/shadow_outbreak.gd").new())
+	# The Magical Menagerie: the adopted creatures living and working here.
+	add_child(preload("res://scripts/menagerie.gd").new())
 	# The other rooms of the map dressed (nursery, balcony, client loft).
 	var dressing: Node3D = preload("res://scripts/zone_dressing.gd").new()
 	dressing.set("room_builder", self)

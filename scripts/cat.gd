@@ -91,20 +91,32 @@ func _load() -> void:
 		set_state(data.familiar)
 
 
+const MENAGERIE := preload("res://scripts/menagerie.gd")
+
+
 func get_state() -> Dictionary:
-	return {"kind": kind, "offered": offered}
+	return {"kind": kind, "offered": offered, "residents": MENAGERIE.residents.duplicate()}
 
 
 func set_state(saved: Dictionary) -> void:
 	kind = str(saved.get("kind", "")) if FAMILIARS.has(str(saved.get("kind", ""))) else ""
 	offered = bool(saved.get("offered", false))
+	# The Magical Menagerie's residents; a dragon or owl adopted as the
+	# familiar before becomes a resident, and the cat stays the shop cat.
+	var list: Array = saved.get("residents", []) if saved.get("residents") is Array else []
+	if kind in ["dragon", "owl"] and not list.has(kind):
+		list.append(kind)
+	if kind in ["dragon", "owl"]:
+		kind = "cat"
+	MENAGERIE.set_residents(list)
 	if is_inside_tree() and _body:
 		_dress()
 
 
 ## The familiar's passive bonus on magical customers ("patience", "tips").
 func familiar_bonus(key: String) -> float:
-	return float(FAMILIARS[kind].get(key, 1.0)) if FAMILIARS.has(kind) else 1.0
+	var own := float(FAMILIARS[kind].get(key, 1.0)) if FAMILIARS.has(kind) else 1.0
+	return own * MENAGERIE.bonus(key)
 
 
 func familiar_name() -> String:

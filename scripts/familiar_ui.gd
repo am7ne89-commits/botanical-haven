@@ -1,16 +1,18 @@
 extends Node
-## The familiar's adoption window, in the botanical parchment theme: three
-## illustrated cards side by side (Chat botanique, Dragon de braise, Chouette
-## effraie), each with a live 3D portrait of the companion turning on a
-## little plinth, its words, its two bonuses as chips and an "Adopter"
-## button in its colour. The companion already adopted shows a gold
-## "Ton familier" ribbon. Adopting closes the window, brings the familiar
+## The Magical Menagerie catalogue, in the botanical parchment theme: six
+## illustrated cards in two rows (the shop cat, the Ember Dragon, the
+## Starlight Owl, the living Mandrake, the Moon Moth, the Moss Golem), each
+## with a live 3D portrait turning on a coloured band, its words, its job in
+## the shop, its bonuses as chips, its price and an "Adopter" button in its
+## colour. Residents show a gold "Résident" ribbon (several live together,
+## Menagerie). Adopting pays, closes the window, brings the creature
 ## onto the floor in front of the camera with a burst of sparkles, and the
 ## camera takes a short close-up of it, so you see who joined the shop.
 ## Opened by the "Familier" button of the top bar, and once by itself a
 ## little after the first arrival. Created by economy_ui.
 
 const OFFER_AFTER := 25.0
+const MENAGERIE := preload("res://scripts/menagerie.gd")
 const THEME := preload("res://ui/botanical_theme.tres")
 const PARCHMENT := Color("#F6EFE2")
 const INK := Color("#2B2620")
@@ -89,7 +91,7 @@ func toggle() -> void:
 	var head := HBoxContainer.new()
 	box.add_child(head)
 	var title := Label.new()
-	title.text = "❦ " + tr("Adopter un familier")
+	title.text = "❦ " + tr("Ménagerie magique")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", SAGE)
@@ -101,8 +103,7 @@ func toggle() -> void:
 	close.pressed.connect(_close)
 	head.add_child(close)
 	var intro := Label.new()
-	intro.text = tr("Ton familier se promène dans la boutique, fait la sieste sur les tapis et rend les créatures plus patientes et plus généreuses.") \
-		if str(familiar.kind) == "" else tr("Ton familier : %s. Tu peux en changer à tout moment.") % familiar.familiar_name()
+	intro.text = tr("Des créatures mi-botaniques mi-magiques qui vivent dans la boutique : chacune a son travail (soigner, arroser, polliniser, chasser les parasites…). Tu peux en adopter plusieurs.")
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size = Vector2(760, 0)
 	intro.add_theme_color_override("font_color", INK)
@@ -111,12 +112,15 @@ func toggle() -> void:
 	rule.color = BRASS
 	rule.custom_minimum_size = Vector2(0, 2)
 	box.add_child(rule)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	box.add_child(row)
 	_turntables.clear()
-	for id in familiar.FAMILIARS:
-		row.add_child(_card(familiar, str(id)))
+	var ids := ["cat"] + MENAGERIE.CREATURES.keys()
+	var row: HBoxContainer = null
+	for i in ids.size():
+		if i % 3 == 0:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 16)
+			box.add_child(row)
+		row.add_child(_card(familiar, str(ids[i])))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -127,10 +131,20 @@ func toggle() -> void:
 
 ## One companion: a coloured band, its live portrait, words, bonus chips
 ## and the button, all the same height as its neighbours.
+func _info(familiar: Node, id: String) -> Dictionary:
+	if id == "cat":
+		var cat: Dictionary = familiar.FAMILIARS["cat"].duplicate()
+		cat["price"] = 0
+		cat["job"] = "Rassure les clients qui attendent"
+		cat["model"] = MODELS["cat"]
+		return cat
+	return MENAGERIE.CREATURES[id]
+
+
 func _card(familiar: Node, id: String) -> Control:
-	var info: Dictionary = familiar.FAMILIARS[id]
-	var accent: Color = ACCENTS.get(id, SAGE)
-	var mine := str(familiar.kind) == id
+	var info := _info(familiar, id)
+	var accent: Color = info.get("color", ACCENTS.get(id, SAGE))
+	var mine := id == "cat" or MENAGERIE.owns(id)
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(250, 0)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -160,7 +174,7 @@ func _card(familiar: Node, id: String) -> Control:
 	band.add_child(_portrait(id))
 	if mine:
 		var ribbon := Label.new()
-		ribbon.text = "★ " + tr("Ton familier")
+		ribbon.text = "★ " + tr("Résident de la boutique")
 		ribbon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ribbon.add_theme_color_override("font_color", Color("#8A5A12"))
 		ribbon.add_theme_font_size_override("font_size", 14)
@@ -177,17 +191,26 @@ func _card(familiar: Node, id: String) -> Control:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(222, 0)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("font_size", 14)
+	text.add_theme_font_size_override("font_size", 13)
 	text.add_theme_color_override("font_color", INK)
 	column.add_child(text)
+	var job := Label.new()
+	job.text = "✦ " + tr(str(info.get("job", "")))
+	job.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	job.custom_minimum_size = Vector2(222, 0)
+	job.add_theme_font_size_override("font_size", 13)
+	job.add_theme_color_override("font_color", accent.darkened(0.3))
+	column.add_child(job)
 	var chips := HBoxContainer.new()
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
 	chips.add_theme_constant_override("separation", 6)
-	chips.add_child(_chip(tr("Patience +%d %%") % roundi((float(info.patience) - 1.0) * 100.0)))
-	chips.add_child(_chip(tr("Pourboires +%d %%") % roundi((float(info.tips) - 1.0) * 100.0)))
+	if float(info.get("patience", 1.0)) > 1.0:
+		chips.add_child(_chip(tr("Patience +%d %%") % roundi((float(info.patience) - 1.0) * 100.0)))
+	if float(info.get("tips", 1.0)) > 1.0:
+		chips.add_child(_chip(tr("Pourboires +%d %%") % roundi((float(info.tips) - 1.0) * 100.0)))
 	column.add_child(chips)
 	var adopt := Button.new()
-	adopt.text = tr("Ton familier") if mine else tr("Adopter")
+	adopt.text = tr("Résident ✓") if mine else tr("Adopter · %d $") % int(info.get("price", 0))
 	adopt.disabled = mine
 	adopt.focus_mode = Control.FOCUS_NONE
 	adopt.custom_minimum_size = Vector2(0, 42)
@@ -259,8 +282,7 @@ func _portrait(id: String) -> Control:
 	world.add_child(table)
 	var size := 0.4
 	var familiar := _familiar()
-	var model_id := str(familiar.FAMILIARS.get(id, {}).get("model", "")) if familiar else ""
-	var path: String = ModelLibrary.path_for(model_id) if model_id != "" else str(MODELS.get(id, ""))
+	var path: String = str(_info(familiar, id).get("model", MODELS.get(id, ""))) if familiar else str(MODELS.get(id, ""))
 	if path != "" and ResourceLoader.exists(path):
 		var model := (load(path) as PackedScene).instantiate() as Node3D
 		table.add_child(model)
@@ -292,14 +314,17 @@ func _recenter(panel: Control) -> void:
 
 func _adopt(id: String) -> void:
 	var familiar := _familiar()
-	if familiar == null:
+	var menagerie := get_tree().get_first_node_in_group("menagerie")
+	if familiar == null or menagerie == null:
 		return
-	familiar.adopt(id)
+	var creature: Node3D = menagerie.adopt(id)
+	if creature == null:
+		return
 	_close()
-	_welcome(familiar)
+	_welcome(creature)
 	var ui := get_parent()
 	if ui and ui.has_method("show_message"):
-		ui.show_message(tr("Bienvenue à %s, le nouveau familier de la boutique !") % familiar.familiar_name())
+		ui.show_message(tr("Bienvenue à %s ! Son travail : %s.") % [tr(str(MENAGERIE.CREATURES[id].name)), tr(str(MENAGERIE.CREATURES[id].job))])
 
 
 ## The new familiar comes right into view: set down on the floor in the
@@ -325,6 +350,10 @@ func _welcome(familiar: Node) -> void:
 				spot = tryspot
 				break
 	pet.global_position = spot
+	# A creature of the menagerie stays a moment where it arrived.
+	if pet.get("_target") != null:
+		pet.set("_target", spot)
+		pet.set("_wander_timer", 6.0)
 	var magic := get_node_or_null("/root/NatureMagic")
 	if magic:
 		magic._ring(spot, Color(1.0, 0.85, 0.45), 1.4)

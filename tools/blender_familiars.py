@@ -85,16 +85,17 @@ def wing(name, root, side, material, spar_material):
 
 def build_dragon():
     uj.new_scene()
-    scale = uj.mat("DragonScale", "#c8452a", 0.55)
-    dark = uj.mat("DragonDark", "#7a2418", 0.6)
-    belly = uj.mat("DragonBelly", "#f2c26b", 0.6)
-    horn = uj.mat("DragonHorn", "#f4dc9a", 0.4)
-    membrane = uj.mat("DragonWing", "#e8743a", 0.65)
-    eye_white = uj.mat("DragonEyeWhite", "#fff8ec", 0.2)
-    eye_iris = uj.mat("DragonIris", "#f0b02a", 0.25, emit="#ffb020", strength=0.6)
-    pupil = uj.mat("DragonPupil", "#1a0e08", 0.2)
-    shine = uj.mat("DragonShine", "#ffffff", 0.05, emit="#ffffff", strength=1.2)
-    flame = uj.mat("Glow", "#ffb43a", 0.3, emit="#ff8a1e", strength=2.5)
+    scale = uj.mat("DragonScale", "#2b1b20", 0.45, 0.15)
+    dark = uj.mat("DragonDark", "#150c0e", 0.5)
+    belly = uj.mat("DragonBelly", "#6e2a1c", 0.55)
+    horn = uj.mat("DragonHorn", "#d8c8a8", 0.35)
+    membrane = uj.mat("DragonWing", "#7a1c14", 0.6)
+    eye_white = uj.mat("DragonEyeGlow", "#ffcf3a", 0.2, emit="#ffb000", strength=3.0)
+    eye_iris = uj.mat("DragonIris", "#ff7a1a", 0.25, emit="#ff5a00", strength=2.0)
+    pupil = uj.mat("DragonPupil", "#0a0404", 0.2)
+    shine = uj.mat("DragonFang", "#f6efe0", 0.3)
+    ember = uj.mat("Glow", "#ffb43a", 0.3, emit="#ff6a14", strength=2.6)
+    flame = ember
 
     body = [ball("Body", (0, 0.32, 0), (0.17, 0.15, 0.24), scale, segs=18, rings=12),
             ball("Belly", (0, 0.28, 0.05), (0.13, 0.12, 0.19), belly, segs=16, rings=10)]
@@ -105,14 +106,21 @@ def build_dragon():
     body.append(ball("Jaw", (0, 0.645, 0.4), (0.065, 0.035, 0.07), belly, segs=12, rings=7))
     for side in (-1, 1):
         body.append(ball("Nostril", (side * 0.025, 0.7, 0.49), (0.01, 0.008, 0.006), dark, segs=6, rings=4))
-        # Golden horns sweeping back, a small frill behind the cheeks.
-        body.append(tube("Horn", curve((side * 0.06, 0.8, 0.27), (side * 0.09, 0.9, 0.22), (side * 0.1, 0.93, 0.13), 6), 0.024, 0.004, horn, sides=6))
-        body.append(ball("Frill", (side * 0.1, 0.72, 0.24), (0.015, 0.05, 0.035), dark, segs=8, rings=5))
-        # Big friendly eyes.
-        body.append(ball("EyeWhite", (side * 0.06, 0.75, 0.39), (0.035, 0.038, 0.022), eye_white, segs=12, rings=8))
-        body.append(ball("Iris", (side * 0.062, 0.748, 0.405), (0.022, 0.026, 0.01), eye_iris, segs=10, rings=6))
-        body.append(ball("Pupil", (side * 0.063, 0.747, 0.412), (0.009, 0.017, 0.005), pupil, segs=8, rings=5))
-        body.append(ball("Shine", (side * 0.054, 0.76, 0.414), (0.006, 0.006, 0.003), shine, segs=6, rings=4))
+        # Big horns curving back and up, a spiked frill behind the cheeks.
+        body.append(tube("Horn", curve((side * 0.06, 0.8, 0.27), (side * 0.13, 0.92, 0.2), (side * 0.12, 1.02, 0.06), 7), 0.03, 0.004, horn, sides=7))
+        body.append(tube("CheekSpike", curve((side * 0.1, 0.7, 0.26), (side * 0.15, 0.71, 0.2), (side * 0.19, 0.73, 0.15), 4), 0.014, 0.002, horn, sides=5))
+        body.append(ball("Frill", (side * 0.1, 0.72, 0.24), (0.015, 0.06, 0.04), dark, segs=8, rings=5))
+        # Narrow glowing eyes under heavy, frowning brows.
+        body.append(ball("Eye", (side * 0.065, 0.745, 0.385), (0.03, 0.013, 0.014), eye_white, segs=10, rings=6))
+        body.append(ball("Slit", (side * 0.066, 0.745, 0.397), (0.004, 0.012, 0.004), pupil, segs=6, rings=4))
+        body.append(tube("Brow", [(side * 0.02, 0.785, 0.4), (side * 0.06, 0.772, 0.405), (side * 0.1, 0.795, 0.37)], 0.016, 0.01, dark, sides=6))
+        # Fangs over the lower jaw.
+        for f in (0.03, 0.055):
+            body.append(tube("Fang", [(side * f, 0.665, 0.45), (side * f, 0.632, 0.452)], 0.008, 0.001, shine, sides=5))
+        # Ember cracks glowing between the scales of the flanks.
+        for k in range(3):
+            body.append(tube("Crack", curve((side * 0.165, 0.36 - k * 0.04, 0.1 - k * 0.09), (side * 0.172, 0.3 - k * 0.04, 0.05 - k * 0.09),
+                                            (side * 0.16, 0.25 - k * 0.04, 0.0 - k * 0.09), 4), 0.006, 0.003, ember, sides=4))
         # Legs: chunky thighs, a foot with three claws.
         for front in (1, -1):
             z = 0.12 * front
@@ -120,13 +128,17 @@ def build_dragon():
             body.append(ball("Foot", (side * 0.15, 0.03, z + 0.06), (0.05, 0.03, 0.06), scale, segs=10, rings=6))
             for c in (-1, 0, 1):
                 body.append(ball("Claw", (side * 0.15 + c * 0.025, 0.02, z + 0.115), (0.01, 0.012, 0.016), horn, segs=6, rings=4))
-    # Spines down the back.
-    for k in range(6):
-        t = k / 5
-        body.append(ball("Spine", (0, 0.47 - t * 0.12, 0.12 - t * 0.36), (0.012, 0.04, 0.03), horn, segs=6, rings=4))
+    # Sharp spines down the back and along the tail.
+    for k in range(7):
+        t = k / 6
+        root = (0, 0.46 - t * 0.12, 0.13 - t * 0.38)
+        body.append(tube("Spine", [root, (0, root[1] + 0.07 - t * 0.02, root[2] - 0.03)], 0.02, 0.002, horn, sides=5))
     # A long tail curling to one side, an ember flame at its tip.
     tail = curve((0, 0.3, -0.2), (0.05, 0.2, -0.45), (0.22, 0.18, -0.52), 9)
     body.append(tube("Tail", tail, 0.075, 0.018, scale, sides=8))
+    for k in range(2, 8, 2):
+        q = tail[k]
+        body.append(tube("TailSpike", [q, (q[0], q[1] + 0.055, q[2])], 0.014, 0.002, horn, sides=5))
     tip = tail[-1]
     glow = [ball("Flame", (tip[0] + 0.03, tip[1] + 0.06, tip[2] - 0.01), (0.045, 0.08, 0.045), flame, segs=10, rings=7),
             ball("FlameCore", (tip[0] + 0.03, tip[1] + 0.05, tip[2] - 0.01), (0.025, 0.05, 0.025), uj.mat("GlowCore", "#fff1b0", 0.2, emit="#ffe9a0", strength=3.0), segs=8, rings=5)]
@@ -180,6 +192,104 @@ def _tris(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 
+def build_mandrake():
+    """The living Mandrake: a plump root body with little root legs and
+    arms, a grumpy-cute face, and a crown of broad leaves (a botanical
+    spirit that tends sick plants)."""
+    uj.new_scene()
+    root = uj.mat("MandrakeRoot", "#c9a073", 0.75)
+    dark = uj.mat("MandrakeDark", "#6b4a2c", 0.8)
+    leaf = uj.mat("MandrakeLeaf", "#4f9a3a", 0.55)
+    leaf2 = uj.mat("MandrakeLeafLight", "#7cc25a", 0.55)
+    eye = uj.mat("MandrakeEye", "#1b120c", 0.2)
+    blush = uj.mat("MandrakeBlush", "#e08a6a", 0.8)
+    glow = uj.mat("Glow", "#c8ff9a", 0.3, emit="#9aff6a", strength=1.6)
+    body = [ball("Body", (0, 0.16, 0), (0.1, 0.13, 0.09), root, segs=16, rings=10)]
+    for side in (-1, 1):
+        body.append(tube("Leg", curve((side * 0.04, 0.06, 0), (side * 0.07, 0.03, 0.02), (side * 0.09, 0.0, 0.04), 5), 0.025, 0.008, root, sides=6))
+        body.append(tube("Arm", curve((side * 0.09, 0.18, 0), (side * 0.14, 0.17, 0.03), (side * 0.16, 0.12, 0.06), 5), 0.018, 0.006, root, sides=6))
+        body.append(ball("Eye", (side * 0.035, 0.2, 0.08), (0.013, 0.018, 0.008), eye, segs=8, rings=6))
+        body.append(ball("Blush", (side * 0.058, 0.165, 0.075), (0.016, 0.01, 0.006), blush, segs=8, rings=4))
+        body.append(tube("Brow", [(side * 0.015, 0.228, 0.083), (side * 0.05, 0.222, 0.08)], 0.005, 0.004, dark, sides=4))
+    body.append(ball("Mouth", (0, 0.14, 0.085), (0.02, 0.012, 0.006), dark, segs=8, rings=4))
+    for k in range(5):
+        body.append(tube("Hair", curve((0, 0.05, 0), ((k - 2) * 0.02, 0.0, -0.03), ((k - 2) * 0.03, -0.0, -0.06), 3), 0.006, 0.002, dark, sides=4))
+    leaves = []
+    for k in range(6):
+        a = k * 1.047
+        leaves.append(uj.leaf("Leaf", G(0, 0.28, 0), a, 0.17, 0.07, lambda u: math.sin(math.pi * u) ** 0.8,
+                              [leaf if k % 2 else leaf2], pitch=0.9, droop=0.7, fold=0.25, nu=6, nv=3))
+    sparks = [ball("Spark", (math.cos(k * 2.1) * 0.07, 0.34 + (k % 2) * 0.03, math.sin(k * 2.1) * 0.07), (0.008, 0.008, 0.008), glow, segs=6, rings=4)
+              for k in range(3)]
+    _export("familiar_mandrake", [smooth(uj.join(body, "Body")), smooth(uj.join(leaves, "Leaves")), smooth(uj.join(sparks, "Glow"))])
+
+
+def build_moth():
+    """The Moon Moth: a fluffy body and four broad wings patterned with
+    glowing crescent spots, feathery antennae (it pollinates at night)."""
+    uj.new_scene()
+    fluff = uj.mat("MothFluff", "#efe6ff", 0.85)
+    wingm = uj.mat("MothWing", "#9fb6ff", 0.6)
+    edge = uj.mat("MothEdge", "#5a5aa8", 0.6)
+    glow = uj.mat("Glow", "#e6f0ff", 0.3, emit="#bcd4ff", strength=2.4)
+    eye = uj.mat("MothEye", "#1a1830", 0.2)
+    body = [ball("Thorax", (0, 0.0, 0.03), (0.04, 0.04, 0.05), fluff, segs=12, rings=8),
+            ball("Abdomen", (0, -0.01, -0.06), (0.03, 0.03, 0.07), fluff, segs=12, rings=8),
+            ball("Head", (0, 0.01, 0.085), (0.028, 0.028, 0.025), fluff, segs=12, rings=8)]
+    for side in (-1, 1):
+        body.append(ball("Eye", (side * 0.018, 0.018, 0.1), (0.011, 0.011, 0.009), eye, segs=8, rings=6))
+        body.append(tube("Antenna", curve((side * 0.01, 0.03, 0.1), (side * 0.04, 0.09, 0.13), (side * 0.07, 0.11, 0.1), 5), 0.004, 0.002, edge, sides=4))
+    wings = []
+    spots = []
+    for side in (-1, 1):
+        for front, (w, l, z, ang) in ((1, (0.2, 0.15, 0.03, 0.25)), (-1, (0.15, 0.12, -0.05, -0.35))):
+            verts = [G(side * 0.02, 0.0, z)]
+            for k in range(13):
+                a = ang + (k / 12 - 0.5) * 1.6
+                r = (w if k < 7 else l) * (0.75 + 0.25 * math.sin(k / 12 * math.pi))
+                verts.append(G(side * (0.02 + math.cos(a) * r), 0.03 * math.sin(k / 12 * math.pi), z + math.sin(a) * r * 0.9))
+            faces = [(0, i, i + 1) for i in range(1, len(verts) - 1)]
+            m = uj.mesh("Wing", verts, faces, [wingm])
+            sol = m.modifiers.new("Thick", "SOLIDIFY")
+            sol.thickness = 0.004
+            bpy.context.view_layer.objects.active = m
+            bpy.ops.object.modifier_apply(modifier=sol.name)
+            wings.append(m)
+            spots.append(ball("Crescent", (side * (0.02 + math.cos(ang) * w * 0.55), 0.03, z + math.sin(ang) * w * 0.5),
+                              (0.022, 0.006, 0.018), glow, segs=10, rings=4))
+    _export("familiar_moth", [smooth(uj.join(body, "Body")), smooth(uj.join(wings, "Wings")), smooth(uj.join(spots, "Glow"))])
+
+
+def build_golem():
+    """The Moss Golem: a gentle stone giant covered in moss, with ferns and
+    a mushroom on its shoulders and glowing green eyes (it waters and
+    gathers)."""
+    uj.new_scene()
+    stone = uj.mat("GolemStone", "#8d8a80", 0.85)
+    stone2 = uj.mat("GolemStoneDark", "#6c6a62", 0.9)
+    moss = uj.mat("GolemMoss", "#5d8f3a", 0.9)
+    fern = uj.mat("GolemFern", "#4e8f3c", 0.55)
+    cap = uj.mat("GolemCap", "#c2593a", 0.5)
+    glow = uj.mat("Glow", "#b6ff9a", 0.3, emit="#7dff5a", strength=2.4)
+    body = [ball("Torso", (0, 0.42, 0), (0.2, 0.2, 0.16), stone, segs=12, rings=8),
+            ball("Head", (0, 0.66, 0.04), (0.11, 0.09, 0.1), stone2, segs=10, rings=7),
+            ball("MossBack", (0, 0.5, -0.07), (0.19, 0.16, 0.12), moss, segs=12, rings=8),
+            ball("MossCap", (0, 0.72, 0.02), (0.1, 0.04, 0.09), moss, segs=10, rings=6)]
+    for side in (-1, 1):
+        body.append(ball("Shoulder", (side * 0.22, 0.52, 0), (0.09, 0.08, 0.09), stone2, segs=10, rings=7))
+        body.append(tube("Arm", [(side * 0.24, 0.48, 0.0), (side * 0.27, 0.32, 0.04), (side * 0.26, 0.18, 0.08)], 0.07, 0.06, stone, sides=8))
+        body.append(ball("Fist", (side * 0.26, 0.14, 0.09), (0.08, 0.07, 0.08), stone2, segs=10, rings=7))
+        body.append(tube("Leg", [(side * 0.1, 0.26, 0), (side * 0.11, 0.12, 0.01), (side * 0.11, 0.03, 0.02)], 0.08, 0.075, stone2, sides=8))
+        body.append(ball("Foot", (side * 0.11, 0.03, 0.05), (0.08, 0.04, 0.1), stone, segs=10, rings=6))
+        body.append(ball("Eye", (side * 0.04, 0.67, 0.13), (0.02, 0.014, 0.01), glow, segs=8, rings=5))
+    plants = [ball("Mushroom", (0.2, 0.62, -0.02), (0.05, 0.025, 0.05), cap, segs=10, rings=5),
+              tube("Stalk", [(0.2, 0.56, -0.02), (0.2, 0.61, -0.02)], 0.012, 0.012, uj.mat("GolemStalk", "#efe6d0", 0.7), sides=6)]
+    for k in range(4):
+        plants.append(uj.leaf("Fern", G(-0.18, 0.6, -0.04), k * 1.4, 0.16, 0.04, lambda u: math.sin(math.pi * u),
+                              [fern], pitch=0.7, droop=0.9, fold=0.2, nu=6, nv=2))
+    _export("familiar_golem", [smooth(uj.join(body, "Body")), smooth(uj.join(plants, "Plants"))])
+
+
 def _export(asset_id, objs):
     # Only the body is simplified: the thin wings and the glow keep their shape.
     total = sum(_tris(o) for o in objs)
@@ -216,3 +326,6 @@ def _export(asset_id, objs):
 if __name__ == "__main__":
     build_dragon()
     build_owl()
+    build_mandrake()
+    build_moth()
+    build_golem()
