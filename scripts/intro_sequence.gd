@@ -57,10 +57,11 @@ func _ready() -> void:
 	# here now. Launched any other way (an editor still starting this old
 	# scene, F6 on it...), it hands over at once to the shop and its live
 	# cinematic title (LiveTitle).
-	if not Engine.has_meta("intro_new_game"):
-		get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
-		return
-	Engine.remove_meta("intro_new_game")
+	# Retired: the game never opens this old intro any more (the title's
+	# "Nouvelle partie" starts afresh on the estate overview). Anything that
+	# still loads this scene goes straight to the shop.
+	get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
+	return
 	print("✅ Refonte graphique activée sur la scène principale")
 	print("   (%s · qualité %s · %s)" % [scene_file_path, GraphicsQuality.level(), RenderingServer.get_current_rendering_method()])
 	AudioManager.apply_saved()

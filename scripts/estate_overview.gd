@@ -36,6 +36,10 @@ func _ready() -> void:
 	add_to_group("estate_overview")
 	_build()
 	_add_hud_button.call_deferred()
+	# A new game (LiveTitle) starts on the overview.
+	if Engine.has_meta("open_overview"):
+		Engine.remove_meta("open_overview")
+		get_tree().create_timer(1.0).timeout.connect(open)
 
 
 func _build() -> void:

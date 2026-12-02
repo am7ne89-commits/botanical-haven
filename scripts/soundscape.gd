@@ -17,8 +17,8 @@ extends Node
 
 const MOODS := ["sunny_afternoon", "rainy_morning", "starry_evening", "silence"]
 const INFO := {
-	"sunny_afternoon": {"name": "Magie Douce", "music": "res://assets/audio/music_felt_day.wav",
-		"night_music": "res://assets/audio/music_felt_night.wav", "layer": "",
+	"sunny_afternoon": {"name": "Magie Douce", "music": "res://assets/audio/music_urban_jungle_day.wav",
+		"night_music": "res://assets/audio/music_urban_jungle_night.wav", "layer": "",
 		"text": "Les clients se montrent plus généreux : +10 % de pourboires."},
 	"rainy_morning": {"name": "Matin Pluvieux", "music": "res://assets/audio/lofi_loop.wav", "layer": "res://assets/audio/rain_loop.wav",
 		"text": "Une ambiance douce et humide : les plantes poussent 10 % plus vite."},

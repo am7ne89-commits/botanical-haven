@@ -9,14 +9,14 @@ extends Control
 ##     UIManager, which also blocks clicks in the room);
 ##   - a parchment and brass panel shows the "Botanical Haven" crest with
 ##     "Ouvrir la serre" (or "Continuer" when a save exists), "Nouvelle
-##     partie" (the guild-letter opening, intro_sequence.tscn), "Paramètres"
+##     partie" (three game modes on a parchment card, a fresh save and the
+##     estate overview; the old intro scene is gone), "Paramètres"
 ##     and "Quitter";
 ##   - "Jouer" glides the camera back to the game view (1.2 s, cubic ease in
 ##     and out), fades the HUD in, and the counter glows with a welcome note
 ##     for the morning's first customer.
 ## Created by UIManager.
 
-const NEW_GAME_SCENE := "res://scenes/intro_sequence.tscn"
 const GLIDE := 1.2
 const SWAY := 18.0
 const SWAY_SECONDS := 7.0
@@ -25,6 +25,7 @@ static var shown := false
 
 var _panel: PanelContainer
 var _sway: Tween
+var _new_panel: PanelContainer
 var _cover: Control
 var _leaving := false
 
@@ -185,10 +186,75 @@ func _arrive() -> void:
 	queue_free()
 
 
+## "Nouvelle partie": no more old intro scene. A parchment card on the
+## title itself: the three game modes as cards, a warning that the current
+## save will be erased, then the shop starts afresh and the estate overview
+## (Vue générale) opens so the player picks where to begin.
 func _new_game() -> void:
-	# The guild-letter opening runs only when asked for from here.
-	Engine.set_meta("intro_new_game", true)
-	get_tree().change_scene_to_file(NEW_GAME_SCENE)
+	if is_instance_valid(_new_panel):
+		_new_panel.visible = true
+		return
+	_panel.visible = false
+	_new_panel = PanelContainer.new()
+	add_child(_new_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	_new_panel.add_child(column)
+	var title := Label.new()
+	title.text = "❦ " + tr("Nouvelle apothicairerie")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color("#3E6B48"))
+	column.add_child(title)
+	var warn := Label.new()
+	warn.text = tr("Ta partie actuelle sera effacée. Choisis comment tu veux jouer :") if FileAccess.file_exists("user://save_game.json") \
+		else tr("Choisis comment tu veux jouer :")
+	warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	warn.add_theme_color_override("font_color", Color("#7A3A20") if FileAccess.file_exists("user://save_game.json") else Color("#2B2620"))
+	column.add_child(warn)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	column.add_child(row)
+	var modes := [["story", "Mode Histoire", "Contrats, clients mystères, créatures et rangs de la Guilde, jour après jour.", Color("#3E6B48")],
+		["sandbox", "Libre & Détente", "Or illimité, tout débloqué : décorer, cultiver et soigner en paix.", Color("#4F6FB0")],
+		["challenge", "Défi Maître Alchimiste", "Clients deux fois plus fréquents et pressés, réputation qui compte double.", Color("#B5583A")]]
+	for mode in modes:
+		var card := Button.new()
+		card.text = "%s\n\n%s" % [tr(str(mode[1])), tr(str(mode[2]))]
+		card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.custom_minimum_size = Vector2(210, 150)
+		card.focus_mode = Control.FOCUS_NONE
+		card.add_theme_font_size_override("font_size", 14)
+		var style := StyleBoxFlat.new()
+		style.bg_color = (mode[3] as Color).lerp(Color("#F6EFE2"), 0.82)
+		style.border_color = mode[3]
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(12)
+		style.set_content_margin_all(12)
+		var hover := style.duplicate() as StyleBoxFlat
+		hover.bg_color = (mode[3] as Color).lerp(Color("#F6EFE2"), 0.6)
+		card.add_theme_stylebox_override("normal", style)
+		card.add_theme_stylebox_override("hover", hover)
+		card.add_theme_stylebox_override("pressed", hover)
+		card.add_theme_color_override("font_color", Color("#2B2620"))
+		card.add_theme_color_override("font_hover_color", Color("#2B2620"))
+		card.pressed.connect(_start_new.bind(str(mode[0])))
+		row.add_child(card)
+	column.add_child(_button(tr("Retour"), func():
+		_new_panel.visible = false
+		_panel.visible = true))
+	_new_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_new_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_new_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _start_new(mode: String) -> void:
+	Sfx.play("chord", -6.0)
+	GameSettings.delete_save()
+	GameState.set_game_mode(mode)
+	# The fresh shop opens on the estate overview, no title again.
+	Engine.set_meta("open_overview", true)
+	get_tree().reload_current_scene()
 
 
 func _settings() -> void:

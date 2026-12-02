@@ -17,8 +17,9 @@ class_name AudioManager
 ##     when pressed.
 ## Created by economy_ui.
 
-const SHOP_MUSIC := "res://assets/audio/music_felt_day.wav"
-const SHOP_NIGHT_MUSIC := "res://assets/audio/music_felt_night.wav"
+## Urban-jungle lo-fi (tools/generate_urban_jungle_music.py).
+const SHOP_MUSIC := "res://assets/audio/music_urban_jungle_day.wav"
+const SHOP_NIGHT_MUSIC := "res://assets/audio/music_urban_jungle_night.wav"
 ## Streams that count as music (the rest goes to the SFX bus).
 const MUSIC_WORDS := ["music", "lofi", "lute", "celesta", "chimes_loop"]
 const FIREPLACE := "res://assets/audio/fireplace_loop.wav"
