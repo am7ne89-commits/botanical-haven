@@ -79,7 +79,7 @@ func _build() -> void:
 	# The open garage door on the front wall (+Z side), the bay behind it.
 	var door := _model(DOOR, _at(0.5, 0.98), 2.9, 0.0, 3.6)
 	# The truck in the loading bay, nose to the door.
-	_truck = _model(TRUCK, _at(0.5, 0.62), 1.9)
+	_truck = _model(TRUCK, _at(0.5, 0.62), 1.9, -90.0)
 	if _truck:
 		_truck_home = _truck.global_position
 		_clickable(_truck, _open_shipping)
