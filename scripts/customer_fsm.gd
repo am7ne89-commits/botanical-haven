@@ -117,6 +117,9 @@ func walk(new_state: int, goal: Vector3, done := Callable(), via: Array = []) ->
 		_agent.target_position = _points[0]
 	_done = done
 	_walking = true
+	_best_left = INF
+	_anchor = Vector3.INF
+	_stuck = 0.0
 	_hold_still()
 	if _npc.get("state") != null:
 		_npc.state = _npc.State.WAIT
@@ -134,6 +137,15 @@ func _blocked(goal: Vector3) -> bool:
 	if _npc is CollisionObject3D:
 		query.exclude = [(_npc as CollisionObject3D).get_rid()]
 	return not _npc.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Stuck detection: for how long the visitor has stayed within 20 cm of
+## one spot while walking (pushed against a wall or someone by RVO).
+var _best_left := INF
+var _anchor := Vector3.INF
+var _stuck := 0.0
+const STUCK_PUSH := 2.0
+const STUCK_SKIP := 4.5
 
 
 func stop() -> void:
@@ -156,11 +168,29 @@ func _process(delta: float) -> void:
 	_time += delta
 	var leg_goal: Vector3 = _points[0]
 	var to_leg := Vector3(leg_goal.x - _npc.global_position.x, 0, leg_goal.z - _npc.global_position.z)
+	# Walking on the spot (against a wall, a doorway or someone else):
+	# after STUCK_PUSH s the avoidance lets go and they step straight on;
+	# after STUCK_SKIP s this stop is given up (on to the next, or done).
+	var here := Vector3(_npc.global_position.x, 0.0, _npc.global_position.z)
+	if _anchor == Vector3.INF or here.distance_to(_anchor) > 0.2:
+		_anchor = here
+		_stuck = 0.0
+	else:
+		_stuck += delta
+	if _stuck > STUCK_SKIP:
+		_stuck = 0.0
+		_best_left = INF
+		_points.pop_front()
+		if _use_agent and not _points.is_empty():
+			_agent.target_position = _points[0]
+		return
 	var target := leg_goal
 	if _use_agent:
 		# This stop reached (or the agent at the edge of the walkable area
 		# and the stop just beyond, like the street): on to the next.
 		if to_leg.length() < (0.3 if _points.size() > 1 else 0.12):
+			_best_left = INF
+			_stuck = 0.0
 			_points.pop_front()
 			if not _points.is_empty():
 				_agent.target_position = _points[0]
@@ -201,6 +231,8 @@ func _process(delta: float) -> void:
 		var wish := to.normalized() * _speed if to.length() > 0.001 else Vector3.ZERO
 		_agent.velocity = wish
 		var move := _safe if _safe.length() > 0.001 or wish.length() < 0.001 else wish
+		if _stuck > STUCK_PUSH:
+			move = wish
 		move.y = 0.0
 		if move.length() * delta > to.length() and to.length() < 0.2:
 			move = to / maxf(delta, 0.0001)

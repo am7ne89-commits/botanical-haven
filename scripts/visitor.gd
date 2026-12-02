@@ -346,12 +346,34 @@ func _anim_to(name: String) -> void:
 		ModelLibrary.play(self, name)
 
 
+## Walking on the spot (pushed against a wall or someone else): after
+## WALK_GIVE_UP seconds within 20 cm of one place, this stop is given up.
+var _walk_best := INF
+var _walk_stuck := 0.0
+var _walk_target := Vector3.INF
+var _walk_anchor := Vector3.ZERO
+const WALK_GIVE_UP := 4.0
+
+
 func _walk(delta: float) -> void:
 	_anim_to("walk")
 	_plan_around_furniture()
 	var to := _target - global_position
 	to.y = 0
-	if to.length() < 0.06:
+	if _target != _walk_target:
+		_walk_target = _target
+		_walk_best = INF
+		_walk_stuck = 0.0
+	var here := Vector3(global_position.x, 0.0, global_position.z)
+	if _walk_best == INF or here.distance_to(_walk_anchor) > 0.2:
+		_walk_anchor = here
+		_walk_best = 0.0
+		_walk_stuck = 0.0
+	else:
+		_walk_stuck += delta
+	if to.length() < 0.06 or _walk_stuck > WALK_GIVE_UP:
+		_walk_best = INF
+		_walk_stuck = 0.0
 		if not _route.is_empty():
 			_target = _route.pop_front()
 			return
