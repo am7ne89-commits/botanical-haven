@@ -56,6 +56,8 @@ var interior := false
 var interior_box := AABB()
 const INTERIOR_MARGIN := 0.35
 const INTERIOR_FOV := 75.0
+## The lens indoors; a small room (the client's loft, ZoneDressing) widens it.
+var interior_fov := INTERIOR_FOV
 ## The camera stays under this height: under the rafters (2.85 m) and the
 ## ceiling (3.6 m), so neither ever crosses the view.
 const INTERIOR_CEILING := 2.75
@@ -549,7 +551,7 @@ func _apply_interior(direction: Vector3) -> void:
 	reach = minf(reach, _spring(target, direction, reach))
 	var from := target + direction * reach
 	projection = PROJECTION_PERSPECTIVE
-	fov = INTERIOR_FOV
+	fov = interior_fov
 	near = 0.05
 	if _cine > 0.001:
 		# The cinematic close-up: aimed right at the point, from inside the
@@ -560,7 +562,7 @@ func _apply_interior(direction: Vector3) -> void:
 		var w := smoothstep(0.0, 1.0, _cine)
 		from = from.lerp(close, w)
 		target = target.lerp(aim, w)
-		fov = lerpf(INTERIOR_FOV, CINEMATIC_FOV, w)
+		fov = lerpf(interior_fov, CINEMATIC_FOV, w)
 	look_at_from_position(from, target, Vector3.UP)
 
 

@@ -60,6 +60,9 @@ const LAYOUTS := {
 const ZONES := [[0.3, 0.75, 1.2], [0.72, 0.72, 1.2], [0.72, 0.38, 1.0]]
 
 var room_builder: Node3D
+## The loft's default view (wider lens, a little higher).
+const LOFT_FOV := 92.0
+const LOFT_PITCH := 52.0
 
 
 func _ready() -> void:
@@ -78,6 +81,8 @@ func _dress() -> void:
 	if room_builder == null or not is_inside_tree():
 		return
 	var role := _role()
+	var save_node := get_tree().get_first_node_in_group("room_save")
+	_frame_camera(role == "client" and save_node != null and str(save_node.current_zone) == "loft")
 	if role == "office":
 		_tidy_crate.call_deferred()
 		return
@@ -134,6 +139,23 @@ func _place(entry: Array) -> void:
 		shape.position = Vector3(0, box.size.y * fit * 0.5, 0)
 		body.add_child(shape)
 		holder.add_child(body)
+
+
+## The client's loft is small: its default view widens the lens, looks
+## down a little more and aims at the middle of the rug, so the rug, the
+## furniture and the three Placement Zones are in view from the start.
+## Every other room keeps the usual lens.
+func _frame_camera(loft: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or camera.get("interior_fov") == null:
+		return
+	if not loft:
+		camera.set("interior_fov", 75.0)
+		return
+	camera.set("interior_fov", LOFT_FOV)
+	camera.set("_target_pitch", LOFT_PITCH)
+	var middle := _at(0.5, 0.55)
+	camera.set("_target_pivot", Vector3(middle.x, 0.6, middle.z))
 
 
 ## A softly glowing square on the floor with its label.
