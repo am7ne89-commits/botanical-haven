@@ -86,6 +86,12 @@ func _dress() -> void:
 	if role == "office":
 		_tidy_crate.call_deferred()
 		return
+	# Garage & Livraison: the garage, its truck and manifest desk (Garage).
+	if role == "garage":
+		var garage: Node3D = preload("res://scripts/garage.gd").new()
+		garage.set("room_builder", room_builder)
+		add_child(garage)
+		return
 	var save := get_tree().get_first_node_in_group("room_save")
 	# Only the client's loft gets the apartment (not the patio or rooftop jobs).
 	if role == "client" and save and str(save.current_zone) != "loft":

@@ -3,6 +3,7 @@
 		"office",
 		"greenhouse",
 		"balcony",
+		"garage",
 		"loft",
 		"living",
 		"rooftop",
@@ -346,12 +347,34 @@
 					}
 				]
 			}
+		},
+		"garage": {
+			"name": "Garage & Livraison",
+			"role": "garage",
+			"type": "loft",
+			"price": 0,
+			"description": "Le garage de livraison : charge les grosses commandes dans le camion et améliore tes livraisons.",
+			"start": {
+				"objects": [],
+				"room": {
+					"width": 9.0,
+					"depth": 7.0,
+					"extensions": 0
+				},
+				"style": {
+					"floor_style": 2,
+					"wall_color": 0,
+					"wallpaper": 0
+				},
+				"type": "loft"
+			}
 		}
 	},
 	"start_zone": "office",
 	"always_open": [
 		"office",
 		"greenhouse",
-		"balcony"
+		"balcony",
+		"garage"
 	]
 }

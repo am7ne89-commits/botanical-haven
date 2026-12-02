@@ -57,8 +57,53 @@ func _ready() -> void:
 	_place_van.call_deferred()
 
 
+## Garage upgrades (the shipping manifest desk, Garage): crate capacity
+## (4, 6 then 8 crates a trip) and delivery speed (faster trips).
+var capacity_level := 0
+var speed_level := 0
+const UPGRADE_COSTS := {"capacity": [400, 900], "speed": [500, 1100]}
+
+
+func capacity() -> int:
+	return 4 + 2 * capacity_level
+
+
+func trip_factor() -> float:
+	return 1.0 / (1.0 + 0.5 * speed_level)
+
+
+## Cost of the next level of "capacity" or "speed" (0: at the top).
+func upgrade_cost(kind: String) -> int:
+	var level := capacity_level if kind == "capacity" else speed_level
+	var costs: Array = UPGRADE_COSTS[kind]
+	return int(costs[level]) if level < costs.size() else 0
+
+
+func upgrade(kind: String) -> bool:
+	var cost := upgrade_cost(kind)
+	if cost <= 0 or (economy and not economy.spend(cost, tr("Il faut %d $ pour cette amélioration") % cost)):
+		return false
+	if kind == "capacity":
+		capacity_level += 1
+	else:
+		speed_level += 1
+	if room_save:
+		room_save.save_layout()
+	return true
+
+
+## The shipping panel (the truck in the garage opens it too).
+func open_panel() -> void:
+	_on_van_clicked(null)
+
+
+func is_driving() -> bool:
+	return _driving
+
+
 func get_state() -> Dictionary:
-	return {"orders": orders.duplicate(true), "packed": packed.duplicate(true), "posted_day": posted_day}
+	return {"orders": orders.duplicate(true), "packed": packed.duplicate(true), "posted_day": posted_day,
+		"capacity_level": capacity_level, "speed_level": speed_level}
 
 
 func set_state(state: Dictionary) -> void:
@@ -66,6 +111,8 @@ func set_state(state: Dictionary) -> void:
 	packed = state.get("packed", []) if state.get("packed") is Array else []
 	_place_dock_crates.call_deferred()
 	posted_day = int(state.get("posted_day", -1))
+	capacity_level = int(state.get("capacity_level", 0))
+	speed_level = int(state.get("speed_level", 0))
 
 
 func _on_day_started(day: int, _event: Dictionary) -> void:
@@ -170,7 +217,7 @@ func ship(order: Dictionary) -> void:
 	if economy == null or economy.stock_of(order.id) < int(order.n):
 		economy_ui.show_message(tr("Pas assez de plantes en stock pour cette expédition."))
 		return
-	if packed.size() >= 4:
+	if packed.size() >= capacity():
 		economy_ui.show_message(tr("Le quai est plein : envoie d'abord le camion."))
 		return
 	economy.stock[order.id] = economy.stock_of(order.id) - int(order.n)
@@ -203,13 +250,13 @@ func dispatch() -> void:
 	Sfx.play("truck", -6.0)
 	_van.set_driving(true, 6.0)
 	var tween := _van.create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_van, "global_position", _home + Vector3(0, 0, STREET), 1.8).set_ease(Tween.EASE_IN)
+	tween.tween_property(_van, "global_position", _home + Vector3(0, 0, STREET), 1.8 * trip_factor()).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func(): _van.set_driving(false))
-	tween.tween_interval(2.5)
+	tween.tween_interval(2.5 * trip_factor())
 	tween.tween_callback(func():
 		_van.rotation.y = PI
 		_van.set_driving(true, 6.0))
-	tween.tween_property(_van, "global_position", _home, 2.0).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_van, "global_position", _home, 2.0 * trip_factor()).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func():
 		_van.rotation.y = 0.0
 		_van.set_driving(false)
