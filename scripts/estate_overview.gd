@@ -39,7 +39,8 @@ func _ready() -> void:
 	# A new game (LiveTitle) starts on the overview.
 	if Engine.has_meta("open_overview"):
 		Engine.remove_meta("open_overview")
-		get_tree().create_timer(1.0).timeout.connect(open)
+		# At once: the camera never shows the shop from above its roof.
+		open.call_deferred()
 
 
 func _build() -> void:

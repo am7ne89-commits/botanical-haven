@@ -60,6 +60,14 @@ const INTERIOR_FOV := 75.0
 var interior_fov := INTERIOR_FOV
 ## The wheel's zoom indoors, on top of the lens: narrower (in) or wider (out).
 var fov_zoom := 0.0
+## The room's general view (Vue d'ensemble) indoors, blended in 0..1: from
+## high up in a corner of the room, a wide lens over the whole floor, not
+## centred on any one thing. On when a room opens and with the "Vue
+## d'ensemble" button / Home; off as soon as the player pans, zooms in or
+## focuses on something.
+var wide := 0.0
+var _wide_target := 1.0
+const WIDE_FOV := 92.0
 var _fov_zoom_target := 0.0
 const FOV_ZOOM_STEP := 5.0
 const FOV_ZOOM_MIN := -35.0
@@ -172,6 +180,9 @@ func set_room(center: Vector3, longest_side: float) -> void:
 		else:
 			pivot = center
 			size = _default_size
+	# Every room opens on its general view.
+	_wide_target = 1.0
+	_fov_zoom_target = 0.0
 
 
 ## Emitted whenever the player zooms or turns the view.
@@ -186,12 +197,16 @@ signal inspection_ended
 ## smoothing in _process does the rest, no extra work per frame).
 func focus_on(name: String, point: Vector3, zoom: float) -> void:
 	focus = name
+	_wide_target = 0.0
 	_animate_to(point, maxf(zoom, MIN_FOCUS_SIZE), 0.0)
 	focus_changed.emit(name)
 
 
 ## Back to the whole room.
 func reset_view() -> void:
+	# The general view of the room (Vue d'ensemble).
+	_wide_target = 1.0
+	_fov_zoom_target = 0.0
 	if focus.is_empty():
 		return
 	focus = ""
@@ -213,6 +228,7 @@ func _animate_to(point: Vector3, zoom: float, yaw: float) -> void:
 ## counter). end_cinematic() pulls back to the room.
 func cinematic(point: Vector3, zoom: float, tilt := 24.0, yaw := -8.0, seconds := 1.6) -> void:
 	focus = "cinematic"
+	_wide_target = 0.0
 	if _focus_tween:
 		_focus_tween.kill()
 	_focus_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -279,6 +295,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if interior and event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_fov_zoom_target = clampf(_fov_zoom_target - FOV_ZOOM_STEP, FOV_ZOOM_MIN, FOV_ZOOM_MAX)
+			_wide_target = 0.0
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_fov_zoom_target = clampf(_fov_zoom_target + FOV_ZOOM_STEP, FOV_ZOOM_MIN, FOV_ZOOM_MAX)
 	# Double-click on the floor (or F over it): glide there and zoom in a
@@ -327,6 +344,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_pitch = clampf(_target_pitch - 5.0, min_pitch, max_pitch)
 			KEY_HOME:
 				_fov_zoom_target = 0.0
+				_wide_target = 1.0
 				_target_yaw = 0.0
 				_target_pitch = INTERIOR_PITCH if interior else pitch
 				_target_size = _default_size
@@ -493,6 +511,8 @@ func _keyboard_pan(delta: float) -> void:
 	var speed_factor: float = a11y.camera_speed() if a11y else 1.0
 	var goal := wish.normalized() * pan_speed * speed_factor * (size / 10.0)
 	_pan_velocity = _pan_velocity.lerp(goal, clampf((pan_damping if wish == Vector2.ZERO else pan_damping * 1.5) * delta, 0.0, 1.0))
+	if wish != Vector2.ZERO:
+		_wide_target = 0.0
 	if _pan_velocity.length() < 0.01:
 		_pan_velocity = Vector2.ZERO
 		return
@@ -512,6 +532,7 @@ func _keyboard_pan(delta: float) -> void:
 
 ## Moves the point the camera looks at, along the ground, in screen terms.
 func _pan(delta: Vector2) -> void:
+	_wide_target = 0.0
 	var yaw := deg_to_rad(base_yaw + _yaw)
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var forward := Vector3(sin(yaw), 0, cos(yaw))
@@ -528,6 +549,7 @@ func _process(delta: float) -> void:
 		_fly(delta)
 		return
 	fov_zoom = lerpf(fov_zoom, _fov_zoom_target, clampf(delta * 10.0, 0.0, 1.0))
+	wide = move_toward(wide, _wide_target, delta * 1.1)
 	if not free_view:
 		_keyboard_pan(delta)
 	var t := clampf(smoothing * _glide * delta, 0.0, 1.0)
@@ -675,6 +697,18 @@ func _apply_interior(direction: Vector3) -> void:
 		from = from.lerp(close, w)
 		target = target.lerp(aim, w)
 		fov = lerpf(clampf(interior_fov + fov_zoom, 35.0, 110.0), CINEMATIC_FOV, w)
+	# The general view: from high up in the room's corner on the camera's
+	# side, a wide lens over the whole floor.
+	if wide > 0.001 and _cine <= 0.001:
+		var w := smoothstep(0.0, 1.0, wide)
+		var centre := box.get_center()
+		var sx := 1.0 if direction.x >= 0.0 else -1.0
+		var sz := 1.0 if direction.z >= 0.0 else -1.0
+		var corner := Vector3(centre.x + sx * (box.size.x * 0.5 - 0.25), box.end.y - 0.08, centre.z + sz * (box.size.z * 0.5 - 0.25))
+		var floor_aim := Vector3(centre.x - sx * box.size.x * 0.12, 0.0, centre.z - sz * box.size.z * 0.12)
+		from = from.lerp(corner, w)
+		target = target.lerp(floor_aim, w)
+		fov = lerpf(fov, WIDE_FOV + fov_zoom, w)
 	look_at_from_position(from, target, Vector3.UP)
 
 
