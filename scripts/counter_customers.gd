@@ -922,6 +922,8 @@ func _on_arrived(counter: Node3D) -> void:
 	_npc.state = _npc.State.WAIT
 	_npc.set("_timer", INF)
 	_face(_service_node())
+	# The seller and the customer turn to each other for the conversation.
+	_face_each_other.call_deferred()
 	_place_curio(counter)
 	_place_patient(counter)
 	_idle_life(_npc)
@@ -2170,7 +2172,42 @@ func _give_plant() -> void:
 	_leave(true, tr("%s est guéri(e) ! +%d $ et réputation +2") % [tr(_who()), reward])
 
 
+## The seller (StaffManager) and the customer at the counter turn to face
+## each other (a short smooth turn), the seller with a word of welcome.
+func _seller() -> Node3D:
+	var staff := get_tree().get_first_node_in_group("staff")
+	var seller = staff.get("_seller") if staff else null
+	return seller if seller is Node3D and is_instance_valid(seller) else null
+
+
+func _face_each_other() -> void:
+	var seller := _seller()
+	if seller == null or not is_instance_valid(_npc):
+		return
+	for pair in [[seller, _npc], [_npc, seller]]:
+		var who: Node3D = pair[0]
+		var to: Vector3 = (pair[1] as Node3D).global_position - who.global_position
+		if Vector2(to.x, to.z).length() < 0.05 or Vector2(to.x, to.z).length() > 4.0:
+			continue
+		var yaw := atan2(to.x, to.z)
+		var turn := who.create_tween().set_trans(Tween.TRANS_SINE)
+		turn.tween_property(who, "rotation:y", who.rotation.y + wrapf(yaw - who.rotation.y, -PI, PI), 0.35)
+	if seller.has_method("say") and randf() < 0.6:
+		seller.say(tr(["Bonjour ! Que puis-je pour vous ?", "Bienvenue à la serre !", "Je vous écoute !"][randi() % 3]), 2.4)
+
+
 func _pay(amount: int, reputation: int) -> void:
+	# A thank-you from the seller with a nod, a happy wave from the customer.
+	var seller := _seller()
+	if seller and amount > 0:
+		if seller.has_method("say"):
+			seller.say(tr(["Merci et à bientôt !", "Prenez-en bien soin !", "Bonne journée !"][randi() % 3]), 2.2)
+		if seller.has_method("nod"):
+			seller.nod()
+	if is_instance_valid(_npc) and amount > 0:
+		if _npc.has_method("wave"):
+			_npc.wave()
+		Emotes.heart(_npc)
 	# A cosy, charming shop earns bigger tips (Harmony).
 	amount = roundi(amount * Harmony.tip_factor() * Soundscape.tip_factor() * float(current.get("tea", 1.0)))
 	# Under the Firefly Lure (NatureMagic): tips +25 %.

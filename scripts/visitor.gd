@@ -148,6 +148,51 @@ func say(text: String, seconds := 3.0) -> void:
 	_bubble_tween.tween_interval(seconds)
 	_bubble_tween.tween_property(_bubble, "modulate:a", 0.0, 0.4)
 	_bubble_tween.tween_callback(func(): _bubble.visible = false)
+	# Speaking: the mouth moves, the head nods, a hand gestures.
+	talk(minf(seconds, 2.6))
+
+
+## Talking for a while (lip-flap, nods and a hand gesture; _update_talk).
+var _expression := "neutral"
+var _talk_until := 0
+var _flap := 0.0
+var _mouth_open := false
+var _was_talking := false
+
+
+func talk(seconds := 2.0) -> void:
+	_talk_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+
+func _update_talk(delta: float) -> void:
+	var talking := Time.get_ticks_msec() < _talk_until
+	if talking:
+		_was_talking = true
+		_flap -= delta
+		if _flap <= 0.0 and not _mouth_shapes.is_empty():
+			_flap = randf_range(0.08, 0.16)
+			_mouth_open = not _mouth_open
+			var shut := "MouthSmile" if _expression == "smile" else "MouthNeutral"
+			for key in _mouth_shapes:
+				(_mouth_shapes[key] as Node3D).visible = key == ("MouthO" if _mouth_open else shut)
+		_head.rotation.x = sin(_time * 7.0) * 0.07
+		if not gesturing and _arms.size() > 1 and state != State.WALK and state != State.ARRIVE and state != State.LEAVE:
+			(_arms[1] as Node3D).rotation.x = -0.45 + sin(_time * 4.0) * 0.25
+	elif _was_talking:
+		_was_talking = false
+		_mouth_open = false
+		set_expression(_expression)
+		_head.rotation.x = 0.0
+		if not gesturing and _arms.size() > 1:
+			(_arms[1] as Node3D).rotation.x = 0.0
+
+
+## A joyful little nod (a sale done, a thank-you).
+func nod() -> void:
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	for i in 2:
+		tween.tween_property(_head, "rotation:x", 0.22, 0.14)
+		tween.tween_property(_head, "rotation:x", 0.0, 0.14)
 
 
 ## Little hearts floating up over the head, with a smile.
@@ -188,6 +233,7 @@ func cheer(hearts := 3) -> void:
 
 ## "neutral", "smile", "surprised" or "thinking".
 func set_expression(expression: String) -> void:
+	_expression = expression
 	# The sculpted face: one mouth shape shown per expression.
 	if not _mouth_shapes.is_empty():
 		var wanted: String = MOUTHS.get(expression, "MouthNeutral")
@@ -291,6 +337,7 @@ func _process(delta: float) -> void:
 	elif has_meta("_marker_hidden"):
 		remove_meta("_marker_hidden")
 		_marker.visible = not _marker.text.is_empty()
+	_update_talk(delta)
 	_blink -= delta
 	if _blink <= 0.0:
 		_blink = randf_range(3.0, 5.0)
