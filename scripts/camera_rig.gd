@@ -58,6 +58,23 @@ const INTERIOR_MARGIN := 0.35
 const INTERIOR_FOV := 75.0
 ## The lens indoors; a small room (the client's loft, ZoneDressing) widens it.
 var interior_fov := INTERIOR_FOV
+## The wheel's zoom indoors, on top of the lens: narrower (in) or wider (out).
+var fov_zoom := 0.0
+var _fov_zoom_target := 0.0
+const FOV_ZOOM_STEP := 5.0
+const FOV_ZOOM_MIN := -35.0
+const FOV_ZOOM_MAX := 20.0
+
+## Free flight (key V): move anywhere in the shop's space.
+##   ZQSD / WASD / arrows  move (Shift: faster)    Space / X  up / down
+##   right button held     look around             wheel      fly forward / back
+##   V or Esc              back to the usual view
+var flying := false
+var _fly_yaw := 0.0
+var _fly_pitch := -25.0
+var _fly_looking := false
+const FLY_SPEED := 3.5
+const FLY_REACH := 22.0
 ## The camera stays under this height: under the rafters (2.85 m) and the
 ## ceiling (3.6 m), so neither ever crosses the view.
 const INTERIOR_CEILING := 2.75
@@ -251,6 +268,19 @@ func set_free_view(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if inspecting or bool(Engine.get_meta("modal_open", false)):
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V \
+			and not (get_viewport().gui_get_focus_owner() is LineEdit):
+		set_flying(not flying)
+		return
+	if flying:
+		_fly_input(event)
+		return
+	# The wheel indoors also narrows or widens the lens (zoom in / out).
+	if interior and event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_fov_zoom_target = clampf(_fov_zoom_target - FOV_ZOOM_STEP, FOV_ZOOM_MIN, FOV_ZOOM_MAX)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_fov_zoom_target = clampf(_fov_zoom_target + FOV_ZOOM_STEP, FOV_ZOOM_MIN, FOV_ZOOM_MAX)
 	# Double-click on the floor (or F over it): glide there and zoom in a
 	# little, keeping the current angle.
 	if (event is InputEventMouseButton and event.double_click and event.button_index == MOUSE_BUTTON_LEFT) \
@@ -296,9 +326,87 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_PAGEDOWN:
 				_target_pitch = clampf(_target_pitch - 5.0, min_pitch, max_pitch)
 			KEY_HOME:
+				_fov_zoom_target = 0.0
 				_target_yaw = 0.0
 				_target_pitch = INTERIOR_PITCH if interior else pitch
 				_target_size = _default_size
+
+
+## Free flight on or off. On: from where the camera is, looking the same
+## way, perspective lens; off: glides back to the usual view.
+func set_flying(on: bool) -> void:
+	if on == flying or inspecting:
+		return
+	flying = on
+	_fly_looking = false
+	var ui := get_tree().current_scene.find_child("EconomyUI", true, false) if get_tree().current_scene else null
+	if on:
+		var forward := -global_basis.z
+		_fly_yaw = rad_to_deg(atan2(-forward.x, -forward.z))
+		_fly_pitch = rad_to_deg(asin(clampf(forward.y, -1.0, 1.0)))
+		projection = PROJECTION_PERSPECTIVE
+		fov = 70.0
+		near = 0.05
+		if ui and ui.has_method("show_message"):
+			ui.show_message(tr("Vue libre : ZQSD/flèches pour avancer, Espace/X pour monter/descendre, clic droit pour regarder, molette pour avancer/reculer, V pour revenir."))
+	else:
+		set_interior(interior, interior_box)
+		if not interior:
+			projection = PROJECTION_ORTHOGONAL
+			near = 0.1
+		_apply()
+
+
+func _fly_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		set_flying(false)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_fly_looking = event.pressed
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var step := 0.8 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -0.8
+			global_position = _fly_clamp(global_position - global_basis.z * step)
+			moved.emit()
+	elif event is InputEventMouseMotion and _fly_looking:
+		_fly_yaw -= event.relative.x * 0.25
+		_fly_pitch = clampf(_fly_pitch - event.relative.y * 0.25, -85.0, 85.0)
+		moved.emit()
+
+
+func _fly(delta: float) -> void:
+	var typing := get_viewport().gui_get_focus_owner() is LineEdit
+	var wish := Vector3.ZERO
+	if not typing:
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_UP):
+			wish.z -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			wish.z += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_LEFT):
+			wish.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			wish.x += 1.0
+		if Input.is_key_pressed(KEY_SPACE):
+			wish.y += 1.0
+		if Input.is_key_pressed(KEY_X) or Input.is_key_pressed(KEY_CTRL):
+			wish.y -= 1.0
+	rotation = Vector3(deg_to_rad(_fly_pitch), deg_to_rad(_fly_yaw), 0.0)
+	if wish != Vector3.ZERO:
+		var speed := FLY_SPEED * (2.2 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+		var flat := Basis(Vector3.UP, deg_to_rad(_fly_yaw))
+		var move := flat * Vector3(wish.x, 0.0, wish.z)
+		move = move.normalized() * speed * delta if move.length() > 0.0 else Vector3.ZERO
+		move.y = wish.y * speed * delta
+		global_position = _fly_clamp(global_position + move)
+		moved.emit()
+
+
+## Free flight stays around the shop: near its middle, above the floor.
+func _fly_clamp(point: Vector3) -> Vector3:
+	var offset := Vector3(point.x - _room_center.x, 0.0, point.z - _room_center.z)
+	if offset.length() > FLY_REACH:
+		offset = offset.normalized() * FLY_REACH
+	return Vector3(_room_center.x + offset.x, clampf(point.y, 0.3, 12.0), _room_center.z + offset.z)
 
 
 ## Where the mouse points on the floor plane (INF when it points above).
@@ -416,6 +524,10 @@ func _process(delta: float) -> void:
 	if inspecting:
 		_orbit_inspect(delta)
 		return
+	if flying:
+		_fly(delta)
+		return
+	fov_zoom = lerpf(fov_zoom, _fov_zoom_target, clampf(delta * 10.0, 0.0, 1.0))
 	if not free_view:
 		_keyboard_pan(delta)
 	var t := clampf(smoothing * _glide * delta, 0.0, 1.0)
@@ -551,7 +663,7 @@ func _apply_interior(direction: Vector3) -> void:
 	reach = minf(reach, _spring(target, direction, reach))
 	var from := target + direction * reach
 	projection = PROJECTION_PERSPECTIVE
-	fov = interior_fov
+	fov = clampf(interior_fov + fov_zoom, 35.0, 110.0)
 	near = 0.05
 	if _cine > 0.001:
 		# The cinematic close-up: aimed right at the point, from inside the
@@ -562,7 +674,7 @@ func _apply_interior(direction: Vector3) -> void:
 		var w := smoothstep(0.0, 1.0, _cine)
 		from = from.lerp(close, w)
 		target = target.lerp(aim, w)
-		fov = lerpf(interior_fov, CINEMATIC_FOV, w)
+		fov = lerpf(clampf(interior_fov + fov_zoom, 35.0, 110.0), CINEMATIC_FOV, w)
 	look_at_from_position(from, target, Vector3.UP)
 
 

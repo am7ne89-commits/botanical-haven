@@ -25,7 +25,8 @@ import blender_urban_jungle as uj  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
-BUDGET = 2750
+# Faces in close-up: rounder heads (about 1,800 triangles for the head).
+BUDGET = 4600
 OUT = os.path.join(uj.MODELS, "characters")
 
 
@@ -96,19 +97,20 @@ def body(m, style):
 
 
 def head(m, style):
-    parts = [ball("Skull", G(0, 1.48, 0), (0.15, 0.15, 0.162), m["skin"], segs=14, rings=10)]
+    parts = [ball("Skull", G(0, 1.48, 0), (0.15, 0.15, 0.162), m["skin"], segs=26, rings=16)]
     for side in (-1, 1):
-        parts.append(ball("Ear", G(side * 0.15, 1.475, 0), (0.03, 0.035, 0.035), m["skin"], segs=6, rings=4))
-    parts.append(ball("Nose", G(0, 1.455, 0.15), (0.02, 0.022, 0.022), m["skin"], segs=6, rings=4))
+        parts.append(ball("Ear", G(side * 0.15, 1.475, 0), (0.026, 0.034, 0.03), m["skin"], segs=10, rings=7))
+    # A small soft button nose, sunk a little into the face.
+    parts.append(ball("Nose", G(0, 1.452, 0.142), (0.017, 0.016, 0.016), m["skin"], segs=12, rings=8))
     # Hair cap, then the archetype's hair and hat.
-    parts.append(ball("HairCap", G(0, 1.525, -0.012), (0.157, 0.157, 0.138), m["hair"], segs=14, rings=8))
+    parts.append(ball("HairCap", G(0, 1.525, -0.012), (0.157, 0.157, 0.138), m["hair"], segs=26, rings=14))
     hair = style["hair_style"]
     if hair == "bun":
-        parts.append(ball("Bun", G(0, 1.64, -0.09), (0.07, 0.07, 0.07), m["hair"], segs=8, rings=6))
+        parts.append(ball("Bun", G(0, 1.64, -0.09), (0.07, 0.07, 0.07), m["hair"], segs=16, rings=10))
     elif hair == "long":
-        parts.append(ball("Long", G(0, 1.38, -0.08), (0.15, 0.06, 0.2), m["hair"], segs=10, rings=6))
+        parts.append(ball("Long", G(0, 1.38, -0.08), (0.15, 0.06, 0.2), m["hair"], segs=18, rings=10))
     elif hair == "fringe":
-        parts.append(ball("Fringe", G(0, 1.56, 0.1), (0.13, 0.04, 0.05), m["hair"], segs=8, rings=4))
+        parts.append(ball("Fringe", G(0, 1.565, 0.095), (0.13, 0.038, 0.05), m["hair"], segs=18, rings=8))
     hat = style["hat"]
     if hat == "sun":
         parts.append(uj.lathe("SunHat", [(0.0, 1.66), (0.12, 1.66), (0.14, 1.6), (0.15, 1.58), (0.3, 1.565), (0.31, 1.555), (0.0, 1.555)],
@@ -116,7 +118,7 @@ def head(m, style):
         parts[-1].location = (0, 0, 0)
         parts.append(uj.lathe("HatBand", [(0.142, 1.585), (0.145, 1.61)], m["accent"], segs=16, bottom=False))
     elif hat == "hood":
-        parts.append(ball("Hood", G(0, 1.5, -0.03), (0.18, 0.18, 0.19), m["accent"], segs=12, rings=8))
+        parts.append(ball("Hood", G(0, 1.5, -0.03), (0.18, 0.18, 0.19), m["accent"], segs=20, rings=12))
     elif hat == "bowler":
         parts.append(uj.lathe("Bowler", [(0.0, 1.73), (0.1, 1.72), (0.135, 1.66), (0.14, 1.6), (0.2, 1.59), (0.2, 1.58), (0.0, 1.58)],
                               m["accent"], segs=16))
@@ -200,7 +202,8 @@ def build(asset_id):
         bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
         bpy.ops.object.mode_set(mode="OBJECT")
         try:
-            bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+            # Smooth skin and hair (no facets on the faces), crisp hat brims.
+            bpy.ops.object.shade_smooth_by_angle(angle=math.radians(70 if o.name == "Head" else 40))
         except Exception:
             pass
     os.makedirs(OUT, exist_ok=True)

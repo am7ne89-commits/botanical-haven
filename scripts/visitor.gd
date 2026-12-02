@@ -188,6 +188,11 @@ func cheer(hearts := 3) -> void:
 
 ## "neutral", "smile", "surprised" or "thinking".
 func set_expression(expression: String) -> void:
+	# The sculpted face: one mouth shape shown per expression.
+	if not _mouth_shapes.is_empty():
+		var wanted: String = MOUTHS.get(expression, "MouthNeutral")
+		for key in _mouth_shapes:
+			(_mouth_shapes[key] as Node3D).visible = key == wanted
 	# A model with a face from Blender blends its Happy / Surprised /
 	# Sad_Sick shapes.
 	if _has_model:
@@ -603,7 +608,9 @@ func _build() -> void:
 	blush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	blush.albedo_color.a = 0.45
 	var brow_material := _material((info.get("hair", Color(0.3, 0.2, 0.14)) as Color).darkened(0.2), 0.8)
-	for side in [-1, 1]:
+	if ResourceLoader.exists(FACE_KIT):
+		_build_sculpted_face(info.get("eyes", Color(0.35, 0.25, 0.15)), skin_color, (info.get("hair", Color(0.3, 0.2, 0.14)) as Color).darkened(0.2))
+	for side in ([] if not _mouth_shapes.is_empty() else [-1, 1]):
 		var eye := Node3D.new()
 		_head.add_child(eye)
 		eye.position = Vector3(side * 0.055, 0.02, 0.125)
@@ -619,7 +626,7 @@ func _build() -> void:
 		_brows.append(brow)
 		_head.add_child(_part(_sphere(0.026), blush, Vector3(side * 0.085, -0.04, 0.12), Vector3(1.0, 0.6, 0.4)))
 	var lips := _material(Color(0.62, 0.28, 0.3), 0.5)
-	for i in 5:
+	for i in (0 if not _mouth_shapes.is_empty() else 5):
 		var dot := _part(_sphere(0.008), lips, Vector3.ZERO)
 		_head.add_child(dot)
 		_mouth.append(dot)
@@ -751,6 +758,68 @@ func _build_from_kit(kit: String) -> void:
 		_body.add_child(_head)
 		_head.position = Vector3(0, 1.48, 0)
 	_head.set_meta("kit", true)
+
+
+## The sculpted face parts (tools/blender_face_kit.py): glossy eyes with a
+## domed iris in the person's colour and catch-lights, eyelids with a lash
+## line, arched brows in their hair colour, soft cheeks and a mouth shape
+## for each expression. The meshes are shared by everyone (loaded once).
+const FACE_KIT := "res://assets/models/characters/face_kit.glb"
+const MOUTHS := {"neutral": "MouthNeutral", "smile": "MouthSmile", "surprised": "MouthO", "thinking": "MouthThinking", "sad": "MouthSad"}
+static var _face_meshes := {}
+var _mouth_shapes := {}
+
+
+static func _face_mesh(part: String) -> Mesh:
+	if _face_meshes.is_empty():
+		var scene := (load(FACE_KIT) as PackedScene).instantiate()
+		for node in scene.find_children("*", "MeshInstance3D", true, false):
+			_face_meshes[String(node.name)] = (node as MeshInstance3D).mesh
+		scene.free()
+	return _face_meshes.get(part)
+
+
+## A mesh of the kit, its named materials recoloured for this person.
+func _face_part(part: String, colours: Dictionary, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = _face_mesh(part)
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if instance.mesh:
+		for i in instance.mesh.get_surface_count():
+			var source := instance.mesh.surface_get_material(i) as BaseMaterial3D
+			if source and colours.has(source.resource_name):
+				var tinted := source.duplicate() as BaseMaterial3D
+				tinted.albedo_color = Color(colours[source.resource_name], tinted.albedo_color.a)
+				instance.set_surface_override_material(i, tinted)
+	parent.add_child(instance)
+	instance.position = pos
+	return instance
+
+
+func _build_sculpted_face(iris: Color, skin: Color, brow: Color) -> void:
+	for side in [-1, 1]:
+		var eye := Node3D.new()
+		_head.add_child(eye)
+		eye.position = Vector3(side * 0.055, 0.02, 0.125)
+		_face_part("Eye", {"Iris": iris}, Vector3.ZERO, eye)
+		_eyes.append(eye)
+		var lid := _face_part("Lid", {"Skin": skin}, Vector3(side * 0.055, 0.02, 0.125), _head)
+		lid.scale.x = side
+		var brow_node := Node3D.new()
+		_head.add_child(brow_node)
+		brow_node.position = Vector3(side * 0.058, 0.065, 0.13)
+		var brow_mesh := _face_part("Brow", {"Brow": brow}, Vector3.ZERO, brow_node)
+		brow_mesh.scale.x = side
+		_brows.append(brow_node)
+		_face_part("Blush", {}, Vector3(side * 0.085, -0.04, 0.12), _head)
+	var mouth := Node3D.new()
+	mouth.name = "Mouth"
+	_head.add_child(mouth)
+	mouth.position = Vector3(0, -0.07, 0.142)
+	for key in ["MouthNeutral", "MouthSmile", "MouthO", "MouthThinking", "MouthSad"]:
+		var shape := _face_part(key, {}, Vector3.ZERO, mouth)
+		shape.visible = key == "MouthNeutral"
+		_mouth_shapes[key] = shape
 
 
 ## The old rounded body (capsules and spheres), when no character model exists.
