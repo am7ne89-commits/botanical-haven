@@ -37,6 +37,9 @@ func _ready() -> void:
 	var title_layer := CanvasLayer.new()
 	title_layer.layer = 20
 	add_child(title_layer)
+	# The estate overview (Vue générale), before the title so it shows under it.
+	var overview: Node3D = preload("res://scripts/estate_overview.gd").new()
+	add_child(overview)
 	var title: Control = preload("res://scripts/live_title.gd").new()
 	title.name = "LiveTitle"
 	title_layer.add_child(title)

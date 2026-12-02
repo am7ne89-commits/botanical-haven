@@ -2,9 +2,9 @@ extends Control
 ## Live greenhouse title screen (the game now starts straight in the shop,
 ## main.tscn). Once per launch:
 ##   - a parchment cover hides the first frames while the room loads (no
-##     grey screen), then fades away on the sunlit shop seen from the usual
-##     3/4 game angle (no cinematic path: never inside a wall nor above
-##     the roof);
+##     grey screen), then fades away on the whole estate seen from above
+##     (EstateOverview, the Vue générale), where the player then picks a
+##     place after Jouer / Continuer;
 ##   - the HUD stays hidden (the title panel counts as a window for
 ##     UIManager, which also blocks clicks in the room);
 ##   - a parchment and brass panel shows the "Botanical Haven" crest with
@@ -61,8 +61,11 @@ func _reveal() -> void:
 	await get_tree().create_timer(0.4).timeout
 	if not is_inside_tree():
 		return
-	# The plain game view, untouched: turning it walks the camera arm into
-	# the furniture (close-ups of a desk), so the title keeps it still.
+	# The whole estate from above (Vue générale) under the title card: after
+	# Jouer the player picks where to go.
+	var overview := get_tree().get_first_node_in_group("estate_overview")
+	if overview and overview.has_method("open"):
+		overview.open()
 	var fade := _cover.create_tween()
 	fade.tween_property(_cover, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_SINE)
 	fade.tween_callback(_cover.queue_free)
