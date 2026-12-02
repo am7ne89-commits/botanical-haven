@@ -67,7 +67,9 @@ static func hover(controller: Node3D, object: Node3D) -> void:
 	var previous = controller.get_meta("_hovered") if controller.has_meta("_hovered") else null
 	if previous == object:
 		return
-	if previous is Node3D and is_instance_valid(previous):
+	# The previous object may have been freed meanwhile (sold, rebuilt):
+	# checked first, since 'is' on a freed instance is an error.
+	if is_instance_valid(previous) and previous is Node3D:
 		_outline(previous, false)
 	if object:
 		_outline(object, true)
